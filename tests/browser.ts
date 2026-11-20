@@ -56,6 +56,22 @@ try {
   assert.equal(await normal.evaluate((el) => getComputedStyle(el).fontSize), '12.5px');
   assert.equal(await heightOf('#sample-name'), 30);
   assert.equal(await heightOf('.task-row'), 40);
+  const surfaceRoles = ['canvas', 'sidebar', 'surface', 'subtle', 'hover', 'sunken'] as const;
+  const assertNeutralSurfaces = async () => {
+    const colors = await page.locator('html').evaluate((root, roles) => {
+      const probe = document.createElement('span');
+      root.querySelector('body')!.append(probe);
+      const samples = roles.map((role) => {
+        probe.style.backgroundColor = `var(--color-${role})`;
+        return getComputedStyle(probe).backgroundColor;
+      });
+      probe.remove();
+      return samples;
+    }, surfaceRoles);
+    for (const [index, color] of colors.entries()) assert.match(color, /^rgb\((\d+), \1, \1\)$/, `surface role: ${surfaceRoles[index]}`);
+    assert.equal(new Set(colors).size, surfaceRoles.length, 'neutral surface roles remain visually distinct');
+  };
+  await assertNeutralSurfaces();
   await checkAccessibility(page, 'light theme');
   if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.SCREENSHOT_DIR, 'design-system-desktop.png') });
 
@@ -63,6 +79,15 @@ try {
   await dark.click();
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   assert.equal(await normal.evaluate((element) => getComputedStyle(element).backgroundColor), 'rgb(142, 154, 243)');
+  await assertNeutralSurfaces();
+  await checkAccessibility(page, 'default dark theme');
+  const darkOpener = page.getByRole('button', { name: '删除记录…' });
+  await darkOpener.click();
+  const darkDialog = page.getByRole('dialog', { name: '删除演示记录？' });
+  await darkDialog.waitFor();
+  await checkAccessibility(page, 'default dark confirmation dialog');
+  await page.keyboard.press('Escape');
+  await darkDialog.waitFor({ state: 'hidden' });
   if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.SCREENSHOT_DIR, 'design-system-dark.png') });
   await page.getByText('显示偏好', { exact: true }).click();
   await page.getByLabel('对比度', { exact: true }).selectOption('more');
@@ -136,7 +161,21 @@ try {
   await dialog.waitFor({ state: 'hidden' });
   assert.equal(await opener.evaluate((el) => el === document.activeElement), true);
   await opener.click();
-  await dialog.getByRole('button', { name: '删除记录' }).click();
+  const destructive = dialog.getByRole('button', { name: '删除记录', exact: true });
+  await page.mouse.move(0, 0);
+  await destructive.focus();
+  const restingBackground = await destructive.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await page.keyboard.down('Space');
+  const pressed = await destructive.evaluate((el) => {
+    const { backgroundColor, color } = getComputedStyle(el);
+    const [red = 0, green = 0, blue = 0] = backgroundColor.match(/[\d.]+/g)?.map(Number) ?? [];
+    return { backgroundColor, color, danger: red > green * 2 && red > blue * 2, active: el.matches(':active') };
+  });
+  assert.equal(pressed.active, true);
+  assert.equal(pressed.danger, true, 'keyboard press must keep the destructive background');
+  assert.notEqual(pressed.backgroundColor, restingBackground);
+  assert.equal(pressed.color, 'rgb(255, 255, 255)');
+  await page.keyboard.up('Space');
   await page.getByText('已确认：没有实际删除数据。').waitFor();
 
   const settings = page.locator('#settings-form');
@@ -147,6 +186,17 @@ try {
   assert.equal(await workspace.getAttribute('aria-invalid'), 'true');
   assert.match(await workspace.getAttribute('aria-describedby') ?? '', /workspace-error/);
   assert.equal(await workspace.evaluate((el) => el === document.activeElement), true);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  const invalidFocus = await workspace.evaluate((el) => {
+    const focused = getComputedStyle(el);
+    return { visible: el.matches(':focus-visible'), outline: focused.outlineStyle, border: focused.borderColor };
+  });
+  assert.equal(invalidFocus.visible, true);
+  assert.equal(invalidFocus.outline, 'solid');
+  await page.keyboard.press('Tab');
+  assert.equal(await workspace.evaluate((el) => getComputedStyle(el).outlineStyle), 'none');
+  assert.equal(await workspace.evaluate((el) => getComputedStyle(el).borderColor), invalidFocus.border);
   await workspace.fill('测试项目');
   await save.click();
   await page.getByText('已模拟保存设置。').waitFor();
@@ -190,7 +240,7 @@ try {
   assert.equal(await style('#out', 'borderRadius'), await style('#plain', 'borderRadius'));
   assert.equal(await style('#inside', 'borderRadius'), '6px');
   assert.equal(await style('#inside', 'backgroundColor'), 'rgb(75, 91, 214)');
-  assert.equal(await style('#dark', 'backgroundColor'), 'rgb(29, 29, 28)');
+  assert.equal(await style('#dark', 'backgroundColor'), 'rgb(29, 29, 29)');
   assert.deepEqual(errors, []);
   console.log('Passed: production handbook, WCAG axe scans, styles without JavaScript, keyboard, forms and mobile.');
 } finally {

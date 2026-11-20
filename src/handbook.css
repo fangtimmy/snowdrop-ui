@@ -98,11 +98,9 @@ main { inline-size: min(100%, 1160px); margin-inline: auto; padding: 28px 32px 7
 .button-state { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; color: var(--color-faint); font-size: var(--text-2xs); }
 .button-state .button { cursor: default; }
 .button-state .button:not([data-demo-state='focus']) { pointer-events: none; }
-.button-state .button[data-demo-state='hover'] { background: var(--color-subtle); }
-.button-state .button[data-demo-state='active'] { background: var(--color-hover); transform: scale(.97); }
-.button-state .button[data-demo-state='hover'][data-variant='primary'] { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text)); }
-.button-state .button[data-demo-state='active'][data-variant='primary'] { background: color-mix(in srgb, var(--color-accent) 78%, var(--color-text)); }
-.button-state .button[data-demo-state='hover'][data-variant='danger'], .button-state .button[data-demo-state='active'][data-variant='danger'] { background: color-mix(in srgb, var(--color-danger) 88%, black); }
+/* A visual key; real keyboard and pointer states are tested separately. */
+.button-state .button[data-demo-state='hover'] { background: var(--_hover-bg); }
+.button-state .button[data-demo-state='active'] { background: var(--_active-bg); transform: scale(.97); }
 .button-state .button[data-demo-state='disabled'] { opacity: .45; box-shadow: none; }
 .button-state .button[data-demo-state='focus'] { outline: 2px solid var(--color-focus); outline-offset: 1px; pointer-events: none; }
 .board-status, .inline-status { color: var(--color-faint); font-size: var(--text-xs); margin: 6px 0 0; min-block-size: 1.45em; }

@@ -10,4 +10,10 @@
 - Vercel 的 [AI SDK UI](https://ai-sdk.dev/docs/ai-sdk-ui/chatbot) 区分提交、响应与失败；[AI Elements（shadcn/ui）](https://ui.shadcn.com/docs/ai-elements) 则将消息、输入区等作为源码组合。模板借鉴可区分的状态和独立的界面区域，不引入 SDK、协议或模型依赖。
 - 验证：文档改动通过 `git diff --check`。开始时仓库只有 0.1 基线提交，实际安装与浏览器测试已在本机 Chrome 验证。
 
-下一批：中和浅深主题的中性表面，修复三处已复现的交互问题。
+## 批次 1 · 中性表面与控件状态
+
+- 浅深主题的六个中性背景角色改为灰阶；保持现有强调色、尺寸和按压手感。
+- 危险按钮在默认深色下使用高对比前景，各按钮变体从内部变量取得悬浮和按下背景；错误输入仍显示独立的键盘焦点轮廓。
+- 验证：`bun run typecheck` 和 `CHROMIUM_PATH=/opt/google/chrome/chrome bun run test` 均通过。新增浅深灰阶断言、默认深色危险对话框 axe、Space 实际按下与错误字段的 Tab 焦点回归。
+
+下一批：改为通用作用域，补上 Button Group，并将业务与演示样式移回其所有者。外部组件库作为思路和组件覆盖的参照，不作为视觉或交互手感的标准。

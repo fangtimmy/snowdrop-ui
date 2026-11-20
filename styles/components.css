@@ -2,6 +2,8 @@
   :where(.button) {
     --_height: var(--control-md);
     --_spinner: var(--color-muted);
+    --_hover-bg: var(--color-subtle);
+    --_active-bg: var(--color-hover);
     box-sizing: border-box;
     block-size: var(--_height);
     display: inline-flex;
@@ -29,6 +31,8 @@
   :where(.button)[data-block] { inline-size: 100%; }
   :where(.button)[data-variant='primary'] {
     --_spinner: var(--color-on-accent);
+    --_hover-bg: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+    --_active-bg: color-mix(in srgb, var(--color-accent) 78%, var(--color-text));
     border-color: transparent;
     background: var(--color-accent);
     color: var(--color-on-accent);
@@ -40,19 +44,27 @@
     color: var(--color-muted);
     box-shadow: none;
   }
-  :where(.button)[data-variant='danger'] { --_spinner: var(--color-on-danger); border-color: transparent; background: var(--color-danger); color: var(--color-on-danger); box-shadow: none; }
-  :where(.button)[data-variant='danger-ghost'] { color: var(--color-danger); }
+  :where(.button)[data-variant='danger'] {
+    --_spinner: var(--color-on-danger);
+    --_hover-bg: color-mix(in srgb, var(--color-danger) 88%, black);
+    --_active-bg: color-mix(in srgb, var(--color-danger) 84%, black);
+    border-color: transparent;
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+    box-shadow: none;
+  }
+  :where(.button)[data-variant='danger-ghost'] {
+    --_hover-bg: var(--color-danger-soft);
+    --_active-bg: color-mix(in srgb, var(--color-danger) 16%, transparent);
+    color: var(--color-danger);
+  }
   :where(.button)[data-icon-only] { inline-size: var(--_height); flex: none; padding: 0; border-width: 0; }
   :where(.button)[data-icon-only][data-size='extra-small'] { --_height: var(--control-xs); border-radius: var(--radius-sm); }
   :where(.button, .navigation-item) > :where(svg) { inline-size: 16px; block-size: 16px; flex: none; }
   :where(.button:not([data-icon-only])) > :where(svg) { opacity: .9; }
-  :where(.button:not(:disabled, [aria-disabled='true'], [aria-busy='true'])):hover { background: var(--color-subtle); }
-  :where(.button:not(:disabled, [aria-disabled='true'], [aria-busy='true'])):active { background: var(--color-hover); }
-  :where(.button:not(:disabled, [aria-disabled='true'], [aria-busy='true']))[data-variant='primary']:hover { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text)); }
-  :where(.button:not(:disabled, [aria-disabled='true'], [aria-busy='true']))[data-variant='primary']:active { background: color-mix(in srgb, var(--color-accent) 78%, var(--color-text)); }
-  :where(.button:not(:disabled, [aria-disabled='true'], [aria-busy='true']))[data-variant='danger']:hover { background: color-mix(in srgb, var(--color-danger) 88%, black); }
-  :where(.button:not(:disabled, [aria-disabled='true'], [aria-busy='true']))[data-variant='danger-ghost']:hover { background: var(--color-danger-soft); }
-  :where(.button:not(:disabled, [aria-disabled='true'], [aria-busy='true'])):is([data-variant='ghost'],[data-icon-only]):hover { color: var(--color-text); }
+  :where(.button:not(:disabled, [aria-disabled='true'], [aria-busy='true'])):hover { background: var(--_hover-bg); }
+  :where(.button:not(:disabled, [aria-disabled='true'], [aria-busy='true'])):active { background: var(--_active-bg); }
+  :where(.button:not(:disabled, [aria-disabled='true'], [aria-busy='true'])):where([data-variant='ghost'], [data-icon-only]:not([data-variant])):hover { color: var(--color-text); }
   :where(.button)[aria-pressed='true']:is([data-variant='ghost'], [data-icon-only]:not([data-variant])) { background: var(--color-hover); color: var(--color-text); }
   @media (prefers-reduced-motion: no-preference) {
     :where(.button:not([data-icon-only], :disabled, [aria-disabled='true'], [aria-busy='true'])):active { transform: scale(.97); }
