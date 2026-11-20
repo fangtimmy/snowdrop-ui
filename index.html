@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" class="design-system">
+<html lang="zh-CN" data-ui>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,7 +34,7 @@
   </svg>
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="topbar">
-    <button class="button mobile-nav-button" type="button" data-icon-only aria-controls="handbook-sidebar" aria-expanded="false" aria-label="打开目录"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg></button>
+    <button class="button mobile-nav-button" type="button" data-variant="ghost" data-icon-only aria-controls="handbook-sidebar" aria-expanded="false" aria-label="打开目录"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg></button>
     <nav class="breadcrumbs" aria-label="面包屑"><a href="#overview"><span class="brand-mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span>工作台</a><span aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">设计系统</span></nav>
     <button class="top-search" type="button" data-search-open aria-keyshortcuts="Control+K Meta+K"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>搜索或跳转…</span><kbd class="keyboard-key" aria-hidden="true">Ctrl K</kbd></button>
     <a class="button" data-size="small" href="#usage"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>接入指南</span></a>
@@ -42,7 +42,7 @@
   </header>
   <div class="shell">
     <aside class="sidebar" id="handbook-sidebar" aria-label="手册侧栏">
-      <div class="sidebar-heading"><a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span><span>Design System</span></a><button class="button collapse-sidebar" type="button" data-icon-only data-size="small" aria-expanded="true" aria-controls="handbook-index" aria-label="折叠侧栏"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg></button></div>
+      <div class="sidebar-heading"><a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span><span>Design System</span></a><button class="button collapse-sidebar" type="button" data-variant="ghost" data-icon-only data-size="small" aria-expanded="true" aria-controls="handbook-index" aria-label="折叠侧栏"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg></button></div>
       <nav class="index" id="handbook-index" aria-label="手册目录">
         <a class="navigation-item index-link" href="#overview"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>设计系统</span></a>
         <a class="navigation-item index-link" href="#foundations"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>颜色</span></a>
@@ -66,7 +66,7 @@
       </nav>
       <div class="sidebar-footer">
         <a class="navigation-item index-link" href="#usage"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>接入指南</span></a>
-        <details class="preferences"><summary class="navigation-item"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>显示偏好</span></summary><div class="preference-fields"><div class="field"><label class="field-label" for="density">内容密度</label><select class="select" id="density" data-size="small"><option value="regular">常规</option><option value="compact">紧凑</option></select></div><div class="field"><label class="field-label" for="sidebar-density">侧栏密度</label><select class="select" id="sidebar-density" data-size="small"><option value="regular">常规</option><option value="compact">紧凑</option></select></div><div class="field"><label class="field-label" for="contrast">对比度</label><select class="select" id="contrast" data-size="small"><option value="regular">原稿</option><option value="more">增强</option></select></div></div></details>
+        <details class="preferences"><summary class="navigation-item"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>显示偏好</span></summary><div class="preference-fields"><div class="field"><label class="field-label" for="density">内容密度</label><select class="select" id="density" data-size="small"><option value="regular">常规</option><option value="compact">紧凑</option></select></div><div class="field"><label class="field-label" for="sidebar-density">侧栏密度</label><select class="select" id="sidebar-density" data-size="small"><option value="regular">常规</option><option value="compact">紧凑</option></select></div><div class="field"><label class="field-label" for="contrast">对比度</label><select class="select" id="contrast" data-size="small"><option value="regular">常规</option><option value="more">增强</option></select></div></div></details>
         <div class="sidebar-note"><span class="avatar" aria-hidden="true">UI</span><span>CSS + HTML</span><code>v0.1.0</code></div>
       </div>
     </aside>
@@ -155,7 +155,7 @@
           <span class="sample-label">实测</span><button class="button" type="button" data-variant="primary" data-button-message="已演示主要操作。">保存更改</button>
           <button class="button" type="button" id="busy-button" data-variant="primary">模拟保存</button>
           <button class="button" type="button" data-size="small" data-button-message="已演示小尺寸。">小尺寸</button><button class="button" type="button" data-size="large" data-button-message="已演示大尺寸。">大尺寸</button>
-          <button class="button" type="button" disabled>不可用</button><button class="button" type="button" data-icon-only aria-label="新建项目" data-button-message="已演示图标按钮。"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button><button class="button" type="button" data-icon-only data-size="small" aria-label="缩小图标按钮" data-button-message="已演示小图标按钮。"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+          <button class="button" type="button" disabled>不可用</button><button class="button" type="button" data-variant="ghost" data-icon-only aria-label="新建项目" data-button-message="已演示图标按钮。"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button><button class="button" type="button" data-variant="ghost" data-icon-only data-size="small" aria-label="缩小图标按钮" data-button-message="已演示小图标按钮。"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
         </div>
         <p class="board-status" id="button-status" role="status">可以点击按钮，或用 Tab 检查焦点样式。</p>
         <details class="snippet"><summary>查看 HTML</summary><pre><code>&lt;button type="submit" class="button" data-variant="primary"&gt;保存&lt;/button&gt;
@@ -266,10 +266,10 @@
           <div class="board-body samples">
             <div class="search-field library-search"><label for="library-search" class="visually-hidden">筛选示例表格</label><input class="input" id="library-search" type="search" placeholder="筛选示例表格…"></div>
             <button class="button" type="button" popovertarget="library-options">显示选项 ▾</button>
-            <div class="dropdown" id="library-options" popover role="group" aria-label="示例表格选项">
-              <button class="dropdown-item" type="button" data-table-variant="grid">表格分隔线</button>
-              <button class="dropdown-item" type="button" data-table-variant="striped">交替行底色</button>
-              <hr class="dropdown-divider"><button class="dropdown-item" type="button" popovertarget="library-options" popovertargetaction="hide">关闭</button>
+            <div class="popover" id="library-options" popover role="group" aria-label="示例表格选项">
+              <button class="button" data-variant="ghost" type="button" data-table-variant="grid">表格分隔线</button>
+              <button class="button" data-variant="ghost" type="button" data-table-variant="striped">交替行底色</button>
+              <hr><button class="button" data-variant="ghost" type="button" popovertarget="library-options" popovertargetaction="hide">关闭</button>
             </div>
             <button class="button" type="button" commandfor="library-drawer" command="show-modal">打开抽屉</button>
           </div>
@@ -291,13 +291,13 @@
             <details class="accordion"><summary class="accordion-summary">什么时候用加载占位？</summary><div class="accordion-body">知道内容大致形状时，用占位保持页面结构；同时在实际加载区域设置 <code>aria-busy</code>，用文字报告进度。</div></details>
           </div>
         </div>
-        <dialog class="drawer" data-size="small" id="library-drawer" aria-labelledby="library-drawer-title">
-          <header class="drawer-header"><h3 class="drawer-title" id="library-drawer-title">资料详情</h3><button class="button" type="button" data-variant="ghost" commandfor="library-drawer" command="close" autofocus>关闭</button></header>
-          <div class="drawer-body"><div class="notice" data-tone="info">抽屉是一个通用的浮层，不负责排列页面栏位。可以用 Esc 关闭。</div></div>
+        <dialog class="dialog" data-placement="end" data-size="small" id="library-drawer" aria-labelledby="library-drawer-title">
+          <header class="dialog-header"><h3 class="dialog-title" id="library-drawer-title">资料详情</h3><button class="button" type="button" data-variant="ghost" commandfor="library-drawer" command="close" autofocus>关闭</button></header>
+          <div class="dialog-body"><div class="notice" data-tone="info">抽屉是一个通用的浮层，不负责排列页面栏位。可以用 Esc 关闭。</div></div>
         </dialog>
         <details class="snippet"><summary>查看 HTML</summary><pre><code>&lt;button class="button" type="button" popovertarget="actions"&gt;操作&lt;/button&gt;
-&lt;div id="actions" class="dropdown" popover role="group" aria-label="操作"&gt;
-  &lt;button class="dropdown-item" type="button" data-variant="danger"&gt;删除&lt;/button&gt;
+&lt;div id="actions" class="popover" popover role="group" aria-label="操作"&gt;
+  &lt;button class="button" data-variant="ghost" type="button"&gt;删除&lt;/button&gt;
 &lt;/div&gt;</code></pre></details>
       </section>
 
@@ -335,7 +335,7 @@
       <section class="chapter" id="usage" aria-labelledby="usage-title">
         <div class="chapter-head"><h2 id="usage-title">接入指南</h2><p>载入 <code>styles/index.css</code>，添加作用域，再给需要样式的原生元素加上对应的类名。基础组件不需要运行时；标签页可按需挂载。</p></div>
         <div class="board usage-board"><div class="board-bar">最小示例 <span>HTML</span></div><pre><code>&lt;link rel="stylesheet" href="./styles/index.css"&gt;
-&lt;main class="design-system"&gt;
+&lt;main data-ui&gt;
   &lt;button type="button" class="button" data-variant="primary"&gt;保存&lt;/button&gt;
 &lt;/main&gt;</code></pre></div>
         <p class="usage-note">项目如使用打包器，可导入 <code>design-system/styles.css</code>。React 中使用同样的 HTML 结构，把 <code>class</code> 写成 <code>className</code>。</p>

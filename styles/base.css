@@ -1,4 +1,4 @@
-@scope (.design-system) {
+@scope ([data-ui]) {
   :scope {
     font-family: var(--font-sans);
     line-height: var(--leading);

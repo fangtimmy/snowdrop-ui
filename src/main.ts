@@ -1,5 +1,6 @@
 import '../styles/index.css';
 import { mountTabs } from 'design-system/tabs';
+import './patterns.css';
 import './handbook.css';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';

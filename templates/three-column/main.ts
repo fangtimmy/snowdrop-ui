@@ -56,7 +56,6 @@ function showDetails(item: Item, openDrawer: boolean) {
   get('detail-empty').hidden = true;
   for (const row of rows.querySelectorAll('tr')) {
     const current = row.dataset.id === item.id;
-    row.toggleAttribute('data-selected', current);
     const title = row.querySelector('button');
     if (current) title?.setAttribute('aria-current', 'true');
     else title?.removeAttribute('aria-current');
@@ -81,7 +80,6 @@ function createRow(item: Item) {
   row.insertCell().append(title);
   const badge = document.createElement('span');
   badge.className = 'badge';
-  if (item.category !== 'archive') badge.dataset.tone = item.category === 'guide' ? 'info' : 'success';
   badge.textContent = categories[item.category];
   row.insertCell().append(badge);
   const time = document.createElement('time');
@@ -89,7 +87,6 @@ function createRow(item: Item) {
   const updated = row.insertCell();
   updated.dataset.align = 'end';
   updated.append(time);
-  row.toggleAttribute('data-selected', selected?.id === item.id);
   return row;
 }
 function render() {

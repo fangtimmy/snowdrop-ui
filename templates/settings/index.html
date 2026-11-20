@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" class="design-system" data-contrast="more">
+<html lang="zh-CN" data-ui data-contrast="more">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>账户设置 · 页面模板</title></head>
 <body>
   <a class="button skip-link" href="#main">跳到设置内容</a>
@@ -37,7 +37,7 @@
   <dialog class="dialog" data-size="small" id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
     <header class="dialog-header"><h2 class="dialog-title" id="reset-title">清除本机设置？</h2></header>
     <div class="dialog-body"><p class="dialog-description" id="reset-description">显示名称、语言、主题和通知偏好将恢复默认值。</p></div>
-    <form class="dialog-actions" method="dialog"><button type="submit" value="cancel" class="button" autofocus>取消</button><button type="submit" value="reset" class="button" data-variant="danger">确认清除</button></form>
+    <form class="dialog-actions button-group" method="dialog"><button type="submit" value="cancel" class="button" autofocus>取消</button><button type="submit" value="reset" class="button" data-variant="danger">确认清除</button></form>
   </dialog>
   <script type="module" src="./main.ts"></script>
 </body>

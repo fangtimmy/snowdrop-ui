@@ -17,9 +17,13 @@ const server = Bun.serve({
     if (pathname === '/css-only') return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><title>CSS consumer</title>
       <link rel="stylesheet" href="/styles/index.css">
       <button type="button" class="button" id="out">Outside</button>
-      <main class="design-system" data-theme="light"><button type="button" id="plain">Plain</button>
-      <button type="button" class="button" data-variant="primary" id="inside">Save</button>
-      <section class="design-system" data-theme="dark"><button type="button" id="dark" class="button">Nested theme</button></section></main></html>`, {
+      <main data-ui data-theme="light"><button type="button" id="plain">Plain</button>
+      <div class="button-group" id="group"><button type="button" class="button" id="default">Cancel</button><button type="button" class="button" data-variant="secondary" id="secondary">Later</button><button type="button" class="button" data-variant="primary" id="inside">Save</button></div>
+      <section data-ui data-theme="dark"><button type="button" id="dark" class="button">Nested theme</button></section></main></html>`, {
+      headers: { 'content-type': 'text/html; charset=utf-8' },
+    });
+    if (pathname === '/tokens-only') return new Response(`<!doctype html><html lang="en" data-ui data-theme="dark"><meta charset="utf-8"><title>Token consumer</title>
+      <link rel="stylesheet" href="/styles/tokens.css"><button class="button" style="background:var(--color-surface)">Save</button></html>`, {
       headers: { 'content-type': 'text/html; charset=utf-8' },
     });
     const path = pathname.startsWith('/styles/') ? join(root, pathname.slice(1)) : join(root, 'dist/handbook', pathname.slice(1), pathname.endsWith('/') ? 'index.html' : '');
@@ -117,6 +121,12 @@ try {
   await page.getByRole('tabpanel', { name: '看板' }).waitFor();
 
   const general = page.locator('#general');
+  const dataTable = general.getByRole('table', { name: '示例资料' });
+  const measureRow = () => dataTable.locator('tbody tr').first().evaluate((el) => el.getBoundingClientRect().height);
+  const regularRow = await measureRow();
+  await dataTable.evaluate((el) => { el.dataset.density = 'compact'; });
+  assert((await measureRow()) < regularRow);
+  await dataTable.evaluate((el) => { delete el.dataset.density; });
   await general.getByRole('button', { name: /显示选项/ }).click();
   await general.getByRole('button', { name: '交替行底色' }).click();
   assert.equal(await general.getByRole('table', { name: '示例资料' }).getAttribute('data-variant'), 'striped');
@@ -241,6 +251,12 @@ try {
   assert.equal(await style('#inside', 'borderRadius'), '6px');
   assert.equal(await style('#inside', 'backgroundColor'), 'rgb(75, 91, 214)');
   assert.equal(await style('#dark', 'backgroundColor'), 'rgb(29, 29, 29)');
+  assert.equal(await style('#default', 'backgroundColor'), await style('#secondary', 'backgroundColor'));
+  assert.equal(await consumer.locator('#group').evaluate((el) => getComputedStyle(el).display), 'flex');
+  assert.equal(await consumer.locator('#group').evaluate((el) => getComputedStyle(el).columnGap), '8px');
+  await consumer.goto(origin + '/tokens-only');
+  assert.equal(await style('.button', 'backgroundColor'), 'rgb(29, 29, 29)');
+  assert.notEqual(await style('.button', 'borderRadius'), '6px');
   assert.deepEqual(errors, []);
   console.log('Passed: production handbook, WCAG axe scans, styles without JavaScript, keyboard, forms and mobile.');
 } finally {

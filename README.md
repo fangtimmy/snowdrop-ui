@@ -25,7 +25,7 @@ import 'design-system/styles.css';
 
 ```html
 <link rel="stylesheet" href="./styles/index.css">
-<main class="design-system">
+<main data-ui>
   <button type="button" class="button" data-variant="primary">保存</button>
   <button type="button" class="button">取消</button>
 </main>
@@ -35,9 +35,9 @@ React 使用同一结构，把 HTML 的 `class` 改成 `className` 即可。不�
 
 ### 作用域、主题与密度
 
-- 把 `.design-system` 挂在 `<html>` 上全站启用，或用在单个区域中渐进接入。作用域外的同名类不会获得库的组件样式；作用域内使用通用类名时，仍要检查宿主 CSS 冲突。库不做全局 reset。
+- 在 `<html>` 上添加 `data-ui` 启用全站样式，也可以只在单个区域添加。作用域外的同名类不会获得库的组件样式；作用域内使用通用类名时，仍要检查宿主 CSS 冲突。库不做全局 reset。
 - 作用域根节点提供基础字体、文字颜色与画布背景。作用域内的原生控件继承字体和文字颜色，并获得焦点样式；裸 `button` 不获得 `.button` 的外观。
-- `data-theme="light"` / `"dark"` 固定明暗；省略或用 `system` 跟随系统。标准按钮高 30px，小号 26px，大号 36px。`data-density="compact"` 将列表行高从 40px 收紧至 34px、看板卡内距从 10px 收紧至 8px，不改变按钮和字号；`data-sidebar="compact"` 单独将侧栏行高从 30px 收紧至 26px。
+- `data-theme="light"` / `"dark"` 固定明暗；省略或用 `system` 跟随系统。标准按钮高 30px，小号 26px，大号 36px。在 `.table` 上使用 `data-density="compact"` 收紧表格行，不改变外部控件。手册的布局和侧栏密度是手册本地偏好。
 - `data-contrast="more"` 或系统提高对比度偏好会增强控件边界和信息标签文字。深色危险按钮默认使用深色前景以保持对比度。可用 `data-contrast="regular"` 明确使用一般对比度。
 - 覆盖变量时在自己的作用域根节点写规则。例如更换主题强调色时同时校验 `--color-accent` 与 `--color-on-accent`。文本要能读清，键盘焦点必须仍然可辨。
 
@@ -59,23 +59,18 @@ React 使用同一结构，把 HTML 的 `class` 改成 `className` 即可。不�
 
 | 组件 | 外观和结构 | 行为和语义 |
 | --- | --- | --- |
-| `.button` | 默认次要；`data-variant="primary"` / `ghost` / `danger` / `danger-ghost`；`data-size="small"` / `large`；`data-icon-only` | 动作用 `<button>`，跳转用有 `href` 的 `<a>`；图标按钮提供可访问名称。禁用优先用 `disabled`；`aria-busy` 只呈现处理中，不阻止重复提交。使用 `aria-disabled` 保留焦点时，调用方必须拦截激活。 |
+| `.button` | 默认次要；`data-variant="primary"` / `secondary` / `ghost` / `danger`；`data-size="small"` / `large`；`data-icon-only` | 动作用 `<button>`，跳转用有 `href` 的 `<a>`；图标按钮提供可访问名称。禁用优先用 `disabled`；`aria-busy` 只呈现处理中，不阻止重复提交。使用 `aria-disabled` 保留焦点时，调用方必须拦截激活。 |
 | `.field` | `.field-label` + `.input` / `.select` / `.textarea` + 可选 `.field-description`、`.field-error` | `label[for]` 关联唯一 `id`；`aria-describedby` 指向说明与当前可见错误；错误出现时设置 `aria-invalid`。只读和禁用使用原生属性。`.input`、`.select` 支持 `data-size`。 |
 | `.choice` | 包住原生 `.checkbox` / `.radio` / `.toggle` 和标签文字 | 同组单选使用同一 `name`，并用 `fieldset` / `legend` 提供组名。 |
 | `.badge`、`.notice` | 默认中性；`data-tone="success"` / `warning` / `danger` / `info`；提示标题用 `.notice-title` | 用文字表达状态。静态提示不必使用 live region；异步更新按需要使用 `role="status"` 等语义。 |
 | `.card`、`.dialog` | 卡片组织内容；原生 `<dialog>` 内可用 `.dialog-title`、`.dialog-description`、`.dialog-actions` | 用 `showModal()` 打开，提供 dialog 的可访问名称，关闭后回到触发处。危险确认优先聚焦取消；不要靠样式假装是模态框。 |
 | `.navigation-item` | 带文字的导航行，可选装饰图标 | 用真实链接导航；当前页面用 `aria-current="page"`，页内位置用 `aria-current="location"`。不换页的筛选可用原生按钮和 `aria-current="true"` 标记当前分类。 |
-| `.segmented` / `.segment`、`.tabs` / `.tab` | 选中态分别使用 `aria-pressed="true"`、`aria-selected="true"` | 标签页可用 `mountTabs` 处理方向键、焦点与面板切换；CSS 本身不接管交互。 |
-| `.tag`、`.pill`、`.chip`、`.avatar`、`.progress` | 展示标记、筛选条件、头像和进度 | 状态配文字；进度使用原生 `<progress>`。 |
-| `.search-field` + `.input` | 带搜索图标的输入框 | 使用 `<input type="search">` 并关联标签；查什么、何时发请求由项目决定。 |
-| `.dropdown` / `.dropdown-item` | 用 `popover` 显示操作列表，破坏性操作用 `data-variant="danger"` | 用 `popovertarget` 连接触发器。Tab 浏览原生按钮或链接，Esc 或点击外部关闭；不是 ARIA 菜单，不应加 `role="menu"`。 |
-| `.table-wrap` / `.table` | 表格容器；`data-variant="grid"` 加列分隔，`striped` 加交替底色 | 用原生表头；`data-align="end"` 可对齐数字。`.table-wrap` 管窄屏滚动；排序和取数由项目处理。 |
-| `.pagination` | 分页按钮和 `.pagination-label` | 用有名称的 `<nav>`，原生 `disabled` 表示无上一页或下一页；数字页用 `aria-current="page"`。 |
-| `.empty-state` / `.skeleton` | 空状态支持 `data-size="small"`、错误时 `data-tone="danger"`；占位支持 `title`、`short`、`avatar` | 空状态给出文字与下一步；占位本身 `aria-hidden="true"`，加载区域用 `aria-busy`。 |
-| `.drawer` | 抽屉，`data-side="start"` 改为行首侧，`data-size="small"` 变窄 | 用原生 `<dialog>`，按需用 `commandfor` 或 `showModal()` 打开；结构用 `.drawer-header`、`.drawer-title`、`.drawer-body`、`.drawer-footer`。 |
-| `.accordion` | 折叠区 | 用原生 `<details>` 和 `<summary class="accordion-summary">`。 |
+| `.button-group` | 一组有间距、可换行的操作 | 不接管焦点、键盘、对齐意图或按钮外观；需要命名分组时由页面提供 `role="group"` 与名称。 |
+| `.tabs` / `.tab` | 选中态使用 `aria-selected="true"` | 可用 `mountTabs` 处理方向键、焦点与面板切换；CSS 本身不接管交互。 |
+| `.popover` | 原生 `popover` 的表面与相对触发器的位置 | 用 `popovertarget` 连接触发器。内容可以是说明、按钮或链接；不会自动获得 ARIA Menu 行为。 |
+| `.table-wrap` / `.table` | 表格与滚动容器；`data-variant="grid"` 加列分隔，`striped` 加交替底色 | 用原生表头；`data-align="end"` 可对齐数字。数据、排序和选中行由调用方负责。 |
 
-`.task-card`、`.task-row`、`.task-table` 保留现有工作台示例兼容；做通用页面优先用 `.card` 与 `.table`。
+Dialog 可用 `data-placement="start"` 或 `"end"` 复用同一标题、内容和操作区，形成侧开面板。任务卡、搜索栏、分页、空状态、骨架、头像和会话 UI 是手册或模板的本地组合，不是样式包 API。
 
 ### 按需挂载标签页
 
