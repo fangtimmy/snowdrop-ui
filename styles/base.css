@@ -1,0 +1,18 @@
+@scope (.design-system) {
+  :scope {
+    font-family: var(--font-sans);
+    line-height: var(--leading);
+    color: var(--color-text);
+    background: var(--color-canvas);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  :where(:scope:not(html), :scope > body) { font-size: var(--text-md); }
+  :where(button, input, select, textarea) { font: inherit; color: inherit; }
+  :where(a) { color: inherit; }
+  :where(.link) { color: var(--color-accent); text-decoration: none; }
+  :where(.link):hover { text-decoration: underline; text-underline-offset: 3px; }
+  :where(kbd, code) { font-family: var(--font-mono); }
+  :where(input, textarea, [contenteditable]) { caret-color: var(--color-accent); }
+  ::selection { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "design-system",
+  "version": "0.1.0",
+  "description": "Framework-independent components for calm, compact interfaces.",
+  "type": "module",
+  "files": ["styles", "behaviors"],
+  "sideEffects": ["**/*.css"],
+  "exports": {
+    ".": "./styles/index.css",
+    "./styles.css": "./styles/index.css",
+    "./tokens.css": "./styles/tokens.css",
+    "./tabs": { "types": "./behaviors/tabs.d.ts", "default": "./behaviors/tabs.js" }
+  },
+  "scripts": {
+    "dev": "bun --bun vite",
+    "build": "bun --bun vite build",
+    "preview": "bun --bun vite preview",
+    "typecheck": "bun run tsc --noEmit",
+    "test": "bun run tests/browser.ts && bun run tests/templates.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.1",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@types/bun": "^1.4.5",
+    "playwright": "^1.61.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.8"
+  }
+}

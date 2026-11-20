@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict';
+import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
+import { chromium } from 'playwright';
+import type { Page } from 'playwright';
+
+const project = join(import.meta.dir, '..');
+const temp = await mkdtemp(join(tmpdir(), 'design-system-consumer-'));
+function run(args: string[], cwd = temp) {
+  const result = Bun.spawnSync(args, { cwd, stdout: 'pipe', stderr: 'pipe' });
+  assert.equal(result.exitCode, 0, [...args, result.stdout.toString(), result.stderr.toString()].join('\n'));
+  return result.stdout.toString();
+}
+async function a11y(page: Page, label: string) {
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  assert.deepEqual(violations.map(({ id, nodes }) => ({ id, selectors: nodes.map((node) => node.target) })), [], label);
+}
+
+try {
+  // Build copies of the template sources in a separate project using the actual tarball.
+  const packed = run(['bun', 'pm', 'pack', '--filename', join(temp, 'library.tgz')], project);
+  assert.doesNotMatch(packed, /packed[^\n]+(?:templates\/|src\/|handbook)/);
+  await writeFile(join(temp, 'package.json'), '{"name":"test-consumer","private":true,"type":"module","dependencies":{"design-system":"file:./library.tgz"}}');
+  run(['bun', 'install']);
+  assert(!(await Bun.file(join(temp, 'node_modules/design-system/templates/three-column/index.html')).exists()));
+  await cp(join(project, 'templates'), join(temp, 'templates'), { recursive: true });
+  await writeFile(join(temp, 'vite.config.mjs'), `export default {base: './', build: { rolldownOptions: { input: ['templates/three-column/index.html','templates/settings/index.html'] } }}`);
+  run(['bun', '--bun', join(project, 'node_modules/vite/bin/vite.js'), 'build']);
+
+  const server = Bun.serve({ hostname: '127.0.0.1', port: 0, async fetch(request) {
+    const { pathname } = new URL(request.url);
+    const file = Bun.file(join(temp, 'dist', pathname.slice(1), pathname.endsWith('/') ? 'index.html' : ''));
+    return await file.exists() ? new Response(file) : new Response('Not found', { status: 404 });
+  } });
+  const origin = `http://127.0.0.1:${server.port}`;
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH }).catch((error: unknown) => { server.stop(true); throw error; });
+  try {
+    const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'light', reducedMotion: 'reduce' });
+    const page = await desktop.newPage();
+    page.setDefaultTimeout(5000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(origin + '/templates/three-column/');
+    await page.getByRole('table', { name: '资料列表' }).waitFor();
+    const display = (selector: string, property: string) => page.locator(selector).evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), property);
+    assert.equal(await display('.workspace', 'display'), 'grid');
+    assert.equal(await display('.workspace', 'grid-template-columns').then((columns) => columns.split(' ').length), 3);
+    assert.equal(await display('#query', 'height'), '30px');
+    assert.equal(await display('thead th:first-child', 'border-inline-end-width'), '1px');
+    assert.equal(await page.getByRole('row').count(), 6);
+    await a11y(page, 'three-column desktop');
+    if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.SCREENSHOT_DIR, 'template-three-column.png') });
+
+    const options = page.getByRole('button', { name: /显示选项/ });
+    await options.focus();
+    await page.keyboard.press('Enter');
+    const popover = page.getByRole('group', { name: '显示选项' });
+    await popover.waitFor();
+    const [triggerRect, menuRect] = await Promise.all([options.boundingBox(), popover.boundingBox()]);
+    assert(triggerRect && menuRect && Math.abs(triggerRect.x + triggerRect.width - menuRect.x - menuRect.width) < 2);
+    await page.keyboard.press('Tab');
+    assert.equal(await page.getByRole('button', { name: '最近更新' }).evaluate((el) => el === document.activeElement), true);
+    await page.keyboard.press('Escape');
+    await popover.waitFor({ state: 'hidden' });
+    await options.click();
+    await page.getByRole('button', { name: '按标题排序' }).click();
+    assert.equal(await page.getByRole('heading', { name: '全部资料' }).isVisible(), true);
+    await options.click();
+    await page.getByRole('button', { name: '重新加载' }).click();
+    assert.equal(await page.locator('#list-region').getAttribute('aria-busy'), 'true');
+    await page.locator('.skeleton-group').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('#list-region').getAttribute('aria-busy'), 'false');
+
+    await page.getByRole('button', { name: '下一页' }).click();
+    await page.getByText('第 2 / 2 页').waitFor();
+    const search = page.getByRole('searchbox', { name: '搜索资料' });
+    await search.fill('没有匹配的测试内容');
+    await page.getByRole('heading', { name: '没有符合条件的资料' }).waitFor();
+    await page.getByRole('button', { name: '清空筛选' }).click();
+    await page.getByRole('button', { name: '报告', exact: true }).click();
+    assert.equal(await page.getByRole('row').count(), 5);
+    await page.getByRole('button', { name: '十一月阅读报告' }).click();
+    await page.getByRole('heading', { name: '十一月阅读报告' }).waitFor();
+    await page.getByRole('tab', { name: '概览' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await page.getByRole('tabpanel', { name: '属性' }).waitFor();
+
+    await page.goto(origin + '/templates/settings/');
+    await a11y(page, 'settings desktop');
+    if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.SCREENSHOT_DIR, 'template-settings.png') });
+    const name = page.getByRole('textbox', { name: '显示名称' });
+    await name.fill('  ');
+    await page.getByRole('button', { name: '保存设置' }).click();
+    assert.equal(await name.getAttribute('aria-invalid'), 'true');
+    await name.fill('测试成员');
+    await page.getByRole('switch').uncheck();
+    await page.getByLabel('界面主题', { exact: true }).selectOption('dark');
+    await page.getByRole('button', { name: '保存设置' }).click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+    await page.reload();
+    assert.equal(await name.inputValue(), '测试成员');
+    assert.equal(await page.getByRole('switch').isChecked(), false);
+    await page.getByRole('button', { name: '清除设置', exact: true }).click();
+    const confirm = page.getByRole('dialog', { name: '清除本机设置？' });
+    await confirm.waitFor();
+    assert.equal(await confirm.getByRole('button', { name: '取消' }).evaluate((el) => el === document.activeElement), true);
+    await confirm.getByRole('button', { name: '确认清除' }).click();
+    await page.getByText('已恢复默认设置。').waitFor();
+    assert.equal(await name.inputValue(), '林清');
+    assert.deepEqual(errors, []);
+
+    const mobile = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, colorScheme: 'light' });
+    const small = await mobile.newPage();
+    small.setDefaultTimeout(5000);
+    await small.goto(origin + '/templates/three-column/');
+    assert.equal(await small.evaluate(() => document.documentElement.scrollWidth), 375);
+    const directory = small.getByRole('button', { name: '目录', exact: true });
+    await directory.click();
+    const nav = small.getByRole('dialog', { name: '资料目录' });
+    await nav.getByRole('button', { name: '指南', exact: true }).click();
+    await nav.waitFor({ state: 'hidden' });
+    await small.getByRole('button', { name: '品牌插图使用指南' }).click();
+    const detail = small.getByRole('dialog', { name: '资料详情' });
+    await detail.getByRole('heading', { name: '品牌插图使用指南' }).waitFor();
+    await a11y(small, 'mobile details drawer');
+    if (process.env.SCREENSHOT_DIR) await small.screenshot({ path: join(process.env.SCREENSHOT_DIR, 'template-drawer.png') });
+    await small.keyboard.press('Escape');
+    await detail.waitFor({ state: 'hidden' });
+    await small.goto(origin + '/templates/settings/');
+    assert.equal(await small.evaluate(() => document.documentElement.scrollWidth), 375);
+    console.log('Passed: independently installed CSS and tabs, three-column template, settings template, mobile drawers and axe scans.');
+  } finally {
+    await browser.close();
+    server.stop(true);
+  }
+} finally { await rm(temp, { recursive: true, force: true }); }

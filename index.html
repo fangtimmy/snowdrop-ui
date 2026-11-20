@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN" class="design-system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="设计变量、原生 HTML 组件与工作台组合范例。">
+  <link rel="icon" type="image/svg+xml" href="./handbook-mark.svg">
+  <title>Design System · 设计手册</title>
+  <script>try{for(const key of ['theme','density','sidebar','contrast']){const value=localStorage.getItem('design-system:'+key);if(value)document.documentElement.dataset[key]=value}}catch{}</script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14M3 18V4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="3"/><path d="M9 12h6"/></symbol>
+    <symbol id="i-form" viewBox="0 0 24 24"><path d="M5 6h8m-8 5h14M5 16h8"/><path d="M18 15v4m-2-2h4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-dialog" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-9 7h5"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M9 4v6m6 4v6"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2m10-10h-2M4 12H2m17-7-1.5 1.5M6.5 17.5 5 19m14 0-1.5-1.5M6.5 6.5 5 5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m21 11-8 8a5 5 0 0 1-7-7l8-8a3 3 0 0 1 4 4l-8 8a1 1 0 0 1-1-1l7-7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 14a8.9 8.9 0 0 1-10.9-10.9A9 9 0 1 0 20.9 14Z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="topbar">
+    <button class="button mobile-nav-button" type="button" data-icon-only aria-controls="handbook-sidebar" aria-expanded="false" aria-label="打开目录"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg></button>
+    <nav class="breadcrumbs" aria-label="面包屑"><a href="#overview"><span class="brand-mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span>工作台</a><span aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">设计系统</span></nav>
+    <button class="top-search" type="button" data-search-open aria-keyshortcuts="Control+K Meta+K"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>搜索或跳转…</span><kbd class="keyboard-key" aria-hidden="true">Ctrl K</kbd></button>
+    <a class="button" data-size="small" href="#usage"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>接入指南</span></a>
+    <span class="avatar top-avatar" data-size="medium" aria-hidden="true">UI</span>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="handbook-sidebar" aria-label="手册侧栏">
+      <div class="sidebar-heading"><a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span><span>Design System</span></a><button class="button collapse-sidebar" type="button" data-icon-only data-size="small" aria-expanded="true" aria-controls="handbook-index" aria-label="折叠侧栏"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg></button></div>
+      <nav class="index" id="handbook-index" aria-label="手册目录">
+        <a class="navigation-item index-link" href="#overview"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>设计系统</span></a>
+        <a class="navigation-item index-link" href="#foundations"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>颜色</span></a>
+        <a class="navigation-item index-link" href="#status"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>状态与优先级</span></a>
+        <a class="navigation-item index-link" href="#typography"><svg class="icon" aria-hidden="true"><use href="#i-form"/></svg><span>排版</span></a>
+        <a class="navigation-item index-link" href="#scale"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>间距、圆角与层次</span></a>
+        <button class="navigation-item nav-search" type="button" data-search-open><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>搜索</span><kbd class="keyboard-key">/</kbd></button>
+        <p class="index-caption">组件 <span>COMPONENTS</span></p>
+        <a class="navigation-item index-link" href="#buttons"><svg class="icon" aria-hidden="true"><use href="#i-square"/></svg><span>按钮</span></a>
+        <a class="navigation-item index-link" href="#fields"><svg class="icon" aria-hidden="true"><use href="#i-form"/></svg><span>表单控件</span></a>
+        <a class="navigation-item index-link" href="#navigation"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg><span>导航</span></a>
+        <a class="navigation-item index-link" href="#data"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>数据展示</span></a>
+        <a class="navigation-item index-link" href="#feedback"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>反馈</span></a>
+        <a class="navigation-item index-link" href="#surfaces"><svg class="icon" aria-hidden="true"><use href="#i-dialog"/></svg><span>卡片与对话框</span></a>
+        <a class="navigation-item index-link" href="#icons"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>图标</span></a>
+        <a class="navigation-item index-link" href="#general"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>通用组件</span></a>
+        <p class="index-caption">组合 <span>PATTERNS</span></p>
+        <a class="navigation-item index-link" href="#templates"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg><span>页面模板</span></a>
+        <a class="navigation-item index-link" href="#settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>设置页</span></a>
+        <a class="navigation-item index-link" href="#composer"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg><span>会话输入区</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <a class="navigation-item index-link" href="#usage"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>接入指南</span></a>
+        <details class="preferences"><summary class="navigation-item"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>显示偏好</span></summary><div class="preference-fields"><div class="field"><label class="field-label" for="density">内容密度</label><select class="select" id="density" data-size="small"><option value="regular">常规</option><option value="compact">紧凑</option></select></div><div class="field"><label class="field-label" for="sidebar-density">侧栏密度</label><select class="select" id="sidebar-density" data-size="small"><option value="regular">常规</option><option value="compact">紧凑</option></select></div><div class="field"><label class="field-label" for="contrast">对比度</label><select class="select" id="contrast" data-size="small"><option value="regular">原稿</option><option value="more">增强</option></select></div></div></details>
+        <div class="sidebar-note"><span class="avatar" aria-hidden="true">UI</span><span>CSS + HTML</span><code>v0.1.0</code></div>
+      </div>
+    </aside>
+    <button class="sidebar-scrim" type="button" aria-label="关闭目录" hidden></button>
+    <main id="main" tabindex="-1">
+      <section class="page-header" id="overview" aria-labelledby="title">
+        <div><h1 id="title">设计系统</h1><p>工作台使用的设计变量与组件。切换主题，查看两套色板。</p></div>
+        <div class="segmented theme-control" role="group" aria-label="主题">
+          <button class="segment" type="button" data-theme-choice="light" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg>浅色</button>
+          <button class="segment" type="button" data-theme-choice="dark" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>深色</button>
+          <button class="segment" type="button" data-theme-choice="system" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>跟随系统</button>
+        </div>
+      </section>
+      <section class="chapter first-chapter" id="foundations" aria-labelledby="foundations-title">
+        <div class="chapter-head"><h2 id="foundations-title">颜色 <span>语义变量，随主题切换</span></h2></div>
+        <div class="swatches">
+          <div class="swatch"><div class="swatch-color" style="--sample:var(--color-canvas)"></div><div class="swatch-label"><span>画布</span><code>--color-canvas</code></div></div>
+          <div class="swatch"><div class="swatch-color" style="--sample:var(--color-sidebar)"></div><div class="swatch-label"><span>侧栏</span><code>--color-sidebar</code></div></div>
+          <div class="swatch"><div class="swatch-color" style="--sample:var(--color-surface)"></div><div class="swatch-label"><span>内容表面</span><code>--color-surface</code></div></div>
+          <div class="swatch"><div class="swatch-color" style="--sample:var(--color-subtle)"></div><div class="swatch-label"><span>次级表面</span><code>--color-subtle</code></div></div>
+          <div class="swatch"><div class="swatch-color" style="--sample:var(--color-hover)"></div><div class="swatch-label"><span>悬停表面</span><code>--color-hover</code></div></div>
+          <div class="swatch"><div class="swatch-color" style="--sample:var(--color-line)"></div><div class="swatch-label"><span>分隔边界</span><code>--color-line</code></div></div>
+          <div class="swatch"><div class="swatch-color" style="--sample:var(--color-control-line)"></div><div class="swatch-label"><span>控件边界</span><code>--color-control-line</code></div></div>
+          <div class="swatch"><div class="swatch-color" style="--sample:var(--color-text)"></div><div class="swatch-label"><span>正文</span><code>--color-text</code></div></div>
+          <div class="swatch"><div class="swatch-color" style="--sample:var(--color-muted)"></div><div class="swatch-label"><span>次要文字</span><code>--color-muted</code></div></div>
+          <div class="swatch"><div class="swatch-color" style="--sample:var(--color-faint)"></div><div class="swatch-label"><span>辅助文字</span><code>--color-faint</code></div></div>
+          <div class="swatch"><div class="swatch-color" style="--sample:var(--color-accent)"></div><div class="swatch-label"><span>强调</span><code>--color-accent</code></div></div>
+          <div class="swatch"><div class="swatch-color" style="--sample:var(--color-success)"></div><div class="swatch-label"><span>成功</span><code>--color-success</code></div></div>
+          <div class="swatch"><div class="swatch-color" style="--sample:var(--color-warning)"></div><div class="swatch-label"><span>警告</span><code>--color-warning</code></div></div>
+          <div class="swatch"><div class="swatch-color" style="--sample:var(--color-danger)"></div><div class="swatch-label"><span>错误</span><code>--color-danger</code></div></div>
+        </div>
+      </section>
+      <section class="chapter" id="status" aria-labelledby="status-title">
+        <div class="chapter-head"><h2 id="status-title">状态与优先级 <span>颜色总是搭配文字</span></h2></div>
+        <div class="sample-row"><span class="pill"><i class="status-glyph" data-kind="backlog" aria-hidden="true"></i>待排期</span><span class="pill"><i class="status-glyph" data-kind="todo" aria-hidden="true"></i>待办</span><span class="pill"><i class="status-glyph" data-kind="progress" aria-hidden="true"></i>进行中</span><span class="pill"><i class="status-glyph" data-kind="review" aria-hidden="true"></i>评审中</span><span class="pill"><i class="status-glyph" data-kind="done" aria-hidden="true">✓</i>已完成</span></div>
+        <div class="sample-row"><span class="pill"><i class="status-glyph" data-kind="urgent" aria-hidden="true">!</i>紧急</span><span class="pill"><i class="status-glyph" data-kind="high" aria-hidden="true"></i>高</span><span class="pill"><i class="status-glyph" data-kind="medium" aria-hidden="true"></i>中</span><span class="pill"><i class="status-glyph" data-kind="low" aria-hidden="true"></i>低</span><span class="pill"><i class="status-glyph" data-kind="none" aria-hidden="true">⋯</i>无优先级</span></div>
+        <div class="sample-row"><span class="tag"><i class="tag-dot" style="--tag-color:var(--color-violet)"></i>设计</span><span class="tag"><i class="tag-dot" style="--tag-color:var(--color-info)"></i>前端</span><span class="tag"><i class="tag-dot" style="--tag-color:var(--color-teal)"></i>后端</span><span class="tag"><i class="tag-dot" style="--tag-color:var(--color-warning)"></i>研究</span><span class="tag"><i class="tag-dot" style="--tag-color:var(--color-rose)"></i>内容</span><span class="tag"><i class="tag-dot" style="--tag-color:var(--color-danger)"></i>缺陷</span><span class="tag"><i class="tag-dot" style="--tag-color:var(--color-success)"></i>测试</span><span class="tag"><i class="tag-dot" style="--tag-color:var(--color-orange)"></i>增长</span></div>
+      </section>
+      <section class="chapter" id="typography" aria-labelledby="typography-title">
+        <div class="chapter-head"><h2 id="typography-title">排版 <span>Geist · Geist Mono</span></h2></div>
+        <div class="card type-spec">
+          <div class="type-line"><span>页面标题</span><span class="type-example" style="font-size:var(--text-2xl);font-weight:600">项目改版</span><code>--text-2xl / 23px / 600</code></div>
+          <div class="type-line"><span>区块标题</span><span class="type-example" style="font-size:var(--text-xl);font-weight:600">即将到期</span><code>--text-xl / 19px / 600</code></div>
+          <div class="type-line"><span>子区块</span><span class="type-example" style="font-size:var(--text-base-up);font-weight:600">子任务</span><code>--text-base-up / 14.5px / 600</code></div>
+          <div class="type-line"><span>正文</span><span class="type-example" style="font-size:var(--text-md);font-weight:400">Low-fidelity wireframes for the new homepage.</span><code>--text-md / 13.5px / 400</code></div>
+          <div class="type-line"><span>次要文字</span><span class="type-example" style="font-size:var(--text-sm);font-weight:400">Updated 38 minutes ago</span><code>--text-sm / 12.5px / 400</code></div>
+          <div class="type-line"><span>元数据</span><span class="type-example" style="font-size:var(--text-xs);font-weight:500">WEB-109 · Due tomorrow</span><code>--text-xs / 12px / 500</code></div>
+          <div class="type-line"><span>标签</span><span class="type-example" style="font-size:var(--text-2xs);font-weight:600">WORKSPACE</span><code>--text-2xs / 11px / 600</code></div>
+        </div>
+      </section>
+      <section class="chapter" id="scale" aria-labelledby="scale-title">
+        <div class="chapter-head"><h2 id="scale-title">间距、圆角与层次 <span>4px 基准</span></h2></div>
+        <div class="scale-grid">
+          <div class="card space-spec">
+            <div><code>--space-1</code><i style="inline-size:var(--space-1)"></i><span>4px</span></div>
+            <div><code>--space-2</code><i style="inline-size:var(--space-2)"></i><span>8px</span></div>
+            <div><code>--space-3</code><i style="inline-size:var(--space-3)"></i><span>12px</span></div>
+            <div><code>--space-4</code><i style="inline-size:var(--space-4)"></i><span>16px</span></div>
+            <div><code>--space-5</code><i style="inline-size:var(--space-5)"></i><span>20px</span></div>
+            <div><code>--space-6</code><i style="inline-size:var(--space-6)"></i><span>24px</span></div>
+            <div><code>--space-8</code><i style="inline-size:var(--space-8)"></i><span>32px</span></div>
+            <div><code>--space-10</code><i style="inline-size:var(--space-10)"></i><span>40px</span></div>
+            <div><code>--space-12</code><i style="inline-size:var(--space-12)"></i><span>48px</span></div>
+          </div>
+          <div class="card shape-spec">
+            <div><i style="border-radius:var(--radius-sm)"></i><span>4px</span></div>
+            <div><i style="border-radius:var(--radius-md)"></i><span>6px</span></div>
+            <div><i style="border-radius:var(--radius-panel)"></i><span>8px</span></div>
+            <div><i style="border-radius:var(--radius-lg)"></i><span>10px</span></div>
+            <div><i class="elevation-sample" style="box-shadow:var(--shadow-card)"></i><span>卡片</span></div>
+            <div><i class="elevation-sample" style="box-shadow:var(--shadow-overlay)"></i><span>浮层</span></div>
+            <div><i class="elevation-sample" style="box-shadow:var(--shadow-drag)"></i><span>拖动</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter" id="buttons" aria-labelledby="buttons-title">
+        <div class="chapter-head"><h2 id="buttons-title">按钮</h2><p>一组操作中保留一个主要动作。普通 <code>&lt;button&gt;</code> 不会自动获得标准按钮外观。</p></div>
+        <div class="state-matrix" aria-label="按钮状态样本">
+          <div class="sample-row"><span class="sample-label">主要</span><div class="button-state"><span>常态</span><span class="button" data-variant="primary" data-demo-state="default"> 保存更改</span></div><div class="button-state"><span>悬停</span><span class="button" data-variant="primary" data-demo-state="hover"> 保存更改</span></div><div class="button-state"><span>按下</span><span class="button" data-variant="primary" data-demo-state="active"> 保存更改</span></div><div class="button-state"><span>焦点</span><span class="button" data-variant="primary" data-demo-state="focus"> 保存更改</span></div><div class="button-state"><span>禁用</span><span class="button" data-variant="primary" data-demo-state="disabled"> 保存更改</span></div><div class="button-state"><span>处理中</span><span class="button" data-variant="primary" data-demo-state="busy" aria-busy="true"><span class="visually-hidden">保存更改</span><span aria-hidden="true">保存更改</span></span></div></div>
+          <div class="sample-row"><span class="sample-label">次要</span><div class="button-state"><span>常态</span><span class="button" data-variant="secondary" data-demo-state="default"> 预览</span></div><div class="button-state"><span>悬停</span><span class="button" data-variant="secondary" data-demo-state="hover"> 预览</span></div><div class="button-state"><span>按下</span><span class="button" data-variant="secondary" data-demo-state="active"> 预览</span></div><div class="button-state"><span>焦点</span><span class="button" data-variant="secondary" data-demo-state="focus"> 预览</span></div><div class="button-state"><span>禁用</span><span class="button" data-variant="secondary" data-demo-state="disabled"> 预览</span></div><div class="button-state"><span>处理中</span><span class="button" data-variant="secondary" data-demo-state="busy" aria-busy="true"><span class="visually-hidden">预览</span><span aria-hidden="true">预览</span></span></div></div>
+          <div class="sample-row"><span class="sample-label">低权重</span><div class="button-state"><span>常态</span><span class="button" data-variant="ghost" data-demo-state="default"> 筛选</span></div><div class="button-state"><span>悬停</span><span class="button" data-variant="ghost" data-demo-state="hover"> 筛选</span></div><div class="button-state"><span>按下</span><span class="button" data-variant="ghost" data-demo-state="active"> 筛选</span></div><div class="button-state"><span>焦点</span><span class="button" data-variant="ghost" data-demo-state="focus"> 筛选</span></div><div class="button-state"><span>禁用</span><span class="button" data-variant="ghost" data-demo-state="disabled"> 筛选</span></div><div class="button-state"><span>处理中</span><span class="button" data-variant="ghost" data-demo-state="busy" aria-busy="true"><span class="visually-hidden">筛选</span><span aria-hidden="true">筛选</span></span></div></div>
+          <div class="sample-row"><span class="sample-label">危险</span><div class="button-state"><span>常态</span><span class="button" data-variant="danger" data-demo-state="default"> 删除</span></div><div class="button-state"><span>悬停</span><span class="button" data-variant="danger" data-demo-state="hover"> 删除</span></div><div class="button-state"><span>按下</span><span class="button" data-variant="danger" data-demo-state="active"> 删除</span></div><div class="button-state"><span>焦点</span><span class="button" data-variant="danger" data-demo-state="focus"> 删除</span></div><div class="button-state"><span>禁用</span><span class="button" data-variant="danger" data-demo-state="disabled"> 删除</span></div><div class="button-state"><span>处理中</span><span class="button" data-variant="danger" data-demo-state="busy" aria-busy="true"><span class="visually-hidden">删除</span><span aria-hidden="true">删除</span></span></div></div>
+        </div>
+        <div class="sample-row samples">
+          <span class="sample-label">实测</span><button class="button" type="button" data-variant="primary" data-button-message="已演示主要操作。">保存更改</button>
+          <button class="button" type="button" id="busy-button" data-variant="primary">模拟保存</button>
+          <button class="button" type="button" data-size="small" data-button-message="已演示小尺寸。">小尺寸</button><button class="button" type="button" data-size="large" data-button-message="已演示大尺寸。">大尺寸</button>
+          <button class="button" type="button" disabled>不可用</button><button class="button" type="button" data-icon-only aria-label="新建项目" data-button-message="已演示图标按钮。"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button><button class="button" type="button" data-icon-only data-size="small" aria-label="缩小图标按钮" data-button-message="已演示小图标按钮。"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+        </div>
+        <p class="board-status" id="button-status" role="status">可以点击按钮，或用 Tab 检查焦点样式。</p>
+        <details class="snippet"><summary>查看 HTML</summary><pre><code>&lt;button type="submit" class="button" data-variant="primary"&gt;保存&lt;/button&gt;
+&lt;button type="button" class="button" disabled&gt;不可用&lt;/button&gt;</code></pre></details>
+      </section>
+
+      <section class="chapter" id="fields" aria-labelledby="fields-title">
+        <div class="chapter-head"><h2 id="fields-title">表单控件</h2><p>标签提供名称，说明给出限制，错误直接告诉用户要改什么。保留浏览器原生选择行为。</p></div>
+        <div class="board">
+          <div class="input-grid">
+            <div class="field"><label class="field-label" for="sample-name">工作区名称</label><input class="input" id="sample-name" placeholder="例如：设计工作台" aria-describedby="name-description"><p class="field-description" id="name-description">会显示在侧边栏。</p></div>
+            <div class="field"><label class="field-label" for="sample-slug">访问标识</label><input class="input" id="sample-slug" value="My Workspace" aria-invalid="true" aria-describedby="slug-error"><p class="field-error" id="slug-error">只允许小写字母、数字和短横线。</p></div>
+            <div class="field"><label class="field-label" for="sample-readonly">工作区编号</label><input class="input" id="sample-readonly" value="WS-001" disabled></div>
+            <div class="field"><label class="field-label" for="sample-search">搜索</label><div class="input-wrap"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input class="input" id="sample-search" placeholder="搜索任务" type="search"><kbd class="keyboard-key" aria-hidden="true">/</kbd></div></div>
+            <div class="field"><label class="field-label" for="sample-select">每周起始日</label><select class="select" id="sample-select"><option>周一</option><option>周日</option></select></div>
+            <div class="field"><label class="field-label" for="sample-date">日期</label><input class="input" id="sample-date" type="date" value="2026-11-24"></div>
+            <div class="field"><label class="field-label" for="sample-time">时间</label><input class="input" id="sample-time" type="time" value="14:30"></div>
+            <div class="field"><label class="field-label" for="sample-textarea">备注</label><textarea id="sample-textarea" class="textarea" placeholder="写一段说明…"></textarea></div>
+            <fieldset class="choice-group"><legend class="field-label">选择控件</legend><div class="field-controls"><label class="choice"><input class="radio" type="radio" name="scope" checked><span class="visually-hidden">工作区成员</span></label><label class="choice"><input class="radio" type="radio" name="scope"><span class="visually-hidden">仅我可见</span></label><label class="choice"><input class="checkbox" type="checkbox" checked><span class="visually-hidden">邮件通知</span></label><label class="choice"><input class="toggle" type="checkbox" role="switch" checked><span class="visually-hidden">桌面通知</span></label></div></fieldset>
+          </div>
+        </div>
+        <details class="snippet"><summary>查看 HTML</summary><pre><code>&lt;div class="field"&gt;
+  &lt;label class="field-label" for="name"&gt;名称&lt;/label&gt;
+  &lt;input class="input" id="name" aria-invalid="true" aria-describedby="name-error"&gt;
+  &lt;p class="field-error" id="name-error"&gt;请填写名称。&lt;/p&gt;
+&lt;/div&gt;</code></pre></details>
+      </section>
+
+      <section class="chapter" id="navigation" aria-labelledby="navigation-title">
+        <div class="chapter-head"><h2 id="navigation-title">导航行</h2><p>用链接打开不同页面，只有当前页面使用 <code>aria-current="page"</code>。非当前项仍然保持可读。</p></div>
+        <div class="board"><div class="board-bar">工作区导航 <span>WORKSPACE NAV</span></div><div class="board-body nav-example">
+          <nav aria-label="示例工作区" class="card workspace-nav"><a href="#navigation" class="navigation-item" aria-current="page" data-preview-nav><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg> 概览</a><a href="#navigation" class="navigation-item" data-preview-nav><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg> 会话</a><a href="#navigation" class="navigation-item" data-preview-nav><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg> 设置</a></nav>
+          <div class="navigation-samples">
+            <nav class="breadcrumbs breadcrumb-example" aria-label="示例面包屑"><a href="#overview">工作台</a><span aria-hidden="true">/</span><a href="#navigation">项目</a><span aria-hidden="true">/</span><span class="breadcrumb-current">项目改版</span></nav>
+            <div class="tabs" role="tablist" aria-label="项目视图">
+              <button class="tab" type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" tabindex="0">概览</button>
+              <button class="tab" type="button" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="false" tabindex="-1">看板</button>
+              <button class="tab" type="button" role="tab" id="tab-list" aria-controls="panel-list" aria-selected="false" tabindex="-1">列表</button>
+              <button class="tab" type="button" role="tab" id="tab-table" aria-controls="panel-table" aria-selected="false" tabindex="-1">表格</button>
+            </div>
+            <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">当前视图：概览</div>
+            <div id="panel-board" role="tabpanel" aria-labelledby="tab-board" tabindex="0" hidden>当前视图：看板</div>
+            <div id="panel-list" role="tabpanel" aria-labelledby="tab-list" tabindex="0" hidden>当前视图：列表</div>
+            <div id="panel-table" role="tabpanel" aria-labelledby="tab-table" tabindex="0" hidden>当前视图：表格</div>
+            <p id="nav-status" role="status">当前页面：概览</p>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="chapter" id="data" aria-labelledby="data-title">
+        <div class="chapter-head"><h2 id="data-title">数据展示 <span>看板卡片、头像、进度与列表</span></h2></div>
+        <div class="data-grid">
+          <div class="task-surface"><article class="task-card" aria-labelledby="sample-task"><div class="task-title"><span class="status-glyph" data-kind="progress" aria-hidden="true"></span><h3 id="sample-task">首页低保真线框</h3></div><div class="samples"><span class="tag"><i class="tag-dot" style="--tag-color:var(--color-violet)"></i>设计</span><span class="tag"><i class="tag-dot" style="--tag-color:var(--color-info)"></i>前端</span></div><div class="task-meta"><code>WEB-109</code><time datetime="2026-11-24">11 月 24 日</time><span class="avatar" style="--avatar-color:var(--color-teal)" aria-label="Lin" role="img">L</span></div></article></div>
+          <div>
+            <div class="sample-row"><span class="sample-label">头像</span><span class="avatar" data-size="small" role="img" aria-label="Lin" style="--avatar-color:var(--color-teal)">L</span><span class="avatar" role="img" aria-label="Min" style="--avatar-color:var(--color-info)">M</span><span class="avatar" data-size="medium" role="img" aria-label="Alex">A</span><span class="avatar" data-size="large" role="img" aria-label="Sam" style="--avatar-color:var(--color-rose)">S</span></div>
+            <div class="sample-row"><span class="sample-label">进度</span><progress class="progress" value="64" max="100" aria-label="设计进度">64%</progress><progress class="progress" data-tone="success" value="100" max="100" aria-label="评审进度">100%</progress><progress class="progress" data-tone="danger" value="30" max="100" aria-label="发布进度">30%</progress></div>
+            <div class="card task-list"><div class="task-row"><span class="status-glyph" data-kind="done" aria-hidden="true">✓</span>工作台结构已归档</div><table class="task-table" aria-label="示例任务"><thead><tr><th scope="col">任务</th><th scope="col">标识</th><th scope="col">状态</th></tr></thead><tbody><tr><td>梳理工作台结构</td><td><code>WEB-101</code></td><td><span class="badge" data-tone="success">完成</span></td></tr><tr><td>首页低保真线框</td><td><code>WEB-109</code></td><td><span class="badge" data-tone="info">进行中</span></td></tr></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter" id="feedback" aria-labelledby="feedback-title">
+        <div class="chapter-head"><h2 id="feedback-title">标签与反馈</h2><p>标签说明「现在是什么状态」；提示条解释「发生了什么、接下来怎么办」。都不只靠颜色。</p></div>
+        <div class="notice-list">
+          <div class="notice" data-tone="info"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span><strong class="notice-title">离线草稿。</strong> 恢复连接后再提交。</span></div>
+          <div class="notice" data-tone="success"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong class="notice-title">更改已保存。</strong> 其他成员现在可以看到新的名称。</span></div>
+          <div class="notice" data-tone="warning"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span><strong class="notice-title">结果待确认。</strong> 请求已发出，请先检查结果，再决定是否重试。</span></div>
+          <div class="notice" data-tone="danger"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span><strong class="notice-title">工作区不可写。</strong> 请选择有写入权限的目标。</span></div>
+        </div>
+        <div class="sample-row"><span class="sample-label">状态标签</span><span class="badge">草稿</span><span class="badge" data-tone="info">同步中</span><span class="badge" data-tone="success"><i class="badge-dot"></i>已完成</span><span class="badge" data-tone="warning"><i class="badge-dot"></i>待确认</span><span class="badge" data-tone="danger">无法访问</span></div>
+        <div class="sample-row"><span class="sample-label">触发示例</span><button class="button" type="button" id="toast-button">浮动通知</button><button class="button" type="button" data-dialog-open>危险确认</button><button class="button" type="button" data-search-open>命令菜单</button></div>
+        <details class="snippet"><summary>查看 HTML</summary><pre><code>&lt;span class="badge" data-tone="warning"&gt;待确认&lt;/span&gt;
+&lt;div class="notice" data-tone="warning"&gt;
+  &lt;strong class="notice-title"&gt;结果待确认&lt;/strong&gt;
+  &lt;p&gt;请先检查结果，再决定是否重试。&lt;/p&gt;
+&lt;/div&gt;</code></pre></details>
+      </section>
+
+      <section class="chapter" id="surfaces" aria-labelledby="surfaces-title">
+        <div class="chapter-head"><h2 id="surfaces-title">卡片与对话框</h2><p>卡片靠边界组织内容；对话框才明显抬高。危险操作明确说明对象与后果。</p></div>
+        <div class="board"><div class="board-bar">原生对话框 <span>NATIVE DIALOG</span></div><div class="board-body">
+          <div class="card project-card"><div><h3>项目归档</h3><p>删除一条演示记录，试试 Esc 或键盘焦点。</p></div><button class="button" type="button" data-dialog-open>删除记录…</button></div>
+          <p class="inline-status" id="dialog-status" role="status"></p>
+        </div></div>
+        <dialog class="dialog confirm-dialog" id="delete-dialog" data-size="small" aria-labelledby="delete-title" aria-describedby="delete-description">
+          <div class="dialog-body confirm-body"><span class="confirm-icon"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></span><div><h3 class="dialog-title" id="delete-title">删除演示记录？</h3><p class="dialog-description" id="delete-description">真实项目中这类操作可能无法撤销。本例不会删除任何数据。</p></div></div>
+          <form class="dialog-actions" method="dialog"><button class="button" type="submit" value="cancel" autofocus>取消</button><button class="button" type="submit" data-variant="danger" value="confirm">删除记录</button></form>
+        </dialog>
+        <details class="snippet"><summary>查看 HTML 与打开方式</summary><pre><code>&lt;dialog id="confirm" class="dialog" aria-labelledby="confirm-title"&gt;
+  &lt;h2 class="dialog-title" id="confirm-title"&gt;删除记录？&lt;/h2&gt;
+  &lt;form class="dialog-actions" method="dialog"&gt;
+    &lt;button class="button" value="cancel" autofocus&gt;取消&lt;/button&gt;
+    &lt;button class="button" data-variant="danger" value="confirm"&gt;删除记录&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/dialog&gt;
+&lt;!-- 点击触发按钮后调用 dialog.showModal()，在 close 事件中读取 returnValue。 --&gt;</code></pre></details>
+      </section>
+
+      <section class="chapter" id="icons" aria-labelledby="icons-title">
+        <div class="chapter-head"><h2 id="icons-title">图标 <span>1.8px 描边 · 12–18px</span></h2></div>
+        <ul class="card icon-grid" aria-label="示例图标"><li title="手册"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="visually-hidden">手册</span></li><li title="网格"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="visually-hidden">网格</span></li><li title="表单"><svg class="icon" aria-hidden="true"><use href="#i-form"/></svg><span class="visually-hidden">表单</span></li><li title="层级"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="visually-hidden">层级</span></li><li title="搜索"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="visually-hidden">搜索</span></li><li title="设置"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="visually-hidden">设置</span></li><li title="侧栏"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg><span class="visually-hidden">侧栏</span></li><li title="会话"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg><span class="visually-hidden">会话</span></li><li title="信息"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span class="visually-hidden">信息</span></li><li title="对话框"><svg class="icon" aria-hidden="true"><use href="#i-dialog"/></svg><span class="visually-hidden">对话框</span></li><li title="代码"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span class="visually-hidden">代码</span></li><li title="新建"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="visually-hidden">新建</span></li><li title="附件"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"/></svg><span class="visually-hidden">附件</span></li><li title="删除"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span class="visually-hidden">删除</span></li><li title="完成"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span class="visually-hidden">完成</span></li><li title="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span class="visually-hidden">关闭</span></li><li title="跳转"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="visually-hidden">跳转</span></li><li title="浅色"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg><span class="visually-hidden">浅色</span></li><li title="深色"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span class="visually-hidden">深色</span></li><li title="系统"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg><span class="visually-hidden">系统</span></li></ul>
+      </section>
+
+      <section class="chapter" id="general" aria-labelledby="general-title">
+        <div class="chapter-head"><h2 id="general-title">通用组件 <span>按用途选组件，不需要自己配色或调尺寸</span></h2></div>
+        <div class="board">
+          <div class="board-bar">搜索与操作菜单 <span>SEARCH · DROPDOWN</span></div>
+          <div class="board-body samples">
+            <div class="search-field library-search"><label for="library-search" class="visually-hidden">筛选示例表格</label><input class="input" id="library-search" type="search" placeholder="筛选示例表格…"></div>
+            <button class="button" type="button" popovertarget="library-options">显示选项 ▾</button>
+            <div class="dropdown" id="library-options" popover role="group" aria-label="示例表格选项">
+              <button class="dropdown-item" type="button" data-table-variant="grid">表格分隔线</button>
+              <button class="dropdown-item" type="button" data-table-variant="striped">交替行底色</button>
+              <hr class="dropdown-divider"><button class="dropdown-item" type="button" popovertarget="library-options" popovertargetaction="hide">关闭</button>
+            </div>
+            <button class="button" type="button" commandfor="library-drawer" command="show-modal">打开抽屉</button>
+          </div>
+          <div class="board-bar">表格与分页 <span>TABLE · PAGINATION</span></div>
+          <div class="board-body">
+            <div class="table-wrap" id="library-table-wrap"><table class="table" id="library-table" data-variant="grid" aria-label="示例资料"><thead><tr><th scope="col">资料</th><th scope="col">类型</th><th scope="col" data-align="end">编号</th></tr></thead><tbody>
+              <tr><td>入门指南</td><td><span class="badge" data-tone="info">文档</span></td><td data-align="end">001</td></tr>
+              <tr><td>会议记录</td><td><span class="badge" data-tone="success">笔记</span></td><td data-align="end">002</td></tr>
+              <tr hidden><td>阅读趋势</td><td><span class="badge" data-tone="warning">报告</span></td><td data-align="end">003</td></tr>
+              <tr hidden><td>发布清单</td><td><span class="badge" data-tone="info">文档</span></td><td data-align="end">004</td></tr>
+            </tbody></table></div>
+            <div class="card" id="library-empty" hidden><div class="empty-state" data-size="small"><h3 class="empty-title">没有找到资料</h3><p class="empty-description">换个关键词，或还原为全部。</p><button class="button" id="library-clear" type="button">清空搜索</button></div></div>
+            <nav class="pagination library-pages" id="library-pages" aria-label="示例表格分页"><button class="button" data-size="small" id="library-previous" type="button" disabled>上一页</button><span class="pagination-label" id="library-page-status" role="status">第 1 / 2 页</span><button class="button" data-size="small" id="library-next" type="button">下一页</button></nav>
+            <p class="visually-hidden" id="library-results" role="status"></p>
+          </div>
+          <div class="board-bar">加载占位与折叠 <span>SKELETON · ACCORDION</span></div>
+          <div class="board-body field-grid">
+            <div class="card skeleton-group" aria-hidden="true"><span class="skeleton" data-variant="title"></span><span class="skeleton"></span><span class="skeleton" data-variant="short"></span></div>
+            <details class="accordion"><summary class="accordion-summary">什么时候用加载占位？</summary><div class="accordion-body">知道内容大致形状时，用占位保持页面结构；同时在实际加载区域设置 <code>aria-busy</code>，用文字报告进度。</div></details>
+          </div>
+        </div>
+        <dialog class="drawer" data-size="small" id="library-drawer" aria-labelledby="library-drawer-title">
+          <header class="drawer-header"><h3 class="drawer-title" id="library-drawer-title">资料详情</h3><button class="button" type="button" data-variant="ghost" commandfor="library-drawer" command="close" autofocus>关闭</button></header>
+          <div class="drawer-body"><div class="notice" data-tone="info">抽屉是一个通用的浮层，不负责排列页面栏位。可以用 Esc 关闭。</div></div>
+        </dialog>
+        <details class="snippet"><summary>查看 HTML</summary><pre><code>&lt;button class="button" type="button" popovertarget="actions"&gt;操作&lt;/button&gt;
+&lt;div id="actions" class="dropdown" popover role="group" aria-label="操作"&gt;
+  &lt;button class="dropdown-item" type="button" data-variant="danger"&gt;删除&lt;/button&gt;
+&lt;/div&gt;</code></pre></details>
+      </section>
+
+      <section class="chapter" id="templates" aria-labelledby="templates-title">
+        <div class="chapter-head"><h2 id="templates-title">页面模板 <span>复制页面源码，不是给库增加布局类</span></h2><p>两个页面仅引用公开组件。侧栏位置、宽度、窄屏行为和示例数据都由模板负责。</p></div>
+        <div class="scale-grid template-gallery">
+          <article class="card"><p class="template-kind">LIST / DETAIL</p><h3>三栏列表详情页</h3><p>左边分类，中间搜索和列表，右边详情。屏幕变窄后，目录和详情可按需打开。</p><a class="button" href="./templates/three-column/">打开三栏模板 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
+          <article class="card"><p class="template-kind">SETTINGS</p><h3>账户设置页</h3><p>分组表单、开关、保存反馈与危险确认。演示数据只存于当前浏览器。</p><a class="button" href="./templates/settings/">打开设置模板 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
+        </div>
+      </section>
+
+      <section class="chapter" id="settings" aria-labelledby="settings-title">
+        <div class="chapter-head"><h2 id="settings-title">组合示例：设置页</h2><p>把设置按目的分组。字段错误贴着字段，保存结果放在操作旁，不改变按钮的位置。</p></div>
+        <div class="board"><div class="board-bar">工作区设置 <span>LIVE EXAMPLE</span></div><form class="board-body settings-form" id="settings-form" novalidate>
+          <div><h3>基本信息</h3><p>管理工作区的名称与语言。</p></div>
+          <div class="field-grid"><div class="field"><label class="field-label" for="workspace-name">工作区名称</label><input class="input" id="workspace-name" name="workspaceName" value="设计工作台" required aria-describedby="workspace-help"><p class="field-description" id="workspace-help">试试清空后再保存。</p><p class="field-error" id="workspace-error" hidden>请输入工作区名称。</p></div><div class="field"><label class="field-label" for="workspace-language">界面语言</label><select class="select" id="workspace-language" name="language"><option value="zh-CN">简体中文</option><option value="en">English</option></select></div></div>
+          <div class="settings-row"><div><h3>活动通知</h3><p>接收工作区的更新摘要。</p></div><label class="choice"><input class="checkbox" type="checkbox" name="notifications" checked> 邮件通知</label></div>
+          <div class="form-actions"><button type="submit" class="button" data-variant="primary">保存设置</button><p id="settings-status" class="inline-status" role="status"></p></div>
+        </form></div>
+      </section>
+
+      <section class="chapter" id="composer" aria-labelledby="composer-title">
+        <div class="chapter-head"><h2 id="composer-title">组合示例：会话输入区</h2><p>草稿、附件、阻塞原因与提交结果各有位置。状态变化时保留用户输入。</p></div>
+        <div class="board"><div class="board-bar">消息草稿 <span>LIVE EXAMPLE</span></div><div class="board-body composer-demo">
+          <fieldset class="scenario"><legend class="field-label">切换场景</legend><label class="choice"><input type="radio" class="radio" name="scenario" id="scenario-draft" value="draft" checked> 普通草稿</label><label class="choice"><input type="radio" class="radio" name="scenario" value="attachment"> 带附件</label><label class="choice"><input type="radio" class="radio" name="scenario" value="blocked"> 目标不可用</label><label class="choice"><input type="radio" class="radio" name="scenario" value="pending"> 结果待确认</label></fieldset>
+          <form class="card composer-form" id="composer-form">
+            <div class="field"><label class="field-label" for="composer-text">消息内容</label><textarea class="textarea" id="composer-text" name="message" placeholder="写下要发送的消息…" required></textarea></div>
+            <div class="attachment" id="attachment" hidden><span class="badge"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"/></svg> 设计备注.pdf</span><button class="button" data-variant="ghost" data-size="small" data-icon-only type="button" id="remove-attachment" aria-label="移除附件 设计备注.pdf"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+            <div id="composer-feedback" class="notice" hidden><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><div><strong class="notice-title" id="composer-notice-title"></strong><p id="composer-notice-text"></p></div></div>
+            <div class="form-actions composer-actions"><p class="inline-status" id="composer-status" role="status"></p><button type="submit" class="button" data-variant="primary" id="send-button">发送消息</button></div>
+          </form>
+        </div></div>
+      </section>
+
+      <section class="chapter" id="usage" aria-labelledby="usage-title">
+        <div class="chapter-head"><h2 id="usage-title">接入指南</h2><p>载入 <code>styles/index.css</code>，添加作用域，再给需要样式的原生元素加上对应的类名。基础组件不需要运行时；标签页可按需挂载。</p></div>
+        <div class="board usage-board"><div class="board-bar">最小示例 <span>HTML</span></div><pre><code>&lt;link rel="stylesheet" href="./styles/index.css"&gt;
+&lt;main class="design-system"&gt;
+  &lt;button type="button" class="button" data-variant="primary"&gt;保存&lt;/button&gt;
+&lt;/main&gt;</code></pre></div>
+        <p class="usage-note">项目如使用打包器，可导入 <code>design-system/styles.css</code>。React 中使用同样的 HTML 结构，把 <code>class</code> 写成 <code>className</code>。</p>
+      </section>
+      <footer class="footer"><span>Design System <small>·</small> v0.1.0</span><a href="#overview">回到顶部 ↑</a></footer>
+    </main>
+  </div>
+  <dialog class="dialog search-dialog" id="search-dialog" aria-labelledby="search-title">
+    <h2 class="visually-hidden" id="search-title">搜索组件</h2>
+    <div class="search-input"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="section-search" aria-label="搜索组件或章节" placeholder="搜索组件或章节…" autocomplete="off" autofocus><kbd class="keyboard-key">Esc</kbd></div>
+    <nav class="search-results" id="search-results" aria-label="搜索结果"></nav>
+    <p class="search-empty" id="search-empty" role="status" hidden>没有匹配的章节。</p>
+  </dialog>
+  <div class="toast-zone" aria-live="polite"><div class="toast" id="feedback-toast" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>演示通知：更改已保存。</span><button class="toast-close" aria-label="关闭通知" type="button"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

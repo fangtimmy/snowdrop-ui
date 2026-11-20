@@ -1,0 +1,122 @@
+:where(.design-system) {
+  color-scheme: light dark;
+  --color-canvas: light-dark(#fbfaf8, #1a1a19);
+  --color-sidebar: light-dark(#f4f3f0, #151514);
+  --color-raised: var(--color-sidebar);
+  --color-surface: light-dark(#fff, #1d1d1c);
+  --color-subtle: light-dark(#f6f5f2, #252524);
+  --color-hover: light-dark(#eeede9, #2d2d2b);
+  --color-sunken: light-dark(#f7f6f3, #181817);
+  --color-line: light-dark(#e9e7e2, #2c2b29);
+  --color-control-line: light-dark(#dad7d0, #3a3936);
+  --color-divider: light-dark(#f0eeea, #252523);
+  --color-text: light-dark(#1d1c1a, #eceae5);
+  --color-muted: light-dark(#57544e, #b5b2ab);
+  --color-faint: light-dark(#6b6760, #9a968f);
+  --color-icon: light-dark(#8c8880, #6f6c66);
+  --color-inverse: light-dark(#fff, #151514);
+  --accent-light: #4b5bd6;
+  --accent-dark: #8e9af3;
+  --color-accent: light-dark(var(--accent-light), var(--accent-dark));
+  --color-accent-text: var(--color-accent);
+  --color-on-accent: light-dark(#fff, #12131c);
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  --color-accent-line: color-mix(in srgb, var(--color-accent) 38%, transparent);
+  --color-focus: var(--color-accent);
+  --color-success: light-dark(#25754b, #5cba86);
+  --color-warning: light-dark(#8f5e0e, #d8a443);
+  --color-danger: light-dark(#b23c30, #e57d70);
+  --color-on-danger: #fff;
+  --color-info: light-dark(#3570c4, #72a5ea);
+  --color-violet: light-dark(#7652c2, #a98deb);
+  --color-teal: light-dark(#1e8580, #58c0b6);
+  --color-rose: light-dark(#bc4270, #e68aab);
+  --color-orange: light-dark(#c0612b, #e3925f);
+  --color-gray: light-dark(#8a867e, #8f8b84);
+  --color-success-soft: color-mix(in srgb, var(--color-success) 11%, transparent);
+  --color-warning-soft: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  --color-danger-soft: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  --status-backlog: light-dark(#a29e96, #6f6c66);
+  --status-todo: light-dark(#7c7870, #a6a39c);
+  --status-progress: light-dark(#c88a14, #d8a443);
+  --status-review: light-dark(#7652c2, #a98deb);
+  --status-done: light-dark(#2e8456, #5cba86);
+  --color-overlay: light-dark(rgb(24 22 19 / .28), rgb(0 0 0 / .55));
+  --shadow-small: 0 1px 2px light-dark(rgb(28 25 20 / .05), rgb(0 0 0 / .3));
+  --shadow-card: 0 1px 2px light-dark(rgb(28 25 20 / .04), transparent), 0 0 0 1px var(--color-line);
+  --shadow-overlay: 0 var(--_pop-y) var(--_pop-blur) var(--_pop-spread) light-dark(rgb(28 25 20 / .16), rgb(0 0 0 / .6)),
+    0 2px 6px -2px light-dark(rgb(28 25 20 / .06), transparent), 0 0 0 1px light-dark(#e9e7e2, #3a3936);
+  --shadow-drag: 0 var(--_drag-y) var(--_drag-blur) -10px light-dark(rgb(28 25 20 / .28), rgb(0 0 0 / .7)), 0 0 0 1px var(--color-control-line);
+  --_pop-y: 12px; --_pop-blur: 32px; --_pop-spread: -8px; --_drag-y: 16px; --_drag-blur: 36px;
+  --_navigation-current: var(--color-surface);
+  --_navigation-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 0 0 1px var(--color-line);
+  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-2xs: .6875rem;  /* 11 */
+  --text-xs: .75rem;     /* 12 */
+  --text-sm: .78125rem;  /* 12.5 */
+  --text-md: .84375rem;  /* 13.5 */
+  --text-base-up: .90625rem; /* 14.5 */
+  --text-lg: 1rem;       /* 16 */
+  --text-xl: 1.1875rem;  /* 19 */
+  --text-2xl: 1.4375rem; /* 23 */
+  --leading: 1.45;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-panel: 8px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+  --control-xs: 22px;
+  --control-sm: 26px;
+  --control-md: 30px;
+  --control-lg: 36px;
+  --sidebar-width: 252px;
+  --navigation-height: 30px;
+  --row-height: 40px;
+  --card-inset: 10px;
+  --topbar-height: 46px;
+  --motion-fast: 140ms;
+  --motion-ease: cubic-bezier(.23, 1, .32, 1);
+  --motion-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+:where(.design-system[data-theme='light']) { color-scheme: light; }
+:where(.design-system[data-theme='dark']) { color-scheme: dark; }
+:where(.design-system[data-theme='dark']) {
+  --_pop-y: 16px; --_pop-blur: 40px; --_pop-spread: -10px; --_drag-y: 18px; --_drag-blur: 40px;
+  --_navigation-current: var(--color-hover); --_navigation-shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+  :where(.design-system:not([data-theme='light'])) {
+    --_pop-y: 16px; --_pop-blur: 40px; --_pop-spread: -10px; --_drag-y: 18px; --_drag-blur: 40px;
+    --_navigation-current: var(--color-hover); --_navigation-shadow: none;
+  }
+}
+:where(.design-system[data-density='compact']) { --row-height: 34px; --card-inset: 8px; }
+:where(.design-system[data-sidebar='compact']) { --navigation-height: 26px; }
+:where(.design-system[data-accent='blue']) { --accent-light: #2f6cd4; --accent-dark: #74a7f0; }
+:where(.design-system[data-accent='violet']) { --accent-light: #7348cc; --accent-dark: #ae93f0; }
+:where(.design-system[data-accent='teal']) { --accent-light: #1a7f7a; --accent-dark: #5cc4ba; }
+:where(.design-system[data-accent='rose']) { --accent-light: #b93d68; --accent-dark: #ec8dae; }
+:where(.design-system[data-accent='graphite']) { --accent-light: #34332f; --accent-dark: #d9d6cf; }
+:where(.design-system[data-contrast='more']) {
+  --color-control-line: light-dark(#88847b, #79756c);
+  --color-accent-text: color-mix(in srgb, var(--color-accent) 82%, var(--color-text));
+  --color-on-danger: light-dark(#fff, #24110e);
+}
+@media (prefers-contrast: more) {
+  :where(.design-system:not([data-contrast='regular'])) {
+    --color-control-line: light-dark(#88847b, #79756c);
+    --color-accent-text: color-mix(in srgb, var(--color-accent) 82%, var(--color-text));
+    --color-on-danger: light-dark(#fff, #24110e);
+  }
+}
+@media (prefers-reduced-motion: reduce) { :where(.design-system) { --motion-fast: 0ms; } }

@@ -1,0 +1,199 @@
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
+import { chromium } from 'playwright';
+import type { Page } from 'playwright';
+
+const root = join(import.meta.dir, '..');
+const build = Bun.spawnSync(['bun', 'run', 'build'], { cwd: root, stdout: 'inherit', stderr: 'inherit' });
+assert.equal(build.exitCode, 0, 'the production handbook must build');
+
+// Serve the built handbook and an isolated consumer that imports the library directly.
+const server = Bun.serve({
+  hostname: '127.0.0.1',
+  port: 0,
+  async fetch(request) {
+    const { pathname } = new URL(request.url);
+    if (pathname === '/css-only') return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><title>CSS consumer</title>
+      <link rel="stylesheet" href="/styles/index.css">
+      <button type="button" class="button" id="out">Outside</button>
+      <main class="design-system" data-theme="light"><button type="button" id="plain">Plain</button>
+      <button type="button" class="button" data-variant="primary" id="inside">Save</button>
+      <section class="design-system" data-theme="dark"><button type="button" id="dark" class="button">Nested theme</button></section></main></html>`, {
+      headers: { 'content-type': 'text/html; charset=utf-8' },
+    });
+    const path = pathname.startsWith('/styles/') ? join(root, pathname.slice(1)) : join(root, 'dist/handbook', pathname.slice(1), pathname.endsWith('/') ? 'index.html' : '');
+    const file = Bun.file(path);
+    return await file.exists() ? new Response(file) : new Response('Not found', { status: 404 });
+  },
+});
+
+const origin = `http://127.0.0.1:${server.port}`;
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH }).catch((error: unknown) => { server.stop(true); throw error; });
+const errors: string[] = [];
+const desktop = await browser.newContext({ viewport: { width: 1440, height: 960 }, colorScheme: 'light', reducedMotion: 'reduce' });
+const page = await desktop.newPage();
+page.on('pageerror', (error) => { errors.push(error.message); });
+page.on('response', (response) => { if (!response.ok() && response.status() !== 304) errors.push(`${response.status()} ${response.url()}`); });
+
+async function checkAccessibility(target: Page, label: string) {
+  // Static swatches of disabled/loading button states are visual examples, not controls.
+  const { violations } = await new AxeBuilder({ page: target }).exclude('.state-matrix').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  assert.deepEqual(violations.map(({ id, nodes }) => ({ id, selectors: nodes.map((node) => node.target) })), [], label);
+}
+
+try {
+  await page.goto(origin);
+  await page.locator('#title').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const normal = page.getByRole('button', { name: '保存更改' });
+  const heightOf = (selector: string) => page.locator(selector).evaluate((el) => el.getBoundingClientRect().height);
+  assert.equal(await heightOf('.topbar'), 46);
+  assert.equal(await page.locator('.sidebar').evaluate((el) => el.getBoundingClientRect().width), 252);
+  assert.equal(await heightOf('.swatch-color >> nth=0'), 44);
+  assert.equal(await page.locator('.swatch').count(), 14);
+  assert.equal(await normal.evaluate((el) => getComputedStyle(el).height), '30px');
+  assert.equal(await normal.evaluate((el) => getComputedStyle(el).fontSize), '12.5px');
+  assert.equal(await heightOf('#sample-name'), 30);
+  assert.equal(await heightOf('.task-row'), 40);
+  await checkAccessibility(page, 'light theme');
+  if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.SCREENSHOT_DIR, 'design-system-desktop.png') });
+
+  const dark = page.getByRole('button', { name: '深色', exact: true });
+  await dark.click();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  assert.equal(await normal.evaluate((element) => getComputedStyle(element).backgroundColor), 'rgb(142, 154, 243)');
+  if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.SCREENSHOT_DIR, 'design-system-dark.png') });
+  await page.getByText('显示偏好', { exact: true }).click();
+  await page.getByLabel('对比度', { exact: true }).selectOption('more');
+  await checkAccessibility(page, 'dark theme with enhanced contrast');
+  await page.getByLabel('内容密度', { exact: true }).selectOption('compact');
+  await page.getByLabel('侧栏密度', { exact: true }).selectOption('compact');
+  assert.equal(await normal.evaluate((el) => getComputedStyle(el).height), '30px');
+  assert.equal(await heightOf('.sidebar .index-link >> nth=0'), 26);
+  assert.equal(await heightOf('.task-row'), 34);
+  await page.reload();
+  assert.equal(await dark.getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('html').getAttribute('data-density'), 'compact');
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: '跟随系统', exact: true }).click();
+  assert.equal(await normal.evaluate((element) => getComputedStyle(element).backgroundColor), 'rgb(142, 154, 243)');
+  await page.getByRole('button', { name: '浅色', exact: true }).click();
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('searchbox', { name: '搜索组件或章节' });
+  await search.fill('表单');
+  await search.press('Enter');
+  await page.waitForURL('**/#fields');
+  assert.equal(await page.getByRole('dialog', { name: '搜索组件' }).isVisible(), false);
+  const tab = page.getByRole('tab', { name: '概览' });
+  await tab.focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.getByRole('tab', { name: '看板' }).getAttribute('aria-selected'), 'true');
+  await page.getByRole('tabpanel', { name: '看板' }).waitFor();
+
+  const general = page.locator('#general');
+  await general.getByRole('button', { name: /显示选项/ }).click();
+  await general.getByRole('button', { name: '交替行底色' }).click();
+  assert.equal(await general.getByRole('table', { name: '示例资料' }).getAttribute('data-variant'), 'striped');
+  await general.getByRole('button', { name: '下一页' }).click();
+  assert.equal(await general.getByText('阅读趋势').isVisible(), true);
+  await general.getByRole('searchbox', { name: '筛选示例表格' }).fill('没有匹配的关键词');
+  await general.getByRole('heading', { name: '没有找到资料' }).waitFor();
+  await general.getByRole('button', { name: '清空搜索' }).click();
+  await general.getByRole('button', { name: '打开抽屉' }).click();
+  const sampleDrawer = general.getByRole('dialog', { name: '资料详情' });
+  await sampleDrawer.waitFor();
+  await page.keyboard.press('Escape');
+  await sampleDrawer.waitFor({ state: 'hidden' });
+  const templatePage = await desktop.newPage();
+  for (const name of ['打开三栏模板', '打开设置模板']) {
+    const href = await page.getByRole('link', { name }).getAttribute('href');
+    assert(href);
+    assert.equal((await templatePage.goto(new URL(href, origin).href))?.status(), 200);
+    await templatePage.getByRole('main').waitFor();
+  }
+  await templatePage.close();
+
+  const busy = page.getByRole('button', { name: '模拟保存' });
+  await busy.click();
+  assert.equal(await busy.getAttribute('aria-busy'), 'true');
+  assert.equal(await busy.evaluate((el) => getComputedStyle(el, '::after').animationName), 'none');
+  await page.getByText('模拟保存完成。').waitFor();
+  assert.equal(await busy.getAttribute('aria-busy'), null);
+
+  const opener = page.getByRole('button', { name: '删除记录…' });
+  await opener.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await opener.evaluate((el) => el.matches(':focus-visible')), true);
+  assert.equal(await opener.evaluate((el) => getComputedStyle(el).outlineStyle), 'solid');
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: '删除演示记录？' });
+  await dialog.waitFor();
+  assert.equal(await dialog.getByRole('button', { name: '取消' }).evaluate((el) => el === document.activeElement), true);
+  await checkAccessibility(page, 'open dialog');
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(await opener.evaluate((el) => el === document.activeElement), true);
+  await opener.click();
+  await dialog.getByRole('button', { name: '删除记录' }).click();
+  await page.getByText('已确认：没有实际删除数据。').waitFor();
+
+  const settings = page.locator('#settings-form');
+  const workspace = settings.getByRole('textbox', { name: '工作区名称' });
+  const save = settings.getByRole('button', { name: '保存设置' });
+  await workspace.fill('   ');
+  await save.click();
+  assert.equal(await workspace.getAttribute('aria-invalid'), 'true');
+  assert.match(await workspace.getAttribute('aria-describedby') ?? '', /workspace-error/);
+  assert.equal(await workspace.evaluate((el) => el === document.activeElement), true);
+  await workspace.fill('测试项目');
+  await save.click();
+  await page.getByText('已模拟保存设置。').waitFor();
+  assert.equal(await workspace.getAttribute('aria-invalid'), null);
+
+  const composer = page.locator('#composer');
+  const message = composer.getByRole('textbox', { name: '消息内容' });
+  const send = composer.getByRole('button', { name: '发送消息' });
+  await message.fill('保留这段草稿');
+  await composer.getByRole('radio', { name: '带附件' }).check();
+  await composer.getByText('设计备注.pdf').waitFor();
+  await composer.getByRole('button', { name: /移除附件/ }).click();
+  await composer.getByText('设计备注.pdf').waitFor({ state: 'hidden' });
+  await composer.getByRole('radio', { name: '目标不可用' }).check();
+  assert.equal(await send.isDisabled(), true);
+  await composer.getByText(/没有写入权限/).waitFor();
+  await composer.getByRole('radio', { name: '结果待确认' }).check();
+  await composer.getByText(/先检查会话/).waitFor();
+  assert.equal(await send.isDisabled(), true);
+  assert.equal(await message.inputValue(), '保留这段草稿');
+  await composer.getByRole('radio', { name: '普通草稿' }).check();
+  await send.click();
+  await composer.getByText(/已模拟发送/).waitFor();
+
+  const mobile = await browser.newPage({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, colorScheme: 'light' });
+  await mobile.goto(origin);
+  await mobile.evaluate(() => document.fonts.ready);
+  assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 375);
+  assert.equal(await mobile.getByRole('button', { name: '保存更改' }).evaluate((el) => getComputedStyle(el).height), '30px');
+  await mobile.getByRole('button', { name: '打开目录' }).click();
+  await mobile.getByRole('navigation', { name: '手册目录' }).getByRole('link', { name: '表单控件' }).click();
+  await mobile.waitForURL('**/#fields');
+  assert.equal(await mobile.getByRole('button', { name: '打开目录' }).getAttribute('aria-expanded'), 'false');
+  await mobile.goto(origin);
+  if (process.env.SCREENSHOT_DIR) await mobile.screenshot({ path: join(process.env.SCREENSHOT_DIR, 'design-system-mobile.png') });
+  await mobile.close();
+
+  const consumer = await browser.newPage({ javaScriptEnabled: false, colorScheme: 'light' });
+  await consumer.goto(origin + '/css-only');
+  const style = (selector: string, key: 'borderRadius' | 'backgroundColor') => consumer.locator(selector).evaluate((el, prop) => getComputedStyle(el)[prop], key);
+  assert.equal(await style('#out', 'borderRadius'), await style('#plain', 'borderRadius'));
+  assert.equal(await style('#inside', 'borderRadius'), '6px');
+  assert.equal(await style('#inside', 'backgroundColor'), 'rgb(75, 91, 214)');
+  assert.equal(await style('#dark', 'backgroundColor'), 'rgb(29, 29, 28)');
+  assert.deepEqual(errors, []);
+  console.log('Passed: production handbook, WCAG axe scans, styles without JavaScript, keyboard, forms and mobile.');
+} finally {
+  await browser.close();
+  server.stop(true);
+}
