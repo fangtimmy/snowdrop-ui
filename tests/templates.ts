@@ -175,6 +175,12 @@ try {
     assert.equal(await small.evaluate(() => document.documentElement.scrollWidth), 375);
     await a11y(small, 'chat mobile');
     if (process.env.SCREENSHOT_DIR) await small.screenshot({ path: join(process.env.SCREENSHOT_DIR, 'template-chat-mobile.png') });
+    await small.setViewportSize({ width: 320, height: 720 });
+    for (const template of ['three-column', 'settings', 'chat']) {
+      await small.goto(origin + `/templates/${template}/`);
+      await small.locator('html').evaluate((el) => { el.style.fontSize = '200%'; });
+      assert.equal(await small.evaluate(() => document.documentElement.scrollWidth), 320, `${template} at narrow width with enlarged text`);
+    }
     console.log('Passed: independent three-column, settings and chat templates; responsive dialogs, drafts, attachments and axe scans.');
   } finally {
     await browser.close();

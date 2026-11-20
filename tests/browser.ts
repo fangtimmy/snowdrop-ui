@@ -19,6 +19,8 @@ const server = Bun.serve({
       <button type="button" class="button" id="out">Outside</button>
       <main data-ui data-theme="light"><button type="button" id="plain">Plain</button>
       <div class="button-group" id="group"><button type="button" class="button" id="default">Cancel</button><button type="button" class="button" data-variant="secondary" id="secondary">Later</button><button type="button" class="button" data-variant="primary" id="inside">Save</button></div>
+      <div class="button-group" id="hidden-group" hidden><button class="button">Hidden</button></div>
+      <label dir="rtl"><input id="rtl-switch" class="toggle" type="checkbox" role="switch" checked> RTL switch</label>
       <section data-ui data-theme="dark"><button type="button" id="dark" class="button">Nested theme</button></section></main></html>`, {
       headers: { 'content-type': 'text/html; charset=utf-8' },
     });
@@ -233,6 +235,9 @@ try {
   assert.equal(await mobile.getByRole('button', { name: '打开目录' }).getAttribute('aria-expanded'), 'false');
   await mobile.goto(origin);
   if (process.env.SCREENSHOT_DIR) await mobile.screenshot({ path: join(process.env.SCREENSHOT_DIR, 'design-system-mobile.png') });
+  await mobile.setViewportSize({ width: 320, height: 720 });
+  await mobile.locator('html').evaluate((el) => { el.style.fontSize = '200%'; });
+  assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 320, 'handbook at narrow width with enlarged text');
   await mobile.close();
 
   const consumer = await browser.newPage({ javaScriptEnabled: false, colorScheme: 'light' });
@@ -245,9 +250,31 @@ try {
   assert.equal(await style('#default', 'backgroundColor'), await style('#secondary', 'backgroundColor'));
   assert.equal(await consumer.locator('#group').evaluate((el) => getComputedStyle(el).display), 'flex');
   assert.equal(await consumer.locator('#group').evaluate((el) => getComputedStyle(el).columnGap), '8px');
+  assert.equal(await consumer.locator('#hidden-group').isVisible(), false);
+  const rtlThumb = await consumer.locator('#rtl-switch').evaluate((el) => {
+    const style = getComputedStyle(el, '::after');
+    return { right: style.right, offset: new DOMMatrix(style.transform).m41 };
+  });
+  assert.deepEqual(rtlThumb, { right: '2px', offset: -12 });
+  await consumer.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await consumer.locator('#inside').focus();
+  assert.equal(await consumer.locator('#inside').evaluate((el) => getComputedStyle(el).outlineStyle), 'solid');
+  await consumer.emulateMedia({ forcedColors: 'none' });
   await consumer.goto(origin + '/tokens-only');
   assert.equal(await style('.button', 'backgroundColor'), 'rgb(29, 29, 29)');
   assert.notEqual(await style('.button', 'borderRadius'), '6px');
+  await consumer.close();
+
+  const motion = await browser.newPage({ reducedMotion: 'no-preference' });
+  await motion.goto(origin + '/css-only');
+  await motion.locator('#inside').focus();
+  await motion.keyboard.down('Space');
+  await motion.waitForFunction(() => {
+    const matrix = getComputedStyle(document.querySelector('#inside')!).transform;
+    return matrix !== 'none' && new DOMMatrix(matrix).a < .99;
+  }, undefined, { timeout: 3000 });
+  await motion.keyboard.up('Space');
+  await motion.close();
   assert.deepEqual(errors, []);
   console.log('Passed: production handbook, WCAG axe scans, styles without JavaScript, keyboard, forms and mobile.');
 } finally {

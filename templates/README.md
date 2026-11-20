@@ -10,7 +10,7 @@
 
 ## 复制到新项目
 
-1. 在组件库根目录运行 `bun pm pack` 生成安装包。在你的项目执行 `bun add /path/to/design-system-0.1.0.tgz`。同级目录开发也可以用 `bun add ../design-system`。
+1. 在组件库根目录运行 `bun pm pack` 生成安装包。在你的项目执行 `bun add /path/to/design-system-0.2.0.tgz`。同级目录开发也可以用 `bun add ../design-system`。
 2. 将选中的模板目录复制到支持 TypeScript 和 CSS 导入的项目，例如 Bun + Vite，按项目入口配置打开 `index.html`。原本指向手册的返回链接可以删除或改成首页。
 3. 三栏页替换 `main.ts` 的数据与查询函数；设置页替换本地存储的读取、保存和重置逻辑；对话页替换本地 `reply()` 边界和会话状态。对话页不会上传文件，刷新后不保存内容。若只需要其中一块，见 [对话 Blocks](chat/blocks/README.md)。宽度、栏位和断点改模板的 `page.css`，不用改库。
 

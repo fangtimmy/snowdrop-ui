@@ -1,4 +1,6 @@
 @scope ([data-ui]) {
+  /* Component layout must not override the HTML hidden state. Preserve until-found. */
+  :where([hidden]:not([hidden='until-found'])) { display: none !important; }
   :where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
   :where(.button, .navigation-item, .tab, .link):focus-visible { border-radius: var(--radius-sm); }
   :where(.input, .select, .textarea):focus:not(:focus-visible) { outline: none; }

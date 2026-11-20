@@ -1,9 +1,9 @@
 {
   "name": "design-system",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Framework-independent components for calm, compact interfaces.",
   "type": "module",
-  "files": ["styles", "behaviors"],
+  "files": ["styles", "behaviors", "CHANGELOG.md"],
   "sideEffects": ["**/*.css"],
   "exports": {
     ".": "./styles/index.css",
