@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN" data-ui>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>会话工作台 · 对话模板</title>
+</head>
+<body>
+  <a class="button skip-link" href="#conversation-title">跳到对话</a>
+  <aside class="workspace-sidebar" aria-label="会话侧栏">
+    <div class="workspace-brand"><span class="workspace-mark" aria-hidden="true">话</span><strong>会话工作台</strong></div>
+    <div id="desktop-threads">
+      <div id="thread-directory">
+        <button class="button new-thread" type="button" id="new-thread">＋ 新会话</button>
+        <nav class="thread-list" id="thread-list" aria-label="会话列表"></nav>
+      </div>
+    </div>
+    <p class="workspace-note">本地演示 · 内容不会上传</p>
+  </aside>
+  <main class="conversation" aria-labelledby="conversation-title">
+    <header class="conversation-header">
+      <button class="button mobile-threads" type="button" command="show-modal" commandfor="thread-dialog">会话</button>
+      <div class="conversation-heading"><p>对话模板</p><h1 tabindex="-1" id="conversation-title">排版方案</h1></div>
+      <a class="link template-back" href="../../">设计手册</a>
+    </header>
+    <div class="history" id="history" role="region" tabindex="0" aria-label="消息记录">
+      <div class="history-inner">
+        <p class="empty-thread" id="empty-thread" hidden>写下第一条消息，开始这个会话。</p>
+        <ol class="messages" id="messages" role="list" aria-label="对话消息"></ol>
+      </div>
+    </div>
+    <div class="composer-dock"><div class="composer-inner" id="composer-slot"></div></div>
+  </main>
+  <dialog class="dialog" data-placement="start" data-size="small" id="thread-dialog" aria-labelledby="thread-dialog-title">
+    <header class="dialog-header"><h2 class="dialog-title" id="thread-dialog-title">会话列表</h2><button type="button" class="button" data-variant="ghost" command="close" commandfor="thread-dialog" autofocus>关闭</button></header>
+    <div class="dialog-body" id="mobile-threads"></div>
+  </dialog>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

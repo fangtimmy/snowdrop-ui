@@ -2,6 +2,7 @@ import '../styles/index.css';
 import { mountTabs } from 'design-system/tabs';
 import './patterns.css';
 import './handbook.css';
+import { mountBlocks } from './blocks';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 
@@ -259,49 +260,4 @@ settings.addEventListener('submit', (event) => {
   settingsStatus.textContent = '已模拟保存设置。';
 });
 
-const composer = byId<HTMLFormElement>('composer-form');
-const textarea = byId<HTMLTextAreaElement>('composer-text');
-const feedback = byId('composer-feedback');
-const noticeTitle = byId('composer-notice-title');
-const noticeText = byId('composer-notice-text');
-const attachment = byId('attachment');
-const send = byId<HTMLButtonElement>('send-button');
-const scenarios = document.querySelectorAll<HTMLInputElement>('input[name="scenario"]');
-const composerStatus = byId('composer-status');
-function showScenario(scenario: string) {
-  const blocked = scenario === 'blocked';
-  const pending = scenario === 'pending';
-  attachment.hidden = scenario !== 'attachment';
-  feedback.hidden = !blocked && !pending;
-  feedback.dataset.tone = blocked ? 'danger' : 'warning';
-  noticeTitle.textContent = blocked ? '目标不可用' : pending ? '结果待确认' : '';
-  noticeText.textContent = blocked ? '当前目标没有写入权限。草稿会保留，请切换到可写的目标。' : pending ? '请求已发出。先检查会话中的结果，再决定是否重试。' : '';
-  send.disabled = blocked || pending;
-  if (send.disabled) textarea.setAttribute('aria-describedby', 'composer-feedback');
-  else textarea.removeAttribute('aria-describedby');
-}
-for (const scenario of scenarios) {
-  scenario.addEventListener('change', () => {
-    showScenario(scenario.value);
-    composerStatus.textContent = scenario.closest('label')?.textContent?.trim() ?? '';
-  });
-}
-const selectedScenario = document.querySelector<HTMLInputElement>('input[name="scenario"]:checked');
-showScenario(selectedScenario?.value ?? 'draft');
-byId('remove-attachment').addEventListener('click', () => {
-  byId<HTMLInputElement>('scenario-draft').checked = true;
-  showScenario('draft');
-  textarea.focus();
-  composerStatus.textContent = '已移除演示附件。';
-});
-textarea.addEventListener('input', () => { if (!send.disabled) composerStatus.textContent = ''; });
-composer.addEventListener('submit', (event) => {
-  event.preventDefault();
-  if (send.disabled) return;
-  if (!textarea.value.trim()) {
-    composerStatus.textContent = '请输入消息内容。';
-    textarea.focus();
-    return;
-  }
-  composerStatus.textContent = '已模拟发送，本例不会上传任何内容。';
-});
+mountBlocks();

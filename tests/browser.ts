@@ -141,7 +141,7 @@ try {
   await page.keyboard.press('Escape');
   await sampleDrawer.waitFor({ state: 'hidden' });
   const templatePage = await desktop.newPage();
-  for (const name of ['打开三栏模板', '打开设置模板']) {
+  for (const name of ['打开三栏模板', '打开设置模板', '打开对话模板']) {
     const href = await page.getByRole('link', { name }).getAttribute('href');
     assert(href);
     assert.equal((await templatePage.goto(new URL(href, origin).href))?.status(), 200);
@@ -212,24 +212,15 @@ try {
   await page.getByText('已模拟保存设置。').waitFor();
   assert.equal(await workspace.getAttribute('aria-invalid'), null);
 
-  const composer = page.locator('#composer');
-  const message = composer.getByRole('textbox', { name: '消息内容' });
-  const send = composer.getByRole('button', { name: '发送消息' });
-  await message.fill('保留这段草稿');
-  await composer.getByRole('radio', { name: '带附件' }).check();
-  await composer.getByText('设计备注.pdf').waitFor();
-  await composer.getByRole('button', { name: /移除附件/ }).click();
-  await composer.getByText('设计备注.pdf').waitFor({ state: 'hidden' });
-  await composer.getByRole('radio', { name: '目标不可用' }).check();
-  assert.equal(await send.isDisabled(), true);
-  await composer.getByText(/没有写入权限/).waitFor();
-  await composer.getByRole('radio', { name: '结果待确认' }).check();
-  await composer.getByText(/先检查会话/).waitFor();
-  assert.equal(await send.isDisabled(), true);
-  assert.equal(await message.inputValue(), '保留这段草稿');
-  await composer.getByRole('radio', { name: '普通草稿' }).check();
-  await send.click();
-  await composer.getByText(/已模拟发送/).waitFor();
+  const block = page.locator('[data-block="composer"]');
+  await block.getByText('查看与复制源码').click();
+  assert.match(await block.locator('[data-code="html"]').textContent() ?? '', /textarea/);
+  assert.match(await block.locator('[data-code="css"]').textContent() ?? '', /\.composer/);
+  await desktop.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await block.getByRole('button', { name: '复制会话输入区 HTML' }).click();
+  await block.getByText('已复制 HTML。').waitFor();
+  assert.equal((await page.evaluate(() => navigator.clipboard.readText())).trimEnd(), await block.locator('[data-code="html"]').textContent());
+  await block.getByText('查看与复制源码').click();
 
   const mobile = await browser.newPage({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, colorScheme: 'light' });
   await mobile.goto(origin);

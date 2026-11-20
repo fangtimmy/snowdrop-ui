@@ -9,6 +9,7 @@ export default defineConfig({
         handbook: 'index.html',
         listDetail: 'templates/three-column/index.html',
         settings: 'templates/settings/index.html',
+        chat: 'templates/chat/index.html',
       },
     },
   },

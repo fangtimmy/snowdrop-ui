@@ -109,8 +109,8 @@ main { inline-size: min(100%, 1160px); margin-inline: auto; padding: 28px 32px 7
 .snippet pre, .usage-board pre { margin: 0; padding: 12px 14px; overflow: auto; font: var(--text-xs)/1.65 var(--font-mono); }
 .snippet pre { border-block-start: 1px solid var(--color-line); }
 .input-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 14px; padding: 14px; }
-.choice-group, .scenario { min-inline-size: 0; border: 0; margin: 0; padding: 0; }
-.choice-group legend, .scenario legend { padding: 0; margin-block-end: 6px; }
+.choice-group { min-inline-size: 0; border: 0; margin: 0; padding: 0; }
+.choice-group legend { padding: 0; margin-block-end: 6px; }
 .field-controls { display: flex; align-items: center; gap: 14px; min-block-size: 30px; }
 .notice-list { display: grid; gap: 8px; margin-block-end: 12px; }
 .nav-example { display: grid; grid-template-columns: minmax(150px, 260px) minmax(0, 1fr); gap: 16px; }
@@ -128,6 +128,7 @@ main { inline-size: min(100%, 1160px); margin-inline: auto; padding: 28px 32px 7
 .task-list { padding: 0; overflow: auto; }
 .library-search { flex: 1 1 12rem; max-inline-size: 22rem; }
 .library-pages { margin-block-start: var(--space-2); }
+.template-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--space-3); }
 .template-gallery .card { display: grid; align-content: start; gap: 6px; }
 .template-gallery h3, .template-gallery p { margin: 0; }
 .template-gallery p { color: var(--color-muted); }
@@ -145,16 +146,16 @@ main { inline-size: min(100%, 1160px); margin-inline: auto; padding: 28px 32px 7
 .confirm-icon .icon { inline-size: 17px; block-size: 17px; }
 .confirm-body .dialog-title { font-size: 15px; margin: 4px 0 6px; }
 .confirm-body .dialog-description { font-size: 13px; line-height: 1.55; }
-.settings-form, .composer-demo, .composer-form { display: grid; gap: 14px; }
+.settings-form { display: grid; gap: 14px; }
 .settings-row { padding-block: 14px; border-block: 1px solid var(--color-divider); }
-.scenario { display: flex; flex-wrap: wrap; gap: 8px 14px; }
-.composer-form { padding: 8px 10px; gap: 8px; border-radius: var(--radius-panel); border-color: transparent; box-shadow: 0 0 0 1px var(--color-accent-line), 0 0 0 3px var(--color-accent-soft); }
-.composer-form .textarea:not(:focus) { border-color: transparent; }
-.composer-actions { justify-content: space-between; }
-.composer-actions .inline-status, .form-actions .inline-status { margin: 0; }
-.attachment { display: flex; align-items: center; gap: 4px; }
-.attachment .badge .icon { inline-size: 12px; block-size: 12px; }
-#composer-feedback > div { display: grid; gap: 2px; }
+.form-actions .inline-status { margin: 0; }
+.block-gallery { display: grid; gap: var(--space-3); }
+.block-card { min-inline-size: 0; }
+.block-card h3 { margin: 0; font-size: var(--text-md); }
+.block-card > p { margin: var(--space-1) 0 var(--space-3); color: var(--color-muted); }
+.block-preview { background: var(--color-canvas); padding: var(--space-3); border-radius: var(--radius-panel); }
+.message-preview { display: grid; gap: var(--space-3); list-style: none; margin: 0; }
+.block-source { padding: var(--space-2) var(--space-3); }
 .usage-note { margin-block-start: 8px; }
 .footer { display: flex; justify-content: space-between; gap: 12px; border-block-start: 1px solid var(--color-line); margin-block-start: 36px; padding-block-start: 12px; color: var(--color-faint); font-size: var(--text-xs); }
 .search-dialog { inset-block-start: 12vh; inline-size: min(640px, calc(100% - 32px)); max-block-size: 70vh; }

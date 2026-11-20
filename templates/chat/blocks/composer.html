@@ -1,0 +1,18 @@
+<form class="card composer" aria-label="撰写消息">
+  <div class="field">
+    <label for="message-draft" class="field-label">消息内容</label>
+    <textarea class="textarea" id="message-draft" name="message" rows="2" placeholder="写一条消息…"></textarea>
+  </div>
+  <div class="composer-attachment" hidden>
+    <span class="badge" data-attachment-name></span>
+    <button class="button" data-variant="ghost" data-size="small" type="button" data-remove-attachment>移除附件</button>
+  </div>
+  <div class="composer-footer">
+    <div class="button-group">
+      <input type="file" name="attachment" aria-label="要附加的文件" hidden>
+      <button class="button" data-variant="ghost" type="button" data-pick-attachment>添加附件</button>
+      <button class="button" data-variant="primary" type="submit">发送消息</button>
+    </div>
+    <p class="composer-status" role="status"></p>
+  </div>
+</form>

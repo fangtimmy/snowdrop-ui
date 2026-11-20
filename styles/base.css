@@ -12,6 +12,7 @@
   :where(a) { color: inherit; }
   :where(.link) { color: var(--color-accent); text-decoration: none; }
   :where(.link):hover { text-decoration: underline; text-underline-offset: 3px; }
+  :where(p, li) :where(.link) { text-decoration: underline; text-underline-offset: 3px; }
   :where(kbd, code) { font-family: var(--font-mono); }
   :where(input, textarea, [contenteditable]) { caret-color: var(--color-accent); }
   ::selection { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }

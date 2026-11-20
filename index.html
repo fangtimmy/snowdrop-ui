@@ -302,10 +302,11 @@
       </section>
 
       <section class="chapter" id="templates" aria-labelledby="templates-title">
-        <div class="chapter-head"><h2 id="templates-title">页面模板 <span>复制页面源码，不是给库增加布局类</span></h2><p>两个页面仅引用公开组件。侧栏位置、宽度、窄屏行为和示例数据都由模板负责。</p></div>
-        <div class="scale-grid template-gallery">
+        <div class="chapter-head"><h2 id="templates-title">页面模板 <span>复制页面源码，不是给库增加布局类</span></h2><p>页面引用公开样式，布局、窄屏行为和示例数据都由模板自己负责。</p></div>
+        <div class="template-gallery">
           <article class="card"><p class="template-kind">LIST / DETAIL</p><h3>三栏列表详情页</h3><p>左边分类，中间搜索和列表，右边详情。屏幕变窄后，目录和详情可按需打开。</p><a class="button" href="./templates/three-column/">打开三栏模板 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
           <article class="card"><p class="template-kind">SETTINGS</p><h3>账户设置页</h3><p>分组表单、开关、保存反馈与危险确认。演示数据只存于当前浏览器。</p><a class="button" href="./templates/settings/">打开设置模板 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
+          <article class="card"><p class="template-kind">CONVERSATION</p><h3>对话应用</h3><p>会话目录、消息记录与输入区。可试用发送、切换草稿与附件，不连接后端。</p><a class="button" href="./templates/chat/">打开对话模板 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
         </div>
       </section>
 
@@ -320,16 +321,25 @@
       </section>
 
       <section class="chapter" id="composer" aria-labelledby="composer-title">
-        <div class="chapter-head"><h2 id="composer-title">组合示例：会话输入区</h2><p>草稿、附件、阻塞原因与提交结果各有位置。状态变化时保留用户输入。</p></div>
-        <div class="board"><div class="board-bar">消息草稿 <span>LIVE EXAMPLE</span></div><div class="board-body composer-demo">
-          <fieldset class="scenario"><legend class="field-label">切换场景</legend><label class="choice"><input type="radio" class="radio" name="scenario" id="scenario-draft" value="draft" checked> 普通草稿</label><label class="choice"><input type="radio" class="radio" name="scenario" value="attachment"> 带附件</label><label class="choice"><input type="radio" class="radio" name="scenario" value="blocked"> 目标不可用</label><label class="choice"><input type="radio" class="radio" name="scenario" value="pending"> 结果待确认</label></fieldset>
-          <form class="card composer-form" id="composer-form">
-            <div class="field"><label class="field-label" for="composer-text">消息内容</label><textarea class="textarea" id="composer-text" name="message" placeholder="写下要发送的消息…" required></textarea></div>
-            <div class="attachment" id="attachment" hidden><span class="badge"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"/></svg> 设计备注.pdf</span><button class="button" data-variant="ghost" data-size="small" data-icon-only type="button" id="remove-attachment" aria-label="移除附件 设计备注.pdf"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-            <div id="composer-feedback" class="notice" hidden><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><div><strong class="notice-title" id="composer-notice-title"></strong><p id="composer-notice-text"></p></div></div>
-            <div class="form-actions composer-actions"><p class="inline-status" id="composer-status" role="status"></p><button type="submit" class="button" data-variant="primary" id="send-button">发送消息</button></div>
-          </form>
-        </div></div>
+        <div class="chapter-head"><h2 id="composer-title">可复制代码块 <span>BLOCKS</span></h2><p>复制 HTML 和 CSS 后按产品修改。这些类名不属于样式包。交互请在 <a class="link" href="./templates/chat/">对话应用模板</a> 中试用。</p></div>
+        <div class="block-gallery">
+          <article class="card block-card" data-block="bubble">
+            <h3>消息气泡</h3><p>作者和时间独立于消息正文，可添加项目自己的引用或操作。</p>
+            <ol class="block-preview message-preview" role="list" aria-label="消息气泡预览" data-block-preview></ol>
+            <details class="snippet"><summary>查看与复制源码</summary>
+              <div class="block-source"><div class="button-group"><button class="button" type="button" data-copy="html" aria-label="复制消息气泡 HTML">复制 HTML</button><button class="button" type="button" data-copy="css" aria-label="复制消息气泡 CSS">复制 CSS</button></div><p class="inline-status" role="status"></p></div>
+              <pre><code data-code="html"></code></pre><pre><code data-code="css"></code></pre>
+            </details>
+          </article>
+          <article class="card block-card" data-block="composer">
+            <h3>会话输入区</h3><p>表单下方留给操作和反馈。快捷键、附件和提交逻辑由应用决定。</p>
+            <div class="block-preview" data-block-preview inert></div>
+            <details class="snippet"><summary>查看与复制源码</summary>
+              <div class="block-source"><div class="button-group"><button class="button" type="button" data-copy="html" aria-label="复制会话输入区 HTML">复制 HTML</button><button class="button" type="button" data-copy="css" aria-label="复制会话输入区 CSS">复制 CSS</button></div><p class="inline-status" role="status"></p></div>
+              <pre><code data-code="html"></code></pre><pre><code data-code="css"></code></pre>
+            </details>
+          </article>
+        </div>
       </section>
 
       <section class="chapter" id="usage" aria-labelledby="usage-title">

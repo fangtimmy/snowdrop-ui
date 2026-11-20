@@ -1,0 +1,37 @@
+/* Layout only; the two copyable patterns live in blocks/. */
+:root { --thread-measure: 46rem; }
+body { margin: 0; display: grid; grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); block-size: 100dvb; }
+[hidden] { display: none !important; }
+.skip-link { position: fixed; inset: var(--space-2) auto auto var(--space-2); z-index: 2; }
+.skip-link:not(:focus) { transform: translateY(-200%); }
+.workspace-sidebar { display: grid; align-content: start; gap: var(--space-4); background: var(--color-sidebar); border-inline-end: 1px solid var(--color-line); padding: var(--space-4) var(--space-3); overflow: auto; }
+.workspace-brand { display: flex; align-items: center; gap: var(--space-2); padding-inline: var(--space-1); }
+.workspace-mark { display: grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: var(--radius-md); background: var(--color-text); color: var(--color-canvas); font-size: var(--text-xs); }
+.workspace-note { padding-inline: var(--space-1); margin: 0; color: var(--color-faint); font-size: var(--text-xs); }
+.new-thread { inline-size: 100%; justify-content: start; }
+.thread-list { display: grid; gap: 2px; margin-block-start: var(--space-3); }
+.thread-list .navigation-item { block-size: auto; min-block-size: var(--control-md); white-space: normal; overflow-wrap: anywhere; padding-block: var(--space-1); }
+.conversation { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-block-size: 0; min-inline-size: 0; }
+.conversation-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-5); border-block-end: 1px solid var(--color-line); background: var(--color-surface); }
+.conversation-heading { min-inline-size: 0; }
+.conversation-heading > p { margin: 0; font-size: var(--text-xs); color: var(--color-muted); }
+.conversation-heading h1 { margin: 0; font-size: var(--text-xl); overflow-wrap: anywhere; }
+.template-back { margin-inline-start: auto; font-size: var(--text-sm); }
+.mobile-threads { display: none; }
+.history { overflow: auto; overscroll-behavior: contain; }
+.history:focus-visible { outline-offset: -2px; }
+.history-inner, .composer-inner { max-inline-size: var(--thread-measure); margin-inline: auto; }
+.history-inner { padding: var(--space-6) clamp(.75rem, 4vw, 2rem); }
+.messages { display: grid; gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
+.empty-thread { padding-block: var(--space-8); text-align: center; color: var(--color-muted); }
+.composer-dock { padding: var(--space-2) clamp(.75rem, 4vw, 2rem) max(var(--space-4), env(safe-area-inset-bottom)); background: var(--color-canvas); }
+@media (width <= 680px) {
+  body { grid-template-columns: minmax(0, 1fr); }
+  .workspace-sidebar { display: none; }
+  .mobile-threads { display: inline-flex; }
+  .conversation-header { padding: var(--space-2) var(--space-3); }
+  .history-inner { padding-block-start: var(--space-4); }
+}
+@media (pointer: coarse) {
+  .mobile-threads, .thread-list .navigation-item, .new-thread { min-block-size: 44px; }
+}

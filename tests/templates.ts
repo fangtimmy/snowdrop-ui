@@ -21,12 +21,12 @@ async function a11y(page: Page, label: string) {
 try {
   // Build copies of the template sources in a separate project using the actual tarball.
   const packed = run(['bun', 'pm', 'pack', '--filename', join(temp, 'library.tgz')], project);
-  assert.doesNotMatch(packed, /packed[^\n]+(?:templates\/|src\/|handbook)/);
+  assert.doesNotMatch(packed, /packed[^\n]+(?:blocks\/|templates\/|src\/|handbook)/);
   await writeFile(join(temp, 'package.json'), '{"name":"test-consumer","private":true,"type":"module","dependencies":{"design-system":"file:./library.tgz"}}');
   run(['bun', 'install']);
   assert(!(await Bun.file(join(temp, 'node_modules/design-system/templates/three-column/index.html')).exists()));
   await cp(join(project, 'templates'), join(temp, 'templates'), { recursive: true });
-  await writeFile(join(temp, 'vite.config.mjs'), `export default {base: './', build: { rolldownOptions: { input: ['templates/three-column/index.html','templates/settings/index.html'] } }}`);
+  await writeFile(join(temp, 'vite.config.mjs'), `export default {base: './', build: { rolldownOptions: { input: ['templates/three-column/index.html','templates/settings/index.html','templates/chat/index.html'] } }}`);
   run(['bun', '--bun', join(project, 'node_modules/vite/bin/vite.js'), 'build']);
 
   const server = Bun.serve({ hostname: '127.0.0.1', port: 0, async fetch(request) {
@@ -109,6 +109,41 @@ try {
     await confirm.getByRole('button', { name: '确认清除' }).click();
     await page.getByText('已恢复默认设置。').waitFor();
     assert.equal(await name.inputValue(), '林清');
+
+    await page.goto(origin + '/templates/chat/?demo=fail');
+    await page.getByRole('heading', { name: '排版方案' }).waitFor();
+    await a11y(page, 'chat desktop');
+    if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.SCREENSHOT_DIR, 'template-chat.png') });
+    const composer = page.getByRole('form', { name: '撰写消息' });
+    const draft = composer.getByRole('textbox', { name: '消息内容' });
+    const send = composer.getByRole('button', { name: '发送消息' });
+    const sent = page.getByRole('list', { name: '对话消息' });
+    await send.click();
+    await composer.getByText('请先输入消息或选择附件。').waitFor();
+    await draft.fill('保留这段草稿\n第二行');
+    await composer.locator('input[type="file"]').setInputFiles({ name: '设计备注.txt', mimeType: 'text/plain', buffer: Buffer.from('demo') });
+    await composer.getByText('设计备注.txt', { exact: true }).waitFor();
+    await page.getByRole('button', { name: '发布清单', exact: true }).click();
+    assert.equal(await draft.inputValue(), '');
+    await page.getByRole('button', { name: '排版方案', exact: true }).click();
+    assert.equal(await draft.inputValue(), '保留这段草稿\n第二行');
+    await composer.getByText('设计备注.txt', { exact: true }).waitFor();
+    await send.click();
+    assert.equal(await send.getAttribute('aria-busy'), 'true');
+    await page.keyboard.press('Space');
+    await composer.getByText(/未发送，草稿已保留/).waitFor();
+    assert.equal(await draft.inputValue(), '保留这段草稿\n第二行');
+    assert.equal(await sent.getByRole('listitem').count(), 2);
+    await send.click();
+    await sent.getByText('附件：设计备注.txt').waitFor();
+    assert.equal(await sent.getByRole('listitem').count(), 4);
+    assert.equal(await draft.inputValue(), '');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await a11y(page, 'chat default dark');
+    await page.getByRole('button', { name: /新会话/ }).click();
+    await page.getByRole('heading', { name: '新会话 1' }).waitFor();
+    await page.getByText('写下第一条消息，开始这个会话。').waitFor();
+    assert.equal(await draft.evaluate((el) => el === document.activeElement), true);
     assert.deepEqual(errors, []);
 
     const mobile = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, colorScheme: 'light' });
@@ -130,7 +165,17 @@ try {
     await detail.waitFor({ state: 'hidden' });
     await small.goto(origin + '/templates/settings/');
     assert.equal(await small.evaluate(() => document.documentElement.scrollWidth), 375);
-    console.log('Passed: independently installed CSS and tabs, three-column template, settings template, mobile drawers and axe scans.');
+    await small.goto(origin + '/templates/chat/');
+    await small.getByRole('button', { name: '会话', exact: true }).click();
+    const threads = small.getByRole('dialog', { name: '会话列表' });
+    await threads.getByRole('button', { name: '发布清单', exact: true }).click();
+    await threads.waitFor({ state: 'hidden' });
+    const threadTitle = small.getByRole('heading', { name: '发布清单' });
+    assert.equal(await threadTitle.evaluate((el) => el === document.activeElement), true);
+    assert.equal(await small.evaluate(() => document.documentElement.scrollWidth), 375);
+    await a11y(small, 'chat mobile');
+    if (process.env.SCREENSHOT_DIR) await small.screenshot({ path: join(process.env.SCREENSHOT_DIR, 'template-chat-mobile.png') });
+    console.log('Passed: independent three-column, settings and chat templates; responsive dialogs, drafts, attachments and axe scans.');
   } finally {
     await browser.close();
     server.stop(true);

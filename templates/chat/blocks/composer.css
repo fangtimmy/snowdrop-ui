@@ -1,0 +1,11 @@
+.composer { min-inline-size: 0; display: grid; gap: var(--space-2); padding: var(--space-3); box-shadow: var(--shadow-small); }
+.composer .textarea { min-block-size: 68px; max-block-size: 28dvb; }
+.composer-attachment:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.composer-attachment .badge { display: block; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 18px; }
+.composer-footer { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: center; }
+.composer-footer .button-group { margin-inline-start: auto; }
+.composer-status { order: -1; color: var(--color-muted); font-size: var(--text-xs); margin: 0; }
+.composer-status[data-tone='danger'] { color: var(--color-danger); }
+@media (pointer: coarse) {
+  .composer .button { min-block-size: 44px; }
+}

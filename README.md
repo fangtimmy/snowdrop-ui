@@ -11,7 +11,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-打开 Vite 输出的地址。`bun run build` 生成可部署到静态站点的 `dist/handbook/`；`bun run preview` 预览构建结果。手册含设计变量、组件变体和 HTML 片段；生产构建也包含两个独立的页面模板，不访问后端。
+打开 Vite 输出的地址。`bun run build` 生成可部署到静态站点的 `dist/handbook/`；`bun run preview` 预览构建结果。手册含设计变量、组件变体、可复制 HTML/CSS 和三个独立页面模板，不访问后端。
 
 ## 在项目里复用
 
@@ -87,10 +87,11 @@ const unmount = mountTabs(document.querySelector('[role="tablist"]'));
 
 - [`templates/three-column`](templates/three-column)：可筛选和分页的三栏列表详情；窄屏按需打开目录与详情。
 - [`templates/settings`](templates/settings)：分组设置、校验、开关、保存反馈与危险确认。
+- [`templates/chat`](templates/chat)：会话目录、消息、输入区、独立草稿、附件和失败重试。只运行本地演示。
 
-模板不是库的布局接口。栏宽、断点、示例数据和保存逻辑都留在模板目录，组件库安装包不包含这些页面。复制方法见 [`templates/README.md`](templates/README.md)。
+模板不是库的布局接口。栏宽、断点、示例数据和业务逻辑都留在模板目录，组件库安装包不包含这些页面。复制方法见 [`templates/README.md`](templates/README.md)。
 
-组合示例不是新组件 API。设置表单把字段错误放在该字段旁，把操作结果放在保存键旁；输入区让附件和阻塞原因独立于正文，结果待确认时保留草稿，不默认提示立即重试。
+只需要局部界面时，可复制 [对话 Blocks](templates/chat/blocks/README.md) 的消息气泡或输入区。HTML 和 CSS 可从手册直接复制；这些类名不是库的 API，草稿、附件与发送逻辑由项目掌握。
 
 ## 校验
 
@@ -103,6 +104,6 @@ bun pm pack --dry-run
 
 已有 Chromium 或 Chrome 时，也可以运行 `CHROMIUM_PATH=/path/to/chrome bun run test`，无需另外下载。
 
-浏览器测试覆盖构建版手册、主题、移动布局、键盘焦点与对话框、两个组合示例、axe 检查（浅色及深色增强对比），以及禁用 JS 时的 CSS 作用域。还会在临时目录安装实际打包后的组件库，独立构建并运行两个模板，确保它们不依赖手册 CSS 或脚本。安装包只包含样式、可选标签页模块和说明，不含模板页面或其依赖。
+浏览器测试覆盖构建版手册、默认浅深主题、窄屏布局、真实键盘焦点与按下状态、代码块复制、axe 检查，以及禁用 JS 时的 CSS 作用域和独立 token 入口。还会在临时目录安装实际打包后的组件库，独立构建并运行三个模板，确保它们不依赖手册 CSS 或脚本。安装包只包含样式、可选标签页模块和说明，不含 Block、模板页面或其依赖。
 
 `tests/reference.ts` 保留为首个版本的参考稿对照脚本，针对基线提交 `4194647` 运行。它检查原稿的几何、色板与组件计算样式，不作为新版发布门槛；新版验收以浏览器测试和模板为准。原稿不打包进项目。
