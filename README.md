@@ -227,6 +227,40 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 
 头像默认 28px，`data-size` 支持 `sm`（22px）和 `lg`（36px）；`.avatar-group` 让同组头像叠放，并用画布色描边隔开。进度轨道 6px，`data-complete` 时自动换成成功色。
 
+## 表格
+
+原生 `<table>` 语义，外面套一层 `.table-frame` 负责边界、圆角和横向滚动：
+
+```tsx
+<div className="table-frame">
+  <table className="table" data-sticky>
+    <caption className="visually-hidden">项目列表</caption>
+    <thead>
+      <tr>
+        <th scope="col" className="table-check">…</th>
+        <th scope="col">项目</th>
+        <th scope="col" className="table-num">预算</th>
+        <th scope="col" className="table-actions">…</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td className="table-check"><input className="checkbox" type="checkbox" aria-label="选择设计系统" /></td>
+        <td>设计系统</td>
+        <td className="table-num">48,000</td>
+        <td className="table-actions">…</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+- 表头 32px，行高默认 38px；`data-density="compact"` 收紧到 30px。
+- `data-sticky` 让表头吸附在 `.table-frame` 的滚动区域顶部；需要给容器高度或放在页面滚动位置才会出现滚动。
+- 勾选行内的 `.checkbox` 会自动高亮整行（`:has()`）；没有复选框时也可以用 `data-selected="true"` 标记当前行。
+- `.table-check`、`.table-num`、`.table-actions` 分别处理选择列、数字列和行操作列；数字列右对齐并使用等宽数字。
+- 表头没有自定义排序行为；需要排序时把按钮放进 `<th>`，行为仍由调用方提供。
+
 ## 组合
 
 - `.toolbar` + `.toolbar-group` + `.toolbar-separator`：一条工具栏，把图标按钮、分段控制和浮层放在一起。`toolbar-group` 内的控件不会被换行拆开，换行只发生在组之间；`data-block` 撑满可用宽度，`.toolbar-spacer` 把后面的主操作推到右侧。窄于 380px 时自动隐藏分隔线，避免换行后留下悬空的竖线。
@@ -241,7 +275,7 @@ styles/
   index.css            层顺序与全部样式
   tokens.css           颜色、字号、间距、圆角、动效
   base.css             根范围、隐藏规则、基础重置
-  components/          button badge fields choices tooltip popover menu select dialog tabs calendar accordion slider avatar progress
+  components/          button badge fields choices tooltip popover menu select dialog tabs calendar accordion slider avatar progress table
   compositions/        segmented toolbar
 ```
 

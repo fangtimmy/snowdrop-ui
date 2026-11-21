@@ -95,3 +95,12 @@ import { Button } from '@ui-sdk/react/button';
 - axe 覆盖菜单、选择器、Popover、对话框和日期面板的打开状态；35 → 37 项测试，浅深主题无 serious/critical。
 - 下一步候选：Table（工作台最大结构缺口）、Toast / AlertDialog 反馈闭环、跨浏览器冒烟。
 
+## 8. 表格（0.6.0）
+
+- 新增 `styles/components/table.css`：`.table-frame` 负责边界、圆角和横向滚动，`.table` 保持原生 `table` / `th` / `td` 语义。
+- 表头 32px、行高 38px，`data-density="compact"` 为 30px；`data-sticky` 在滚动容器内吸附表头。
+- 选中态直接匹配行内真实复选框（`:has()`），没有复选框时用 `data-selected="true"`；hover 与选中态有独立背景。
+- `.table-check`、`.table-num`、`.table-actions` 收敛选择列、数字列和操作列；数字列右对齐并使用等宽数字。
+- 带色调 Badge 改为不透明底色：选中行的 `info` 徽标原来只有 4.26:1，改变后为 4.87:1，浅深主题 axe 均无 serious/critical。
+- 手册新增“表格”章节，复用菜单、选择器、头像、Badge 和分段控制；验证 37 → 40 项。
+

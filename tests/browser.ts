@@ -713,6 +713,71 @@ test('progress exposes its value and turns green when complete', async () => {
   expect(await bars.nth(1).locator('[data-slot="progress-indicator"]').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(37, 117, 75)');
 });
 
+test('table keeps its density, selection, and numeric rhythm', async () => {
+  const table = page.locator('#table .table');
+  const rows = table.locator('tbody tr');
+  const cellBackground = (row: Locator) => row.locator('td').nth(1).evaluate((el) => getComputedStyle(el).backgroundColor);
+  const rowHeight = async (row: Locator) => (await row.locator('td').first().boundingBox())!.height;
+
+  // The menu demo shares this density state; pin it before measuring.
+  await page.locator('#table [data-slot="segmented-control-item"]', { hasText: '舒适' }).click();
+  await waitFor(() => rowHeight(rows.first()), (height) => height === 38);
+
+  expect((await table.locator('thead th').first().boundingBox())!.height).toBe(32);
+  expect(await rowHeight(rows.first())).toBe(38);
+
+  const selected = await cellBackground(rows.nth(0));
+  const plain = await cellBackground(rows.nth(1));
+  expect(selected).not.toBe(plain);
+  await rows.nth(0).locator('.checkbox').uncheck();
+  await page.mouse.move(4, 4);
+  await waitFor(async () => cellBackground(rows.nth(0)), (value) => value === plain);
+  await rows.nth(0).locator('.checkbox').check();
+  await page.mouse.move(4, 4);
+  await waitFor(async () => cellBackground(rows.nth(0)), (value) => value === selected);
+
+  const numeric = table.locator('.table-num').first();
+  expect(await numeric.evaluate((el) => getComputedStyle(el).textAlign)).toBe('end');
+  expect(await numeric.evaluate((el) => getComputedStyle(el).fontVariantNumeric)).toBe('tabular-nums');
+
+  const density = page.locator('#table [data-slot="segmented-control-item"]', { hasText: '紧凑' });
+  await density.click();
+  await assertAttribute(table, 'data-density', 'compact');
+  expect(await rowHeight(rows.first())).toBe(30);
+  await page.locator('#table [data-slot="segmented-control-item"]', { hasText: '舒适' }).click();
+  await waitFor(() => rowHeight(rows.first()), (height) => height === 38);
+});
+
+test('table header sticks and its row menu works', async () => {
+  const frame = page.locator('#table .table-frame');
+  await frame.scrollIntoViewIfNeeded();
+  await frame.evaluate((el) => { el.scrollTop = 120; });
+  await page.waitForTimeout(150);
+  const frameBox = (await frame.boundingBox())!;
+  const headerBox = (await frame.locator('thead th').nth(1).boundingBox())!;
+  expect(headerBox.y).toBeGreaterThanOrEqual(frameBox.y);
+  expect(headerBox.y - frameBox.y).toBeLessThanOrEqual(2);
+  expect(await frame.locator('thead th').nth(1).textContent()).toBe('项目');
+
+  await page.getByRole('button', { name: '设计系统的操作' }).click();
+  const menu = page.locator('[data-slot="menu-content"]');
+  await assertVisible(menu);
+  await page.getByRole('menuitem', { name: '打开' }).click();
+  await assertHidden(menu);
+  await assertVisible(page.getByText('上一次：打开 设计系统', { exact: false }));
+});
+
+test('table scrolls inside its frame at 320px', async () => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  const frame = page.locator('#table .table-frame');
+  await frame.scrollIntoViewIfNeeded();
+  const sizes = await frame.evaluate((el) => ({ client: el.clientWidth, scroll: el.scrollWidth }));
+  expect(sizes.scroll).toBeGreaterThan(sizes.client);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await page.setViewportSize({ width: 1200, height: 900 });
+});
+
 test('built CSS does not import the SDK default theme', () => {
   const cssFile = readdirSync(join(outDir, 'assets')).find((name) => name.endsWith('.css'));
   if (!cssFile) throw new Error('No built CSS');

@@ -197,6 +197,18 @@ kbd {
   inline-size: min(100%, 360px);
 }
 
+.table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-block-end: 12px;
+}
+.table-demo { max-block-size: 268px; }
+.table-demo .table { min-inline-size: 620px; }
+.person { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+
 .slider-head,
 .progress-head {
   display: flex;

@@ -158,7 +158,7 @@ const nav = [
   { group: '组件', links: [['buttons', '按钮'], ['badges', '标签'], ['menu', '菜单'], ['select', '选择器']] },
   { group: '交互', links: [['overlays', '浮层'], ['segmented', '分段控制'], ['toolbar', '工具栏']] },
   { group: '表单与结构', links: [['fields', '表单字段'], ['choices', '选择控件'], ['slider', '滑块'], ['dialog', '对话框'], ['tabs', '标签页'], ['accordion', '折叠']] },
-  { group: '数据', links: [['dates', '日期'], ['avatar', '头像'], ['progress', '进度']] },
+  { group: '数据', links: [['dates', '日期'], ['avatar', '头像'], ['progress', '进度'], ['table', '表格']] },
 ] as const;
 
 const portrait = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#4b5bd6"/><circle cx="20" cy="15" r="7" fill="#dfe3ff"/><path d="M6 40c1-9 7-13 14-13s13 4 14 13" fill="#dfe3ff"/></svg>');
@@ -167,6 +167,16 @@ const views = [
   ['day', '日'],
   ['week', '周'],
   ['month', '月'],
+] as const;
+
+const projects = [
+  { name: '设计系统', owner: '林知', status: '进行中', tone: 'info', updated: '今天 10:24', budget: '48,000', selected: true },
+  { name: '手册改版', owner: '陈默', status: '已完成', tone: 'success', updated: '昨天 16:02', budget: '12,500', selected: false },
+  { name: '移动端工作台', owner: '周野', status: '风险', tone: 'warning', updated: '11月19日', budget: '96,000', selected: false },
+  { name: '计费后台', owner: '林知', status: '进行中', tone: 'info', updated: '11月18日', budget: '64,000', selected: true },
+  { name: '成员目录', owner: '陈默', status: '草稿', tone: undefined, updated: '11月16日', budget: '—', selected: false },
+  { name: '审计日志', owner: '周野', status: '已完成', tone: 'success', updated: '11月12日', budget: '8,400', selected: false },
+  { name: '通知中心', owner: '林知', status: '已暂停', tone: 'danger', updated: '11月08日', budget: '21,000', selected: false },
 ] as const;
 
 type View = (typeof views)[number][0];
@@ -959,6 +969,81 @@ export function App() {
             </div>
           </Demo>
           <Snippet code={'<Progress value={64} max={100}>\n  <ProgressLabel>上传设计资源</ProgressLabel>\n  <ProgressValue />\n  <ProgressTrack><ProgressIndicator /></ProgressTrack>\n</Progress>'} />
+        </Section>
+
+        <Section id="table" title="表格" note="原生 table 语义；行高、密度和选中态由 CSS 决定，表头在滚动容器内吸附。">
+          <Demo label="项目列表">
+            <div className="table-toolbar">
+              <span className="hint">勾选行即选中；滚动时表头保持可见。</span>
+              <SegmentedControl
+                value={density}
+                onValueChange={(next) => next && setDensity(next)}
+                aria-label="表格密度"
+              >
+                <SegmentedControlIndicator />
+                <SegmentedControlItem value="comfortable">舒适</SegmentedControlItem>
+                <SegmentedControlItem value="compact">紧凑</SegmentedControlItem>
+              </SegmentedControl>
+            </div>
+            <div className="table-frame table-demo">
+              <table className="table" data-density={density === 'compact' ? 'compact' : undefined} data-sticky>
+                <caption className="visually-hidden">项目列表</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" className="table-check"><span className="visually-hidden">选择</span></th>
+                    <th scope="col">项目</th>
+                    <th scope="col">状态</th>
+                    <th scope="col">负责人</th>
+                    <th scope="col">更新</th>
+                    <th scope="col" className="table-num">预算（元）</th>
+                    <th scope="col" className="table-actions"><span className="visually-hidden">操作</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {projects.map(({ name, owner, status, tone, updated, budget, selected }, index) => (
+                    <tr key={name}>
+                      <td className="table-check">
+                        <input className="checkbox" type="checkbox" aria-label={`选择${name}`} defaultChecked={selected} />
+                      </td>
+                      <td>{name}</td>
+                      <td><span className="badge" data-tone={tone}>{status}</span></td>
+                      <td>
+                        <span className="person">
+                          <Avatar data-size="sm"><AvatarFallback>{owner.slice(0, 1)}</AvatarFallback></Avatar>
+                          {owner}
+                        </span>
+                      </td>
+                      <td><span className="hint">{updated}</span></td>
+                      <td className="table-num">{budget}</td>
+                      <td className="table-actions">
+                        <span className="popover-anchor" id={`project-menu-${index}`}>
+                          <Menu>
+                            <MenuTrigger data-variant="ghost" data-size="icon-sm" aria-label={`${name}的操作`}>
+                              <Ellipsis aria-hidden="true" />
+                            </MenuTrigger>
+                            <MenuContent anchor={`#project-menu-${index}`} side="bottom" align="end">
+                              <MenuItem value="open" onSelect={() => setAction(`打开 ${name}`)}>打开</MenuItem>
+                              <MenuItem value="duplicate" onSelect={() => setAction(`创建副本 ${name}`)}>创建副本</MenuItem>
+                              <MenuSeparator />
+                              <MenuItem value="delete" destructive onSelect={() => setAction(`删除 ${name}`)}>删除</MenuItem>
+                            </MenuContent>
+                          </Menu>
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colSpan={5}>共 {projects.length} 个项目</td>
+                    <td className="table-num">250,900</td>
+                    <td />
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </Demo>
+          <Snippet code={'<div className="table-frame">\n  <table className="table" data-sticky>\n    <caption className="visually-hidden">项目列表</caption>\n    <thead>\n      <tr>\n        <th scope="col" className="table-check">…</th>\n        <th scope="col">项目</th>\n        <th scope="col" className="table-num">预算</th>\n        <th scope="col" className="table-actions">…</th>\n      </tr>\n    </thead>\n    <tbody>\n      <tr>\n        <td className="table-check"><input className="checkbox" type="checkbox" aria-label="选择设计系统" /></td>\n        <td>设计系统</td>\n        <td className="table-num">48,000</td>\n        <td className="table-actions">…</td>\n      </tr>\n    </tbody>\n  </table>\n</div>'} />
         </Section>
       </main>
     </div>
