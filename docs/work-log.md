@@ -117,3 +117,8 @@
 
 - 复盘写在 `docs/lessons-learned.md`。`docs/react-direction.md` 比较组件源码分发、有样式组件、无样式 React 行为和跨框架行为积木；建议保留现有视觉，只为复杂交互按需用 Base UI。未启动迁移，也未新增正式依赖。
 - 验证：阅读官方文档与 HextaUI 公开 registry 源码；临时消费项目的 React + Base UI Popover 在 Chrome 浅深主题保留当前外观、按钮按缩与稳定锚点。尚未验证其他上游选项或宿主框架的 SSR、嵌套与跨浏览器行为。
+
+## 批次 20 · 用同一标准补测 UI SDK
+
+- 更正上一轮判断：UI SDK 不仅有行为积木，也提供现成无样式的 React 组件。对当前用例而言，分段指示器与日期覆盖是具体优势；建议先验证 UI SDK、保留 Base UI 作备选，不提前引入自定义 primitive 或第二套后端。
+- 验证：在同一个临时 React/Vite 消费项目用 `@ui-sdk/react` / `@ui-sdk/core` beta.13，不装 Tailwind，Chrome 生产构建验证浅深主题 Popup 样式、按钮缩放而锚点不动、Esc/外点与焦点返回，及分段位置/宽度动画、键盘与 `FormData`。未验证 Calendar、Tooltip、嵌套、RSC 或跨浏览器；未增加主仓库依赖。
