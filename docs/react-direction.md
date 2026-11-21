@@ -61,6 +61,8 @@ HextaUI 仓库公开组件为 MIT；Pro Blocks 的授权另列，明确限制作
 
 ## 下一步的决定门槛
 
+怎么落现有 CSS，见 [UI SDK 样式接法](ui-sdk-styling.md)。
+
 只迁一个纵切片：现有手册中一段包含 **Button + Tooltip/Popover + Segmented Control** 的交互，做成能从 React 页面正常导入的组件。用现有实现作为对照，要求：浅深、窄屏滚动和边缘翻转、按钮按压缩放而浮层不位移、不引入 ring、React 受控状态、Escape/外点/焦点返回、嵌套浮层和局部 Portal 都通过。另以 Settings 的原生表单确认提交、重置和 disabled 不走两套状态。若要支持 SSR，就在真正的宿主构建中用 hydration 测试，而不是只验证 SSR 进程里能 `import`。同时记录本地封装量、依赖增量和一组代表性浏览器结果。通过后按组件逐个替换旧 `mount*`；不要提前为了新框架推倒手册或移除旧版，避免迁移过程中没有可对照的基线。
 
 ## 资料
