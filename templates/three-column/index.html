@@ -23,12 +23,14 @@
       <div class="list-toolbar">
         <label class="visually-hidden" for="query">搜索资料</label>
         <div class="input-group"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="query" class="input" type="search" placeholder="搜索标题或内容…"></div>
-        <button type="button" class="button" popovertarget="view-options">显示选项 ▾</button>
-        <div id="view-options" class="popover" popover role="group" aria-label="显示选项">
-          <button type="button" class="button" data-variant="ghost" data-sort="recent" aria-pressed="true">最近更新</button>
-          <button type="button" class="button" data-variant="ghost" data-sort="title" aria-pressed="false">按标题排序</button>
-          <hr>
-          <button type="button" class="button" data-variant="ghost" id="reload-list">重新加载</button>
+        <div class="popover-anchor">
+          <button type="button" class="button" popovertarget="view-options">显示选项 ▾</button>
+          <div id="view-options" class="popover" popover role="group" aria-label="显示选项">
+            <button type="button" class="button" data-variant="ghost" data-sort="recent" aria-pressed="true">最近更新</button>
+            <button type="button" class="button" data-variant="ghost" data-sort="title" aria-pressed="false">按标题排序</button>
+            <hr>
+            <button type="button" class="button" data-variant="ghost" id="reload-list">重新加载</button>
+          </div>
         </div>
       </div>
       <p class="list-count" id="result-status" role="status"></p>

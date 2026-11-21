@@ -73,11 +73,11 @@ React 使用同一结构，把 HTML 的 `class` 改成 `className` 即可。不�
 | `.segmented` / `.segment` | 一组互斥值，选中状态来自同名的原生 radio | 表单读取原生 radio 值；可选 `mountSegmented` 给选中底板加滑动。切换内容面板则使用 Tabs。 |
 | `.tabs` / `.tab` | 选中态使用 `aria-selected="true"` | 可用 `mountTabs` 处理方向键、焦点与面板切换；CSS 本身不接管交互。 |
 | `.tooltip` | `interestfor="id"` + `popover="hint"`；只放简短说明 | 依赖现代浏览器的 Interest Invokers；不支持时不显示提示，因此不要在其中放必要信息或操作。 |
-| `.popover` | 原生 `popover` 的表面与相对触发器的位置 | 用 `popovertarget` 连接触发器。触发按钮按下变色但不缩放，保持锚点稳定；不会自动获得 ARIA Menu 行为。 |
+| `.popover` | 原生 `popover` 的表面与相对触发器的位置 | 用 `popovertarget` 连接触发器，并把按钮和浮层放进同一个 `.popover-anchor`。定位以外层为准，按钮按压仍会缩放；不会自动获得 ARIA Menu 行为。 |
 | `.calendar` | 月历界面，按月浏览、单选一天 | 可选 `mountCalendar` 将它和一个原生 `input[type="date"]` 连接。 |
 | `.table-wrap` / `.table` | 表格与滚动容器；`data-variant="grid"` 加列分隔，`striped` 加交替底色 | 用原生表头；`data-align="end"` 可对齐数字。数据、排序和选中行由调用方负责。 |
 
-Dialog 可用 `data-placement="start"` 或 `"end"` 复用同一标题、内容和操作区，形成侧开面板。任务卡、搜索栏、分页、空状态、骨架、头像和会话 UI 是手册或模板的本地组合，不是样式包 API。
+Dialog 可用 `data-placement="start"` 或 `"end"` 复用同一标题、内容和操作区，形成侧开面板。Popover 的独立定位容器需要浏览器支持 CSS `anchor-scope`；不支持时仍由原生触发按钮定位。任务卡、搜索栏、分页、空状态、骨架、头像和会话 UI 是手册或模板的本地组合，不是样式包 API。
 
 ### 需要 JS 时显式挂载
 

@@ -288,11 +288,13 @@
           <div class="board-body samples">
             <label for="library-search" class="visually-hidden">筛选示例表格</label>
             <div class="input-group library-search"><svg class="icon" aria-hidden="true"><use href="#lucide-search"/></svg><input class="input" id="library-search" type="search" placeholder="筛选示例表格…"></div>
-            <button class="button" type="button" popovertarget="library-options">显示选项 <svg class="icon" aria-hidden="true"><use href="#lucide-chevron-down"/></svg></button>
-            <div class="popover" id="library-options" popover role="group" aria-label="示例表格选项">
-              <button class="button" data-variant="ghost" type="button" data-table-variant="grid">表格分隔线</button>
-              <button class="button" data-variant="ghost" type="button" data-table-variant="striped">交替行底色</button>
-              <hr><button class="button" data-variant="ghost" type="button" popovertarget="library-options" popovertargetaction="hide">关闭</button>
+            <div class="popover-anchor">
+              <button class="button" type="button" popovertarget="library-options">显示选项 <svg class="icon" aria-hidden="true"><use href="#lucide-chevron-down"/></svg></button>
+              <div class="popover" id="library-options" popover role="group" aria-label="示例表格选项">
+                <button class="button" data-variant="ghost" type="button" data-table-variant="grid">表格分隔线</button>
+                <button class="button" data-variant="ghost" type="button" data-table-variant="striped">交替行底色</button>
+                <hr><button class="button" data-variant="ghost" type="button" popovertarget="library-options" popovertargetaction="hide">关闭</button>
+              </div>
             </div>
             <button class="button" type="button" commandfor="library-drawer" command="show-modal">打开抽屉</button>
           </div>
@@ -318,9 +320,11 @@
           <header class="dialog-header"><h3 class="dialog-title" id="library-drawer-title">资料详情</h3><button class="button" type="button" data-variant="ghost" commandfor="library-drawer" command="close" autofocus>关闭</button></header>
           <div class="dialog-body"><div class="notice" data-tone="info">抽屉是一个通用的浮层，不负责排列页面栏位。可以用 Esc 关闭。</div></div>
         </dialog>
-        <details class="snippet"><summary>查看 HTML</summary><pre><code>&lt;button class="button" type="button" popovertarget="actions"&gt;操作&lt;/button&gt;
-&lt;div id="actions" class="popover" popover role="group" aria-label="操作"&gt;
-  &lt;button class="button" data-variant="ghost" type="button"&gt;删除&lt;/button&gt;
+        <details class="snippet"><summary>查看 HTML</summary><pre><code>&lt;div class="popover-anchor"&gt;
+  &lt;button class="button" type="button" popovertarget="actions"&gt;操作&lt;/button&gt;
+  &lt;div id="actions" class="popover" popover role="group" aria-label="操作"&gt;
+    &lt;button class="button" data-variant="ghost" type="button"&gt;删除&lt;/button&gt;
+  &lt;/div&gt;
 &lt;/div&gt;</code></pre></details>
       </section>
 
@@ -368,18 +372,22 @@
       </section>
 
       <section class="chapter" id="overlays" aria-labelledby="overlays-title">
-        <div class="chapter-head"><h2 id="overlays-title">提示与弹出层 <span>TOOLTIP / POPOVER</span></h2><p>Tooltip 只放简短补充，不放操作；需要点击、展示更多内容或操作时，用 Popover。两者都由浏览器控制，不需要初始化。</p></div>
+        <div class="chapter-head"><h2 id="overlays-title">提示与弹出层 <span>TOOLTIP / POPOVER</span></h2><p>Tooltip 只放简短补充，不放操作；需要点击、展示更多内容或操作时，用 Popover。两者都由浏览器控制，不需要初始化。Popover 放在定位容器中，按钮按下缩放时浮层不会跟着移动。</p></div>
         <div class="board"><div class="board-body button-group">
           <button class="button" type="button" interestfor="sync-tooltip" aria-describedby="sync-tooltip">悬停看提示</button>
           <span class="tooltip" id="sync-tooltip" popover="hint" role="tooltip">仅同步此工作区的偏好。</span>
-          <button class="button" type="button" popovertarget="sync-popover">同步详情 <svg class="icon" aria-hidden="true"><use href="#lucide-chevron-down"/></svg></button>
-          <div class="popover popover-demo" id="sync-popover" popover><strong>同步范围</strong><p>主题和显示偏好属于当前工作区。</p><button type="button" class="button" data-size="small" popovertarget="sync-popover" popovertargetaction="hide">知道了</button></div>
+          <div class="popover-anchor">
+            <button class="button" type="button" popovertarget="sync-popover">同步详情 <svg class="icon" aria-hidden="true"><use href="#lucide-chevron-down"/></svg></button>
+            <div class="popover popover-demo" id="sync-popover" popover><strong>同步范围</strong><p>主题和显示偏好属于当前工作区。</p><button type="button" class="button" data-size="small" popovertarget="sync-popover" popovertargetaction="hide">知道了</button></div>
+          </div>
         </div></div>
         <details class="snippet"><summary>查看 HTML</summary><pre><code>&lt;button class="button" type="button" interestfor="hint" aria-describedby="hint"&gt;提示&lt;/button&gt;
 &lt;span id="hint" class="tooltip" popover="hint" role="tooltip"&gt;一句说明。&lt;/span&gt;
 
-&lt;button class="button" type="button" popovertarget="details"&gt;详情&lt;/button&gt;
-&lt;div class="popover" id="details" popover&gt;内容或操作。&lt;/div&gt;</code></pre></details>
+&lt;div class="popover-anchor"&gt;
+  &lt;button class="button" type="button" popovertarget="details"&gt;详情&lt;/button&gt;
+  &lt;div class="popover" id="details" popover&gt;内容或操作。&lt;/div&gt;
+&lt;/div&gt;</code></pre></details>
       </section>
 
       <section class="chapter" id="calendar" aria-labelledby="calendar-title">

@@ -1,4 +1,11 @@
 @scope ([data-ui]) {
+  /* The wrapper owns the anchor; the button can transform independently. */
+  :where(.popover-anchor) { display: inline-grid; }
+  @supports (anchor-scope: --popover-trigger) {
+    :where(.popover-anchor) { anchor-scope: --popover-trigger; anchor-name: --popover-trigger; }
+    :where(.popover-anchor > .popover[popover]) { position-anchor: --popover-trigger; }
+  }
+
   :where(.popover[popover]) {
     box-sizing: border-box; inset: auto; margin: 4px 0 0;
     position-area: block-end span-inline-start;

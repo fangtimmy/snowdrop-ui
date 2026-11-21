@@ -511,15 +511,24 @@ try {
 
   const anchoredTrigger = motion.getByRole('button', { name: '同步详情' });
   const anchored = motion.locator('#sync-popover');
+  await anchoredTrigger.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await anchoredTrigger.click();
   await anchored.waitFor();
   await anchoredTrigger.hover();
   const popoverRect = await anchored.boundingBox();
   const triggerBox = await anchoredTrigger.boundingBox();
+  const anchor = anchoredTrigger.locator('..');
+  const anchorBox = await anchor.boundingBox();
+  assert(popoverRect && triggerBox && anchorBox);
+  assert.equal(await anchored.evaluate((el) => getComputedStyle(el).positionAnchor), '--popover-trigger');
+  assert(Math.abs(popoverRect.x + popoverRect.width - anchorBox.x - anchorBox.width) < 1);
+  assert.equal(popoverRect.y, anchorBox.y + anchorBox.height + 4);
   await motion.mouse.down();
   assert.equal(await anchoredTrigger.evaluate((el) => el.matches(':active')), true);
   await anchoredTrigger.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
-  assert.deepEqual(await anchoredTrigger.boundingBox(), triggerBox);
+  const pressedBox = await anchoredTrigger.boundingBox();
+  assert(pressedBox && pressedBox.width < triggerBox.width && pressedBox.height < triggerBox.height);
+  assert.deepEqual(await anchor.boundingBox(), anchorBox);
   assert.deepEqual(await anchored.boundingBox(), popoverRect);
   await motion.mouse.up();
   await motion.close();

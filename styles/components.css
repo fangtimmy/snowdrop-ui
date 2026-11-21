@@ -62,8 +62,7 @@
   :where(.button:not(:disabled, [aria-disabled='true'], [aria-busy='true'])):where([data-variant='ghost']):hover { color: var(--color-text); }
   :where(.button)[aria-pressed='true'][data-variant='ghost'] { background: var(--color-hover); color: var(--color-text); }
   @media (prefers-reduced-motion: no-preference) {
-    /* A native popover tracks its trigger's visual rect; keep that rect stable. */
-    :where(.button:not([data-icon-only], [popovertarget], :disabled, [aria-disabled='true'], [aria-busy='true'])):active { transform: scale(.97); }
+    :where(.button:not([data-icon-only], :disabled, [aria-disabled='true'], [aria-busy='true'])):active { transform: scale(.97); }
   }
   :where(.button):is(:disabled,[aria-disabled='true']):not([aria-busy='true']) { opacity: .45; box-shadow: none; cursor: not-allowed; }
   :where(.button[data-icon-only]):disabled { opacity: .4; }
