@@ -1,7 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '@ui-sdk/react/button';
+import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@ui-sdk/react/dialog';
 import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover';
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
+import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import {
   Check,
@@ -14,6 +16,8 @@ import {
   Search,
   SlidersHorizontal,
   Sun,
+  Trash2,
+  X,
 } from 'lucide-react';
 
 type Theme = 'light' | 'dark' | 'system';
@@ -110,6 +114,7 @@ const nav = [
   { group: '基础', links: [['foundations', '颜色与尺度'], ['typography', '排版']] },
   { group: '组件', links: [['buttons', '按钮'], ['badges', '标签']] },
   { group: '交互', links: [['overlays', '浮层'], ['segmented', '分段控制'], ['toolbar', '工具栏']] },
+  { group: '表单与结构', links: [['fields', '表单字段'], ['choices', '选择控件'], ['dialog', '对话框'], ['tabs', '标签页']] },
 ] as const;
 
 const views = [
@@ -144,7 +149,20 @@ export function App() {
   const [saved, setSaved] = useState(false);
   const [dense, setDense] = useState(true);
   const [view, setView] = useState<View>('week');
+  const [query, setQuery] = useState('');
+  const [saveNote, setSaveNote] = useState<string | null>(null);
+  const indeterminate = useRef<HTMLInputElement>(null);
   const active = useActiveSection();
+
+  useEffect(() => {
+    if (indeterminate.current) indeterminate.current.indeterminate = true;
+  }, []);
+
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setSaveNote(`已保存：${data.get('projectName')} · ${data.get('view')} · 紧凑开关 ${data.get('compact') === 'on' ? '开' : '关'}`);
+  }
 
   return (
     <div className="handbook">
@@ -415,6 +433,201 @@ export function App() {
             </div>
           </Demo>
           <Snippet code={'<div className="toolbar" role="toolbar" aria-label="工作台工具栏">\n  <Button data-variant="ghost" data-size="icon" aria-label="新建项目">…</Button>\n  <span className="toolbar-separator" role="separator" aria-orientation="vertical" />\n  <SegmentedControl …>…</SegmentedControl>\n  <Popover>…</Popover>\n</div>'} />
+        </Section>
+
+        <Section id="fields" title="表单字段" note="标签、说明和错误各就各位；输入框保持 30px 高，和按钮对齐。">
+          <Demo label="文本与输入组">
+            <div className="form-grid">
+              <label className="field">
+                <span className="field-label">项目名称</span>
+                <input className="input" name="projectName" defaultValue="设计系统" />
+                <span className="field-hint">显示在侧栏和页面标题上。</span>
+              </label>
+              <label className="field">
+                <span className="field-label">查找项目</span>
+                <span className="input-group">
+                  <Search aria-hidden="true" />
+                  <input
+                    className="input"
+                    placeholder="名称、标识或链接"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                  />
+                  {query && (
+                    <button type="button" className="input-action" aria-label="清除" onClick={() => setQuery('')}>
+                      <X aria-hidden="true" />
+                    </button>
+                  )}
+                </span>
+                <span className="field-hint">输入后可直接清除，不改变按钮语义。</span>
+              </label>
+              <label className="field">
+                <span className="field-label">备注</span>
+                <textarea className="textarea" placeholder="补充上下文，方便团队接手。" rows={3} />
+              </label>
+              <label className="field">
+                <span className="field-label">通知邮箱</span>
+                <input className="input" defaultValue="hello@" aria-invalid="true" aria-describedby="email-error" />
+                <span className="field-error" id="email-error">请输入有效的邮箱地址。</span>
+              </label>
+            </div>
+          </Demo>
+          <Demo label="设置卡片">
+            <form className="settings-card" onSubmit={save} onReset={() => setSaveNote(null)}>
+              <div className="settings-head">
+                <h3>工作区设置</h3>
+                <p>这些值会随项目保存。</p>
+              </div>
+              <label className="field">
+                <span className="field-label">项目名称</span>
+                <input className="input" name="projectName" defaultValue="设计系统" required />
+              </label>
+              <fieldset className="field-plain">
+                <legend className="field-label">默认视图</legend>
+                <div className="choice-stack">
+                  <label className="choice">
+                    <input className="radio" type="radio" name="view" value="board" defaultChecked />
+                    <span>看板</span>
+                  </label>
+                  <label className="choice">
+                    <input className="radio" type="radio" name="view" value="list" />
+                    <span>列表</span>
+                  </label>
+                </div>
+              </fieldset>
+              <label className="switch-row">
+                <span>
+                  <span className="field-label">紧凑行高</span>
+                  <span className="choice-hint">在列表中显示更多条目。</span>
+                </span>
+                <input className="switch" type="checkbox" role="switch" name="compact" defaultChecked />
+              </label>
+              <div className="settings-actions">
+                <Button type="reset" data-variant="ghost" data-size="sm">重置</Button>
+                <Button type="submit" data-variant="primary" data-size="sm">保存设置</Button>
+              </div>
+            </form>
+            {saveNote && <p className="save-note" role="status">{saveNote}</p>}
+          </Demo>
+          <Snippet code={'<label className="field">\n  <span className="field-label">项目名称</span>\n  <input className="input" name="projectName" />\n  <span className="field-hint">显示在侧栏和页面标题上。</span>\n</label>'} />
+        </Section>
+
+        <Section id="choices" title="选择控件" note="复选框、单选和开关都用原生输入；悬停加深边界，选中悬停加深强调色，按下有回弹。">
+          <Demo label="复选">
+            <div className="choice-stack">
+              <label className="choice">
+                <input className="checkbox" type="checkbox" defaultChecked />
+                <span>在列表中显示图标</span>
+              </label>
+              <label className="choice">
+                <input className="checkbox" type="checkbox" ref={indeterminate} />
+                <span>选择全部成员</span>
+              </label>
+              <label className="choice">
+                <input className="checkbox" type="checkbox" />
+                <span>在卡片中显示摘要</span>
+              </label>
+              <label className="choice">
+                <input className="checkbox" type="checkbox" disabled />
+                <span>同步到团队（需要管理员）</span>
+              </label>
+            </div>
+          </Demo>
+          <Demo label="单选">
+            <div className="choice-stack">
+              {[
+                ['comfortable', '舒适', '默认行高，适合阅读。'],
+                ['compact', '紧凑', '一屏显示更多条目。'],
+                ['detailed', '详细', '显示摘要和更新时间。'],
+              ].map(([value, label, hint]) => (
+                <label className="choice" key={value}>
+                  <input className="radio" type="radio" name="density" value={value} defaultChecked={value === 'comfortable'} />
+                  <span>
+                    {label}
+                    <span className="choice-hint">{hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </Demo>
+          <Demo label="开关">
+            <div className="choice-stack">
+              <label className="switch-row">
+                <span>
+                  <span className="field-label">桌面通知</span>
+                  <span className="choice-hint">只在被提及时提醒。</span>
+                </span>
+                <input className="switch" type="checkbox" role="switch" defaultChecked />
+              </label>
+              <label className="switch-row">
+                <span>
+                  <span className="field-label">自动归档</span>
+                  <span className="choice-hint">完成 30 天后收进归档。</span>
+                </span>
+                <input className="switch" type="checkbox" role="switch" />
+              </label>
+            </div>
+          </Demo>
+          <Snippet code={'<label className="choice">\n  <input className="checkbox" type="checkbox" />\n  <span>在列表中显示图标</span>\n</label>\n\n<label className="switch-row">\n  <span className="field-label">桌面通知</span>\n  <input className="switch" type="checkbox" role="switch" />\n</label>'} />
+        </Section>
+
+        <Section id="dialog" title="对话框" note="只在需要确认或补充信息时打断；打开、Esc、遮罩关闭和焦点返回都由 SDK 负责。">
+          <Demo label="危险操作确认">
+            <div className="row">
+              <Dialog>
+                <DialogTrigger data-variant="danger" data-size="sm">
+                  <Trash2 aria-hidden="true" />
+                  删除项目
+                </DialogTrigger>
+                <DialogBackdrop />
+                <DialogContent>
+                  <div>
+                    <DialogTitle>删除「设计系统」？</DialogTitle>
+                    <DialogDescription>项目会移入回收站，30 天后永久删除。此操作无法撤销。</DialogDescription>
+                  </div>
+                  <div className="dialog-actions">
+                    <DialogClose data-variant="ghost">取消</DialogClose>
+                    <DialogClose data-variant="danger">确认删除</DialogClose>
+                  </div>
+                </DialogContent>
+              </Dialog>
+              <span className="hint">Esc 或点击遮罩关闭，焦点回到触发按钮。</span>
+            </div>
+          </Demo>
+          <Snippet code={'<Dialog>\n  <DialogTrigger data-variant="danger">删除项目</DialogTrigger>\n  <DialogBackdrop />\n  <DialogContent>\n    <DialogTitle>删除「设计系统」？</DialogTitle>\n    <DialogDescription>此操作无法撤销。</DialogDescription>\n    <DialogClose data-variant="danger">确认删除</DialogClose>\n  </DialogContent>\n</Dialog>'} />
+        </Section>
+
+        <Section id="tabs" title="标签页" note="同一层级的内容分区，指示条由 SDK 测量；方向键切换，不改变页面滚动位置。">
+          <Demo label="项目信息">
+            <Tabs defaultValue="overview" aria-label="项目信息">
+              <TabsList>
+                <TabsIndicator />
+                <TabsTab value="overview">概览</TabsTab>
+                <TabsTab value="members">成员</TabsTab>
+                <TabsTab value="activity">活动</TabsTab>
+              </TabsList>
+              <TabsPanel value="overview">
+                <div className="tab-copy">
+                  <p>设计系统为内部工具提供统一的按钮、表单和浮层样式。</p>
+                  <p className="hint">最近更新：今天 10:24</p>
+                </div>
+              </TabsPanel>
+              <TabsPanel value="members">
+                <ul className="member-list">
+                  <li><span>林知</span><span className="hint">维护者</span></li>
+                  <li><span>陈默</span><span className="hint">设计</span></li>
+                  <li><span>周野</span><span className="hint">工程</span></li>
+                </ul>
+              </TabsPanel>
+              <TabsPanel value="activity">
+                <div className="tab-copy">
+                  <p>更新了按钮的按下反馈，并补充了深色主题的边界颜色。</p>
+                  <p className="hint">2 小时前 · 林知</p>
+                </div>
+              </TabsPanel>
+            </Tabs>
+          </Demo>
+          <Snippet code={'<Tabs defaultValue="overview" aria-label="项目信息">\n  <TabsList>\n    <TabsIndicator />\n    <TabsTab value="overview">概览</TabsTab>\n    <TabsTab value="members">成员</TabsTab>\n  </TabsList>\n  <TabsPanel value="overview">…</TabsPanel>\n</Tabs>'} />
         </Section>
       </main>
     </div>

@@ -4,7 +4,11 @@
 @import './base.css' layer(base);
 @import './components/button.css' layer(components);
 @import './components/badge.css' layer(components);
+@import './components/fields.css' layer(components);
+@import './components/choices.css' layer(components);
 @import './components/tooltip.css' layer(components);
 @import './components/popover.css' layer(components);
+@import './components/dialog.css' layer(components);
+@import './components/tabs.css' layer(components);
 @import './compositions/segmented.css' layer(compositions);
 @import './compositions/toolbar.css' layer(compositions);

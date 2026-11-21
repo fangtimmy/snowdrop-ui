@@ -1,0 +1,192 @@
+@scope ([data-ui]) {
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    font-size: var(--text-md);
+    line-height: 1.4;
+
+    & > span { padding-block-start: 1px; }
+    &:has(:disabled) { cursor: not-allowed; }
+  }
+
+  .choice-stack { display: grid; gap: 10px; }
+  .choice-hint { display: block; margin-block-start: 2px; color: var(--color-muted); font-size: var(--text-xs); }
+
+  :where(.checkbox) {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 16px;
+    block-size: 16px;
+    margin: 2px 0 0;
+    padding: 0;
+    border: 1px solid var(--color-control-line);
+    border-radius: 4px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-small);
+    cursor: pointer;
+    flex: none;
+    transition:
+      background var(--motion-fast),
+      border-color var(--motion-fast),
+      scale var(--motion-fast) var(--motion-ease);
+
+    &:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--color-control-line) 62%, var(--color-icon));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:active:not(:disabled) { scale: .9; }
+    }
+
+    &:checked,
+    &:indeterminate {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+    }
+
+    &:is(:checked, :indeterminate):hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+      background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+    }
+
+    &:checked::after {
+      content: '';
+      inline-size: 4px;
+      block-size: 8px;
+      margin-block-start: -2px;
+      border: solid var(--color-on-accent);
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg);
+    }
+
+    &:indeterminate::after {
+      content: '';
+      inline-size: 8px;
+      block-size: 1.5px;
+      border-radius: 1px;
+      background: var(--color-on-accent);
+    }
+
+    &:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+  }
+
+  :where(.radio) {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 16px;
+    block-size: 16px;
+    margin: 2px 0 0;
+    padding: 0;
+    border: 1px solid var(--color-control-line);
+    border-radius: 50%;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-small);
+    cursor: pointer;
+    flex: none;
+    transition:
+      border-color var(--motion-fast),
+      background var(--motion-fast),
+      scale var(--motion-fast) var(--motion-ease);
+
+    &:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--color-control-line) 62%, var(--color-icon));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:active:not(:disabled) { scale: .9; }
+    }
+
+    &:checked { border-color: var(--color-accent); }
+
+    &:checked::after {
+      content: '';
+      inline-size: 7px;
+      block-size: 7px;
+      border-radius: 50%;
+      background: var(--color-accent);
+    }
+
+    &:checked:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+
+      &::after { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text)); }
+    }
+
+    &:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+  }
+
+  :where(.switch) {
+    appearance: none;
+    position: relative;
+    inline-size: 32px;
+    block-size: 18px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-control-line) 72%, var(--color-surface));
+    cursor: pointer;
+    flex: none;
+    transition: background var(--motion-fast);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block-start: 1px;
+      inset-inline-start: 1px;
+      inline-size: 14px;
+      block-size: 14px;
+      border-radius: 50%;
+      background: var(--color-surface);
+      box-shadow: 0 1px 2px rgb(0 0 0 / .25);
+      transition:
+        translate var(--motion-fast) var(--motion-ease),
+        scale var(--motion-fast) var(--motion-ease);
+    }
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-control-line) 82%, var(--color-icon));
+    }
+
+    &:checked {
+      background: var(--color-accent);
+
+      &::after { translate: 14px 0; }
+    }
+
+    &:checked:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:active:not(:disabled)::after { scale: .9; }
+    }
+
+    &:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+  }
+
+  @media (forced-colors: active) {
+    :where(.checkbox, .radio, .switch) { border: 1px solid CanvasText; }
+  }
+}

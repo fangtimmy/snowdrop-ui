@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
 import { chromium, type Browser, type Locator, type Page } from 'playwright';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -221,7 +222,7 @@ test('tooltip opens for keyboard focus in tab order', async () => {
   await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
   const trigger = page.locator('#overlays [data-slot="tooltip-trigger"]').first();
   let reached = false;
-  for (let index = 0; index < 40; index += 1) {
+  for (let index = 0; index < 80; index += 1) {
     await page.keyboard.press('Tab');
     reached = await trigger.evaluate((el) => el === document.activeElement);
     if (reached) break;
@@ -278,6 +279,155 @@ test('the toolbar groups the controls on one row', async () => {
   expect(await toolbar.locator('[data-slot="segmented-control"]').count()).toBe(1);
   expect(await toolbar.locator('[data-slot="popover-trigger"]').count()).toBe(1);
   expect(await toolbar.locator('[data-slot="tooltip-trigger"]').count()).toBe(3);
+});
+
+
+test('inputs align with buttons and keep the invalid state visible', async () => {
+  const input = page.locator('#fields .input').first();
+  const values = await input.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { height: s.height, radius: s.borderRadius, font: s.fontSize, border: s.borderColor, bg: s.backgroundColor };
+  });
+  expect(values.height).toBe('30px');
+  expect(values.radius).toBe('6px');
+  expect(values.font).toBe('13.5px');
+  expect(values.border).toBe('rgb(218, 215, 208)');
+  expect(values.bg).toBe('rgb(255, 255, 255)');
+
+  const invalid = page.locator('#fields .input[aria-invalid="true"]');
+  expect(await invalid.evaluate((el) => getComputedStyle(el).borderColor)).toBe('rgb(178, 60, 48)');
+
+  await input.focus();
+  expect(await input.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+});
+
+test('input group keeps the 30px rhythm and clears text', async () => {
+  const group = page.locator('#fields .input-group');
+  expect((await group.boundingBox())!.height).toBe(30);
+  const input = group.locator('input');
+  await input.fill('abc');
+  const clear = group.getByRole('button', { name: '清除' });
+  await assertVisible(clear);
+  await clear.click();
+  expect(await input.inputValue()).toBe('');
+  await assertHidden(clear);
+});
+
+test('checkbox, radio, and switch share hover and press feedback', async () => {
+  const checked = page.locator('#choices .checkbox').nth(0);
+  const unchecked = page.locator('#choices .checkbox').nth(2);
+  const indeterminate = page.locator('#choices .checkbox').nth(1);
+  expect(await checked.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(75, 91, 214)');
+  expect(await indeterminate.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(75, 91, 214)');
+  const baseBorder = await unchecked.evaluate((el) => getComputedStyle(el).borderColor);
+  expect(baseBorder).toBe('rgb(218, 215, 208)');
+
+  await unchecked.scrollIntoViewIfNeeded();
+  const box = (await unchecked.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(200);
+  const hoverBorder = await unchecked.evaluate((el) => getComputedStyle(el).borderColor);
+  expect(hoverBorder).not.toBe(baseBorder);
+  await page.mouse.down();
+  await page.waitForTimeout(220);
+  expect(await unchecked.evaluate((el) => getComputedStyle(el).scale)).toBe('0.9');
+  await page.mouse.up();
+  await page.mouse.move(4, 4);
+
+  const checkedRadio = page.locator('#choices .radio').first();
+  expect(await checkedRadio.evaluate((el) => getComputedStyle(el).borderColor)).toBe('rgb(75, 91, 214)');
+  expect(await checkedRadio.evaluate((el) => getComputedStyle(el, '::after').backgroundColor)).toBe('rgb(75, 91, 214)');
+
+  const switchOn = page.locator('#choices .switch').first();
+  const switchOff = page.locator('#choices .switch').nth(1);
+  expect(await switchOn.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(75, 91, 214)');
+  expect(await switchOn.evaluate((el) => getComputedStyle(el, '::after').translate)).toBe('14px');
+  await switchOff.scrollIntoViewIfNeeded();
+  const offBg = await switchOff.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const switchBox = (await switchOff.boundingBox())!;
+  await page.mouse.move(switchBox.x + switchBox.width / 2, switchBox.y + switchBox.height / 2);
+  await page.waitForTimeout(200);
+  expect(await switchOff.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(offBg);
+  await page.mouse.down();
+  await page.waitForTimeout(220);
+  expect(await switchOff.evaluate((el) => getComputedStyle(el, '::after').scale)).toBe('0.9');
+  await page.mouse.up();
+  await page.mouse.move(4, 4);
+});
+
+test('a native form collects the settings and resets', async () => {
+  const form = page.locator('.settings-card');
+  await form.locator('input[name="projectName"]').fill('内部工具');
+  await form.locator('input[name="view"][value="list"]').check();
+  await form.locator('input[name="compact"]').uncheck();
+  await form.getByRole('button', { name: '保存设置' }).click();
+  const note = page.locator('.save-note');
+  await assertVisible(note);
+  const text = await note.textContent();
+  expect(text).toContain('内部工具');
+  expect(text).toContain('list');
+  expect(text).toContain('关');
+
+  await form.getByRole('button', { name: '重置' }).click();
+  await assertHidden(note);
+  expect(await form.locator('input[name="projectName"]').inputValue()).toBe('设计系统');
+  expect(await form.locator('input[name="compact"]').isChecked()).toBe(true);
+});
+
+test('dialog opens, traps initial focus, closes on Escape, and restores focus', async () => {
+  const trigger = page.getByRole('button', { name: '删除项目' });
+  await trigger.click();
+  const dialog = page.locator('[data-slot="dialog-content"]');
+  await assertVisible(dialog);
+  expect(await dialog.getAttribute('role')).toBe('dialog');
+  await page.waitForTimeout(250);
+  expect(await page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('取消');
+
+  await page.keyboard.press('Escape');
+  await assertHidden(dialog);
+  expect(await page.evaluate(() => document.activeElement?.textContent?.includes('删除项目'))).toBe(true);
+
+  await trigger.click();
+  await assertVisible(dialog);
+  await dialog.getByRole('button', { name: '确认删除' }).click();
+  await assertHidden(dialog);
+});
+
+test('tabs select panels and follow arrow keys', async () => {
+  const tabs = page.locator('#tabs [data-slot="tabs-tab"]');
+  const indicator = page.locator('#tabs [data-slot="tabs-indicator"]');
+  const startLeft = parseFloat(await indicator.evaluate((el) => getComputedStyle(el).left));
+
+  await tabs.nth(1).click();
+  await assertAttribute(tabs.nth(1), 'aria-selected', 'true');
+  await assertVisible(page.getByText('林知'));
+
+  await page.keyboard.press('ArrowRight');
+  await assertAttribute(tabs.nth(2), 'aria-selected', 'true');
+  await assertVisible(page.getByText('更新了按钮的按下反馈，并补充了深色主题的边界颜色。'));
+  await page.waitForTimeout(250);
+  const endLeft = parseFloat(await indicator.evaluate((el) => getComputedStyle(el).left));
+  expect(endLeft).toBeGreaterThan(startLeft);
+});
+
+test('reduced motion removes transitions', async () => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const duration = await page.locator('[data-slot="button"]').first().evaluate((el) => getComputedStyle(el).transitionDuration);
+  expect(duration.split(',').every((part) => part.trim() === '0s')).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+});
+
+test('no serious automated accessibility violations in either theme', async () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    const context = await browser.newContext({ colorScheme });
+    const auditPage = await context.newPage();
+    await auditPage.goto(page.url());
+    await auditPage.waitForSelector('[data-slot="button"]');
+    const results = await new AxeBuilder({ page: auditPage }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    await context.close();
+    const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
+    expect(serious.map((violation) => violation.id)).toEqual([]);
+  }
 });
 
 test('built CSS does not import the SDK default theme', () => {

@@ -22,7 +22,7 @@
   --color-accent-line: color-mix(in srgb, var(--color-accent) 38%, transparent);
 
   --color-success: light-dark(#25754b, #5cba86);
-  --color-warning: light-dark(#8f5e0e, #d8a443);
+  --color-warning: light-dark(#7f5309, #d8a443);
   --color-danger: light-dark(#b23c30, #e57d70);
   --color-on-danger: light-dark(#ffffff, #24110e);
   --color-info: light-dark(#3570c4, #72a5ea);
