@@ -127,3 +127,7 @@
 
 - 确定从零定义 React 接口和视觉层；旧版只作参考，不做兼容迁移。`docs/react-rebuild.md` 记录范围、四批顺序和验收条件。
 - 核查 UI SDK beta.13 Button 类型与 `web.css`：变体是可选样式使用的属性约定，不是 Button 的 `variant` / `size` props。新库自行定义视觉变体，不复制行为状态。本批仅更新规划。
+
+## 批次 22 · 不做平行的 React API
+
+- 重建默认直接导入 SDK 部件，Button 等变体用 `data-variant` / `data-size` 加 CSS，无须做 props 转发。只有真实、重复的组合才提取组件。本批只调整规划。
