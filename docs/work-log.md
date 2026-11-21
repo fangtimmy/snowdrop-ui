@@ -122,3 +122,8 @@
 
 - 更正上一轮判断：UI SDK 不仅有行为积木，也提供现成无样式的 React 组件。对当前用例而言，分段指示器与日期覆盖是具体优势；建议先验证 UI SDK、保留 Base UI 作备选，不提前引入自定义 primitive 或第二套后端。
 - 验证：在同一个临时 React/Vite 消费项目用 `@ui-sdk/react` / `@ui-sdk/core` beta.13，不装 Tailwind，Chrome 生产构建验证浅深主题 Popup 样式、按钮缩放而锚点不动、Esc/外点与焦点返回，及分段位置/宽度动画、键盘与 `FormData`。未验证 Calendar、Tooltip、嵌套、RSC 或跨浏览器；未增加主仓库依赖。
+
+## 批次 21 · React + UI SDK 重建计划
+
+- 确定从零定义 React 接口和视觉层；旧版只作参考，不做兼容迁移。`docs/react-rebuild.md` 记录范围、四批顺序和验收条件。
+- 核查 UI SDK beta.13 Button 类型与 `web.css`：变体是可选样式使用的属性约定，不是 Button 的 `variant` / `size` props。新库自行定义视觉变体，不复制行为状态。本批仅更新规划。

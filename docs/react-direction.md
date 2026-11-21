@@ -1,6 +1,8 @@
 # 决策提案：保留自己的视觉，以 React 为唯一交付目标
 
-**状态：建议优先验证 UI SDK；待实现验收后再定依赖。** 本次只调研、验证和记录，不切换主仓库实现，不增加正式依赖。旧版 [架构](design-architecture.md) 和 [接入说明](framework-integration.md) 描述当前代码；React-only 是下一阶段产品目标，不应和现状混写。
+**历史调研。** 已决定从零重建，执行顺序与 API 提案以 [React + UI SDK 重建计划](react-rebuild.md) 为准。
+
+**当时状态：建议优先验证 UI SDK；待实现验收后再定依赖。** 本次只调研、验证和记录，不切换主仓库实现，不增加正式依赖。旧版 [架构](design-architecture.md) 和 [接入说明](framework-integration.md) 描述当前代码；React-only 是下一阶段产品目标，不应和现状混写。
 
 ## 目标与非目标
 
