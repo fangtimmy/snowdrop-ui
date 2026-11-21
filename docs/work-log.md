@@ -111,3 +111,13 @@
 - `overlay.css` 扩展 `combobox-content`、`combobox-item`、`command-item`、指示器、分隔线和分组标题；新组件只写差异。
 - 手册新增“组合框”“命令”“分页”，侧栏增加“检索与分页”组。
 - 验证 45 → 49 项：筛选与 Esc 回退、单选表单值、chip 增删、命令执行与空态、分页当前页/尺寸；axe 覆盖 Combobox 打开态。
+
+## 收口 · 页面模板（1.0.0）
+
+- 新增 `templates/workbench.tsx`：完整工作台骨架；侧栏、顶栏、指标、分段筛选、搜索、表格、进度和分页组合在同一页。
+- 新增 `templates/settings.tsx`：设置页骨架；设置导航、通知行、工作区字段、保存/重置和状态文字。
+- 新增 `templates/templates.css`：侧栏 184px、主区独立滚动、顶栏吸附；用 `@container` 在 700px 以下隐藏侧栏。
+- 模板复用 `.panel`、`.settings-list`、`.notice`、`.empty-state`、`.table-frame`、分页和 Switch，没有新增控件规则。
+- 修正工作台表格在预览宽度下的横向溢出：去掉固定 620px 最小宽度，进度列收到 100px，最后一列不换行。
+- 手册新增“页面模板”与两个实时预览；模板随包发布，附 `templates/README.md`。
+- 验证 49 → 52 项：筛选/搜索/分页、保存/重置、窄容器侧栏收起；axe 覆盖模板渲染。

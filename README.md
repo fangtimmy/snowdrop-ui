@@ -460,6 +460,18 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </div>
 ```
 
+## 模板
+
+`templates/` 里有两套页面骨架：
+
+- `templates/workbench.tsx`：工作台 / 项目列表，包含侧栏、页头、指标、筛选、表格和分页。
+- `templates/settings.tsx`：设置 / 通知，包含设置导航、提醒列表、工作区字段和保存状态。
+- `templates/templates.css`：两套模板共享的 `.tpl-*` 布局，不改变设计系统组件的外观。
+
+模板把页面外壳固定为 184px 侧栏加主区；主区独立滚动，顶栏吸顶。容器窄于 700px 时隐藏侧栏，接自己的抽屉或移动导航。预览容器需要固定高度（工作台 620px、设置 720px）；独立页面给 `.tpl` 的父容器 `block-size: 100dvh`。
+
+复制三个文件到项目中，保留 `.tpl-*` 和设计系统类名，替换示例数据、`href` 与提交逻辑即可。
+
 ## 组合
 
 - `.toolbar` + `.toolbar-group` + `.toolbar-separator`：一条工具栏，把图标按钮、分段控制和浮层放在一起。`toolbar-group` 内的控件不会被换行拆开，换行只发生在组之间；`data-block` 撑满可用宽度，`.toolbar-spacer` 把后面的主操作推到右侧。窄于 380px 时自动隐藏分隔线，避免换行后留下悬空的竖线。
@@ -480,6 +492,11 @@ styles/
   base.css             根范围、隐藏规则、基础重置
   components/          overlay button badge fields choices tooltip popover menu select combobox command pagination dialog tabs calendar accordion slider avatar progress table toast
   compositions/        segmented toolbar panel notice empty-state
+templates/
+  workbench.tsx        工作台 / 项目列表
+  settings.tsx         设置 / 通知
+  templates.css        .tpl-* 页面外壳与响应式
+  README.md            复制与接入说明
 ```
 
 ## 验证
@@ -489,4 +506,4 @@ bun run typecheck
 CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 ```
 
-浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单与选择器键盘操作、折叠、滑块、头像回退、进度值、减少动效，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。跨浏览器与屏幕阅读器审计尚未完成。
+浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。当前共 52 项。跨浏览器与屏幕阅读器审计尚未完成。

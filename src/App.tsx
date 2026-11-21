@@ -83,6 +83,8 @@ import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, Slide
 import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
 import { Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTitle, createToaster } from '@ui-sdk/react/toast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
+import { SettingsTemplate } from '../templates/settings';
+import { WorkbenchTemplate } from '../templates/workbench';
 import {
   CalendarDays,
   Check,
@@ -206,6 +208,7 @@ const nav = [
   { group: '表单与结构', links: [['fields', '表单字段'], ['choices', '选择控件'], ['slider', '滑块'], ['dialog', '对话框'], ['tabs', '标签页'], ['accordion', '折叠']] },
   { group: '数据', links: [['dates', '日期'], ['avatar', '头像'], ['progress', '进度'], ['table', '表格']] },
   { group: '业务', links: [['panels', '面板与设置'], ['notices', '提示条'], ['empty', '空状态']] },
+  { group: '模板', links: [['templates', '页面模板']] },
 ] as const;
 
 const portrait = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#4b5bd6"/><circle cx="20" cy="15" r="7" fill="#dfe3ff"/><path d="M6 40c1-9 7-13 14-13s13 4 14 13" fill="#dfe3ff"/></svg>');
@@ -1457,6 +1460,16 @@ export function App() {
             </div>
           </Demo>
           <Snippet code={'<div className="empty-state">\n  <span className="empty-state-icon"><LayoutGrid aria-hidden="true" /></span>\n  <p className="empty-state-title">还没有项目</p>\n  <p className="empty-state-description">新建项目后，成员、文件和部署会出现在这里。</p>\n  <div className="empty-state-actions">\n    <Button data-size="sm" data-variant="primary">新建项目</Button>\n  </div>\n</div>'} />
+        </Section>
+
+        <Section id="templates" title="页面模板" note="两套可直接复制的页面骨架：导航、页头、数据区和设置面板都由现有类和 SDK 组件组成。">
+          <Demo label="工作台 · 项目列表">
+            <div className="template-frame"><WorkbenchTemplate /></div>
+          </Demo>
+          <Demo label="设置 · 通知">
+            <div className="template-frame template-frame-tall"><SettingsTemplate /></div>
+          </Demo>
+          <Snippet code={'// templates/workbench.tsx\n// templates/settings.tsx\n// templates/templates.css\n\n// 替换数据、路由和主操作，保留 .tpl-* 布局与设计系统类名。\n// 预览容器需要固定高度；独立页面用 block-size: 100dvh。'} />
         </Section>
       </main>
 

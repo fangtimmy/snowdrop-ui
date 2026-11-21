@@ -10,5 +10,5 @@
     "noEmit": true,
     "types": ["bun"]
   },
-  "include": ["src", "tests", "vite.config.ts"]
+  "include": ["src", "templates", "tests", "vite.config.ts"]
 }

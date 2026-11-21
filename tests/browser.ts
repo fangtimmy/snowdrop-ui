@@ -774,6 +774,58 @@ test('pagination keeps a 28px rhythm and follows page changes', async () => {
   expect(await pagination.locator('[data-current]').textContent()).toBe('3');
 });
 
+test('workbench template filters, searches, and pages', async () => {
+  const template = page.locator('#templates .tpl-workbench');
+  await template.scrollIntoViewIfNeeded();
+  expect((await page.locator('#templates .template-frame').first().boundingBox())!.height).toBe(620);
+  expect(await template.getByRole('heading', { name: '项目' }).isVisible()).toBe(true);
+  expect(await template.locator('.tpl-rail').evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
+
+  const rows = template.locator('tbody tr');
+  expect(await rows.count()).toBe(4);
+  await template.getByRole('radio', { name: '已完成' }).click();
+  expect(await rows.count()).toBe(1);
+  expect(await rows.first().textContent()).toContain('成员目录');
+
+  await template.getByRole('radio', { name: '全部' }).click();
+  const search = template.getByRole('textbox', { name: '搜索项目或负责人' });
+  await search.fill('计费');
+  expect(await rows.count()).toBe(1);
+  expect(await rows.first().textContent()).toContain('计费后台');
+
+  await search.fill('不存在');
+  await assertVisible(template.getByText('没有匹配的项目'));
+  await template.getByRole('button', { name: '清除筛选' }).click();
+  expect(await rows.count()).toBe(4);
+
+  await template.getByRole('button', { name: '下一页' }).click();
+  await assertVisible(template.getByText('共 4 个项目 · 第 2 / 6 页'));
+});
+
+test('settings template saves and resets', async () => {
+  const template = page.locator('#templates .tpl-settings');
+  await template.scrollIntoViewIfNeeded();
+  expect((await page.locator('#templates .template-frame').nth(1).boundingBox())!.height).toBe(720);
+  const status = template.locator('.tpl-status');
+  expect(await status.textContent()).toBe('更改会立即应用到所有成员。');
+
+  await template.getByRole('button', { name: '保存更改' }).click();
+  await assertVisible(template.getByText('设置已保存。'));
+  expect(await status.getAttribute('data-saved')).not.toBeNull();
+
+  await template.getByRole('button', { name: '取消' }).click();
+  await assertVisible(template.getByText('更改会立即应用到所有成员。'));
+});
+
+test('template rails collapse at narrow widths', async () => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  for (const name of ['tpl-workbench', 'tpl-settings']) {
+    const rail = page.locator(`#templates .${name} .tpl-rail`);
+    expect(await rail.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+  }
+  await page.setViewportSize({ width: 1200, height: 900 });
+});
+
 
 test('accordion opens one section at a time', async () => {
   const triggers = page.locator('#accordion [data-slot="accordion-trigger"]');

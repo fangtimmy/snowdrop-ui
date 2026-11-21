@@ -137,3 +137,11 @@ import { Button } from '@ui-sdk/react/button';
 - Pagination 使用 28px 方形链接，当前页 accent-soft；设置 `flex: none`，窄屏时整体换行而不是压缩页码。
 - 三个组件都只写结构差异，没有复制浮层表面、分隔线或行高。
 - 验证 45 → 49 项，axe 增加 Combobox 打开态；320px 无横向溢出。
+
+## 13. 页面模板（1.0.0）
+
+- `templates/workbench.tsx` 与 `templates/settings.tsx` 组合现有组件，不新增控件视觉；页面外壳只写在 `templates.css`。
+- `.tpl` 填满父容器，主区独立滚动、顶栏吸附；用容器查询响应自身宽度，700px 以下隐藏侧栏。
+- 工作台把筛选、搜索和空状态连成一条路径，设置页把 Switch、面板和保存状态连成一条路径。
+- 表格在预览宽度下不再固定 620px；进度列 100px，最后一列不换行，窄屏由 `.table-frame` 横向滚动。
+- 模板随包发布并附接入说明；验证 49 → 52 项，axe 覆盖模板。
