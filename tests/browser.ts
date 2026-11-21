@@ -440,6 +440,11 @@ test('calendar renders a localized month and respects the range', async () => {
   expect(await selected.getAttribute('aria-selected')).toBe('true');
   expect(await selected.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(75, 91, 214)');
 
+  await selected.hover();
+  await page.waitForTimeout(200);
+  expect(await selected.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgb(237, 237, 237)');
+  await page.mouse.move(4, 4);
+
   const beforeMin = calendar.locator('[data-slot="calendar-day"][data-value="2026-11-04"]');
   expect(await beforeMin.getAttribute('aria-disabled')).toBe('true');
   expect(await beforeMin.evaluate((el) => getComputedStyle(el).opacity)).toBe('0.4');

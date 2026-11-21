@@ -76,6 +76,9 @@
       color: var(--color-on-accent);
       box-shadow: none;
     }
+    &[data-selected]:hover:not([data-disabled], [aria-disabled='true']) {
+      background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+    }
     &[data-disabled],
     &[aria-disabled='true'] {
       color: var(--color-faint);
@@ -114,14 +117,6 @@
     & > .calendar-head { margin-block-end: 0; }
 
     & > [data-slot='calendar-grid'] { inline-size: 100%; }
-
-    & > [data-slot='calendar'] {
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      background: none;
-      box-shadow: none;
-    }
 
     @media (forced-colors: active) {
       border: 1px solid CanvasText;
