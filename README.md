@@ -90,8 +90,6 @@ const unmount = mountTabs(document.querySelector('[role="tablist"]'));
 - [`templates/settings`](templates/settings)：分组设置、校验、开关、保存反馈与危险确认。
 - [`templates/chat`](templates/chat)：会话目录、消息、输入区、独立草稿、附件和失败重试。只运行本地演示。
 
-手册首页可以直接下载完整起步项目，解压后执行 `bun install`、`bun run dev` 即可，不用自己配入口。
-
 模板不是库的布局接口。栏宽、断点、示例数据和业务逻辑都留在模板目录，组件库安装包不包含这些页面。复制方法见 [`templates/README.md`](templates/README.md)。
 
 只需要局部界面时，可复制 [对话 Blocks](templates/chat/blocks/README.md) 的消息气泡或输入区。HTML 和 CSS 可从手册直接复制；这些类名不是库的 API，草稿、附件与发送逻辑由项目掌握。

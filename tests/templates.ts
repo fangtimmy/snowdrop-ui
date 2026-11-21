@@ -29,23 +29,9 @@ try {
   await writeFile(join(temp, 'vite.config.mjs'), `export default {base: './', build: { rolldownOptions: { input: ['templates/three-column/index.html','templates/settings/index.html','templates/chat/index.html'] } }}`);
   run(['bun', '--bun', join(project, 'node_modules/vite/bin/vite.js'), 'build']);
 
-  // Test the actual downloadable projects with their own manifests and vendored styles.
-  const downloads = ['three-column', 'settings', 'chat'];
-  for (const id of downloads) {
-    const bytes = await Bun.file(join(project, 'dist/handbook/downloads', `${id}.tar.gz`)).arrayBuffer();
-    const starter = join(temp, `${id}-starter`);
-    await new Bun.Archive(bytes).extract(temp);
-    assert.doesNotMatch(await Bun.file(join(starter, 'index.html')).text(), /data-handbook-link|\.\.\/\.\.\//);
-    run(['bun', 'install', '--prefer-offline'], starter);
-    run(['bun', 'run', 'build'], starter);
-  }
-
   const server = Bun.serve({ hostname: '127.0.0.1', port: 0, async fetch(request) {
     const { pathname } = new URL(request.url);
-    const starter = pathname.match(/^\/starters\/([a-z-]+)\/(.*)$/);
-    const file = starter && downloads.includes(starter[1]!)
-      ? Bun.file(join(temp, `${starter[1]}-starter`, 'dist', starter[2] || 'index.html'))
-      : Bun.file(join(temp, 'dist', pathname.slice(1), pathname.endsWith('/') ? 'index.html' : ''));
+    const file = Bun.file(join(temp, 'dist', pathname.slice(1), pathname.endsWith('/') ? 'index.html' : ''));
     return await file.exists() ? new Response(file) : new Response('Not found', { status: 404 });
   } });
   const origin = `http://127.0.0.1:${server.port}`;
@@ -195,12 +181,7 @@ try {
       await small.locator('html').evaluate((el) => { el.style.fontSize = '200%'; });
       assert.equal(await small.evaluate(() => document.documentElement.scrollWidth), 320, `${template} at narrow width with enlarged text`);
     }
-    for (const [id, text] of [['three-column', '全部资料'], ['settings', '账户设置'], ['chat', '排版方案']] as const) {
-      assert.equal((await page.goto(`${origin}/starters/${id}/`))?.status(), 200);
-      await page.getByRole('heading', { name: text, exact: true }).waitFor();
-      await page.waitForFunction(() => getComputedStyle(document.body).fontSize === '13.5px');
-    }
-    console.log('Passed: three independent templates and their downloadable starter projects; responsive dialogs, drafts, attachments and axe scans.');
+    console.log('Passed: independent three-column, settings and chat templates; responsive dialogs, drafts, attachments and axe scans.');
   } finally {
     await browser.close();
     server.stop(true);

@@ -4,7 +4,6 @@
     "target": "ES2024",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
     "types": ["vite/client", "bun"],
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,

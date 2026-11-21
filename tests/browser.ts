@@ -51,6 +51,11 @@ async function checkAccessibility(target: Page, label: string) {
 try {
   await page.goto(origin);
   await page.locator('#title').waitFor();
+  const chapters = await page.locator('main > .chapter').evaluateAll((sections) => sections.map((section) => section.id));
+  assert.equal(chapters[0], 'foundations');
+  assert(chapters.indexOf('templates') > chapters.indexOf('input-group'));
+  assert.equal(await page.locator('a[download]').count(), 0);
+  assert.equal(await Bun.file(join(root, 'dist/handbook/downloads/chat.tar.gz')).exists(), false);
   await page.evaluate(() => document.fonts.ready);
   const normal = page.getByRole('button', { name: '保存更改' });
   const heightOf = (selector: string) => page.locator(selector).evaluate((el) => el.getBoundingClientRect().height);
@@ -143,16 +148,11 @@ try {
   await page.keyboard.press('Escape');
   await sampleDrawer.waitFor({ state: 'hidden' });
   const templatePage = await desktop.newPage();
-  for (const [name, destination] of [['三栏', 'three-column'], ['设置', 'settings'], ['对话', 'chat']] as const) {
-    const href = await page.getByRole('link', { name: `打开${name}模板` }).getAttribute('href');
+  for (const name of ['打开三栏模板', '打开设置模板', '打开对话模板']) {
+    const href = await page.getByRole('link', { name }).getAttribute('href');
     assert(href);
     assert.equal((await templatePage.goto(new URL(href, origin).href))?.status(), 200);
     await templatePage.getByRole('main').waitFor();
-    const downloading = page.waitForEvent('download');
-    await page.getByRole('link', { name: `下载源码：${name}模板` }).click();
-    const download = await downloading;
-    assert.equal(download.suggestedFilename(), `${destination}.tar.gz`);
-    assert.equal(await download.failure(), null);
   }
   await templatePage.close();
 

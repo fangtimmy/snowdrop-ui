@@ -76,35 +76,14 @@
     <button class="sidebar-scrim" type="button" aria-label="关闭目录" hidden></button>
     <main id="main" tabindex="-1">
       <section class="page-header" id="overview" aria-labelledby="title">
-        <div class="intro"><p class="intro-kicker">HTML + CSS</p><h1 id="title">为工作台而做的设计系统</h1><p>用设计变量统一外观，用原生 HTML 拼出实用界面。不需要框架，也不需要把示例当成组件。</p><div class="button-group intro-actions"><a class="button" data-variant="primary" href="#usage">快速接入</a><a class="button" href="#composer">复制代码块</a></div></div>
+        <div><h1 id="title">设计系统</h1><p>基于原生 HTML 的设计 token 与预制样式。</p></div>
         <div class="segmented theme-control" role="group" aria-label="主题">
           <button class="segment" type="button" data-theme-choice="light" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg>浅色</button>
           <button class="segment" type="button" data-theme-choice="dark" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>深色</button>
           <button class="segment" type="button" data-theme-choice="system" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>跟随系统</button>
         </div>
       </section>
-      <section class="chapter starter-section" id="templates" aria-labelledby="templates-title">
-        <div class="chapter-head"><h2 id="templates-title">从实际页面开始 <span>TEMPLATES</span></h2><p>先在浏览器里试用，再下载源码。每份起步项目都自带这版样式；解压后运行 <code>bun install</code> 和 <code>bun run dev</code>。</p></div>
-        <div class="template-gallery">
-          <article class="card starter-card">
-            <div class="starter-preview" data-preview="three-column" aria-hidden="true"><span></span><span></span><span></span></div>
-            <div class="starter-summary"><p class="template-kind">LIST / DETAIL</p><h3>三栏列表详情页</h3><p>目录、搜索列表和详情并排；窄屏按需展开侧栏。</p></div>
-            <div class="button-group starter-actions"><a class="button" href="./templates/three-column/">打开三栏模板</a><a class="button" data-variant="ghost" href="./downloads/three-column.tar.gz" download aria-label="下载源码：三栏模板">下载源码 <span aria-hidden="true">↓</span></a></div>
-          </article>
-          <article class="card starter-card">
-            <div class="starter-preview" data-preview="settings" aria-hidden="true"><span></span><span></span><span></span></div>
-            <div class="starter-summary"><p class="template-kind">SETTINGS</p><h3>账户设置页</h3><p>分组表单、输入校验、通知开关和危险确认。</p></div>
-            <div class="button-group starter-actions"><a class="button" href="./templates/settings/">打开设置模板</a><a class="button" data-variant="ghost" href="./downloads/settings.tar.gz" download aria-label="下载源码：设置模板">下载源码 <span aria-hidden="true">↓</span></a></div>
-          </article>
-          <article class="card starter-card">
-            <div class="starter-preview" data-preview="chat" aria-hidden="true"><span></span><span></span><span></span></div>
-            <div class="starter-summary"><p class="template-kind">CONVERSATION</p><h3>对话应用</h3><p>会话目录、消息和独立草稿；无需后端即可试用。</p></div>
-            <div class="button-group starter-actions"><a class="button" href="./templates/chat/">打开对话模板</a><a class="button" data-variant="ghost" href="./downloads/chat.tar.gz" download aria-label="下载源码：对话模板">下载源码 <span aria-hidden="true">↓</span></a></div>
-          </article>
-        </div>
-      </section>
-
-      <section class="chapter" id="foundations" aria-labelledby="foundations-title">
+      <section class="chapter first-chapter" id="foundations" aria-labelledby="foundations-title">
         <div class="chapter-head"><h2 id="foundations-title">颜色 <span>语义变量，随主题切换</span></h2></div>
         <div class="swatches">
           <div class="swatch"><div class="swatch-color" style="--sample:var(--color-canvas)"></div><div class="swatch-label"><span>画布</span><code>--color-canvas</code></div></div>
@@ -347,6 +326,15 @@
   &lt;input class="input" id="budget" inputmode="decimal"&gt;
   &lt;span aria-hidden="true"&gt;元&lt;/span&gt;
 &lt;/div&gt;</code></pre></details>
+      </section>
+
+      <section class="chapter" id="templates" aria-labelledby="templates-title">
+        <div class="chapter-head"><h2 id="templates-title">页面模板 <span>复制页面源码，不是给库增加布局类</span></h2><p>页面引用公开样式，布局、窄屏行为和示例数据都由模板自己负责。</p></div>
+        <div class="template-gallery">
+          <article class="card"><p class="template-kind">LIST / DETAIL</p><h3>三栏列表详情页</h3><p>左边分类，中间搜索和列表，右边详情。屏幕变窄后，目录和详情可按需打开。</p><a class="button" href="./templates/three-column/">打开三栏模板 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
+          <article class="card"><p class="template-kind">SETTINGS</p><h3>账户设置页</h3><p>分组表单、开关、保存反馈与危险确认。演示数据只存于当前浏览器。</p><a class="button" href="./templates/settings/">打开设置模板 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
+          <article class="card"><p class="template-kind">CONVERSATION</p><h3>对话应用</h3><p>会话目录、消息记录与输入区。可试用发送、切换草稿与附件，不连接后端。</p><a class="button" href="./templates/chat/">打开对话模板 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
+        </div>
       </section>
 
       <section class="chapter" id="settings" aria-labelledby="settings-title">
