@@ -112,3 +112,8 @@
 
 - Calendar 新增受控 `onSelect`：行为只提出日期，框架提交后再 `refresh()`。原生模式不变；Tabs 与 Segmented 的 DOM 职责和 Portal/Teleport 作用域记入 `docs/framework-integration.md`。不引入框架依赖。
 - 验证：类型检查、Chrome 全量回归和打包预检通过。在临时 Vite 项目安装实际打包产物，实测 React 19（StrictMode）和 Vue 3：月历点选、原生输入、Popover 打开/关闭、卸载重挂载；也验证三个行为模块可在没有 DOM 的进程导入。
+
+## 批次 19 · 复盘与 React-only 决策提案
+
+- 复盘写在 `docs/lessons-learned.md`。`docs/react-direction.md` 比较组件源码分发、有样式组件、无样式 React 行为和跨框架行为积木；建议保留现有视觉，只为复杂交互按需用 Base UI。未启动迁移，也未新增正式依赖。
+- 验证：阅读官方文档与 HextaUI 公开 registry 源码；临时消费项目的 React + Base UI Popover 在 Chrome 浅深主题保留当前外观、按钮按缩与稳定锚点。尚未验证其他上游选项或宿主框架的 SSR、嵌套与跨浏览器行为。

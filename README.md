@@ -2,7 +2,7 @@
 
 一套用于桌面工作台的设计规范。手册沿用参考设计的紧凑规格：252px 侧栏、46px 顶栏、13.5px 正文、30px 默认控件；浅深主题使用中性灰背景。命名、文案、导航内容和演示数据独立于参考应用。**CSS 是复用入口**；静态组件和原生控件不需要运行时。Tabs、分段滑动和 Calendar 可按组件加载行为模块。
 
-> 设计分层见 [设计架构](docs/design-architecture.md)。从 0.1 迁移请看 [变更记录](CHANGELOG.md)。
+> 当前实现见 [设计架构](docs/design-architecture.md)，迁移记录见 [变更记录](CHANGELOG.md)。下一阶段见 [React 组件库决策](docs/react-direction.md)；工作经验见 [复盘](docs/lessons-learned.md)。
 
 ## 仓库结构
 
