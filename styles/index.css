@@ -4,4 +4,5 @@
 @import './components.css' layer(components);
 @import './primitives.css' layer(components);
 @import './compositions.css' layer(compositions);
+@import './calendar.css' layer(compositions);
 @import './accessibility.css' layer(accessibility);

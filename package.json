@@ -12,6 +12,10 @@
     "./tabs": {
       "types": "./behaviors/tabs.d.ts",
       "default": "./behaviors/tabs.js"
+    },
+    "./calendar": {
+      "types": "./behaviors/calendar.d.ts",
+      "default": "./behaviors/calendar.js"
     }
   },
   "scripts": {

@@ -1,0 +1,21 @@
+@scope ([data-ui]) {
+  :where(.calendar) { box-sizing: border-box; inline-size: min(100%, 16rem); color: var(--color-text); }
+  :where(.calendar-header) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-1); }
+  :where(.calendar-month) { text-align: center; line-height: 1.2; font-size: var(--text-sm); font-weight: 600; }
+  :where(.calendar-weekdays, .calendar-days) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+  :where(.calendar-weekdays) { margin-block: var(--space-2) var(--space-1); text-align: center; color: var(--color-muted); font-size: var(--text-2xs); }
+  :where(.calendar-day) {
+    box-sizing: border-box; min-inline-size: 0; block-size: var(--control-md); padding: 0; border: 0; border-radius: var(--radius-md);
+    background: transparent; color: var(--color-text); font-size: var(--text-xs); font-variant-numeric: tabular-nums;
+    cursor: pointer; transition: background var(--motion-fast);
+  }
+  :where(.calendar-day:not(:disabled)):hover { background: var(--color-hover); }
+  :where(.calendar-day:not(:disabled)):active { background: var(--color-control-line); }
+  :where(.calendar-day)[aria-current='date'] { color: var(--color-accent-text); font-weight: 600; }
+  :where(.calendar-day)[aria-pressed='true'] { background: var(--color-accent); color: var(--color-on-accent); }
+  :where(.calendar-day[aria-pressed='true']:not(:disabled)):hover { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text)); }
+  :where(.calendar-day):disabled { opacity: .42; cursor: not-allowed; }
+  @media (forced-colors: active) {
+    :where(.calendar-day)[aria-pressed='true'] { outline: 1px solid Highlight; outline-offset: -1px; }
+  }
+}

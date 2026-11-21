@@ -74,11 +74,16 @@ React 使用同一结构，把 HTML 的 `class` 改成 `className` 即可。不�
 | `.tabs` / `.tab` | 选中态使用 `aria-selected="true"` | 可用 `mountTabs` 处理方向键、焦点与面板切换；CSS 本身不接管交互。 |
 | `.tooltip` | `interestfor="id"` + `popover="hint"`；只放简短说明 | 依赖现代浏览器的 Interest Invokers；不支持时不显示提示，因此不要在其中放必要信息或操作。 |
 | `.popover` | 原生 `popover` 的表面与相对触发器的位置 | 用 `popovertarget` 连接触发器。内容可以是说明、按钮或链接；不会自动获得 ARIA Menu 行为。 |
+| `.calendar` | 月历界面，按月浏览、单选一天 | 可选 `mountCalendar` 将它和一个原生 `input[type="date"]` 连接。 |
 | `.table-wrap` / `.table` | 表格与滚动容器；`data-variant="grid"` 加列分隔，`striped` 加交替底色 | 用原生表头；`data-align="end"` 可对齐数字。数据、排序和选中行由调用方负责。 |
 
 Dialog 可用 `data-placement="start"` 或 `"end"` 复用同一标题、内容和操作区，形成侧开面板。任务卡、搜索栏、分页、空状态、骨架、头像和会话 UI 是手册或模板的本地组合，不是样式包 API。
 
-### 按需挂载标签页
+### 需要 JS 时显式挂载
+
+Tooltip、Popover 和 Segmented Control 不需要初始化；Tabs 和 Calendar 才分别提供独立模块。导入样式不会自动运行脚本或扫描页面。
+
+#### Tabs
 
 ```js
 import { mountTabs } from 'design-system/tabs';
@@ -88,6 +93,18 @@ const unmount = mountTabs(document.querySelector('[role="tablist"]'));
 ```
 
 每个 `button[role="tab"]` 有唯一 `id`，用 `aria-controls` 指向 `role="tabpanel"`，面板再用 `aria-labelledby` 指回按钮。初始选中项用 `aria-selected="true"`，非当前面板标 `hidden`。模块只操作传入的这一组，不扫描页面、不依赖框架。
+
+#### Calendar
+
+```js
+import { mountCalendar } from 'design-system/calendar';
+
+const calendar = mountCalendar(document.querySelector('#calendar'), document.querySelector('#date'));
+// 直接在代码里修改日期、上下界或步长后，调用 calendar.refresh()。
+// 卸载时调用 calendar.destroy()。
+```
+
+保留有真实标签的原生日期输入作为值来源，并准备一个初始 `hidden` 的日历容器。容器内提供 `data-calendar-month`（月份标题）、`data-calendar-prev` / `data-calendar-next`（按钮）、`data-calendar-weekdays` / `data-calendar-days`（内容插槽）；完整 HTML 在手册「日历」章节。默认使用页面语言、周一为首日。同步 `min`、`max`、`step` 和表单重置；点选发出普通 `input` / `change` 事件。没有 JS 时只显示原生日期输入。范围选择和事件排期不在此 API 内。
 
 ## 复制页面模板
 
@@ -110,6 +127,6 @@ bun pm pack --dry-run
 
 已有 Chromium 或 Chrome 时，也可以运行 `CHROMIUM_PATH=/path/to/chrome bun run test`，无需另外下载。
 
-浏览器测试覆盖构建版手册、默认浅深主题、窄屏布局、原生键盘操作与按下状态、代码块复制、axe 检查，以及禁用 JS 时的 CSS 作用域和独立 token 入口。还会在临时目录安装实际打包后的组件库，独立构建并运行三个模板，确保它们不依赖手册 CSS 或脚本。安装包只包含样式、可选标签页模块和说明，不含 Block、模板页面或其依赖。
+浏览器测试覆盖构建版手册、默认浅深主题、窄屏布局、原生键盘操作与按下状态、代码块复制、axe 检查，以及禁用 JS 时的 CSS 作用域和独立 token 入口。还会在临时目录安装实际打包后的组件库，独立构建并运行三个模板，确保它们不依赖手册 CSS 或脚本。安装包只包含样式、可选的 Tabs / Calendar 行为模块和说明，不含 Block、模板页面或其依赖。
 
 `tests/reference.ts` 保留为首个版本的参考稿对照脚本，针对基线提交 `4194647` 运行。它检查原稿的几何、色板与组件计算样式，不作为新版发布门槛；新版验收以浏览器测试和模板为准。原稿不打包进项目。

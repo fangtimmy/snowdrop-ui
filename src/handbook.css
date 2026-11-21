@@ -55,6 +55,10 @@ main { inline-size: min(100%, 1160px); margin-inline: auto; padding: 28px 32px 7
 .theme-control { margin-inline-start: auto; }
 .popover.popover-demo { padding: var(--space-3); font-size: var(--text-sm); }
 .popover-demo p { margin-block: var(--space-1) var(--space-2); color: var(--color-muted); }
+.calendar-demo { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-5); }
+.calendar-demo .calendar { padding: var(--space-2); border: 1px solid var(--color-line); border-radius: var(--radius-panel); }
+.calendar-demo-form { flex: 1 1 12rem; min-inline-size: 0; max-inline-size: 18rem; display: grid; justify-items: start; gap: var(--space-2); }
+.calendar-demo-form .field { inline-size: 100%; }
 .chapter { margin-block-start: 36px; min-inline-size: 0; }
 .first-chapter { margin-block-start: 8px; }
 .chapter-head { margin-block-end: 12px; }

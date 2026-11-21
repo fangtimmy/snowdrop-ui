@@ -1,5 +1,6 @@
 import '../styles/index.css';
 import { mountTabs } from 'design-system/tabs';
+import { mountCalendar } from 'design-system/calendar';
 import './patterns.css';
 import './handbook.css';
 import { mountBlocks } from './blocks';
@@ -11,6 +12,8 @@ function byId<T extends HTMLElement>(id: string): T {
   if (!element) throw new Error('Missing handbook element: ' + id);
   return element as T;
 }
+
+mountCalendar(byId('calendar-example'), byId<HTMLInputElement>('calendar-date'));
 
 // Only the handbook owns preferences; the library reads HTML attributes.
 const root = document.documentElement;

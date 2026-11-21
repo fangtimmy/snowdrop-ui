@@ -17,8 +17,8 @@
 | 层 | 负责什么 | 例子 | 交付方式 |
 | --- | --- | --- | --- |
 | **Tokens** | 可跨页面共用的设计角色与尺度 | 表面、文字、边界、语义色、间距、圆角、字号 | 独立 CSS 入口，也包含在全量样式入口中 |
-| **基础组件** | 给语义 HTML 提供独立外观，不接管业务行为 | Button、Field 与原生表单控件、Badge、Notice、Card、Table、Dialog、Popover | 样式包的公开契约 |
-| **组合组件** | 封装稳定的组件间关系，不规定业务内容 | Button Group 只负责多个 Button 的排列、间距与对齐 | 样式包的公开契约；首批只明确 Button Group |
+| **基础组件** | 给语义 HTML 提供独立外观，不接管业务行为 | Button、Field 与原生表单控件、Badge、Notice、Card、Table、Dialog、Popover、Tooltip | 样式包的公开契约 |
+| **组合组件** | 封装稳定的组件间关系，不规定业务内容 | Button Group、Input Group、Segmented Control、Calendar | 样式包的公开契约；部分组合可选加载独立行为 |
 | **Blocks / Templates** | 给常见界面提供可直接修改的起点 | Block：消息气泡、会话输入区；Template：三栏工作台、设置页、对话应用 | 手册展示、源码可复制；不随样式包作为运行时发布 |
 
 依赖只向下：基础样式消费 token，组合建立在基础样式之上，Block 和 Template 可以消费前几层；库不依赖示例。是否升级一个写法为公开组件，问的不是「它出现了几次」，而是**使用者需要跟着库升级这段规则，还是复制之后会按产品改写它？**
@@ -33,6 +33,10 @@
 ```
 
 `.button-group` 可以规定排列、间距、换行与对齐，不改变子按钮的外观意图，不自动加 ARIA，不管理焦点或方向键。单选分段仍应使用有共同 `name` 的原生 radio；操作组不是单选组，也不是 ARIA Toolbar。首版不预设 joined、垂直、等宽等额外变体。
+
+### 交互行为作为独立入口
+
+优先使用原生交互：Popover 用 `popovertarget`，Tooltip 用 `interestfor` 搭配 `popover="hint"`，Segmented Control 用同名 radio。确实需要页面逻辑时才按组件导入模块，如 `mountTabs` 管理标签页切换、`mountCalendar` 计算月份并同步原生日期输入。模块只处理调用方显式传入的元素，提供销毁方法，不引入全局扫描、框架和运行时依赖。库不另存主题或产品状态；日期仍由输入框持有。
 
 ### Blocks 与 Templates
 

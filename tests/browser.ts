@@ -29,6 +29,7 @@ const server = Bun.serve({
       <link rel="stylesheet" href="/styles/tokens.css"><button class="button" style="background:var(--color-surface)">Save</button></html>`, {
       headers: { 'content-type': 'text/html; charset=utf-8' },
     });
+    if (pathname === '/calendar-behavior') return new Response(Bun.file(join(root, 'behaviors/calendar.js')), { headers: { 'content-type': 'text/javascript' } });
     const path = pathname.startsWith('/styles/') ? join(root, pathname.slice(1)) : join(root, 'dist/handbook', pathname.slice(1), pathname.endsWith('/') ? 'index.html' : '');
     const file = Bun.file(path);
     return await file.exists() ? new Response(file) : new Response('Not found', { status: 404 });
@@ -269,6 +270,58 @@ try {
   }
   await page.emulateMedia({ forcedColors: 'none' });
 
+  const calendar = page.locator('#calendar-example');
+  const calendarDate = page.locator('#calendar-date');
+  const day = (date: string) => calendar.locator(`button[data-date="${date}"]`);
+  await calendarDate.fill('2024-02-01');
+  assert.equal(await calendar.locator('.calendar-day').count(), 29);
+  assert.equal(await calendar.locator('[data-calendar-weekdays] span').count(), 7);
+  assert.equal(await day('2024-02-01').evaluate((el) => (el as HTMLElement).style.gridColumnStart), '4');
+  await calendar.getByRole('button', { name: '下个月' }).click();
+  assert.equal(await calendar.locator('.calendar-day').count(), 31);
+  await calendar.getByRole('button', { name: '上个月' }).click();
+  await calendarDate.evaluate((el) => {
+    for (const type of ['input', 'change']) el.closest('form')!.addEventListener(type, () => {
+      el.dataset[type] = String(Number(el.dataset[type] || 0) + 1);
+    });
+  });
+  await day('2024-02-29').click();
+  assert.equal(await calendarDate.inputValue(), '2024-02-29');
+  assert.equal(await day('2024-02-29').getAttribute('aria-pressed'), 'true');
+  assert.equal(await calendarDate.getAttribute('data-input'), '1');
+  assert.equal(await calendarDate.getAttribute('data-change'), '1');
+  assert.equal(await calendarDate.evaluate((el) => new FormData((el as HTMLInputElement).form!).get('date')), '2024-02-29');
+  await page.getByRole('button', { name: '清除日期' }).click();
+  assert.equal(await calendarDate.inputValue(), '');
+  await calendar.locator('.calendar-day[aria-pressed="true"]').waitFor({ state: 'detached' });
+
+  await page.evaluate(async (url) => {
+    const { mountCalendar } = await import(url);
+    const copy = document.querySelector('#calendar-example')!.cloneNode(true) as HTMLElement;
+    copy.id = 'bounded-calendar';
+    copy.querySelector('[data-calendar-weekdays]')!.replaceChildren();
+    document.querySelector('#calendar')!.append(copy);
+    const input = document.createElement('input');
+    input.type = 'date';
+    input.min = '2024-12-27';
+    input.max = '2025-01-03';
+    input.step = '2';
+    input.value = '2024-12-31';
+    const handle = mountCalendar(copy, input, { locale: 'en' });
+    copy.addEventListener('calendar-test-destroy', handle.destroy, { once: true });
+  }, origin + '/calendar-behavior');
+  const bounded = page.locator('#bounded-calendar');
+  assert.equal(await bounded.getByRole('button', { name: '上个月' }).isDisabled(), true);
+  assert.equal(await bounded.locator('[data-date="2024-12-28"]').isDisabled(), true);
+  await bounded.getByRole('button', { name: '下个月' }).click();
+  assert.equal(await bounded.locator('[data-calendar-month]').textContent(), 'January 2025');
+  assert.equal(await bounded.getByRole('button', { name: '下个月' }).isDisabled(), true);
+  assert.equal(await bounded.locator('[data-date="2025-01-02"]').isEnabled(), true);
+  assert.equal(await bounded.locator('[data-date="2025-01-04"]').isDisabled(), true);
+  await bounded.dispatchEvent('calendar-test-destroy');
+  assert.equal(await bounded.isVisible(), false);
+  await bounded.evaluate((el) => el.remove());
+
   const block = page.locator('[data-block="composer"]');
   await block.getByText('查看与复制源码').click();
   assert.match(await block.locator('[data-code="html"]').textContent() ?? '', /textarea/);
@@ -319,6 +372,9 @@ try {
   assert.equal(await style('.button', 'backgroundColor'), 'rgb(29, 29, 29)');
   assert.notEqual(await style('.button', 'borderRadius'), '6px');
   await consumer.goto(origin);
+  assert.equal(await consumer.locator('#calendar-example').isVisible(), false);
+  await consumer.locator('#calendar-date').fill('2024-02-29');
+  assert.equal(await consumer.locator('#calendar-date').inputValue(), '2024-02-29');
   const density = consumer.getByRole('group', { name: '显示密度' });
   const regular = density.getByRole('radio', { name: '标准' });
   assert.equal(await regular.isChecked(), true);

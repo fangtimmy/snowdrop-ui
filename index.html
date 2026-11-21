@@ -45,6 +45,7 @@
     <symbol id="lucide-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="lucide-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
     <symbol id="lucide-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="lucide-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3"/> <path d="M16 2v3"/> <rect x="3" y="3" width="18" height="18" rx="2"/> <path d="M3 9h18"/> <path d="M8 13h.01"/> <path d="M12 13h.01"/> <path d="M16 13h.01"/> <path d="M8 17h.01"/> <path d="M12 17h.01"/> <path d="M16 17h.01"/></symbol>
   </svg>
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="topbar">
@@ -77,6 +78,7 @@
         <a class="navigation-item index-link" href="#compositions"><svg class="icon" aria-hidden="true"><use href="#lucide-layers"/></svg><span>按钮组</span></a>
         <a class="navigation-item index-link" href="#segmented"><svg class="icon" aria-hidden="true"><use href="#lucide-sliders-horizontal"/></svg><span>分段控件</span></a>
         <a class="navigation-item index-link" href="#overlays"><svg class="icon" aria-hidden="true"><use href="#lucide-panel-top"/></svg><span>提示与弹出层</span></a>
+        <a class="navigation-item index-link" href="#calendar"><svg class="icon" aria-hidden="true"><use href="#lucide-calendar-days"/></svg><span>日历</span></a>
         <a class="navigation-item index-link" href="#input-group"><svg class="icon" aria-hidden="true"><use href="#lucide-list-filter"/></svg><span>输入组</span></a>
         <p class="index-caption">复制与启动 <span>STARTERS</span></p>
         <a class="navigation-item index-link" href="#composer"><svg class="icon" aria-hidden="true"><use href="#lucide-message-square"/></svg><span>可复制代码块</span></a>
@@ -372,6 +374,41 @@
 
 &lt;button class="button" type="button" popovertarget="details"&gt;详情&lt;/button&gt;
 &lt;div class="popover" id="details" popover&gt;内容或操作。&lt;/div&gt;</code></pre></details>
+      </section>
+
+      <section class="chapter" id="calendar" aria-labelledby="calendar-title">
+        <div class="chapter-head"><h2 id="calendar-title">日历 <span>CALENDAR</span></h2><p>按月浏览并选一天。原生日期输入是唯一的值来源；日历没有加载时，依然可以直接填写日期。</p></div>
+        <div class="board"><div class="board-body calendar-demo">
+          <div class="calendar" id="calendar-example" hidden>
+            <div class="calendar-header">
+              <button class="button" type="button" data-variant="ghost" data-size="small" data-icon-only data-calendar-prev aria-label="上个月"><svg class="icon" aria-hidden="true"><use href="#lucide-chevron-left"/></svg></button>
+              <span class="calendar-month" data-calendar-month></span>
+              <button class="button" type="button" data-variant="ghost" data-size="small" data-icon-only data-calendar-next aria-label="下个月"><svg class="icon" aria-hidden="true"><use href="#lucide-chevron-right"/></svg></button>
+            </div>
+            <div class="calendar-weekdays" data-calendar-weekdays></div>
+            <div class="calendar-days" data-calendar-days></div>
+          </div>
+          <form class="calendar-demo-form">
+            <div class="field"><label class="field-label" for="calendar-date">预约日期</label><input class="input" type="date" id="calendar-date" name="date" aria-describedby="calendar-help"><p class="field-description" id="calendar-help">从日历点选，或直接修改日期。表单提交原生输入框的值。</p></div>
+            <button class="button" type="reset" data-variant="ghost" data-size="small">清除日期</button>
+          </form>
+        </div></div>
+        <details class="snippet"><summary>查看 HTML 与 JS</summary><pre><code>&lt;div class="calendar" id="calendar" hidden&gt;
+  &lt;div class="calendar-header"&gt;
+    &lt;button class="button" type="button" data-calendar-prev&gt;上个月&lt;/button&gt;
+    &lt;span class="calendar-month" data-calendar-month&gt;&lt;/span&gt;
+    &lt;button class="button" type="button" data-calendar-next&gt;下个月&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="calendar-weekdays" data-calendar-weekdays&gt;&lt;/div&gt;
+  &lt;div class="calendar-days" data-calendar-days&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;label for="date"&gt;预约日期&lt;/label&gt;
+&lt;input class="input" type="date" name="date" id="date"&gt;
+
+&lt;script type="module"&gt;
+  import { mountCalendar } from 'design-system/calendar';
+  mountCalendar(document.getElementById('calendar'), document.getElementById('date'));
+&lt;/script&gt;</code></pre></details>
       </section>
 
       <section class="chapter" id="templates" aria-labelledby="templates-title">
