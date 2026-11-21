@@ -7,7 +7,7 @@
 - Radio 加入与 Checkbox 一致的悬停与按压反馈。
 - 手册展示图标统一为 Lucide SVG；不限定应用或模板的图标库。
 - 新增原生 Tooltip 与 Segmented Control；Popover 增加独立手册示例。三者不需要初始化 JS。
-- 新增 Calendar：可选 `design-system/calendar` 将月历接到原生日期输入；无 JS 时保留原生控件。
+- 新增 Calendar：可选 `design-system/calendar` 将月历接到原生日期输入；无 JS 时保留原生控件。支持以 `onSelect` 接入框架的受控表单。
 - Badge 描边回到浅边界；Checkbox、Radio 和 Switch 区分未选中与已选中的悬停反馈。
 - Segmented Control 加入按压缩放和可选滑动底板；Popover 使用 `.popover-anchor` 将定位与按钮按压缩放分开。
 - 新增 `.input-group`：一个原生输入框与非交互前缀、后缀或图标共享边界。三栏搜索和手册不再各自维护一份搜索框外壳。

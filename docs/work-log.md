@@ -107,3 +107,8 @@
 - 将混在一起的基础组件拆到 `styles/components/`，组合拆到 `styles/compositions/`；`styles/index.css` 继续统一导入，保留原级联层与公开入口。`platform.css` 集中处理 `hidden` 等约定。未改组件的视觉值、类名或页面布局。
 - 保留手册、独立模板、公开样式和可选行为间的边界；没有改本地 Vite 主机配置。
 - 验证：类型检查、Chrome 全量回归（包含直接引入源码且禁用 JS 的页面）、三个独立模板及打包预检通过。
+
+## 批次 18 · 框架管理值，行为管理日期网格
+
+- Calendar 新增受控 `onSelect`：行为只提出日期，框架提交后再 `refresh()`。原生模式不变；Tabs 与 Segmented 的 DOM 职责和 Portal/Teleport 作用域记入 `docs/framework-integration.md`。不引入框架依赖。
+- 验证：类型检查、Chrome 全量回归和打包预检通过。在临时 Vite 项目安装实际打包产物，实测 React 19（StrictMode）和 Vue 3：月历点选、原生输入、Popover 打开/关闭、卸载重挂载；也验证三个行为模块可在没有 DOM 的进程导入。

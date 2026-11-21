@@ -10,7 +10,7 @@ function localToday() {
 }
 
 /** Enhance one native date input with an inline, single-date calendar. */
-export function mountCalendar(root, input, { locale = root.closest('[lang]')?.lang || undefined } = {}) {
+export function mountCalendar(root, input, { locale = root.closest('[lang]')?.lang || undefined, onSelect } = {}) {
   const monthLabel = root.querySelector('[data-calendar-month]');
   const previous = root.querySelector('[data-calendar-prev]');
   const next = root.querySelector('[data-calendar-next]');
@@ -98,6 +98,8 @@ export function mountCalendar(root, input, { locale = root.closest('[lang]')?.la
     if (!button || button.parentElement !== days) return;
     const value = button.dataset.date;
     if (!canSelect(value, ...bounds()) || input.value === value) return;
+    // A controlled input must be updated by its owner (e.g. React state), not by this module.
+    if (onSelect) { onSelect(value); return; }
     input.value = value;
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));

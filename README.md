@@ -1,6 +1,6 @@
 # Design System
 
-一套用于桌面工作台的设计规范。手册沿用参考设计的紧凑规格：252px 侧栏、46px 顶栏、13.5px 正文、30px 默认控件；浅深主题使用中性灰背景。命名、文案、导航内容和演示数据独立于参考应用。**CSS 是复用入口**；没有 React 封装，静态组件和原生控件不需要运行时。标签页方向键与面板切换提供独立的可选模块。
+一套用于桌面工作台的设计规范。手册沿用参考设计的紧凑规格：252px 侧栏、46px 顶栏、13.5px 正文、30px 默认控件；浅深主题使用中性灰背景。命名、文案、导航内容和演示数据独立于参考应用。**CSS 是复用入口**；静态组件和原生控件不需要运行时。Tabs、分段滑动和 Calendar 可按组件加载行为模块。
 
 > 设计分层见 [设计架构](docs/design-architecture.md)。从 0.1 迁移请看 [变更记录](CHANGELOG.md)。
 
@@ -37,7 +37,7 @@ import 'design-system/styles.css';
 </main>
 ```
 
-React 使用同一结构，把 HTML 的 `class` 改成 `className` 即可。不使用组件样式时，可只引入 `design-system/tokens.css`。包的运行时没有依赖；手册的字体不随 CSS 库发布，宿主可以使用系统字体或自行加载自托管字体。使用 `@scope`、`light-dark()` 和级联层，面向当前主流浏览器，不为旧 WebView 自动回退。
+React 用 `className`，Vue 用 `class`，都消费同一套 CSS 和 HTML 结构。可选行为的生命周期、受控日期和浮层作用域见 [React / Vue 接入](docs/framework-integration.md)。不使用组件样式时，可只引入 `design-system/tokens.css`。包的运行时没有依赖；手册的字体不随 CSS 库发布，宿主可以使用系统字体或自行加载自托管字体。使用 `@scope`、`light-dark()` 和级联层，面向当前主流浏览器，不为旧 WebView 自动回退。
 
 ### 作用域、主题与密度
 
@@ -121,7 +121,7 @@ const calendar = mountCalendar(document.querySelector('#calendar'), document.que
 // 卸载时调用 calendar.destroy()。
 ```
 
-保留有真实标签的原生日期输入作为值来源，并准备一个初始 `hidden` 的日历容器。容器内提供 `data-calendar-month`（月份标题）、`data-calendar-prev` / `data-calendar-next`（按钮）、`data-calendar-weekdays` / `data-calendar-days`（内容插槽）；完整 HTML 在手册「日历」章节。默认使用页面语言、周一为首日。同步 `min`、`max`、`step` 和表单重置；点选发出普通 `input` / `change` 事件。没有 JS 时只显示原生日期输入。范围选择和事件排期不在此 API 内。
+保留有真实标签的原生日期输入作为值来源，并准备一个初始 `hidden` 的日历容器。容器内提供 `data-calendar-month`（月份标题）、`data-calendar-prev` / `data-calendar-next`（按钮）、`data-calendar-weekdays` / `data-calendar-days`（内容插槽）；完整 HTML 在手册「日历」章节。默认使用页面语言、周一为首日。同步 `min`、`max`、`step` 和表单重置；点选默认发出普通 `input` / `change` 事件；受控组件可传 `onSelect`，改由调用方提交日期、然后 `refresh()`。没有 JS 时只显示原生日期输入。范围选择和事件排期不在此 API 内。
 
 ## 复制页面模板
 

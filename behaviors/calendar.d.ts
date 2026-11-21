@@ -5,4 +5,10 @@ export interface CalendarHandle {
   destroy(): void;
 }
 
-export function mountCalendar(root: HTMLElement, input: HTMLInputElement, options?: { locale?: string }): CalendarHandle;
+export interface CalendarOptions {
+  locale?: string;
+  /** Controlled mode: the caller commits the selected ISO date, then calls refresh(). */
+  onSelect?: (date: string) => void;
+}
+
+export function mountCalendar(root: HTMLElement, input: HTMLInputElement, options?: CalendarOptions): CalendarHandle;

@@ -309,7 +309,11 @@ try {
     input.max = '2025-01-03';
     input.step = '2';
     input.value = '2024-12-31';
-    const handle = mountCalendar(copy, input, { locale: 'en' });
+    const handle = mountCalendar(copy, input, { locale: 'en', onSelect(value: string) { copy.dataset.proposed = value; } });
+    copy.addEventListener('calendar-test-commit', () => {
+      input.value = copy.dataset.proposed!;
+      handle.refresh();
+    });
     copy.addEventListener('calendar-test-destroy', handle.destroy, { once: true });
   }, origin + '/calendar-behavior');
   const bounded = page.locator('#bounded-calendar');
@@ -320,6 +324,12 @@ try {
   assert.equal(await bounded.getByRole('button', { name: '下个月' }).isDisabled(), true);
   assert.equal(await bounded.locator('[data-date="2025-01-02"]').isEnabled(), true);
   assert.equal(await bounded.locator('[data-date="2025-01-04"]').isDisabled(), true);
+  const proposal = bounded.locator('[data-date="2025-01-02"]');
+  await proposal.click();
+  assert.equal(await bounded.getAttribute('data-proposed'), '2025-01-02');
+  assert.equal(await proposal.getAttribute('aria-pressed'), 'false');
+  await bounded.dispatchEvent('calendar-test-commit');
+  assert.equal(await proposal.getAttribute('aria-pressed'), 'true');
   await bounded.dispatchEvent('calendar-test-destroy');
   assert.equal(await bounded.isVisible(), false);
   await bounded.evaluate((el) => el.remove());

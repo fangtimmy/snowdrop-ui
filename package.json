@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "description": "Framework-independent components for calm, compact interfaces.",
   "type": "module",
-  "files": ["styles", "behaviors", "CHANGELOG.md"],
+  "files": ["styles", "behaviors", "CHANGELOG.md", "docs/framework-integration.md"],
   "sideEffects": ["**/*.css"],
   "exports": {
     ".": "./styles/index.css",
