@@ -212,7 +212,7 @@ try {
   });
   assert.equal(invalidFocus.visible, true);
   assert.equal(invalidFocus.outline, 'none');
-  assert.match(invalidFocus.shadow, /inset/);
+  assert.match(invalidFocus.shadow, /0px 0px 0px 3px/);
   await page.keyboard.press('Tab');
   assert.equal(await workspace.evaluate((el) => getComputedStyle(el).boxShadow), 'none');
   assert.equal(await workspace.evaluate((el) => getComputedStyle(el).borderColor), invalidFocus.border);
@@ -237,7 +237,7 @@ try {
   assert.notEqual(invalidGroup.border, restingGroup.border);
   assert.equal(focusedGroup.outline, 'none');
   assert.equal(focusedGroup.fieldOutline, 'none');
-  assert.match(focusedGroup.shadow, /inset/);
+  assert.match(focusedGroup.shadow, /0px 0px 0px 3px/);
   assert.equal(invalidGroup.shadow, 'none');
   await grouped.evaluate((el) => { el.removeAttribute('aria-invalid'); (el as HTMLInputElement).disabled = true; });
   assert.equal(await grouped.isDisabled(), true);
@@ -263,8 +263,10 @@ try {
       assert.equal(focused.height, resting.height);
       assert.equal(focused.outline, 'none');
       assert.equal(focused.fieldOutline, 'none');
-      if (forcedColors === 'none') assert.match(focused.shadow, /inset/);
-      else assert.equal(focused.shadow, 'none');
+      if (forcedColors === 'none') {
+        assert.match(focused.shadow, /0px 0px 0px 3px/);
+        assert.doesNotMatch(focused.shadow, /inset/);
+      } else assert.equal(focused.shadow, 'none');
     }
   }
   await page.emulateMedia({ forcedColors: 'none' });

@@ -30,8 +30,8 @@
   :where(.input-group > .input)[data-size='large'] { block-size: calc(var(--control-lg) - 2px); }
   :where(.input-group > svg) { inline-size: 14px; block-size: 14px; flex: none; }
   :where(.input-group:has(> .input:not(:disabled))):hover { --_field-edge: color-mix(in srgb, var(--color-control-line) 60%, var(--color-faint)); }
-  :where(.input-group):focus-within { --_field-edge: var(--color-focus); box-shadow: inset 0 0 0 1px var(--_field-edge); }
-  :where(.input-group):has(> .input[aria-invalid='true']) { --_field-edge: var(--color-danger); }
+  :where(.input-group):focus-within { --_field-edge: var(--color-focus); box-shadow: 0 0 0 3px var(--_field-glow, var(--color-accent-soft)); }
+  :where(.input-group):has(> .input[aria-invalid='true']) { --_field-edge: var(--color-danger); --_field-glow: var(--color-danger-soft); }
   :where(.input-group):has(> .input:disabled) { background: var(--color-subtle); color: var(--color-faint); cursor: not-allowed; }
   :where(.input-group > .input):disabled { color: var(--color-faint); }
 
