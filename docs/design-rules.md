@@ -1,0 +1,111 @@
+# 设计规则
+
+这份规则约束 token、组件样式和后续模板。目标是让新组件看起来像同一个系统，而不是每次都重新决定圆角、字号和状态。
+
+## 1. 三层结构
+
+| 层 | 位置 | 负责 |
+| --- | --- | --- |
+| token | `styles/tokens.css` | 颜色、字号、圆角、控件高度、动效、阴影、层级 |
+| component | `styles/components/` | 单个 SDK 部件的表面、状态和内部几何 |
+| composition | `styles/compositions/` | 多个部件组成的固定结构，例如 toolbar、segmented |
+
+公共 token 只有 `tokens.css` 里的变量。组件内部的 `--_*` 变量是私有实现，不写进 README，也不作为对外 API。
+
+## 2. 圆角
+
+只使用这五档：
+
+| Token | 值 | 用途 |
+| --- | --- | --- |
+| `--radius-xs` | 4px | 图标按钮、日历翻页、小色块 |
+| `--radius-control` | 6px | 按钮、输入框、菜单行、标签、滑块外框 |
+| `--radius-panel` | 8px | 工具栏、表格、折叠容器、分段控制外框 |
+| `--radius-overlay` | 10px | Menu、Select、Popover、日期面板、Toast、日历 |
+| `--radius-dialog` | 12px | Dialog、AlertDialog |
+| `--radius-pill` | 999px | 头像、开关、进度、胶囊标签 |
+
+嵌套圆角遵循 `外层圆角 − 内边距`：
+
+- 分段控制：外 8px、内边距 2px → 滑块 6px
+- 浮层菜单：外 10px、内边距 4px → 条目 6px
+
+不要临时写 5px、7px 这类中间值；需要新档位时先证明它解决了一个重复问题。
+
+## 3. 尺寸与节奏
+
+| 用途 | 高度 |
+| --- | --- |
+| 控件 `xs` / `sm` / `md` / `lg` | 22 / 26 / 30 / 36px |
+| 分段控制条目 | 24px |
+| 菜单、选择器、命令面板条目 | 28px |
+| 表头 | 32px |
+| 标签页 | 34px |
+| 表格行、折叠标题 | 38px（紧凑表格 30px） |
+
+控件高度用 `--control-*`。只出现一次的行高直接写在组件里，不为每个值造 token。
+
+## 4. 字体角色
+
+| 角色 | Token | 用途 |
+| --- | --- | --- |
+| 页面标题 | `--text-3xl` | 手册首页、模板标题 |
+| 区块标题 | `--text-xl` / `--text-2xl` | 页面分区 |
+| 卡片/对话框标题 | `--text-lg` | Dialog、面板标题 |
+| 正文与字段值 | `--text-md` | 输入值、选择器值、Popover 正文 |
+| 控件标签 | `--text-sm` | 按钮、菜单项、标签页、表格 |
+| 辅助说明 | `--text-xs` | 提示、错误、徽标 |
+| 脚注/快捷键 | `--text-2xs` | 快捷键、分组标题、脚注 |
+
+规则：**动作文字用 `--text-sm`，数据值用 `--text-md`**。这让并排的按钮和输入框有相同高度，但字段值略大、更易读。
+
+## 5. 颜色角色
+
+- `canvas / surface / subtle / hover / sunken`：页面、卡片、悬停和下沉层级。
+- `line`：分隔线和容器边界；`control-line`：必须可识别的控件边界；`control-line-hover`：所有控件的悬停边界。
+- `text / muted / faint / icon`：正文、次要说明、脚注、图标。
+- `accent` 只指向当前动作或当前选中，不用于大面积装饰。
+- `success / warning / danger / info` 只表达反馈。带色调的 Badge 使用不透明底色，避免放在选中行上时对比度漂移。
+- 强调色的悬停和按下只使用 `--color-accent-hover`、`--color-accent-active`，不在组件里重新混色。
+
+## 6. 状态
+
+| 状态 | 约定 |
+| --- | --- |
+| hover | 行类表面用 `--color-hover`，控件边界用 `--color-control-line-hover` |
+| active / pressed | 按钮缩小到 `.97`，小控件 `.9`；使用 `--motion-spring` 或 `--motion-ease` |
+| highlighted | SDK 菜单/选择器行用 `data-highlighted`，背景 `--color-hover` |
+| selected | 表格行跟随真实复选框；分段控制和标签页由 SDK 写入状态 |
+| disabled | 统一 `--opacity-disabled: .45`；容器已经淡出时，子项不再叠加透明度 |
+| pending | 只来自 SDK 的 `data-pending` / `aria-busy`，不新增 `data-loading` 视觉变体 |
+
+## 7. 动效与层级
+
+| Token | 值 | 用途 |
+| --- | --- | --- |
+| `--motion-fast` | 140ms | 颜色、背景、边框 |
+| `--motion-base` | 180ms | 指示条、箭头、分段滑块 |
+| `--motion-slow` | 320ms | Toast 堆叠 |
+| `--motion-ease` | cubic-bezier(.23,1,.32,1) | 默认 |
+| `--motion-spring` | cubic-bezier(.34,1.56,.64,1) | 按压回弹 |
+
+系统减少动效时三个时长全部归零。层级只用 `--z-overlay`、`--z-tooltip`、`--z-backdrop`、`--z-dialog`；Toast 由 SDK 自己管理顶层。
+
+浮层只有一层 1px 边界，阴影只负责深度，不再在阴影里叠第二圈 ring。
+
+## 8. 新组件的适配清单
+
+1. 先读 SDK 的 `.d.ts` 和组件文档，确认 `data-slot`、状态属性和公开变量。
+2. 判断它属于哪种形状：control、overlay，还是 row。属于已有形状时复用 `overlay.css` 或按钮皮肤，不复制表面规则。
+3. 只有 SDK 真实状态，不自己维护打开/选中状态。
+4. 值先写在组件里；同一决定出现两次以上，再升 token。
+5. 手册加示例，至少一条真实交互测试；浮层和对话框加入 axe 打开态检查。
+6. 检查浅色/深色、320px、减少动效和 forced-colors。
+
+## 9. 不做什么
+
+- 不为每个 SDK 组件写 React 包装层或平行 props。
+- 不做 variant 矩阵、主题生成器、Storybook、Tailwind/CVA。
+- 不为只出现一次的尺寸、阴影、圆角造 token。
+- 不为补齐 SDK 目录而适配组件；先有模板需求。
+- 不重写浮层定位、焦点陷阱、键盘导航和表单几何。

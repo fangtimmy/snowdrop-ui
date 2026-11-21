@@ -34,7 +34,7 @@ bun add design-system @ui-sdk/react @ui-sdk/core
 <html data-ui lang="zh-CN">
 ```
 
-主题默认跟随系统。需要固定主题时，在根元素上设置 `data-theme="light"` 或 `data-theme="dark"`。token 在 `design-system/tokens.css`，可以单独导入并覆盖。
+主题默认跟随系统。需要固定主题时，在根元素上设置 `data-theme="light"` 或 `data-theme="dark"`。token 在 `design-system/tokens.css`，可以单独导入并覆盖。圆角、高度、字号、状态和动效约定见 [设计规则](docs/design-rules.md)。
 
 ## 按钮
 
@@ -329,7 +329,7 @@ styles/
   index.css            层顺序与全部样式
   tokens.css           颜色、字号、间距、圆角、动效
   base.css             根范围、隐藏规则、基础重置
-  components/          button badge fields choices tooltip popover menu select dialog tabs calendar accordion slider avatar progress table toast
+  components/          overlay button badge fields choices tooltip popover menu select dialog tabs calendar accordion slider avatar progress table toast
   compositions/        segmented toolbar
 ```
 

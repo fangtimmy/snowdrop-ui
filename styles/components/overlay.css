@@ -1,0 +1,90 @@
+@scope ([data-ui]) {
+  /* Floating surfaces: one border, one radius, one entrance. */
+  :where(
+    [data-slot='menu-content'],
+    [data-slot='select-content'],
+    [data-slot='popover-content'],
+    [data-slot='date-picker-content']
+  ) {
+    z-index: var(--z-overlay);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-overlay);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-overlay);
+    transition:
+      opacity var(--motion-fast) var(--motion-ease),
+      scale var(--motion-fast) var(--motion-ease);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      opacity: 0;
+      scale: .98;
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  /* Command rows: menu, select, and later combobox and command parts. */
+  :where(
+    [data-slot='menu-item'],
+    [data-slot='menu-checkbox-item'],
+    [data-slot='menu-radio-item'],
+    [data-slot='select-item']
+  ) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 28px;
+    padding-inline: 8px;
+    border-radius: var(--radius-control);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    line-height: 1;
+    cursor: default;
+    user-select: none;
+    outline: none;
+
+    &[data-highlighted] { background: var(--color-hover); }
+    &[data-disabled] { opacity: var(--opacity-disabled); }
+    &[data-destructive] { color: var(--color-danger); }
+
+    & > svg {
+      inline-size: 14px;
+      block-size: 14px;
+      flex: none;
+      color: var(--color-icon);
+    }
+  }
+
+  :where([data-slot='menu-item-indicator'], [data-slot='select-item-indicator']) {
+    display: inline-grid;
+    margin-inline-start: auto;
+    place-items: center;
+    inline-size: 14px;
+    block-size: 14px;
+    flex: none;
+
+    & > svg {
+      inline-size: 14px;
+      block-size: 14px;
+      color: var(--color-accent);
+    }
+  }
+
+  :where([data-slot='menu-separator'], [data-slot='select-separator']) {
+    block-size: 1px;
+    margin: 4px -4px;
+    background: var(--color-divider);
+    flex: none;
+  }
+
+  :where([data-slot='menu-group-label'], [data-slot='select-group-label']) {
+    padding: 6px 8px 3px;
+    color: var(--color-faint);
+    font-size: var(--text-2xs);
+    font-weight: 600;
+  }
+}

@@ -112,7 +112,7 @@ test('badge variants and tones', async () => {
   const plain = page.locator('.badge').first();
   expect(await plain.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(245, 245, 245)');
   expect(await plain.evaluate((el) => getComputedStyle(el).borderColor)).toBe('rgb(233, 231, 226)');
-  expect(await plain.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('5px');
+  expect(await plain.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('6px');
 
   const outline = page.locator('.badge[data-variant="outline"]').first();
   expect(await outline.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
@@ -167,6 +167,7 @@ test('popover opens, keeps its surface still while the trigger presses, and retu
   await assertVisible(content);
   await assertVisible(page.getByText('调整列表密度和显示内容，立即生效。'));
   await page.waitForTimeout(250);
+  expect(await content.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('10px');
 
   const before = (await content.boundingBox())!;
   const anchorWidth = await content.evaluate((el) => getComputedStyle(el).getPropertyValue('--anchor-width'));
@@ -212,7 +213,7 @@ test('tooltip appears on hover and names its trigger', async () => {
   });
   expect(tipStyle.bg).toBe('rgb(29, 28, 26)');
   expect(tipStyle.color).toBe('rgb(255, 255, 255)');
-  expect(tipStyle.radius).toBe('5px');
+  expect(tipStyle.radius).toBe('6px');
   expect(await trigger.getAttribute('aria-describedby')).toContain('-content');
   await page.mouse.move(4, 4);
   await assertHidden(tip);
@@ -376,6 +377,16 @@ test('checkbox, radio, and switch share hover and press feedback', async () => {
   await page.waitForTimeout(200);
   const hoverBorder = await unchecked.evaluate((el) => getComputedStyle(el).borderColor);
   expect(hoverBorder).not.toBe(baseBorder);
+
+  const input = page.locator('#fields .input').first();
+  await input.scrollIntoViewIfNeeded();
+  await input.hover();
+  await page.waitForTimeout(200);
+  expect(await input.evaluate((el) => getComputedStyle(el).borderColor)).toBe(hoverBorder);
+
+  await unchecked.scrollIntoViewIfNeeded();
+  const pressBox = (await unchecked.boundingBox())!;
+  await page.mouse.move(pressBox.x + pressBox.width / 2, pressBox.y + pressBox.height / 2);
   await page.mouse.down();
   await page.waitForTimeout(220);
   expect(await unchecked.evaluate((el) => getComputedStyle(el).scale)).toBe('0.9');
@@ -428,6 +439,7 @@ test('dialog opens, traps initial focus, closes on Escape, and restores focus', 
   const dialog = page.locator('[data-slot="dialog-content"]');
   await assertVisible(dialog);
   expect(await dialog.getAttribute('role')).toBe('dialog');
+  expect(await dialog.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('12px');
   await page.waitForTimeout(250);
   expect(await page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('取消');
 
@@ -551,7 +563,7 @@ test('calendar renders a localized month and respects the range', async () => {
 
   const beforeMin = calendar.locator('[data-slot="calendar-day"][data-value="2026-11-04"]');
   expect(await beforeMin.getAttribute('aria-disabled')).toBe('true');
-  expect(await beforeMin.evaluate((el) => getComputedStyle(el).opacity)).toBe('0.4');
+  expect(await beforeMin.evaluate((el) => getComputedStyle(el).opacity)).toBe('0.45');
 
   await calendar.getByRole('button', { name: '下个月' }).click();
   await waitFor(
@@ -595,9 +607,10 @@ test('menu opens, highlights, and runs an item', async () => {
   const content = page.locator('#menu [data-slot="menu-content"]');
   await assertVisible(content);
   expect(await content.getAttribute('role')).toBe('menu');
-  expect(await content.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('8px');
+  expect(await content.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('10px');
 
   const first = page.locator('#menu [data-slot="menu-item"]').first();
+  expect(await first.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('6px');
   await first.hover();
   await waitFor(() => first.getAttribute('data-highlighted'), (value) => value === '');
   expect(await first.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(237, 237, 237)');

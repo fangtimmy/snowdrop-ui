@@ -20,7 +20,7 @@
   [data-slot='progress-track'] {
     position: relative;
     block-size: 6px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--color-hover);
     overflow: hidden;
   }

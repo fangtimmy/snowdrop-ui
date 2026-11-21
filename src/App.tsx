@@ -316,7 +316,7 @@ export function App() {
           <div className="scale-row">
             <div><span>控件</span><b>30px</b><code>--control-md</code></div>
             <div><span>小控件</span><b>26px</b><code>--control-sm</code></div>
-            <div><span>圆角</span><b>6px</b><code>--radius-md</code></div>
+            <div><span>圆角</span><b>6px</b><code>--radius-control</code></div>
             <div><span>正文</span><b>13.5px</b><code>--text-md</code></div>
             <div><span>间距</span><b>4px 基数</b><code>--space-1</code></div>
           </div>

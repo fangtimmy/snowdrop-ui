@@ -1,5 +1,15 @@
 # 变更记录
 
+## 0.7.0 · 统一细节
+
+- 圆角收敛为 `4 / 6 / 8 / 10 / 12 + pill`：控件 6px、面板 8px、浮层 10px、对话框 12px；嵌套圆角按“外层 − 内边距”推导，分段控制和菜单条目随之统一。
+- 新增 `--color-control-line-hover`：输入框、复选、单选、开关使用同一条悬停边界；强调色悬停/按下收敛为 `--color-accent-hover` / `--color-accent-active`。
+- 新增 `--opacity-disabled`、`--motion-base`、`--motion-slow`、`--shadow-thumb`、`--shadow-tooltip` 与 `--z-*`；Tabs、Accordion、Segmented 的 180ms 和 Toast 的 320ms 不再散落在组件里。
+- 新增共享 `overlay.css`：Menu、Select、Popover、日期面板共用一层表面、进场和层级；菜单行、指示器、分隔线、分组标题也由一份 recipe 提供，后续 Combobox / Command 可直接复用。
+- 浮层去掉阴影里的 1px ring，只保留 border，避免双层描边；对话框仍用 12px 圆角与自己的层级。
+- disabled 统一为 `.45`；整组禁用时不再让子项叠加透明度（分段控制、滑块、输入组）。
+- 新增 [设计规则](docs/design-rules.md) 与组件适配清单；验证 42 项浏览器测试保持通过。
+
 ## 0.6.0 · 表格、反馈与确认
 
 ### 表格

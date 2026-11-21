@@ -10,7 +10,7 @@
     min-block-size: 20px;
     padding-inline: 7px;
     border: 1px solid var(--color-line);
-    border-radius: 5px;
+    border-radius: var(--radius-control);
     background: var(--_tint);
     color: var(--_tone);
     font-size: var(--text-xs);
@@ -43,7 +43,7 @@
     color: var(--color-surface);
   }
 
-  :where(.badge)[data-shape='pill'] { border-radius: 999px; }
+  :where(.badge)[data-shape='pill'] { border-radius: var(--radius-pill); }
 
   :where(.badge) > :where(svg) {
     inline-size: 12px;

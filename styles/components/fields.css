@@ -14,7 +14,7 @@
     block-size: var(--control-md);
     padding: 0 10px;
     border: 1px solid var(--color-control-line);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-control);
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-small);
@@ -28,11 +28,11 @@
     &::placeholder { color: var(--color-faint); }
 
     &:hover:not(:disabled) {
-      border-color: color-mix(in srgb, var(--color-control-line) 68%, var(--color-icon));
+      border-color: var(--color-control-line-hover);
     }
 
     &:disabled {
-      opacity: .45;
+      opacity: var(--opacity-disabled);
       cursor: not-allowed;
     }
 
@@ -56,12 +56,12 @@
     block-size: var(--control-md);
     padding-inline: 9px;
     border: 1px solid var(--color-control-line);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-control);
     background: var(--color-surface);
     box-shadow: var(--shadow-small);
     transition: border-color var(--motion-fast);
 
-    &:hover { border-color: color-mix(in srgb, var(--color-control-line) 68%, var(--color-icon)); }
+    &:hover { border-color: var(--color-control-line-hover); }
 
     & > svg {
       inline-size: 15px;
@@ -81,7 +81,8 @@
       font-size: var(--text-sm);
     }
 
-    &:has(:disabled) { opacity: .45; }
+    &:has(:disabled) { opacity: var(--opacity-disabled); }
+    &:has(:disabled) > .input { opacity: 1; }
   }
 
   .input-addon {
@@ -98,7 +99,7 @@
     block-size: 20px;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
     background: transparent;
     color: var(--color-icon);
     cursor: pointer;

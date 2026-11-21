@@ -112,3 +112,12 @@ import { Button } from '@ui-sdk/react/button';
 - 新增两个目录项后发现侧栏底部溢出：导航改为内部滚动，主题切换在所有常用高度下都可见。
 - 验证 40 → 42 项，axe 增加 Toast 与 AlertDialog 打开态；浅深主题仍无 serious/critical。
 
+## 10. 统一细节（0.7.0）
+
+- 圆角只用 `4 / 6 / 8 / 10 / 12 + pill`，嵌套按“外层 − 内边距”推导；控件、面板、浮层、对话框的层次变得可解释。
+- 新增 hover 边界、accent hover/active、disabled、motion base/slow、thumb/tooltip 阴影与 `--z-*` token；组件里的临时值相应减少。
+- 新建 `components/overlay.css`：Menu、Select、Popover、日期面板共享表面、进场和层级；菜单行、指示器、分隔线、分组标题共用一份 recipe，为 Combobox / Command 留好入口。
+- 浮层去掉 border 之外的第二圈 ring；disabled 统一并修复嵌套透明度叠加。
+- 新增 `docs/design-rules.md`，后续组件按“control / overlay / row”三种形状复用，不按 SDK 目录复制样式。
+- 验证：42 项测试保持通过，测试新增圆角与悬停一致性断言。
+

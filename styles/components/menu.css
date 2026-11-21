@@ -1,6 +1,5 @@
 @scope ([data-ui]) {
   [data-slot='menu-content'] {
-    z-index: 50;
     display: flex;
     flex-direction: column;
     min-inline-size: 184px;
@@ -8,21 +7,7 @@
     padding: 4px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-panel);
-    background: var(--color-surface);
-    color: var(--color-text);
-    box-shadow: var(--shadow-overlay);
     font-size: var(--text-sm);
-    transition:
-      opacity var(--motion-fast) var(--motion-ease),
-      scale var(--motion-fast) var(--motion-ease);
-
-    &[data-starting-style],
-    &[data-ending-style] {
-      opacity: 0;
-      scale: .98;
-    }
 
     /* Menu triggers inside a menu open submenus, not standalone buttons. */
     & [data-slot='menu-trigger'] {
@@ -35,7 +20,7 @@
       block-size: auto;
       padding: 0 8px;
       border: 0;
-      border-radius: 5px;
+      border-radius: var(--radius-control);
       background: transparent;
       color: var(--color-text);
       box-shadow: none;
@@ -46,61 +31,12 @@
 
       &:hover,
       &[data-highlighted] { background: var(--color-hover); }
-      &[data-disabled] { opacity: .45; }
+      &[data-disabled] { opacity: var(--opacity-disabled); }
       & > svg {
         inline-size: 14px;
         block-size: 14px;
         color: var(--color-icon);
       }
-    }
-
-    @media (forced-colors: active) {
-      border: 1px solid CanvasText;
-    }
-  }
-
-  :is(
-    [data-slot='menu-item'],
-    [data-slot='menu-checkbox-item'],
-    [data-slot='menu-radio-item']
-  ) {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-block-size: 28px;
-    padding-inline: 8px;
-    border-radius: 5px;
-    color: var(--color-text);
-    font-size: var(--text-sm);
-    line-height: 1;
-    cursor: default;
-    user-select: none;
-    outline: none;
-
-    &[data-highlighted] { background: var(--color-hover); }
-    &[data-disabled] { opacity: .45; }
-    &[data-destructive] { color: var(--color-danger); }
-
-    & > svg {
-      inline-size: 14px;
-      block-size: 14px;
-      flex: none;
-      color: var(--color-icon);
-    }
-  }
-
-  [data-slot='menu-item-indicator'] {
-    display: inline-grid;
-    margin-inline-start: auto;
-    place-items: center;
-    inline-size: 14px;
-    block-size: 14px;
-    flex: none;
-
-    & > svg {
-      inline-size: 14px;
-      block-size: 14px;
-      color: var(--color-accent);
     }
   }
 
@@ -110,20 +46,6 @@
     font-size: var(--text-2xs);
     letter-spacing: .02em;
     white-space: nowrap;
-  }
-
-  [data-slot='menu-separator'] {
-    block-size: 1px;
-    margin: 4px -4px;
-    background: var(--color-divider);
-    flex: none;
-  }
-
-  [data-slot='menu-group-label'] {
-    padding: 6px 8px 3px;
-    color: var(--color-faint);
-    font-size: var(--text-2xs);
-    font-weight: 600;
   }
 
   [data-slot='menu-item-icon'] {

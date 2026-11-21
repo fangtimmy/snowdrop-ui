@@ -17,7 +17,7 @@
     position: relative;
     flex: 1;
     block-size: 4px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--color-hover);
     overflow: visible;
   }
@@ -30,7 +30,7 @@
   [data-slot='slider-thumb'] {
     inline-size: 16px;
     block-size: 16px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--color-surface);
     box-shadow:
       0 0 0 1px var(--color-control-line),
@@ -53,7 +53,6 @@
     }
 
     &[data-disabled] {
-      opacity: .45;
       cursor: not-allowed;
     }
   }
@@ -65,6 +64,6 @@
   }
 
   [data-slot='slider'][data-disabled] {
-    opacity: .6;
+    opacity: var(--opacity-disabled);
   }
 }

@@ -39,11 +39,11 @@
       inline-size: 14px;
       block-size: 14px;
       color: var(--color-icon);
-      transition: rotate 180ms var(--motion-ease);
+      transition: rotate var(--motion-base) var(--motion-ease);
     }
 
     &[data-open] > svg { rotate: 180deg; }
-    &[data-disabled] { opacity: .45; cursor: not-allowed; }
+    &[data-disabled] { opacity: var(--opacity-disabled); cursor: not-allowed; }
   }
 
   [data-slot='accordion-panel'] {

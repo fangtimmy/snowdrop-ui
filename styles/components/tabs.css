@@ -38,7 +38,7 @@
     &:hover { color: var(--color-text); }
     &[data-selected] { color: var(--color-text); }
     & > svg { inline-size: 14px; block-size: 14px; }
-    &[data-disabled] { opacity: .45; cursor: not-allowed; }
+    &[data-disabled] { opacity: var(--opacity-disabled); cursor: not-allowed; }
   }
 
   [data-slot='tabs-indicator'] {
@@ -50,8 +50,8 @@
     border-radius: 2px;
     background: var(--color-accent);
     transition:
-      inset-inline-start 180ms var(--motion-ease),
-      inline-size 180ms var(--motion-ease);
+      inset-inline-start var(--motion-base) var(--motion-ease),
+      inline-size var(--motion-base) var(--motion-ease);
 
     [data-orientation='vertical'] & {
       inset-block: var(--active-tab-top) auto;
@@ -59,8 +59,8 @@
       inline-size: 2px;
       block-size: var(--active-tab-height);
       transition:
-        inset-block-start 180ms var(--motion-ease),
-        block-size 180ms var(--motion-ease);
+        inset-block-start var(--motion-base) var(--motion-ease),
+        block-size var(--motion-base) var(--motion-ease);
     }
   }
 

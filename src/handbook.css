@@ -34,7 +34,7 @@ a { color: inherit; }
   place-items: center;
   inline-size: 26px;
   block-size: 26px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   background: var(--color-accent-soft);
   color: var(--color-accent);
 }
@@ -71,7 +71,7 @@ nav a {
   align-items: center;
   block-size: 30px;
   padding-inline: 8px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   color: var(--color-muted);
   font-size: var(--text-md);
   text-decoration: none;
@@ -131,7 +131,7 @@ nav a[aria-current='true'] {
   overflow: hidden;
   margin-block-start: 12px;
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-panel);
   background: var(--color-surface);
 }
 .demo-bar {
@@ -188,7 +188,7 @@ kbd {
   max-inline-size: 420px;
   padding: 18px;
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-panel);
   background: var(--color-surface);
 }
 .settings-head h3 { margin: 0; font-size: var(--text-md); font-weight: 600; }
@@ -270,7 +270,7 @@ kbd {
 .swatch-color {
   block-size: 46px;
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
 }
 .swatch-label { font-size: var(--text-xs); font-weight: 500; }
 .swatch code { color: var(--color-faint); font-size: var(--text-2xs); }

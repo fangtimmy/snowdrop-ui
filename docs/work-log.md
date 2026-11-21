@@ -82,3 +82,14 @@
 - AlertDialog 复用对话框的遮罩与面板样式；`alert-dialog-close` 进入按钮皮肤列表。点击遮罩不会关闭，确认按钮的 `action` 在关闭前运行。
 - 发现侧栏在新增两个目录项后把主题控制挤出 900px 视口；导航区改为内部滚动，底部保持可见。
 - 手册新增“通知”章节和“不可撤销的确认”示例；验证 40 → 42 项，axe 覆盖 Toast 与 AlertDialog 打开态。
+
+## 统一 · 圆角、状态与共享浮层（0.7.0）
+
+- 把半径收成 4 / 6 / 8 / 10 / 12 + pill 五档，并确定“嵌套圆角 = 外层 − 内边距”：分段控制 8 + 6，菜单 10 + 6，对话框 12。
+- 新增 `--color-control-line-hover`，输入框、复选、单选、开关的悬停边界现在来自同一个值；强调色悬停/按下也收成 token。
+- disabled 统一 `.45`；分段控制、滑块、输入组整组禁用时不再叠加子项透明度。
+- 新增 `--motion-base`（180ms）和 `--motion-slow`（320ms），清除 Tabs、Accordion、Segmented、Toast 里的硬编码时长。
+- 新增 `overlay.css`：Menu、Select、Popover、日期面板共享表面、进场和层级；菜单行、指示器、分隔线、分组标题也集中到一份 recipe。`menu.css` 与 `select.css` 只留布局差异。
+- 浮层阴影去掉第二圈 1px ring，只保留 border；Tooltip 与 Switch 的硬编码阴影收成 token。
+- 新增 `docs/design-rules.md`：半径、高度、字号、颜色、状态、动效、层级与适配清单。
+- 验证：42 项测试全部通过，新增圆角断言和“输入框与复选框悬停边界一致”断言。

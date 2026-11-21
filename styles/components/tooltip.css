@@ -1,14 +1,14 @@
 @scope ([data-ui]) {
   [data-slot='tooltip-content'] {
-    z-index: 60;
+    z-index: var(--z-tooltip);
     max-inline-size: 20rem;
     padding: 4px 7px;
-    border-radius: 5px;
+    border-radius: var(--radius-control);
     background: var(--color-text);
     color: var(--color-surface);
     font-size: var(--text-xs);
     line-height: 1.35;
-    box-shadow: 0 4px 12px -4px rgb(0 0 0 / .35);
+    box-shadow: var(--shadow-tooltip);
     transition:
       opacity var(--motion-fast) var(--motion-ease),
       scale var(--motion-fast) var(--motion-ease);

@@ -23,7 +23,7 @@
     margin: 2px 0 0;
     padding: 0;
     border: 1px solid var(--color-control-line);
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background: var(--color-surface);
     box-shadow: var(--shadow-small);
     cursor: pointer;
@@ -34,7 +34,7 @@
       scale var(--motion-fast) var(--motion-ease);
 
     &:hover:not(:disabled) {
-      border-color: color-mix(in srgb, var(--color-control-line) 62%, var(--color-icon));
+      border-color: var(--color-control-line-hover);
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -48,8 +48,8 @@
     }
 
     &:is(:checked, :indeterminate):hover:not(:disabled) {
-      border-color: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
-      background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+      border-color: var(--color-accent-hover);
+      background: var(--color-accent-hover);
     }
 
     &:checked::after {
@@ -71,7 +71,7 @@
     }
 
     &:disabled {
-      opacity: .45;
+      opacity: var(--opacity-disabled);
       cursor: not-allowed;
     }
   }
@@ -96,7 +96,7 @@
       scale var(--motion-fast) var(--motion-ease);
 
     &:hover:not(:disabled) {
-      border-color: color-mix(in srgb, var(--color-control-line) 62%, var(--color-icon));
+      border-color: var(--color-control-line-hover);
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -114,13 +114,13 @@
     }
 
     &:checked:hover:not(:disabled) {
-      border-color: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+      border-color: var(--color-accent-hover);
 
-      &::after { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text)); }
+      &::after { background: var(--color-accent-hover); }
     }
 
     &:disabled {
-      opacity: .45;
+      opacity: var(--opacity-disabled);
       cursor: not-allowed;
     }
   }
@@ -133,7 +133,7 @@
     margin: 0;
     padding: 0;
     border: 1px solid transparent;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: color-mix(in srgb, var(--color-control-line) 72%, var(--color-surface));
     cursor: pointer;
     flex: none;
@@ -148,7 +148,7 @@
       block-size: 14px;
       border-radius: 50%;
       background: var(--color-surface);
-      box-shadow: 0 1px 2px rgb(0 0 0 / .25);
+      box-shadow: var(--shadow-thumb);
       transition:
         translate var(--motion-fast) var(--motion-ease),
         scale var(--motion-fast) var(--motion-ease);
@@ -165,7 +165,7 @@
     }
 
     &:checked:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+      background: var(--color-accent-hover);
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -173,7 +173,7 @@
     }
 
     &:disabled {
-      opacity: .45;
+      opacity: var(--opacity-disabled);
       cursor: not-allowed;
     }
   }

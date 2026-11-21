@@ -1,6 +1,7 @@
 :root {
   color-scheme: light dark;
 
+  /* Surfaces */
   --color-canvas: light-dark(#fafafa, #191919);
   --color-surface: light-dark(#ffffff, #1e1e1e);
   --color-subtle: light-dark(#f5f5f5, #262626);
@@ -8,6 +9,7 @@
   --color-sunken: light-dark(#f6f6f6, #171717);
   --color-line: light-dark(#e9e7e2, #2c2b29);
   --color-control-line: light-dark(#dad7d0, #3a3936);
+  --color-control-line-hover: color-mix(in srgb, var(--color-control-line) 66%, var(--color-icon));
   --color-divider: light-dark(#f0eeea, #252523);
   --color-text: light-dark(#1d1c1a, #ecebe7);
   --color-muted: light-dark(#57544e, #b5b2ab);
@@ -15,9 +17,12 @@
   --color-icon: light-dark(#8c8880, #6f6c66);
   --color-inverse: light-dark(#ffffff, #151515);
 
+  /* Accent and feedback */
   --color-accent: light-dark(#4b5bd6, #8e9af3);
   --color-accent-text: var(--color-accent);
   --color-on-accent: light-dark(#ffffff, #12131c);
+  --color-accent-hover: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+  --color-accent-active: color-mix(in srgb, var(--color-accent) 78%, var(--color-text));
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 10%, transparent);
   --color-accent-line: color-mix(in srgb, var(--color-accent) 38%, transparent);
 
@@ -31,12 +36,14 @@
   --color-danger-soft: color-mix(in srgb, var(--color-danger) 10%, transparent);
   --color-info-soft: color-mix(in srgb, var(--color-info) 10%, transparent);
 
+  /* Elevation. Floating surfaces carry their own 1px border; the shadow adds depth only. */
   --color-overlay: light-dark(rgb(24 22 19 / .28), rgb(0 0 0 / .55));
   --shadow-small: 0 1px 2px light-dark(rgb(28 25 20 / .05), rgb(0 0 0 / .3));
+  --shadow-thumb: 0 1px 2px rgb(0 0 0 / .25);
   --shadow-overlay:
     0 12px 32px -8px light-dark(rgb(28 25 20 / .16), rgb(0 0 0 / .6)),
-    0 2px 6px -2px light-dark(rgb(28 25 20 / .06), transparent),
-    0 0 0 1px light-dark(#e9e7e2, #3a3936);
+    0 2px 6px -2px light-dark(rgb(28 25 20 / .06), transparent);
+  --shadow-tooltip: 0 4px 12px -4px rgb(0 0 0 / .35);
 
   --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -62,24 +69,41 @@
   --space-10: 2.5rem;
   --space-12: 3rem;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
+  /* Radius. Nested corners use outer radius minus the inset. */
+  --radius-xs: 4px;
+  --radius-control: 6px;
   --radius-panel: 8px;
-  --radius-lg: 10px;
+  --radius-overlay: 10px;
+  --radius-dialog: 12px;
+  --radius-pill: 999px;
 
   --control-xs: 22px;
   --control-sm: 26px;
   --control-md: 30px;
   --control-lg: 36px;
 
+  --opacity-disabled: .45;
+
   --motion-fast: 140ms;
+  --motion-base: 180ms;
+  --motion-slow: 320ms;
   --motion-ease: cubic-bezier(.23, 1, .32, 1);
   --motion-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+  /* Layering */
+  --z-overlay: 50;
+  --z-tooltip: 60;
+  --z-backdrop: 70;
+  --z-dialog: 71;
 }
 
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --motion-fast: 0ms; }
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
 }
