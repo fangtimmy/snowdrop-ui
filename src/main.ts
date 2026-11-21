@@ -18,16 +18,12 @@ function setPreference(key: string, value: string) {
   root.dataset[key] = value;
   try { localStorage.setItem('design-system:' + key, value); } catch { /* Storage is optional. */ }
 }
-const themeChoices = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]'));
-function selectTheme(theme: string) {
-  for (const button of themeChoices) button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+const themeChoices = document.querySelectorAll<HTMLInputElement>('input[name="theme"]');
+const initialTheme = root.dataset.theme === 'light' || root.dataset.theme === 'dark' ? root.dataset.theme : 'system';
+for (const radio of themeChoices) {
+  radio.checked = radio.value === initialTheme;
+  radio.addEventListener('change', () => { if (radio.checked) setPreference('theme', radio.value); });
 }
-selectTheme(root.dataset.theme === 'light' || root.dataset.theme === 'dark' ? root.dataset.theme : 'system');
-for (const button of themeChoices) button.addEventListener('click', () => {
-  const value = button.dataset.themeChoice ?? 'system';
-  setPreference('theme', value);
-  selectTheme(value);
-});
 for (const [key, id] of [['density', 'density'], ['sidebar', 'sidebar-density'], ['contrast', 'contrast']] as const) {
   const select = byId<HTMLSelectElement>(id);
   const value = root.dataset[key];

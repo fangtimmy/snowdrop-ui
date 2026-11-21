@@ -53,7 +53,8 @@ main { inline-size: min(100%, 1160px); margin-inline: auto; padding: 28px 32px 7
 .page-header h1 { margin: 0; font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; letter-spacing: -.022em; }
 .page-header p { margin: 4px 0 0; color: var(--color-muted); }
 .theme-control { margin-inline-start: auto; }
-.theme-control .icon { inline-size: 13px; block-size: 13px; }
+.popover.popover-demo { padding: var(--space-3); font-size: var(--text-sm); }
+.popover-demo p { margin-block: var(--space-1) var(--space-2); color: var(--color-muted); }
 .chapter { margin-block-start: 36px; min-inline-size: 0; }
 .first-chapter { margin-block-start: 8px; }
 .chapter-head { margin-block-end: 12px; }

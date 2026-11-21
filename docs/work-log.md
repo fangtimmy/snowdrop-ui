@@ -74,3 +74,9 @@
 
 - 手册 SVG、状态图标、favicon、三栏模板图标和 CSS 内置勾选、下拉箭头改为 Lucide。只附实际使用的 SVG，不加载图标运行时。官方静态包仅用于开发时校验源路径。
 - 验证：图标路径与 Lucide 源文件对比、类型检查、Chrome 全量回归和打包预检通过。
+
+## 批次 12 · 原生提示、弹出层与分段选择
+
+- Tooltip 使用 `interestfor` / `popover="hint"`，Popover 保持 `popovertarget` 原生实现并加独立示例。提示中不放必要信息或操作。
+- Segmented Control 样式公开；选中态来自同名 radio，手册的主题选择直接复用。主题存储仍是手册的业务逻辑。
+- 验证：类型检查和 Chrome 全量回归通过；关掉 JS 后测试 tooltip 悬浮出现及锚定、popover 打开和关闭、分段点击与方向键切换。

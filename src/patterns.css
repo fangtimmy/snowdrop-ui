@@ -24,14 +24,6 @@
 :root[data-density='compact'] { --row-height: 34px; --card-inset: 8px; }
 :root[data-sidebar='compact'] { --navigation-height: 26px; }
 
-:where(.segmented) { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: var(--radius-md); background: var(--color-hover); }
-
-:where(.segment) { border: 0; background: transparent; cursor: pointer; color: var(--color-muted); font-weight: 500; }
-:where(.segment):hover { color: var(--color-text); }
-
-:where(.segment) { display: inline-flex; align-items: center; justify-content: center; gap: 5px; box-sizing: border-box; block-size: calc(var(--control-sm) - 2px); padding: 0 9px; border-radius: 5px; font-size: var(--text-xs); transition: background var(--motion-fast), color var(--motion-fast); }
-:where(.segment)[aria-pressed='true'] { background: var(--color-surface); color: var(--color-text); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--color-line); }
-
 :where(.chip) { box-sizing: border-box; display: inline-flex; align-items: center; white-space: nowrap; }
 
 :where(.chip) { gap: 6px; block-size: var(--control-sm); padding: 0 4px 0 8px; border-radius: var(--radius-md); font-size: var(--text-xs); background: var(--color-accent-soft); color: var(--color-text); border: 1px solid var(--color-accent-line); }

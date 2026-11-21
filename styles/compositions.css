@@ -34,6 +34,29 @@
   :where(.input-group):has(> .input:disabled) { background: var(--color-subtle); color: var(--color-faint); cursor: not-allowed; }
   :where(.input-group > .input):disabled { color: var(--color-faint); }
 
+  :where(.segmented) {
+    box-sizing: border-box; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px;
+    min-inline-size: 0; margin: 0; padding: 2px; border: 0;
+    border-radius: var(--radius-md); background: var(--color-hover);
+  }
+  :where(.segment) {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    box-sizing: border-box; min-block-size: calc(var(--control-sm) - 2px); padding: 0 9px;
+    border-radius: 5px; color: var(--color-muted); font-size: var(--text-xs); font-weight: 500;
+    cursor: pointer; transition: background var(--motion-fast), color var(--motion-fast);
+  }
+  :where(.segment) > :where(input[type='radio']) {
+    /* Keep the radio in the form and tab order; the label supplies the visible surface. */
+    position: absolute; inline-size: 1px; block-size: 1px; margin: 0; clip-path: inset(50%);
+  }
+  :where(.segment:not(:has(> input:disabled))):hover { color: var(--color-text); }
+  :where(.segment):has(> input:checked) { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-small), 0 0 0 1px var(--color-line); }
+  :where(.segment):has(> input:disabled) { opacity: .45; cursor: not-allowed; }
+  :where(.segment) > :where(svg) { inline-size: 13px; block-size: 13px; flex: none; }
+  @media (forced-colors: active) {
+    :where(.segment):has(> input:checked) { outline: 1px solid Highlight; outline-offset: -1px; }
+  }
+
   :where(.tab) { border: 0; background: transparent; cursor: pointer; color: var(--color-muted); font-weight: 500; }
   :where(.tab):hover { color: var(--color-text); }
   :where(.tabs) { display: flex; gap: 2px; border-block-end: 1px solid var(--color-line); }

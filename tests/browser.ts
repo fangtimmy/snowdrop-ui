@@ -87,8 +87,8 @@ try {
   await checkAccessibility(page, 'light theme');
   if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.SCREENSHOT_DIR, 'design-system-desktop.png') });
 
-  const dark = page.getByRole('button', { name: '深色', exact: true });
-  await dark.click();
+  const dark = page.getByRole('radio', { name: '深色', exact: true });
+  await dark.locator('..').click();
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   assert.equal(await normal.evaluate((element) => getComputedStyle(element).backgroundColor), 'rgb(142, 154, 243)');
   await assertNeutralSurfaces();
@@ -110,12 +110,12 @@ try {
   assert.equal(await heightOf('.sidebar .index-link >> nth=0'), 26);
   assert.equal(await heightOf('.task-row'), 34);
   await page.reload();
-  assert.equal(await dark.getAttribute('aria-pressed'), 'true');
+  assert.equal(await dark.isChecked(), true);
   assert.equal(await page.locator('html').getAttribute('data-density'), 'compact');
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-  await page.getByRole('button', { name: '跟随系统', exact: true }).click();
+  await page.getByRole('radio', { name: '跟随系统', exact: true }).locator('..').click();
   assert.equal(await normal.evaluate((element) => getComputedStyle(element).backgroundColor), 'rgb(142, 154, 243)');
-  await page.getByRole('button', { name: '浅色', exact: true }).click();
+  await page.getByRole('radio', { name: '浅色', exact: true }).locator('..').click();
   await page.keyboard.press('Control+k');
   const search = page.getByRole('searchbox', { name: '搜索组件或章节' });
   assert.equal(await search.evaluate((el) => getComputedStyle(el).outlineStyle), 'none');
@@ -318,6 +318,32 @@ try {
   await consumer.goto(origin + '/tokens-only');
   assert.equal(await style('.button', 'backgroundColor'), 'rgb(29, 29, 29)');
   assert.notEqual(await style('.button', 'borderRadius'), '6px');
+  await consumer.goto(origin);
+  const density = consumer.getByRole('group', { name: '显示密度' });
+  const regular = density.getByRole('radio', { name: '标准' });
+  assert.equal(await regular.isChecked(), true);
+  await regular.focus();
+  await consumer.keyboard.press('ArrowRight');
+  assert.equal(await density.getByRole('radio', { name: '宽松' }).isChecked(), true);
+  await density.getByRole('radio', { name: '紧凑' }).locator('..').click();
+  assert.equal(await density.getByRole('radio', { name: '紧凑' }).isChecked(), true);
+
+  const trigger = consumer.getByRole('button', { name: '悬停看提示' });
+  const tooltip = consumer.locator('#sync-tooltip');
+  await trigger.hover();
+  await tooltip.waitFor({ timeout: 3000 });
+  const [triggerRect, tipRect] = await Promise.all([trigger.boundingBox(), tooltip.boundingBox()]);
+  assert(triggerRect && tipRect && tipRect.y + tipRect.height <= triggerRect.y);
+  await consumer.mouse.move(0, 0);
+  await tooltip.waitFor({ state: 'hidden', timeout: 3000 });
+  const popover = consumer.locator('#sync-popover');
+  await consumer.getByRole('button', { name: '同步详情' }).click();
+  await popover.waitFor();
+  await consumer.keyboard.press('Escape');
+  await popover.waitFor({ state: 'hidden' });
+  await consumer.getByRole('button', { name: '同步详情' }).click();
+  await popover.getByRole('button', { name: '知道了' }).click();
+  await popover.waitFor({ state: 'hidden' });
   await consumer.close();
 
   const variants = page.locator('#badge-variants .badge');

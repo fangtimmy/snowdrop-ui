@@ -8,6 +8,15 @@
     background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-overlay);
   }
 
+  :where([interestfor]) { interest-delay: .35s .12s; }
+  :where(.tooltip[popover='hint']) {
+    box-sizing: border-box; inset: auto; margin: 4px;
+    position-area: block-start; position-try-fallbacks: flip-block, flip-inline;
+    max-inline-size: min(16rem, calc(100vi - 16px)); padding: 5px 8px; border: 0;
+    border-radius: var(--radius-sm); background: var(--color-text); color: var(--color-inverse);
+    font-size: var(--text-xs); box-shadow: var(--shadow-small);
+  }
+
   :where(.table-wrap) { overflow: auto; border: 1px solid var(--color-line); border-radius: var(--radius-panel); }
   :where(.table) { inline-size: 100%; border-spacing: 0; color: var(--color-text); background: var(--color-surface); font-size: var(--text-sm); }
   :where(.table :is(th,td)) { text-align: start; padding: 4px 10px; border-block-end: 1px solid var(--color-divider); }
@@ -22,6 +31,6 @@
 
 
   @media (forced-colors: active) {
-    :where(.table-wrap, .popover[popover]) { border: 1px solid CanvasText; }
+    :where(.table-wrap, .popover[popover], .tooltip[popover]) { border: 1px solid CanvasText; }
   }
 }
