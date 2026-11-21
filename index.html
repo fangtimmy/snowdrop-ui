@@ -348,17 +348,23 @@
       </section>
 
       <section class="chapter" id="segmented" aria-labelledby="segmented-title">
-        <div class="chapter-head"><h2 id="segmented-title">分段控件 <span>SEGMENTED CONTROL</span></h2><p>在少量固定选项中单选。普通 radio 决定选中值、方向键操作和表单提交；如果要切换不同的内容面板，用 Tabs。</p></div>
+        <div class="chapter-head"><h2 id="segmented-title">分段控件 <span>SEGMENTED CONTROL</span></h2><p>在少量固定选项中单选。普通 radio 决定选中值、方向键操作和表单提交。滑动底板可按需加载；如果要切换不同的内容面板，用 Tabs。</p></div>
         <div class="board"><div class="board-body"><fieldset class="segmented"><legend class="visually-hidden">显示密度</legend>
           <label class="segment"><input type="radio" name="view-density" value="compact">紧凑</label>
           <label class="segment"><input type="radio" name="view-density" value="default" checked>标准</label>
           <label class="segment"><input type="radio" name="view-density" value="relaxed">宽松</label>
         </fieldset></div></div>
-        <details class="snippet"><summary>查看 HTML</summary><pre><code>&lt;fieldset class="segmented"&gt;
+        <details class="snippet"><summary>查看 HTML</summary><pre><code>&lt;fieldset class="segmented" id="view-density"&gt;
   &lt;legend class="visually-hidden"&gt;显示密度&lt;/legend&gt;
   &lt;label class="segment"&gt;&lt;input type="radio" name="density" value="compact"&gt;紧凑&lt;/label&gt;
   &lt;label class="segment"&gt;&lt;input type="radio" name="density" value="default" checked&gt;标准&lt;/label&gt;
-&lt;/fieldset&gt;</code></pre></details>
+&lt;/fieldset&gt;
+
+&lt;script type="module"&gt;
+  // 可选：让选中底板在选项之间滑动。
+  import { mountSegmented } from 'design-system/segmented';
+  mountSegmented(document.getElementById('view-density'));
+&lt;/script&gt;</code></pre></details>
       </section>
 
       <section class="chapter" id="overlays" aria-labelledby="overlays-title">

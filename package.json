@@ -13,6 +13,10 @@
       "types": "./behaviors/tabs.d.ts",
       "default": "./behaviors/tabs.js"
     },
+    "./segmented": {
+      "types": "./behaviors/segmented.d.ts",
+      "default": "./behaviors/segmented.js"
+    },
     "./calendar": {
       "types": "./behaviors/calendar.d.ts",
       "default": "./behaviors/calendar.js"

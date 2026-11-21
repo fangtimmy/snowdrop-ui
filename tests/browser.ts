@@ -21,6 +21,8 @@ const server = Bun.serve({
       <div class="button-group" id="group"><button type="button" class="button" id="default">Cancel</button><button type="button" class="button" data-variant="secondary" id="secondary">Later</button><button type="button" class="button" data-variant="primary" id="inside">Save</button></div>
       <div class="button-group" id="hidden-group" hidden><button class="button">Hidden</button></div>
       <label class="choice"><input id="radio" class="radio" type="radio"> Radio</label>
+      <label class="choice"><input id="checkbox" class="checkbox" type="checkbox"> Checkbox</label>
+      <label class="choice"><input id="switch" class="toggle" type="checkbox" role="switch"> Switch</label>
       <label dir="rtl"><input id="rtl-switch" class="toggle" type="checkbox" role="switch" checked> RTL switch</label>
       <section data-ui data-theme="dark"><button type="button" id="dark" class="button">Nested theme</button></section></main></html>`, {
       headers: { 'content-type': 'text/html; charset=utf-8' },
@@ -412,6 +414,15 @@ try {
   assert.equal(ghost!.borderColor, 'rgba(0, 0, 0, 0)');
   assert.notEqual(secondary!.backgroundColor, solid!.backgroundColor);
   assert.equal(solid!.borderRadius, '999px');
+  const badgeEdge = await page.locator('#status .badge').first().evaluate((el) => {
+    const probe = document.createElement('span');
+    probe.style.borderColor = 'var(--color-line)';
+    el.append(probe);
+    const expected = getComputedStyle(probe).borderTopColor;
+    probe.remove();
+    return { actual: getComputedStyle(el).borderTopColor, expected };
+  });
+  assert.equal(badgeEdge.actual, badgeEdge.expected);
   const motion = await browser.newPage({ reducedMotion: 'no-preference' });
   await motion.goto(origin + '/css-only');
   await motion.locator('#inside').focus();
@@ -421,18 +432,96 @@ try {
     return matrix !== 'none' && new DOMMatrix(matrix).a < .99;
   }, undefined, { timeout: 3000 });
   await motion.keyboard.up('Space');
-  const radio = motion.locator('#radio');
+  for (const id of ['radio', 'checkbox', 'switch']) {
+    const control = motion.locator(`#${id}`);
+    const specs = () => control.evaluate((el) => {
+      const styles = getComputedStyle(el);
+      return { border: styles.borderColor, fill: styles.backgroundColor, dot: getComputedStyle(el, '::after').backgroundColor };
+    });
+    const settle = () => control.evaluate(async (el) => {
+      await new Promise(requestAnimationFrame);
+      await Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished));
+    });
+    const expected = (active: boolean) => control.evaluate((el, active) => {
+      const probe = document.createElement('span');
+      probe.style.color = active
+        ? 'color-mix(in srgb, var(--color-accent) 88%, black)'
+        : 'color-mix(in srgb, var(--color-control-line) 65%, var(--color-icon))';
+      el.parentElement!.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    }, active);
+    await motion.mouse.move(0, 0);
+    await settle();
+    const idle = await specs();
+    await control.hover();
+    await settle();
+    const hovered = await specs();
+    const restingProp = id === 'switch' ? 'fill' : 'border';
+    assert.notEqual(hovered[restingProp], idle[restingProp]);
+    assert.equal(hovered[restingProp], await expected(false));
+    await motion.mouse.down();
+    if (id !== 'switch') {
+      await motion.waitForFunction((id) => {
+        const matrix = getComputedStyle(document.getElementById(id)!).transform;
+        return matrix !== 'none' && new DOMMatrix(matrix).a < .99;
+      }, id);
+    }
+    await motion.mouse.up();
+    assert.equal(await control.isChecked(), true);
+    await settle();
+    const checkedHover = await specs();
+    assert.equal(checkedHover[id === 'radio' ? 'dot' : 'fill'], await expected(true));
+    if (id !== 'switch') assert.equal(checkedHover.border, await expected(true));
+  }
+
+  await motion.goto(origin);
+  const animated = motion.locator('#segmented .segmented');
+  const indicator = animated.locator('.segment-indicator');
+  await indicator.waitFor();
   await motion.mouse.move(0, 0);
-  const border = await radio.evaluate((el) => getComputedStyle(el).borderColor);
-  await radio.hover();
-  await motion.waitForFunction((idle) => getComputedStyle(document.querySelector('#radio')!).borderColor !== idle, border);
+  const option = (name: string) => animated.getByRole('radio', { name }).locator('..');
+  const first = await indicator.boundingBox();
+  const standard = await option('标准').boundingBox();
+  assert(first && standard && Math.abs(first.x - standard.x) < 1);
+  const compact = option('紧凑');
+  await compact.hover();
   await motion.mouse.down();
-  await motion.waitForFunction(() => {
-    const matrix = getComputedStyle(document.querySelector('#radio')!).transform;
-    return matrix !== 'none' && new DOMMatrix(matrix).a < .99;
-  });
+  await motion.waitForFunction(() => Number(getComputedStyle(document.querySelector('#segmented .segment')!).scale) < .99);
+  await animated.evaluate((el) => document.addEventListener('change', () => {
+    const slide = el.querySelector('.segment-indicator')!.getAnimations().find((animation) => !(animation instanceof CSSTransition));
+    slide?.pause();
+    if (slide) slide.currentTime = 30;
+  }, { once: true }));
   await motion.mouse.up();
-  assert.equal(await radio.isChecked(), true);
+  await animated.getByRole('radio', { name: '紧凑' }).waitFor({ state: 'attached' });
+  assert.equal(await animated.getByRole('radio', { name: '紧凑' }).isChecked(), true);
+  const middle = await indicator.boundingBox();
+  await indicator.evaluate((el) => el.getAnimations().forEach((animation) => animation.finish()));
+  await motion.mouse.move(0, 0);
+  const last = await indicator.boundingBox();
+  assert(middle && last && middle.x < first.x && middle.x > last.x, 'indicator interpolates between the options');
+  const compactRect = await compact.boundingBox();
+  assert(compactRect && Math.abs(last.x - compactRect.x) < 1);
+  await motion.emulateMedia({ reducedMotion: 'reduce' });
+  await option('宽松').click();
+  assert.equal(await indicator.evaluate((el) => el.getAnimations().length), 0);
+  await motion.emulateMedia({ reducedMotion: 'no-preference' });
+
+  const anchoredTrigger = motion.getByRole('button', { name: '同步详情' });
+  const anchored = motion.locator('#sync-popover');
+  await anchoredTrigger.click();
+  await anchored.waitFor();
+  await anchoredTrigger.hover();
+  const popoverRect = await anchored.boundingBox();
+  const triggerBox = await anchoredTrigger.boundingBox();
+  await motion.mouse.down();
+  assert.equal(await anchoredTrigger.evaluate((el) => el.matches(':active')), true);
+  await anchoredTrigger.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+  assert.deepEqual(await anchoredTrigger.boundingBox(), triggerBox);
+  assert.deepEqual(await anchored.boundingBox(), popoverRect);
+  await motion.mouse.up();
   await motion.close();
   assert.deepEqual(errors, []);
   console.log('Passed: production handbook, WCAG axe scans, styles without JavaScript, keyboard, forms and mobile.');

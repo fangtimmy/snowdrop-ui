@@ -36,7 +36,7 @@
 
 ### 交互行为作为独立入口
 
-优先使用原生交互：Popover 用 `popovertarget`，Tooltip 用 `interestfor` 搭配 `popover="hint"`，Segmented Control 用同名 radio。确实需要页面逻辑时才按组件导入模块，如 `mountTabs` 管理标签页切换、`mountCalendar` 计算月份并同步原生日期输入。模块只处理调用方显式传入的元素，提供销毁方法，不引入全局扫描、框架和运行时依赖。库不另存主题或产品状态；日期仍由输入框持有。
+优先使用原生交互：Popover 用 `popovertarget`，Tooltip 用 `interestfor` 搭配 `popover="hint"`，Segmented Control 用同名 radio。确实需要页面逻辑时才按组件导入模块，如 `mountTabs` 管理标签页切换、`mountCalendar` 计算月份并同步原生日期输入，`mountSegmented` 只负责给原生单选的选中底板加滑动。模块只处理调用方显式传入的元素，提供销毁方法，不引入全局扫描、框架和运行时依赖。库不另存主题或产品状态；日期仍由输入框持有。
 
 ### Blocks 与 Templates
 

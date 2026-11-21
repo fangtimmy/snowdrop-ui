@@ -70,10 +70,10 @@ React 使用同一结构，把 HTML 的 `class` 改成 `className` 即可。不�
 | `.navigation-item` | 带文字的导航行，可选装饰图标 | 用真实链接导航；当前页面用 `aria-current="page"`，页内位置用 `aria-current="location"`。不换页的筛选可用原生按钮和 `aria-current="true"` 标记当前分类。 |
 | `.button-group` | 一组有间距、可换行的操作 | 不接管焦点、键盘、对齐意图或按钮外观；需要命名分组时由页面提供 `role="group"` 与名称。 |
 | `.input-group` | 一个 `.input` 加可选的非交互前缀、后缀或图标 | 真实 `label`、`disabled`、`aria-invalid` 和 `data-size` 都留在输入框上。装饰可用 `aria-hidden="true"`；有意义的单位同时写进标签或说明。 |
-| `.segmented` / `.segment` | 一组互斥值，选中状态来自同名的原生 radio | 不需要 JS，表单读取 radio 值；切换内容面板则使用 Tabs。 |
+| `.segmented` / `.segment` | 一组互斥值，选中状态来自同名的原生 radio | 表单读取原生 radio 值；可选 `mountSegmented` 给选中底板加滑动。切换内容面板则使用 Tabs。 |
 | `.tabs` / `.tab` | 选中态使用 `aria-selected="true"` | 可用 `mountTabs` 处理方向键、焦点与面板切换；CSS 本身不接管交互。 |
 | `.tooltip` | `interestfor="id"` + `popover="hint"`；只放简短说明 | 依赖现代浏览器的 Interest Invokers；不支持时不显示提示，因此不要在其中放必要信息或操作。 |
-| `.popover` | 原生 `popover` 的表面与相对触发器的位置 | 用 `popovertarget` 连接触发器。内容可以是说明、按钮或链接；不会自动获得 ARIA Menu 行为。 |
+| `.popover` | 原生 `popover` 的表面与相对触发器的位置 | 用 `popovertarget` 连接触发器。触发按钮按下变色但不缩放，保持锚点稳定；不会自动获得 ARIA Menu 行为。 |
 | `.calendar` | 月历界面，按月浏览、单选一天 | 可选 `mountCalendar` 将它和一个原生 `input[type="date"]` 连接。 |
 | `.table-wrap` / `.table` | 表格与滚动容器；`data-variant="grid"` 加列分隔，`striped` 加交替底色 | 用原生表头；`data-align="end"` 可对齐数字。数据、排序和选中行由调用方负责。 |
 
@@ -81,7 +81,7 @@ Dialog 可用 `data-placement="start"` 或 `"end"` 复用同一标题、内容�
 
 ### 需要 JS 时显式挂载
 
-Tooltip、Popover 和 Segmented Control 不需要初始化；Tabs 和 Calendar 才分别提供独立模块。导入样式不会自动运行脚本或扫描页面。
+Tooltip、Popover 和原生分段选择不需要初始化。Tabs、Calendar 和分段滑动可按需导入独立模块；导入样式不会自动运行脚本或扫描页面。
 
 #### Tabs
 
@@ -93,6 +93,17 @@ const unmount = mountTabs(document.querySelector('[role="tablist"]'));
 ```
 
 每个 `button[role="tab"]` 有唯一 `id`，用 `aria-controls` 指向 `role="tabpanel"`，面板再用 `aria-labelledby` 指回按钮。初始选中项用 `aria-selected="true"`，非当前面板标 `hidden`。模块只操作传入的这一组，不扫描页面、不依赖框架。
+
+#### Segmented Control
+
+```js
+import { mountSegmented } from 'design-system/segmented';
+
+const segmented = mountSegmented(document.querySelector('.segmented'));
+// 直接变更 radio.checked 后调用 segmented.refresh()；卸载时调用 segmented.destroy()。
+```
+
+不导入也能正常单选，选中底板直接切换。启用后，底板跟随选中项滑动；开启减少动态效果时直接切换。
 
 #### Calendar
 
@@ -127,6 +138,6 @@ bun pm pack --dry-run
 
 已有 Chromium 或 Chrome 时，也可以运行 `CHROMIUM_PATH=/path/to/chrome bun run test`，无需另外下载。
 
-浏览器测试覆盖构建版手册、默认浅深主题、窄屏布局、原生键盘操作与按下状态、代码块复制、axe 检查，以及禁用 JS 时的 CSS 作用域和独立 token 入口。还会在临时目录安装实际打包后的组件库，独立构建并运行三个模板，确保它们不依赖手册 CSS 或脚本。安装包只包含样式、可选的 Tabs / Calendar 行为模块和说明，不含 Block、模板页面或其依赖。
+浏览器测试覆盖构建版手册、默认浅深主题、窄屏布局、原生键盘操作与按下状态、代码块复制、axe 检查，以及禁用 JS 时的 CSS 作用域和独立 token 入口。还会在临时目录安装实际打包后的组件库，独立构建并运行三个模板，确保它们不依赖手册 CSS 或脚本。安装包只包含样式、可选的 Tabs、Calendar 和 Segmented Control 行为模块和说明，不含 Block、模板页面或其依赖。
 
 `tests/reference.ts` 保留为首个版本的参考稿对照脚本，针对基线提交 `4194647` 运行。它检查原稿的几何、色板与组件计算样式，不作为新版发布门槛；新版验收以浏览器测试和模板为准。原稿不打包进项目。

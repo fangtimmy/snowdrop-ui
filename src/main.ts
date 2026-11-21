@@ -1,6 +1,7 @@
 import '../styles/index.css';
 import { mountTabs } from 'design-system/tabs';
 import { mountCalendar } from 'design-system/calendar';
+import { mountSegmented } from 'design-system/segmented';
 import './patterns.css';
 import './handbook.css';
 import { mountBlocks } from './blocks';
@@ -27,6 +28,7 @@ for (const radio of themeChoices) {
   radio.checked = radio.value === initialTheme;
   radio.addEventListener('change', () => { if (radio.checked) setPreference('theme', radio.value); });
 }
+for (const group of document.querySelectorAll<HTMLElement>('.segmented')) mountSegmented(group);
 for (const [key, id] of [['density', 'density'], ['sidebar', 'sidebar-density'], ['contrast', 'contrast']] as const) {
   const select = byId<HTMLSelectElement>(id);
   const value = root.dataset[key];
