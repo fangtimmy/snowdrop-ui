@@ -1,16 +1,8 @@
 import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   base: './',
-  build: {
-    outDir: 'dist/handbook',
-    rolldownOptions: {
-      input: {
-        handbook: 'index.html',
-        listDetail: 'templates/three-column/index.html',
-        settings: 'templates/settings/index.html',
-        chat: 'templates/chat/index.html',
-      },
-    },
-  },
+  plugins: [react()],
+  build: { outDir: 'dist' },
 });

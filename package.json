@@ -1,41 +1,36 @@
 {
   "name": "design-system",
-  "version": "0.2.0",
-  "description": "Framework-independent components for calm, compact interfaces.",
+  "version": "0.3.0",
+  "description": "A compact workbench design system for React, styled on top of UI SDK.",
   "type": "module",
-  "files": ["styles", "behaviors", "CHANGELOG.md", "docs/framework-integration.md"],
+  "files": ["styles", "README.md", "CHANGELOG.md"],
   "sideEffects": ["**/*.css"],
   "exports": {
     ".": "./styles/index.css",
     "./styles.css": "./styles/index.css",
-    "./tokens.css": "./styles/tokens.css",
-    "./tabs": {
-      "types": "./behaviors/tabs.d.ts",
-      "default": "./behaviors/tabs.js"
-    },
-    "./segmented": {
-      "types": "./behaviors/segmented.d.ts",
-      "default": "./behaviors/segmented.js"
-    },
-    "./calendar": {
-      "types": "./behaviors/calendar.d.ts",
-      "default": "./behaviors/calendar.js"
-    }
+    "./tokens.css": "./styles/tokens.css"
   },
   "scripts": {
     "dev": "bun --bun vite",
     "build": "bun --bun vite build",
     "preview": "bun --bun vite preview",
     "typecheck": "bun run tsc --noEmit",
-    "test": "bun run tests/icons.ts && bun run tests/browser.ts && bun run tests/templates.ts"
+    "test": "bun run vite build && bun test --timeout 30000 ./tests/browser.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@types/bun": "^1.4.5",
-    "lucide-static": "1.77.0",
+    "@types/react": "^19.2.10",
+    "@types/react-dom": "^19.2.4",
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
+    "@vitejs/plugin-react": "^5.1.4",
+    "lucide-react": "^0.548.0",
     "playwright": "^1.61.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "typescript": "~6.0.3",
     "vite": "^8.3.8"
   }

@@ -1,0 +1,64 @@
+@scope ([data-ui]) {
+  :where(.badge) {
+    --_tone: var(--color-muted);
+    --_tint: var(--color-subtle);
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-block-size: 20px;
+    padding-inline: 7px;
+    border: 1px solid var(--color-line);
+    border-radius: 5px;
+    background: var(--_tint);
+    color: var(--_tone);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  :where(.badge)[data-tone='success'] { --_tone: var(--color-success); --_tint: var(--color-success-soft); }
+  :where(.badge)[data-tone='warning'] { --_tone: var(--color-warning); --_tint: var(--color-warning-soft); }
+  :where(.badge)[data-tone='danger'] { --_tone: var(--color-danger); --_tint: var(--color-danger-soft); }
+  :where(.badge)[data-tone='info'] { --_tone: var(--color-accent-text); --_tint: var(--color-accent-soft); }
+
+  :where(.badge)[data-tone] { border-color: transparent; }
+
+  :where(.badge)[data-variant='outline'] {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--color-line) 88%, var(--_tone));
+  }
+
+  :where(.badge)[data-variant='ghost'] {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  :where(.badge)[data-variant='solid'] {
+    background: var(--_tone);
+    border-color: transparent;
+    color: var(--color-surface);
+  }
+
+  :where(.badge)[data-shape='pill'] { border-radius: 999px; }
+
+  :where(.badge) > :where(svg) {
+    inline-size: 12px;
+    block-size: 12px;
+    flex: none;
+  }
+
+  :where(.badge-dot) {
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
+  }
+
+  @media (forced-colors: active) {
+    :where(.badge) { border: 1px solid CanvasText; }
+  }
+}

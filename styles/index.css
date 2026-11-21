@@ -1,16 +1,6 @@
-@layer tokens, base, components, compositions, accessibility;
+@layer ui-sdk, tokens, base, components, patterns;
+
 @import './tokens.css' layer(tokens);
 @import './base.css' layer(base);
-@import './components/buttons.css' layer(components);
-@import './components/fields.css' layer(components);
-@import './components/choices.css' layer(components);
-@import './components/feedback.css' layer(components);
-@import './components/surfaces.css' layer(components);
-@import './components/navigation.css' layer(components);
-@import './components/overlays.css' layer(components);
-@import './components/table.css' layer(components);
-@import './compositions/groups.css' layer(compositions);
-@import './compositions/segmented.css' layer(compositions);
-@import './compositions/tabs.css' layer(compositions);
-@import './compositions/calendar.css' layer(compositions);
-@import './platform.css' layer(accessibility);
+@import './components/button.css' layer(components);
+@import './components/badge.css' layer(components);
