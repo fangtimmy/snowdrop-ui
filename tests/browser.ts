@@ -415,7 +415,7 @@ test('checkbox, radio, and switch share hover and press feedback', async () => {
 });
 
 test('a native form collects the settings and resets', async () => {
-  const form = page.locator('.settings-card');
+  const form = page.locator('.panel-form');
   await form.locator('input[name="projectName"]').fill('内部工具');
   await form.locator('input[name="view"][value="list"]').check();
   await form.locator('input[name="compact"]').uncheck();
@@ -847,6 +847,43 @@ test('table scrolls inside its frame at 320px', async () => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   await page.setViewportSize({ width: 1200, height: 900 });
+});
+
+test('panels keep their head, body, and settings rhythm', async () => {
+  const panel = page.locator('#panels .panel').first();
+  await panel.scrollIntoViewIfNeeded();
+  expect(await panel.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('8px');
+  expect(await panel.locator('.panel-head').evaluate((el) => getComputedStyle(el).borderBlockEndWidth)).toBe('1px');
+  expect(await panel.locator('.panel-footer').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(245, 245, 245)');
+
+  const list = page.locator('#panels .settings-list');
+  const rows = list.locator('.settings-row');
+  expect(await rows.nth(0).evaluate((el) => getComputedStyle(el).borderBlockStartWidth)).toBe('0px');
+  expect(await rows.nth(1).evaluate((el) => getComputedStyle(el).borderBlockStartWidth)).toBe('1px');
+
+  const copy = (await rows.first().locator('.settings-copy').boundingBox())!;
+  const control = (await rows.first().locator('.switch').boundingBox())!;
+  expect(control.x).toBeGreaterThan(copy.x + copy.width);
+});
+
+test('notices tint their tone while the text stays neutral', async () => {
+  const notices = page.locator('#notices .notice');
+  const info = notices.first();
+  expect(await info.getAttribute('data-tone')).toBe('info');
+  expect(await info.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+  expect(await info.locator('.notice-title').evaluate((el) => getComputedStyle(el).color)).toBe('rgb(29, 28, 26)');
+  expect(await info.locator('.notice-icon').evaluate((el) => getComputedStyle(el).color)).toBe('rgb(53, 112, 196)');
+  await assertVisible(page.locator('#notices').getByRole('button', { name: '查看限制' }));
+});
+
+test('empty state centers its message and action', async () => {
+  const empty = page.locator('#empty .empty-state');
+  await empty.scrollIntoViewIfNeeded();
+  const box = (await empty.boundingBox())!;
+  const title = (await empty.locator('.empty-state-title').boundingBox())!;
+  expect(Math.abs(title.x + title.width / 2 - (box.x + box.width / 2))).toBeLessThanOrEqual(1);
+  expect((await empty.locator('.empty-state-icon').boundingBox())!.width).toBe(36);
+  expect(await empty.getByRole('button', { name: '新建项目' }).isVisible()).toBe(true);
 });
 
 test('built CSS does not import the SDK default theme', () => {

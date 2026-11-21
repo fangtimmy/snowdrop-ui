@@ -22,3 +22,6 @@
 @import './components/calendar.css' layer(components);
 @import './compositions/segmented.css' layer(compositions);
 @import './compositions/toolbar.css' layer(compositions);
+@import './compositions/panel.css' layer(compositions);
+@import './compositions/notice.css' layer(compositions);
+@import './compositions/empty-state.css' layer(compositions);

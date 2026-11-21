@@ -182,20 +182,11 @@ kbd {
   gap: 16px;
 }
 
-.settings-card {
-  display: grid;
-  gap: 14px;
-  max-inline-size: 420px;
-  padding: 18px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
-}
-.settings-head h3 { margin: 0; font-size: var(--text-md); font-weight: 600; }
-.settings-head p { margin: 4px 0 0; color: var(--color-muted); font-size: var(--text-xs); }
+.panel-form { max-inline-size: 420px; }
+.panel-demo { max-inline-size: 480px; }
+.notice-stack { display: grid; gap: 8px; max-inline-size: 560px; }
 .field-plain { margin: 0; padding: 0; border: 0; }
 .field-plain legend { margin-block-end: 6px; padding: 0; }
-.settings-actions { display: flex; justify-content: flex-end; gap: 6px; }
 .date-field { max-inline-size: 320px; }
 .slider-demo,
 .progress-demo {

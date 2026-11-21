@@ -121,3 +121,11 @@ import { Button } from '@ui-sdk/react/button';
 - 新增 `docs/design-rules.md`，后续组件按“control / overlay / row”三种形状复用，不按 SDK 目录复制样式。
 - 验证：42 项测试保持通过，测试新增圆角与悬停一致性断言。
 
+
+## 11. 业务面板与反馈（0.8.0）
+
+- 新增 `styles/compositions/panel.css`：`.panel` 提供 head / body / footer 三段，`.settings-list` 负责行分隔线，`.settings-row` 负责左右对齐；设置行不再只存在于手册。
+- 新增 `styles/compositions/notice.css`：一个 `.notice` 加 `data-tone` 覆盖四种反馈，背景和描边由同一色调派生，避免每个色调复制一套规则。
+- 新增 `styles/compositions/empty-state.css`：图标、标题、说明、操作四层，默认居中；空状态不只留白。
+- 手册的 `.settings-card` 等重复样式删除，设置表单直接使用 `.panel`；`switch-row` 更名为 `settings-row`。
+- 验证 42 → 45 项，新增面板分段、设置行分隔线、提示条色调和空状态居中；320px 无横向溢出仍通过。

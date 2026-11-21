@@ -50,8 +50,11 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
+  CircleCheck,
+  CircleX,
   Copy,
   Ellipsis,
+  Info,
   Link2,
   LayoutGrid,
   Moon,
@@ -62,6 +65,7 @@ import {
   SlidersHorizontal,
   Sun,
   Trash2,
+  TriangleAlert,
   X,
 } from 'lucide-react';
 
@@ -161,6 +165,7 @@ const nav = [
   { group: '交互', links: [['overlays', '浮层'], ['toasts', '通知'], ['segmented', '分段控制'], ['toolbar', '工具栏']] },
   { group: '表单与结构', links: [['fields', '表单字段'], ['choices', '选择控件'], ['slider', '滑块'], ['dialog', '对话框'], ['tabs', '标签页'], ['accordion', '折叠']] },
   { group: '数据', links: [['dates', '日期'], ['avatar', '头像'], ['progress', '进度'], ['table', '表格']] },
+  { group: '业务', links: [['panels', '面板与设置'], ['notices', '提示条'], ['empty', '空状态']] },
 ] as const;
 
 const portrait = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#4b5bd6"/><circle cx="20" cy="15" r="7" fill="#dfe3ff"/><path d="M6 40c1-9 7-13 14-13s13 4 14 13" fill="#dfe3ff"/></svg>');
@@ -700,37 +705,41 @@ export function App() {
               </label>
             </div>
           </Demo>
-          <Demo label="设置卡片">
-            <form className="settings-card" onSubmit={save} onReset={() => setSaveNote(null)}>
-              <div className="settings-head">
-                <h3>工作区设置</h3>
-                <p>这些值会随项目保存。</p>
-              </div>
-              <label className="field">
-                <span className="field-label">项目名称</span>
-                <input className="input" name="projectName" defaultValue="设计系统" required />
-              </label>
-              <fieldset className="field-plain">
-                <legend className="field-label">默认视图</legend>
-                <div className="choice-stack">
-                  <label className="choice">
-                    <input className="radio" type="radio" name="view" value="board" defaultChecked />
-                    <span>看板</span>
-                  </label>
-                  <label className="choice">
-                    <input className="radio" type="radio" name="view" value="list" />
-                    <span>列表</span>
-                  </label>
+          <Demo label="设置面板">
+            <form className="panel panel-form" onSubmit={save} onReset={() => setSaveNote(null)}>
+              <div className="panel-head">
+                <div>
+                  <h3 className="panel-title">工作区设置</h3>
+                  <p className="panel-description">这些值会随项目保存。</p>
                 </div>
-              </fieldset>
-              <label className="switch-row">
-                <span>
-                  <span className="field-label">紧凑行高</span>
-                  <span className="choice-hint">在列表中显示更多条目。</span>
-                </span>
-                <input className="switch" type="checkbox" role="switch" name="compact" defaultChecked />
-              </label>
-              <div className="settings-actions">
+              </div>
+              <div className="panel-body">
+                <label className="field">
+                  <span className="field-label">项目名称</span>
+                  <input className="input" name="projectName" defaultValue="设计系统" required />
+                </label>
+                <fieldset className="field-plain">
+                  <legend className="field-label">默认视图</legend>
+                  <div className="choice-stack">
+                    <label className="choice">
+                      <input className="radio" type="radio" name="view" value="board" defaultChecked />
+                      <span>看板</span>
+                    </label>
+                    <label className="choice">
+                      <input className="radio" type="radio" name="view" value="list" />
+                      <span>列表</span>
+                    </label>
+                  </div>
+                </fieldset>
+                <label className="settings-row">
+                  <span className="settings-copy">
+                    <span className="field-label">紧凑行高</span>
+                    <span className="field-hint">在列表中显示更多条目。</span>
+                  </span>
+                  <input className="switch" type="checkbox" role="switch" name="compact" defaultChecked />
+                </label>
+              </div>
+              <div className="panel-footer">
                 <Button type="reset" data-variant="ghost" data-size="sm">重置</Button>
                 <Button type="submit" data-variant="primary" data-size="sm">保存设置</Button>
               </div>
@@ -780,23 +789,23 @@ export function App() {
           </Demo>
           <Demo label="开关">
             <div className="choice-stack">
-              <label className="switch-row">
-                <span>
+              <label className="settings-row">
+                <span className="settings-copy">
                   <span className="field-label">桌面通知</span>
-                  <span className="choice-hint">只在被提及时提醒。</span>
+                  <span className="field-hint">只在被提及时提醒。</span>
                 </span>
                 <input className="switch" type="checkbox" role="switch" defaultChecked />
               </label>
-              <label className="switch-row">
-                <span>
+              <label className="settings-row">
+                <span className="settings-copy">
                   <span className="field-label">自动归档</span>
-                  <span className="choice-hint">完成 30 天后收进归档。</span>
+                  <span className="field-hint">完成 30 天后收进归档。</span>
                 </span>
                 <input className="switch" type="checkbox" role="switch" />
               </label>
             </div>
           </Demo>
-          <Snippet code={'<label className="choice">\n  <input className="checkbox" type="checkbox" />\n  <span>在列表中显示图标</span>\n</label>\n\n<label className="switch-row">\n  <span className="field-label">桌面通知</span>\n  <input className="switch" type="checkbox" role="switch" />\n</label>'} />
+          <Snippet code={'<label className="choice">\n  <input className="checkbox" type="checkbox" />\n  <span>在列表中显示图标</span>\n</label>\n\n<label className="settings-row">\n  <span className="settings-copy">\n    <span className="field-label">桌面通知</span>\n    <span className="field-hint">只在被提及时提醒。</span>\n  </span>\n  <input className="switch" type="checkbox" role="switch" />\n</label>'} />
         </Section>
 
         <Section id="slider" title="滑块" note="轨道和滑块由 SDK 定位；拖动、方向键和表单值都沿用原生范围输入的语义。">
@@ -1116,6 +1125,128 @@ export function App() {
             </div>
           </Demo>
           <Snippet code={'<div className="table-frame">\n  <table className="table" data-sticky>\n    <caption className="visually-hidden">项目列表</caption>\n    <thead>\n      <tr>\n        <th scope="col" className="table-check">…</th>\n        <th scope="col">项目</th>\n        <th scope="col" className="table-num">预算</th>\n        <th scope="col" className="table-actions">…</th>\n      </tr>\n    </thead>\n    <tbody>\n      <tr>\n        <td className="table-check"><input className="checkbox" type="checkbox" aria-label="选择设计系统" /></td>\n        <td>设计系统</td>\n        <td className="table-num">48,000</td>\n        <td className="table-actions">…</td>\n      </tr>\n    </tbody>\n  </table>\n</div>'} />
+        </Section>
+
+        <Section id="panels" title="面板与设置" note="一组相关内容放在带边界的面板里；头部、主体和底栏各自承担固定位置。">
+          <Demo label="概览面板">
+            <div className="panel panel-demo">
+              <div className="panel-head">
+                <div>
+                  <h3 className="panel-title">设计系统</h3>
+                  <p className="panel-description">12 个项目 · 4 位成员 · 今天 10:24 更新</p>
+                </div>
+                <div className="panel-actions">
+                  <Button data-size="sm" data-variant="ghost">分享</Button>
+                  <Button data-size="sm">管理</Button>
+                </div>
+              </div>
+              <div className="panel-body">
+                <div className="row">
+                  <span className="badge" data-tone="success">已发布</span>
+                  <span className="badge">内部</span>
+                  <span className="badge" data-variant="outline">v0.8.0</span>
+                </div>
+              </div>
+              <div className="panel-footer">
+                <span className="hint">3 位成员正在查看</span>
+                <Button data-variant="primary" data-size="sm">打开项目</Button>
+              </div>
+            </div>
+          </Demo>
+          <Demo label="设置列表">
+            <div className="panel panel-demo">
+              <div className="panel-head">
+                <div>
+                  <h3 className="panel-title">通知</h3>
+                  <p className="panel-description">选择哪些事件会提醒你。</p>
+                </div>
+              </div>
+              <div className="panel-body">
+                <div className="settings-list">
+                  <label className="settings-row">
+                    <span className="settings-copy">
+                      <span className="field-label">桌面通知</span>
+                      <span className="field-hint">只在被提及时提醒。</span>
+                    </span>
+                    <input className="switch" type="checkbox" role="switch" defaultChecked />
+                  </label>
+                  <label className="settings-row">
+                    <span className="settings-copy">
+                      <span className="field-label">每周摘要</span>
+                      <span className="field-hint">周一早上发送上周活动。</span>
+                    </span>
+                    <input className="switch" type="checkbox" role="switch" />
+                  </label>
+                </div>
+              </div>
+              <div className="panel-footer">
+                <Button data-size="sm" data-variant="ghost">恢复默认</Button>
+                <Button data-size="sm" data-variant="primary">保存通知</Button>
+              </div>
+            </div>
+          </Demo>
+          <Snippet code={'<div className="panel">\n  <div className="panel-head">\n    <div>\n      <h3 className="panel-title">通知</h3>\n      <p className="panel-description">选择哪些事件会提醒你。</p>\n    </div>\n  </div>\n  <div className="panel-body">\n    <div className="settings-list">\n      <label className="settings-row">\n        <span className="settings-copy">\n          <span className="field-label">桌面通知</span>\n          <span className="field-hint">只在被提及时提醒。</span>\n        </span>\n        <input className="switch" type="checkbox" role="switch" />\n      </label>\n    </div>\n  </div>\n  <div className="panel-footer">\n    <Button data-size="sm" data-variant="primary">保存</Button>\n  </div>\n</div>'} />
+        </Section>
+
+        <Section id="notices" title="提示条" note="页面内的持久说明；比 Toast 更适合需要停留、带操作或和表单并排的反馈。">
+          <Demo label="状态">
+            <div className="notice-stack">
+              <div className="notice" data-tone="info" role="status">
+                <Info className="notice-icon" aria-hidden="true" />
+                <div className="notice-body">
+                  <p className="notice-title">有新版本可用</p>
+                  <p className="notice-description">刷新页面即可使用 0.8.0。</p>
+                </div>
+              </div>
+              <div className="notice" data-tone="success">
+                <CircleCheck className="notice-icon" aria-hidden="true" />
+                <div className="notice-body">
+                  <p className="notice-title">成员邀请已发送</p>
+                  <p className="notice-description">对方接受后会出现在成员列表。</p>
+                </div>
+              </div>
+              <div className="notice" data-tone="warning">
+                <TriangleAlert className="notice-icon" aria-hidden="true" />
+                <div className="notice-body">
+                  <p className="notice-title">存储空间接近上限</p>
+                  <p className="notice-description">已使用 92%，建议清理历史版本。</p>
+                </div>
+              </div>
+              <div className="notice" data-tone="danger">
+                <CircleX className="notice-icon" aria-hidden="true" />
+                <div className="notice-body">
+                  <p className="notice-title">同步失败</p>
+                  <p className="notice-description">网络连接中断，稍后会自动重试。</p>
+                </div>
+              </div>
+            </div>
+          </Demo>
+          <Demo label="带操作">
+            <div className="notice" data-tone="warning">
+              <TriangleAlert className="notice-icon" aria-hidden="true" />
+              <div className="notice-body">
+                <p className="notice-title">上传被暂停</p>
+                <p className="notice-description">一次最多上传 20 个文件。</p>
+              </div>
+              <Button data-size="sm" data-variant="ghost">查看限制</Button>
+            </div>
+          </Demo>
+          <Snippet code={'<div className="notice" data-tone="warning" role="status">\n  <TriangleAlert className="notice-icon" aria-hidden="true" />\n  <div className="notice-body">\n    <p className="notice-title">存储空间接近上限</p>\n    <p className="notice-description">已使用 92%，建议清理历史版本。</p>\n  </div>\n  <Button data-size="sm" data-variant="ghost">清理</Button>\n</div>'} />
+        </Section>
+
+        <Section id="empty" title="空状态" note="没有内容时给出原因和下一步，不只留一片空白。">
+          <Demo label="没有项目">
+            <div className="empty-state">
+              <span className="empty-state-icon"><LayoutGrid aria-hidden="true" /></span>
+              <p className="empty-state-title">还没有项目</p>
+              <p className="empty-state-description">新建项目后，成员、文件和部署会出现在这里。</p>
+              <div className="empty-state-actions">
+                <Button data-size="sm" data-variant="primary"><Plus aria-hidden="true" />新建项目</Button>
+                <Button data-size="sm" data-variant="ghost">查看示例</Button>
+              </div>
+            </div>
+          </Demo>
+          <Snippet code={'<div className="empty-state">\n  <span className="empty-state-icon"><LayoutGrid aria-hidden="true" /></span>\n  <p className="empty-state-title">还没有项目</p>\n  <p className="empty-state-description">新建项目后，成员、文件和部署会出现在这里。</p>\n  <div className="empty-state-actions">\n    <Button data-size="sm" data-variant="primary">新建项目</Button>\n  </div>\n</div>'} />
         </Section>
       </main>
 

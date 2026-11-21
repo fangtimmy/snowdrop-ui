@@ -93,3 +93,12 @@
 - 浮层阴影去掉第二圈 1px ring，只保留 border；Tooltip 与 Switch 的硬编码阴影收成 token。
 - 新增 `docs/design-rules.md`：半径、高度、字号、颜色、状态、动效、层级与适配清单。
 - 验证：42 项测试全部通过，新增圆角断言和“输入框与复选框悬停边界一致”断言。
+
+## 增量 · 业务面板与反馈（0.8.0）
+
+- 新增 `.panel`：头部、主体、底栏三段；底栏用 `--color-subtle` 和顶部分隔线，和内容区分开。
+- 设置行从手册里的 `.switch-row` 升级为包内 `.settings-row` / `.settings-copy`，并新增 `.settings-list` 统一行分隔线；手册的“设置卡片”改用 `.panel`，删掉重复的 `.settings-card` / `.settings-head` / `.settings-actions`。
+- 新增 `.notice`：`info / success / warning / danger` 四色，背景与描边从同一色调派生，正文保持正文色；图标与尾部按钮各占固定位置。
+- 新增 `.empty-state`：居中图标、标题、说明和操作组；图标是 36px 的克制的方形底座。
+- 手册新增“面板与设置”“提示条”“空状态”三节；业务类目进入侧栏。
+- 验证 42 → 45 项：面板分段与底栏底色、设置行首行无分隔线/次行有分隔线、提示条文字与图标色调、空状态水平居中。

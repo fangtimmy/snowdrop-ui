@@ -186,8 +186,11 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
   <span>在列表中显示图标</span>
 </label>
 
-<label className="switch-row">
-  <span className="field-label">桌面通知</span>
+<label className="settings-row">
+  <span className="settings-copy">
+    <span className="field-label">桌面通知</span>
+    <span className="field-hint">只在被提及时提醒。</span>
+  </span>
   <input className="switch" type="checkbox" role="switch" />
 </label>
 ```
@@ -315,12 +318,75 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 - `.table-check`、`.table-num`、`.table-actions` 分别处理选择列、数字列和行操作列；数字列右对齐并使用等宽数字。
 - 表头没有自定义排序行为；需要排序时把按钮放进 `<th>`，行为仍由调用方提供。
 
+## 面板与设置
+
+`.panel` 把标题、内容和底部操作分成三段；适合项目概览、设置表单和详情摘要。
+
+```tsx
+<div className="panel">
+  <div className="panel-head">
+    <div>
+      <h3 className="panel-title">通知</h3>
+      <p className="panel-description">选择哪些事件会提醒你。</p>
+    </div>
+    <div className="panel-actions">…</div>
+  </div>
+  <div className="panel-body">
+    <div className="settings-list">
+      <label className="settings-row">
+        <span className="settings-copy">
+          <span className="field-label">桌面通知</span>
+          <span className="field-hint">只在被提及时提醒。</span>
+        </span>
+        <input className="switch" type="checkbox" role="switch" />
+      </label>
+    </div>
+  </div>
+  <div className="panel-footer">
+    <Button data-size="sm" data-variant="primary">保存</Button>
+  </div>
+</div>
+```
+
+`.settings-list` 在相邻行之间加分隔线；`.settings-row` 单独使用时没有分隔线，可直接放进 `.panel-body`。
+
+## 提示条
+
+```tsx
+<div className="notice" data-tone="warning" role="status">
+  <TriangleAlert className="notice-icon" aria-hidden="true" />
+  <div className="notice-body">
+    <p className="notice-title">存储空间接近上限</p>
+    <p className="notice-description">已使用 92%，建议清理历史版本。</p>
+  </div>
+  <Button data-size="sm" data-variant="ghost">清理</Button>
+</div>
+```
+
+`data-tone` 支持 `info`、`success`、`warning`、`danger`；不写时为中性。图标和背景取同一色调，正文仍用正文色。需要即时消失的反馈用 Toast；提示条留在页面里，适合需要停留或带下一步操作的说明。
+
+## 空状态
+
+```tsx
+<div className="empty-state">
+  <span className="empty-state-icon"><LayoutGrid aria-hidden="true" /></span>
+  <p className="empty-state-title">还没有项目</p>
+  <p className="empty-state-description">新建项目后，成员、文件和部署会出现在这里。</p>
+  <div className="empty-state-actions">
+    <Button data-size="sm" data-variant="primary">新建项目</Button>
+  </div>
+</div>
+```
+
 ## 组合
 
 - `.toolbar` + `.toolbar-group` + `.toolbar-separator`：一条工具栏，把图标按钮、分段控制和浮层放在一起。`toolbar-group` 内的控件不会被换行拆开，换行只发生在组之间；`data-block` 撑满可用宽度，`.toolbar-spacer` 把后面的主操作推到右侧。窄于 380px 时自动隐藏分隔线，避免换行后留下悬空的竖线。
+- `.panel` + `.panel-head` + `.panel-body` + `.panel-footer`：三段式容器，头部放标题和操作，底栏放保存或确认。
+- `.settings-list` + `.settings-row` + `.settings-copy`：设置行的标签在左、控件在右，列表模式自动加分隔线。
+- `.notice` + `.notice-icon` + `.notice-body`：页面内的持久提示，用 `data-tone` 选择语义色。
+- `.empty-state` + `.empty-state-icon/title/description/actions`：居中的空状态，给出原因和下一步。
 - `.input-group`：图标、输入框和清除按钮共用一层边界。
 - `.avatar-group`：同组头像叠放，保留回退和边界。
-- `.settings-card` 只用于手册示例，不在包内。
 
 ## 目录
 
@@ -330,7 +396,7 @@ styles/
   tokens.css           颜色、字号、间距、圆角、动效
   base.css             根范围、隐藏规则、基础重置
   components/          overlay button badge fields choices tooltip popover menu select dialog tabs calendar accordion slider avatar progress table toast
-  compositions/        segmented toolbar
+  compositions/        segmented toolbar panel notice empty-state
 ```
 
 ## 验证
