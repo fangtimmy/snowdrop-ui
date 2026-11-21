@@ -430,6 +430,54 @@ test('no serious automated accessibility violations in either theme', async () =
   }
 });
 
+
+test('calendar renders a localized month and respects the range', async () => {
+  const calendar = page.locator('#dates [data-slot="calendar"]');
+  await assertVisible(calendar);
+  expect(await calendar.locator('[data-slot="calendar-heading"]').textContent()).toBe('2026年11月');
+
+  const selected = calendar.locator('[data-slot="calendar-day"][data-value="2026-11-12"]');
+  expect(await selected.getAttribute('aria-selected')).toBe('true');
+  expect(await selected.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(75, 91, 214)');
+
+  const beforeMin = calendar.locator('[data-slot="calendar-day"][data-value="2026-11-04"]');
+  expect(await beforeMin.getAttribute('aria-disabled')).toBe('true');
+  expect(await beforeMin.evaluate((el) => getComputedStyle(el).opacity)).toBe('0.4');
+
+  await calendar.getByRole('button', { name: '下个月' }).click();
+  await waitFor(
+    () => calendar.locator('[data-slot="calendar-heading"]').textContent(),
+    (label) => label === '2026年12月',
+  );
+});
+
+test('date picker writes the ISO value and closes on select', async () => {
+  const trigger = page.getByRole('button', { name: '打开日历' });
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const content = page.locator('[data-slot="date-picker-content"]');
+  await assertVisible(content);
+  expect(await content.getAttribute('aria-label')).toBe('选择日期');
+
+  await content.locator('[data-slot="calendar-day"][data-value="2026-11-25"]').click();
+  await assertHidden(content);
+  expect(await page.locator('[data-slot="date-picker-input"]').inputValue()).toBe('2026/11/25');
+  expect(await page.locator('input[name="due"]').inputValue()).toBe('2026-11-25');
+  await assertVisible(page.getByText('当前：2026-11-25'));
+
+});
+
+test('date picker opens from the keyboard', async () => {
+  const trigger = page.getByRole('button', { name: '打开日历' });
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  const content = page.locator('[data-slot="date-picker-content"]');
+  await assertVisible(content);
+  await page.keyboard.press('Escape');
+  await assertHidden(content);
+  expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('打开日历');
+});
+
 test('built CSS does not import the SDK default theme', () => {
   const cssFile = readdirSync(join(outDir, 'assets')).find((name) => name.endsWith('.css'));
   if (!cssFile) throw new Error('No built CSS');

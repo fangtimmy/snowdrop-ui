@@ -1,11 +1,24 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '@ui-sdk/react/button';
+import { Calendar } from '@ui-sdk/react/calendar';
+import {
+  CalendarGrid,
+  CalendarHeading,
+  CalendarNext,
+  CalendarPrevious,
+  DatePicker,
+  DatePickerContent,
+  DatePickerInput,
+  DatePickerTrigger,
+} from '@ui-sdk/react/date-picker';
 import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@ui-sdk/react/dialog';
+import { Field, FieldDescription, FieldLabel } from '@ui-sdk/react/field';
 import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover';
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
 import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import {
+  CalendarDays,
   Check,
   Copy,
   Ellipsis,
@@ -115,6 +128,7 @@ const nav = [
   { group: '组件', links: [['buttons', '按钮'], ['badges', '标签']] },
   { group: '交互', links: [['overlays', '浮层'], ['segmented', '分段控制'], ['toolbar', '工具栏']] },
   { group: '表单与结构', links: [['fields', '表单字段'], ['choices', '选择控件'], ['dialog', '对话框'], ['tabs', '标签页']] },
+  { group: '数据', links: [['dates', '日期']] },
 ] as const;
 
 const views = [
@@ -150,6 +164,7 @@ export function App() {
   const [dense, setDense] = useState(true);
   const [view, setView] = useState<View>('week');
   const [query, setQuery] = useState('');
+  const [due, setDue] = useState('2026-11-21');
   const [saveNote, setSaveNote] = useState<string | null>(null);
   const indeterminate = useRef<HTMLInputElement>(null);
   const active = useActiveSection();
@@ -628,6 +643,51 @@ export function App() {
             </Tabs>
           </Demo>
           <Snippet code={'<Tabs defaultValue="overview" aria-label="项目信息">\n  <TabsList>\n    <TabsIndicator />\n    <TabsTab value="overview">概览</TabsTab>\n    <TabsTab value="members">成员</TabsTab>\n  </TabsList>\n  <TabsPanel value="overview">…</TabsPanel>\n</Tabs>'} />
+        </Section>
+
+        <Section id="dates" title="日期" note="内联日历和日期选择都使用 SDK 的网格与键盘行为；输入框仍可手动输入，表单里提交 ISO 值。">
+          <Demo label="内联日历">
+            <Calendar defaultValue="2026-11-12" locale="zh-CN" weekStartsOn={1} min="2026-11-10" max="2027-01-31" showOutsideDays={false}>
+              <div className="calendar-head">
+                <CalendarPrevious aria-label="上个月">‹</CalendarPrevious>
+                <CalendarHeading />
+                <CalendarNext aria-label="下个月">›</CalendarNext>
+              </div>
+              <CalendarGrid />
+            </Calendar>
+          </Demo>
+          <Demo label="日期选择">
+            <Field name="due" className="date-field">
+              <FieldLabel>截止日期</FieldLabel>
+              <DatePicker
+                name="due"
+                value={due}
+                onValueChange={(next) => setDue(typeof next === 'string' ? next : '')}
+                locale="zh-CN"
+                weekStartsOn={1}
+                min="2026-11-05"
+                max="2027-02-28"
+                showOutsideDays={false}
+              >
+                <span className="input-group">
+                  <CalendarDays aria-hidden="true" />
+                  <DatePickerInput className="input" />
+                  <DatePickerTrigger className="input-action" aria-label="打开日历" />
+                </span>
+                <DatePickerContent side="bottom" align="start" aria-label="选择日期">
+                  <div className="calendar-head">
+                    <CalendarPrevious aria-label="上个月">‹</CalendarPrevious>
+                    <CalendarHeading />
+                    <CalendarNext aria-label="下个月">›</CalendarNext>
+                  </div>
+                  <CalendarGrid />
+                </DatePickerContent>
+              </DatePicker>
+              <FieldDescription>可直接输入，也可以从日历选择；范围外日期不可选。</FieldDescription>
+            </Field>
+            <span className="hint">当前：{due || '未选择'}</span>
+          </Demo>
+          <Snippet code={'<DatePicker value={due} onValueChange={setDue} locale="zh-CN" min="2026-11-05">\n  <span className="input-group">\n    <DatePickerInput className="input" />\n    <DatePickerTrigger className="input-action" aria-label="打开日历" />\n  </span>\n  <DatePickerContent side="bottom" align="start" />\n</DatePicker>'} />
         </Section>
       </main>
     </div>

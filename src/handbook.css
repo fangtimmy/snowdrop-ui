@@ -189,6 +189,7 @@ kbd {
 .field-plain { margin: 0; padding: 0; border: 0; }
 .field-plain legend { margin-block-end: 6px; padding: 0; }
 .settings-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.date-field { max-inline-size: 320px; }
 .save-note { margin: 10px 0 0; color: var(--color-success); font-size: var(--text-xs); }
 
 .tab-copy p { margin: 0 0 6px; }

@@ -32,3 +32,12 @@
 - Tabs 使用 SDK 的 `TabsIndicator`，指示条由 `--active-tab-*` 驱动；方向键切换和面板显示由 SDK 管理。
 - 深色下警告色调整为 `#7f5309`，修复自动对比度检查中的 4.39:1。
 - 验证：24 项浏览器测试通过；axe（WCAG A/AA，浅色与深色）无 serious/critical 违规。
+
+## 批次 D · 日期与交付
+
+- Calendar 与 Date Picker 直接使用 SDK；日期网格、方向键、min/max、手动输入和表单 ISO 值沿用 SDK。
+- 日历翻页和标题用中文 `aria-label`；`showOutsideDays={false}` 去掉范围外月份的干扰。
+- 日期字段用 SDK `Field` 串起标签、描述和输入框；输入框复用 `.input-group` 和 `.input-action`。
+- 日期选择的面板沿用浮层视觉，`data-starting-style` / `data-ending-style` 控制进出场。
+- 补齐 README、CHANGELOG 与打包检查；`package.json` 声明 React 19 / UI SDK beta 的 peer 依赖。
+- 验证：27 项浏览器测试通过；日期选择、范围禁用、隐藏 ISO 输入、Esc 关闭和焦点返回均覆盖。

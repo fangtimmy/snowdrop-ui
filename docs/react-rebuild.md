@@ -51,3 +51,22 @@ import { Button } from '@ui-sdk/react/button';
 | D · 日期与交付 | 单独验证 SDK Calendar / Date Picker；先直接使用，并整理 React 导入与手册文档 | 日期值、最小最大范围、禁选、输入/选择与表单同步在真实用例跑通；不提前加入多选/范围或新交付渠道 |
 
 实施建议在新分支并行建立 React 版。旧版留在 Git 中做视觉和交互参考，不给新实现同时维护 legacy 和 SDK 两套入口。第一批确认视觉再往后做；每批独立验证和提交。若 SDK 某个组件不满足验收，先记录具体阻塞再决定是局部替换还是重新选底座，不默认维持两套后端。
+
+## 5. 实际交付（0.3.0）
+
+四个批次都已在 `react` 分支完成，每批独立提交。手册是新的 React 应用，旧实现只留在 Git 历史中。
+
+| 批次 | 实际内容 | 结果 |
+| --- | --- | --- |
+| A · 视觉基线 | React 19 + Vite 手册、token、浅深主题、Button、Badge | 9 项浏览器测试通过 |
+| B · 交互切片 | Tooltip、Popover、Segmented Control、Toolbar；侧栏主题切换改用分段控制 | 16 项测试；按下触发按钮时面板与 `--anchor-width` 保持不动 |
+| C · 表单与浮层 | 原生 Input / Checkbox / Radio / Switch、设置表单、Dialog、Tabs | 24 项测试；axe 浅深主题无 serious/critical |
+| D · 日期与交付 | Calendar、Date Picker、README、CHANGELOG、打包验证 | 27 项测试；日期值、范围、表单 ISO 值通过 |
+
+实现中确定下来的细节：
+
+- **浮层锚点**：SDK 会持续跟踪触发元素的矩形，按压缩放会让面板移动。Popover 触发按钮放在 `.popover-anchor` 里，`PopoverContent` 用 `anchor="#id"` 指向它；这是 SDK 文档化的 `anchor` 用法，不是自绘定位。
+- **简单表单不走 SDK 部件**：文本、复选、单选和开关直接使用原生元素和短类名，标签可点击、表单语义清楚。SDK 的 Field 只用于 Date Picker，因为它需要把输入框、描述和错误接到同一套字段上下文。
+- **Dialog 关闭按钮复用按钮皮肤**：`data-slot='dialog-close'` 已在按钮选择器列表中，不再单独写一套。
+- **主题切换本身也是一个分段控制**：验证同一条外观能同时服务页面内容和手册外壳。
+- **待确认**：UI SDK 仍是 beta，升级需要重跑行为和视觉测试；跨浏览器、屏幕阅读器、嵌套浮层与 320px 下的工具栏换行还没有完整审计。
