@@ -5,6 +5,7 @@
 - 移除组件的焦点外观（含淡光晕）与 `--color-focus`，不改变原生键盘操作。
 - Pill 和 Tag 统一使用 `.badge`。标签提供 `secondary`、`outline`、`ghost`、`solid` 四种外观，胶囊可选 `data-shape="pill"`。
 - Radio 加入与 Checkbox 一致的悬停与按压反馈。
+- 手册、模板和组件内置图标统一为 Lucide SVG，不在运行时加载图标库。
 - 新增 `.input-group`：一个原生输入框与非交互前缀、后缀或图标共享边界。三栏搜索和手册不再各自维护一份搜索框外壳。
 
 ## 0.2.0

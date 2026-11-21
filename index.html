@@ -9,67 +9,81 @@
   <script>try{for(const key of ['theme','density','sidebar','contrast']){const value=localStorage.getItem('design-system:'+key);if(value)document.documentElement.dataset[key]=value}}catch{}</script>
 </head>
 <body>
+  <!-- SVG geometry from Lucide (ISC and MIT); see /lucide-license.txt. -->
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
-    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14M3 18V4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></symbol>
-    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
-    <symbol id="i-square" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="3"/><path d="M9 12h6"/></symbol>
-    <symbol id="i-form" viewBox="0 0 24 24"><path d="M5 6h8m-8 5h14M5 16h8"/><path d="M18 15v4m-2-2h4"/></symbol>
-    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
-    <symbol id="i-dialog" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-9 7h5"/></symbol>
-    <symbol id="i-nav" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
-    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M9 4v6m6 4v6"/></symbol>
-    <symbol id="i-message" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></symbol>
-    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2m10-10h-2M4 12H2m17-7-1.5 1.5M6.5 17.5 5 19m14 0-1.5-1.5M6.5 6.5 5 5"/></symbol>
-    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m21 11-8 8a5 5 0 0 1-7-7l8-8a3 3 0 0 1 4 4l-8 8a1 1 0 0 1-1-1l7-7"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 14a8.9 8.9 0 0 1-10.9-10.9A9 9 0 1 0 20.9 14Z"/></symbol>
-    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="lucide-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/> <rect width="7" height="7" x="14" y="3" rx="1"/> <rect width="7" height="7" x="14" y="14" rx="1"/> <rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+    <symbol id="lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16"/> <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></symbol>
+    <symbol id="lucide-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+    <symbol id="lucide-rectangle-horizontal" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/></symbol>
+    <symbol id="lucide-list-filter" viewBox="0 0 24 24"><path d="M2 5h20"/> <path d="M6 12h12"/> <path d="M9 19h6"/></symbol>
+    <symbol id="lucide-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/></symbol>
+    <symbol id="lucide-panel-top" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/> <path d="M3 9h18"/></symbol>
+    <symbol id="lucide-panel-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/> <path d="M9 3v18"/></symbol>
+    <symbol id="lucide-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3"/> <path d="M12 19H3"/> <path d="M14 3v4"/> <path d="M16 17v4"/> <path d="M21 12h-9"/> <path d="M21 19h-5"/> <path d="M21 5h-7"/> <path d="M8 10v4"/> <path d="M8 12H3"/></symbol>
+    <symbol id="lucide-message-square" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/> <path d="M12 2v2"/> <path d="M12 20v2"/> <path d="m4.93 4.93 1.41 1.41"/> <path d="m17.66 17.66 1.41 1.41"/> <path d="M2 12h2"/> <path d="M20 12h2"/> <path d="m6.34 17.66-1.41 1.41"/> <path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="lucide-code-xml" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/> <path d="m6 8-4 4 4 4"/> <path d="m14.5 4-5 16"/></symbol>
+    <symbol id="lucide-plus" viewBox="0 0 24 24"><path d="M5 12h14"/> <path d="M12 5v14"/></symbol>
+    <symbol id="lucide-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="lucide-paperclip" viewBox="0 0 24 24"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></symbol>
+    <symbol id="lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/> <circle cx="11" cy="11" r="8"/></symbol>
+    <symbol id="lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+    <symbol id="lucide-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/> <line x1="8" x2="16" y1="21" y2="21"/> <line x1="12" x2="12" y1="17" y2="21"/></symbol>
+    <symbol id="lucide-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="lucide-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol>
+    <symbol id="lucide-circle-dashed" viewBox="0 0 24 24"><path d="M10.1 2.182a10 10 0 0 1 3.8 0"/> <path d="M13.9 21.818a10 10 0 0 1-3.8 0"/> <path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/> <path d="M2.182 13.9a10 10 0 0 1 0-3.8"/> <path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/> <path d="M21.818 10.1a10 10 0 0 1 0 3.8"/> <path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/> <path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/></symbol>
+    <symbol id="lucide-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></symbol>
+    <symbol id="lucide-circle-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/> <circle cx="12" cy="12" r="10"/></symbol>
+    <symbol id="lucide-chart-pie" viewBox="0 0 24 24"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/> <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></symbol>
+    <symbol id="lucide-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="m16 9-5.5 5.5L8 12"/></symbol>
+    <symbol id="lucide-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <line x1="12" x2="12" y1="8" y2="12"/> <line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+    <symbol id="lucide-signal-high" viewBox="0 0 24 24"><path d="M2 20h.01"/> <path d="M7 20v-4"/> <path d="M12 20v-8"/> <path d="M17 20V8"/></symbol>
+    <symbol id="lucide-signal-medium" viewBox="0 0 24 24"><path d="M2 20h.01"/> <path d="M7 20v-4"/> <path d="M12 20v-8"/></symbol>
+    <symbol id="lucide-signal-low" viewBox="0 0 24 24"><path d="M2 20h.01"/> <path d="M7 20v-4"/></symbol>
+    <symbol id="lucide-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/> <circle cx="19" cy="12" r="1"/> <circle cx="5" cy="12" r="1"/></symbol>
+    <symbol id="lucide-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="lucide-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="lucide-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   </svg>
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="topbar">
-    <button class="button mobile-nav-button" type="button" data-variant="ghost" data-icon-only aria-controls="handbook-sidebar" aria-expanded="false" aria-label="打开目录"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg></button>
-    <nav class="breadcrumbs" aria-label="面包屑"><a href="#overview"><span class="brand-mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span>工作台</a><span aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">设计系统</span></nav>
-    <button class="top-search" type="button" data-search-open aria-keyshortcuts="Control+K Meta+K"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>搜索或跳转…</span><kbd class="keyboard-key" aria-hidden="true">Ctrl K</kbd></button>
-    <a class="button" data-size="small" href="#usage"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>接入指南</span></a>
+    <button class="button mobile-nav-button" type="button" data-variant="ghost" data-icon-only aria-controls="handbook-sidebar" aria-expanded="false" aria-label="打开目录"><svg class="icon" aria-hidden="true"><use href="#lucide-panel-left"/></svg></button>
+    <nav class="breadcrumbs" aria-label="面包屑"><a href="#overview"><span class="brand-mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#lucide-layout-grid"/></svg></span>工作台</a><span aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">设计系统</span></nav>
+    <button class="top-search" type="button" data-search-open aria-keyshortcuts="Control+K Meta+K"><svg class="icon" aria-hidden="true"><use href="#lucide-search"/></svg><span>搜索或跳转…</span><kbd class="keyboard-key" aria-hidden="true">Ctrl K</kbd></button>
+    <a class="button" data-size="small" href="#usage"><svg class="icon" aria-hidden="true"><use href="#lucide-code-xml"/></svg><span>接入指南</span></a>
     <span class="avatar top-avatar" data-size="medium" aria-hidden="true">UI</span>
   </header>
   <div class="shell">
     <aside class="sidebar" id="handbook-sidebar" aria-label="手册侧栏">
-      <div class="sidebar-heading"><a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span><span>Design System</span></a><button class="button collapse-sidebar" type="button" data-variant="ghost" data-icon-only data-size="small" aria-expanded="true" aria-controls="handbook-index" aria-label="折叠侧栏"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg></button></div>
+      <div class="sidebar-heading"><a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#lucide-layout-grid"/></svg></span><span>Design System</span></a><button class="button collapse-sidebar" type="button" data-variant="ghost" data-icon-only data-size="small" aria-expanded="true" aria-controls="handbook-index" aria-label="折叠侧栏"><svg class="icon" aria-hidden="true"><use href="#lucide-panel-left"/></svg></button></div>
       <nav class="index" id="handbook-index" aria-label="手册目录">
-        <a class="navigation-item index-link" href="#overview"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>设计系统</span></a>
-        <a class="navigation-item index-link" href="#foundations"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>颜色</span></a>
-        <a class="navigation-item index-link" href="#status"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>状态与优先级</span></a>
-        <a class="navigation-item index-link" href="#typography"><svg class="icon" aria-hidden="true"><use href="#i-form"/></svg><span>排版</span></a>
-        <a class="navigation-item index-link" href="#scale"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>间距、圆角与层次</span></a>
-        <button class="navigation-item nav-search" type="button" data-search-open><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>搜索</span><kbd class="keyboard-key">/</kbd></button>
+        <a class="navigation-item index-link" href="#overview"><svg class="icon" aria-hidden="true"><use href="#lucide-book-open"/></svg><span>设计系统</span></a>
+        <a class="navigation-item index-link" href="#foundations"><svg class="icon" aria-hidden="true"><use href="#lucide-layout-grid"/></svg><span>颜色</span></a>
+        <a class="navigation-item index-link" href="#status"><svg class="icon" aria-hidden="true"><use href="#lucide-info"/></svg><span>状态与优先级</span></a>
+        <a class="navigation-item index-link" href="#typography"><svg class="icon" aria-hidden="true"><use href="#lucide-list-filter"/></svg><span>排版</span></a>
+        <a class="navigation-item index-link" href="#scale"><svg class="icon" aria-hidden="true"><use href="#lucide-layers"/></svg><span>间距、圆角与层次</span></a>
+        <button class="navigation-item nav-search" type="button" data-search-open><svg class="icon" aria-hidden="true"><use href="#lucide-search"/></svg><span>搜索</span><kbd class="keyboard-key">/</kbd></button>
         <p class="index-caption">组件 <span>COMPONENTS</span></p>
-        <a class="navigation-item index-link" href="#buttons"><svg class="icon" aria-hidden="true"><use href="#i-square"/></svg><span>按钮</span></a>
-        <a class="navigation-item index-link" href="#fields"><svg class="icon" aria-hidden="true"><use href="#i-form"/></svg><span>表单控件</span></a>
-        <a class="navigation-item index-link" href="#navigation"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg><span>导航</span></a>
-        <a class="navigation-item index-link" href="#data"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>数据展示</span></a>
-        <a class="navigation-item index-link" href="#feedback"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>反馈</span></a>
-        <a class="navigation-item index-link" href="#surfaces"><svg class="icon" aria-hidden="true"><use href="#i-dialog"/></svg><span>卡片与对话框</span></a>
-        <a class="navigation-item index-link" href="#icons"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>图标</span></a>
-        <a class="navigation-item index-link" href="#general"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>通用组件</span></a>
+        <a class="navigation-item index-link" href="#buttons"><svg class="icon" aria-hidden="true"><use href="#lucide-rectangle-horizontal"/></svg><span>按钮</span></a>
+        <a class="navigation-item index-link" href="#fields"><svg class="icon" aria-hidden="true"><use href="#lucide-list-filter"/></svg><span>表单控件</span></a>
+        <a class="navigation-item index-link" href="#navigation"><svg class="icon" aria-hidden="true"><use href="#lucide-panel-left"/></svg><span>导航</span></a>
+        <a class="navigation-item index-link" href="#data"><svg class="icon" aria-hidden="true"><use href="#lucide-layout-grid"/></svg><span>数据展示</span></a>
+        <a class="navigation-item index-link" href="#feedback"><svg class="icon" aria-hidden="true"><use href="#lucide-info"/></svg><span>反馈</span></a>
+        <a class="navigation-item index-link" href="#surfaces"><svg class="icon" aria-hidden="true"><use href="#lucide-panel-top"/></svg><span>卡片与对话框</span></a>
+        <a class="navigation-item index-link" href="#icons"><svg class="icon" aria-hidden="true"><use href="#lucide-layout-grid"/></svg><span>图标</span></a>
+        <a class="navigation-item index-link" href="#general"><svg class="icon" aria-hidden="true"><use href="#lucide-layout-grid"/></svg><span>通用组件</span></a>
         <p class="index-caption">组合组件 <span>COMPOSITIONS</span></p>
-        <a class="navigation-item index-link" href="#compositions"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>按钮组</span></a>
-        <a class="navigation-item index-link" href="#input-group"><svg class="icon" aria-hidden="true"><use href="#i-form"/></svg><span>输入组</span></a>
+        <a class="navigation-item index-link" href="#compositions"><svg class="icon" aria-hidden="true"><use href="#lucide-layers"/></svg><span>按钮组</span></a>
+        <a class="navigation-item index-link" href="#input-group"><svg class="icon" aria-hidden="true"><use href="#lucide-list-filter"/></svg><span>输入组</span></a>
         <p class="index-caption">复制与启动 <span>STARTERS</span></p>
-        <a class="navigation-item index-link" href="#composer"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg><span>可复制代码块</span></a>
-        <a class="navigation-item index-link" href="#templates"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg><span>页面模板</span></a>
-        <a class="navigation-item index-link" href="#settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>表单示例</span></a>
+        <a class="navigation-item index-link" href="#composer"><svg class="icon" aria-hidden="true"><use href="#lucide-message-square"/></svg><span>可复制代码块</span></a>
+        <a class="navigation-item index-link" href="#templates"><svg class="icon" aria-hidden="true"><use href="#lucide-panel-left"/></svg><span>页面模板</span></a>
+        <a class="navigation-item index-link" href="#settings"><svg class="icon" aria-hidden="true"><use href="#lucide-sliders-horizontal"/></svg><span>表单示例</span></a>
       </nav>
       <div class="sidebar-footer">
-        <a class="navigation-item index-link" href="#usage"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>接入指南</span></a>
-        <details class="preferences"><summary class="navigation-item"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>显示偏好</span></summary><div class="preference-fields"><div class="field"><label class="field-label" for="density">内容密度</label><select class="select" id="density" data-size="small"><option value="regular">常规</option><option value="compact">紧凑</option></select></div><div class="field"><label class="field-label" for="sidebar-density">侧栏密度</label><select class="select" id="sidebar-density" data-size="small"><option value="regular">常规</option><option value="compact">紧凑</option></select></div><div class="field"><label class="field-label" for="contrast">对比度</label><select class="select" id="contrast" data-size="small"><option value="regular">常规</option><option value="more">增强</option></select></div></div></details>
+        <a class="navigation-item index-link" href="#usage"><svg class="icon" aria-hidden="true"><use href="#lucide-code-xml"/></svg><span>接入指南</span></a>
+        <details class="preferences"><summary class="navigation-item"><svg class="icon" aria-hidden="true"><use href="#lucide-sliders-horizontal"/></svg><span>显示偏好</span></summary><div class="preference-fields"><div class="field"><label class="field-label" for="density">内容密度</label><select class="select" id="density" data-size="small"><option value="regular">常规</option><option value="compact">紧凑</option></select></div><div class="field"><label class="field-label" for="sidebar-density">侧栏密度</label><select class="select" id="sidebar-density" data-size="small"><option value="regular">常规</option><option value="compact">紧凑</option></select></div><div class="field"><label class="field-label" for="contrast">对比度</label><select class="select" id="contrast" data-size="small"><option value="regular">常规</option><option value="more">增强</option></select></div></div></details>
         <div class="sidebar-note"><span class="avatar" aria-hidden="true">UI</span><span>CSS + HTML</span><code>v0.2.0</code></div>
       </div>
     </aside>
@@ -78,9 +92,9 @@
       <section class="page-header" id="overview" aria-labelledby="title">
         <div><h1 id="title">设计系统</h1><p>基于原生 HTML 的设计 token 与预制样式。</p></div>
         <div class="segmented theme-control" role="group" aria-label="主题">
-          <button class="segment" type="button" data-theme-choice="light" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg>浅色</button>
-          <button class="segment" type="button" data-theme-choice="dark" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>深色</button>
-          <button class="segment" type="button" data-theme-choice="system" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>跟随系统</button>
+          <button class="segment" type="button" data-theme-choice="light" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#lucide-sun"/></svg>浅色</button>
+          <button class="segment" type="button" data-theme-choice="dark" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#lucide-moon"/></svg>深色</button>
+          <button class="segment" type="button" data-theme-choice="system" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#lucide-monitor"/></svg>跟随系统</button>
         </div>
       </section>
       <section class="chapter first-chapter" id="foundations" aria-labelledby="foundations-title">
@@ -104,8 +118,8 @@
       </section>
       <section class="chapter" id="status" aria-labelledby="status-title">
         <div class="chapter-head"><h2 id="status-title">状态与优先级 <span>颜色总是搭配文字</span></h2></div>
-        <div class="sample-row"><span class="badge" data-variant="outline" data-shape="pill"><i class="status-glyph" data-kind="backlog" aria-hidden="true"></i>待排期</span><span class="badge" data-variant="outline" data-shape="pill"><i class="status-glyph" data-kind="todo" aria-hidden="true"></i>待办</span><span class="badge" data-variant="outline" data-shape="pill"><i class="status-glyph" data-kind="progress" aria-hidden="true"></i>进行中</span><span class="badge" data-variant="outline" data-shape="pill"><i class="status-glyph" data-kind="review" aria-hidden="true"></i>评审中</span><span class="badge" data-variant="outline" data-shape="pill"><i class="status-glyph" data-kind="done" aria-hidden="true">✓</i>已完成</span></div>
-        <div class="sample-row"><span class="badge" data-variant="outline" data-shape="pill"><i class="status-glyph" data-kind="urgent" aria-hidden="true">!</i>紧急</span><span class="badge" data-variant="outline" data-shape="pill"><i class="status-glyph" data-kind="high" aria-hidden="true"></i>高</span><span class="badge" data-variant="outline" data-shape="pill"><i class="status-glyph" data-kind="medium" aria-hidden="true"></i>中</span><span class="badge" data-variant="outline" data-shape="pill"><i class="status-glyph" data-kind="low" aria-hidden="true"></i>低</span><span class="badge" data-variant="outline" data-shape="pill"><i class="status-glyph" data-kind="none" aria-hidden="true">⋯</i>无优先级</span></div>
+        <div class="sample-row"><span class="badge" data-variant="outline" data-shape="pill"><svg class="icon status-glyph" data-kind="backlog" aria-hidden="true"><use href="#lucide-circle-dashed"/></svg>待排期</span><span class="badge" data-variant="outline" data-shape="pill"><svg class="icon status-glyph" data-kind="todo" aria-hidden="true"><use href="#lucide-circle"/></svg>待办</span><span class="badge" data-variant="outline" data-shape="pill"><svg class="icon status-glyph" data-kind="progress" aria-hidden="true"><use href="#lucide-circle-dot"/></svg>进行中</span><span class="badge" data-variant="outline" data-shape="pill"><svg class="icon status-glyph" data-kind="review" aria-hidden="true"><use href="#lucide-chart-pie"/></svg>评审中</span><span class="badge" data-variant="outline" data-shape="pill"><svg class="icon status-glyph" data-kind="done" aria-hidden="true"><use href="#lucide-circle-check"/></svg>已完成</span></div>
+        <div class="sample-row"><span class="badge" data-variant="outline" data-shape="pill"><svg class="icon status-glyph" data-kind="urgent" aria-hidden="true"><use href="#lucide-circle-alert"/></svg>紧急</span><span class="badge" data-variant="outline" data-shape="pill"><svg class="icon status-glyph" data-kind="high" aria-hidden="true"><use href="#lucide-signal-high"/></svg>高</span><span class="badge" data-variant="outline" data-shape="pill"><svg class="icon status-glyph" data-kind="medium" aria-hidden="true"><use href="#lucide-signal-medium"/></svg>中</span><span class="badge" data-variant="outline" data-shape="pill"><svg class="icon status-glyph" data-kind="low" aria-hidden="true"><use href="#lucide-signal-low"/></svg>低</span><span class="badge" data-variant="outline" data-shape="pill"><svg class="icon status-glyph" data-kind="none" aria-hidden="true"><use href="#lucide-ellipsis"/></svg>无优先级</span></div>
         <div class="sample-row"><span class="badge" data-variant="outline"><i class="badge-dot" style="color:var(--color-violet)" aria-hidden="true"></i>设计</span><span class="badge" data-variant="outline"><i class="badge-dot" style="color:var(--color-info)" aria-hidden="true"></i>前端</span><span class="badge" data-variant="outline"><i class="badge-dot" style="color:var(--color-teal)" aria-hidden="true"></i>后端</span><span class="badge" data-variant="outline"><i class="badge-dot" style="color:var(--color-warning)" aria-hidden="true"></i>研究</span><span class="badge" data-variant="outline"><i class="badge-dot" style="color:var(--color-rose)" aria-hidden="true"></i>内容</span><span class="badge" data-variant="outline"><i class="badge-dot" style="color:var(--color-danger)" aria-hidden="true"></i>缺陷</span><span class="badge" data-variant="outline"><i class="badge-dot" style="color:var(--color-success)" aria-hidden="true"></i>测试</span><span class="badge" data-variant="outline"><i class="badge-dot" style="color:var(--color-orange)" aria-hidden="true"></i>增长</span></div>
       </section>
       <section class="chapter" id="typography" aria-labelledby="typography-title">
@@ -158,7 +172,7 @@
           <span class="sample-label">实测</span><button class="button" type="button" data-variant="primary" data-button-message="已演示主要操作。">保存更改</button>
           <button class="button" type="button" id="busy-button" data-variant="primary">模拟保存</button>
           <button class="button" type="button" data-size="small" data-button-message="已演示小尺寸。">小尺寸</button><button class="button" type="button" data-size="large" data-button-message="已演示大尺寸。">大尺寸</button>
-          <button class="button" type="button" disabled>不可用</button><button class="button" type="button" data-variant="ghost" data-icon-only aria-label="新建项目" data-button-message="已演示图标按钮。"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button><button class="button" type="button" data-variant="ghost" data-icon-only data-size="small" aria-label="缩小图标按钮" data-button-message="已演示小图标按钮。"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+          <button class="button" type="button" disabled>不可用</button><button class="button" type="button" data-variant="ghost" data-icon-only aria-label="新建项目" data-button-message="已演示图标按钮。"><svg class="icon" aria-hidden="true"><use href="#lucide-plus"/></svg></button><button class="button" type="button" data-variant="ghost" data-icon-only data-size="small" aria-label="缩小图标按钮" data-button-message="已演示小图标按钮。"><svg class="icon" aria-hidden="true"><use href="#lucide-sliders-horizontal"/></svg></button>
         </div>
         <p class="board-status" id="button-status" role="status">点击按钮试试。</p>
         <details class="snippet"><summary>查看 HTML</summary><pre><code>&lt;button type="submit" class="button" data-variant="primary"&gt;保存&lt;/button&gt;
@@ -172,7 +186,7 @@
             <div class="field"><label class="field-label" for="sample-name">工作区名称</label><input class="input" id="sample-name" placeholder="例如：设计工作台" aria-describedby="name-description"><p class="field-description" id="name-description">会显示在侧边栏。</p></div>
             <div class="field"><label class="field-label" for="sample-slug">访问标识</label><input class="input" id="sample-slug" value="My Workspace" aria-invalid="true" aria-describedby="slug-error"><p class="field-error" id="slug-error">只允许小写字母、数字和短横线。</p></div>
             <div class="field"><label class="field-label" for="sample-readonly">工作区编号</label><input class="input" id="sample-readonly" value="WS-001" disabled></div>
-            <div class="field"><label class="field-label" for="sample-search">搜索</label><div class="input-group"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input class="input" id="sample-search" placeholder="搜索任务" type="search"></div></div>
+            <div class="field"><label class="field-label" for="sample-search">搜索</label><div class="input-group"><svg class="icon" aria-hidden="true"><use href="#lucide-search"/></svg><input class="input" id="sample-search" placeholder="搜索任务" type="search"></div></div>
             <div class="field"><label class="field-label" for="sample-select">每周起始日</label><select class="select" id="sample-select"><option>周一</option><option>周日</option></select></div>
             <div class="field"><label class="field-label" for="sample-date">日期</label><input class="input" id="sample-date" type="date" value="2026-11-24"></div>
             <div class="field"><label class="field-label" for="sample-time">时间</label><input class="input" id="sample-time" type="time" value="14:30"></div>
@@ -190,7 +204,7 @@
       <section class="chapter" id="navigation" aria-labelledby="navigation-title">
         <div class="chapter-head"><h2 id="navigation-title">导航行</h2><p>用链接打开不同页面，只有当前页面使用 <code>aria-current="page"</code>。非当前项仍然保持可读。</p></div>
         <div class="board"><div class="board-bar">工作区导航 <span>WORKSPACE NAV</span></div><div class="board-body nav-example">
-          <nav aria-label="示例工作区" class="card workspace-nav"><a href="#navigation" class="navigation-item" aria-current="page" data-preview-nav><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg> 概览</a><a href="#navigation" class="navigation-item" data-preview-nav><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg> 会话</a><a href="#navigation" class="navigation-item" data-preview-nav><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg> 设置</a></nav>
+          <nav aria-label="示例工作区" class="card workspace-nav"><a href="#navigation" class="navigation-item" aria-current="page" data-preview-nav><svg class="icon" aria-hidden="true"><use href="#lucide-layout-grid"/></svg> 概览</a><a href="#navigation" class="navigation-item" data-preview-nav><svg class="icon" aria-hidden="true"><use href="#lucide-message-square"/></svg> 会话</a><a href="#navigation" class="navigation-item" data-preview-nav><svg class="icon" aria-hidden="true"><use href="#lucide-sliders-horizontal"/></svg> 设置</a></nav>
           <div class="navigation-samples">
             <nav class="breadcrumbs breadcrumb-example" aria-label="示例面包屑"><a href="#overview">工作台</a><span aria-hidden="true">/</span><a href="#navigation">项目</a><span aria-hidden="true">/</span><span class="breadcrumb-current">项目改版</span></nav>
             <div class="tabs" role="tablist" aria-label="项目视图">
@@ -211,11 +225,11 @@
       <section class="chapter" id="data" aria-labelledby="data-title">
         <div class="chapter-head"><h2 id="data-title">数据展示 <span>看板卡片、头像、进度与列表</span></h2></div>
         <div class="data-grid">
-          <div class="task-surface"><article class="task-card" aria-labelledby="sample-task"><div class="task-title"><span class="status-glyph" data-kind="progress" aria-hidden="true"></span><h3 id="sample-task">首页低保真线框</h3></div><div class="samples"><span class="badge" data-variant="outline"><i class="badge-dot" style="color:var(--color-violet)" aria-hidden="true"></i>设计</span><span class="badge" data-variant="outline"><i class="badge-dot" style="color:var(--color-info)" aria-hidden="true"></i>前端</span></div><div class="task-meta"><code>WEB-109</code><time datetime="2026-11-24">11 月 24 日</time><span class="avatar" style="--avatar-color:var(--color-teal)" aria-label="Lin" role="img">L</span></div></article></div>
+          <div class="task-surface"><article class="task-card" aria-labelledby="sample-task"><div class="task-title"><svg class="icon status-glyph" data-kind="progress" aria-hidden="true"><use href="#lucide-circle-dot"/></svg><h3 id="sample-task">首页低保真线框</h3></div><div class="samples"><span class="badge" data-variant="outline"><i class="badge-dot" style="color:var(--color-violet)" aria-hidden="true"></i>设计</span><span class="badge" data-variant="outline"><i class="badge-dot" style="color:var(--color-info)" aria-hidden="true"></i>前端</span></div><div class="task-meta"><code>WEB-109</code><time datetime="2026-11-24">11 月 24 日</time><span class="avatar" style="--avatar-color:var(--color-teal)" aria-label="Lin" role="img">L</span></div></article></div>
           <div>
             <div class="sample-row"><span class="sample-label">头像</span><span class="avatar" data-size="small" role="img" aria-label="Lin" style="--avatar-color:var(--color-teal)">L</span><span class="avatar" role="img" aria-label="Min" style="--avatar-color:var(--color-info)">M</span><span class="avatar" data-size="medium" role="img" aria-label="Alex">A</span><span class="avatar" data-size="large" role="img" aria-label="Sam" style="--avatar-color:var(--color-rose)">S</span></div>
             <div class="sample-row"><span class="sample-label">进度</span><progress class="progress" value="64" max="100" aria-label="设计进度">64%</progress><progress class="progress" data-tone="success" value="100" max="100" aria-label="评审进度">100%</progress><progress class="progress" data-tone="danger" value="30" max="100" aria-label="发布进度">30%</progress></div>
-            <div class="card task-list"><div class="task-row"><span class="status-glyph" data-kind="done" aria-hidden="true">✓</span>工作台结构已归档</div><table class="task-table" aria-label="示例任务"><thead><tr><th scope="col">任务</th><th scope="col">标识</th><th scope="col">状态</th></tr></thead><tbody><tr><td>梳理工作台结构</td><td><code>WEB-101</code></td><td><span class="badge" data-tone="success">完成</span></td></tr><tr><td>首页低保真线框</td><td><code>WEB-109</code></td><td><span class="badge" data-tone="info">进行中</span></td></tr></tbody></table></div>
+            <div class="card task-list"><div class="task-row"><svg class="icon status-glyph" data-kind="done" aria-hidden="true"><use href="#lucide-circle-check"/></svg>工作台结构已归档</div><table class="task-table" aria-label="示例任务"><thead><tr><th scope="col">任务</th><th scope="col">标识</th><th scope="col">状态</th></tr></thead><tbody><tr><td>梳理工作台结构</td><td><code>WEB-101</code></td><td><span class="badge" data-tone="success">完成</span></td></tr><tr><td>首页低保真线框</td><td><code>WEB-109</code></td><td><span class="badge" data-tone="info">进行中</span></td></tr></tbody></table></div>
           </div>
         </div>
       </section>
@@ -223,10 +237,10 @@
       <section class="chapter" id="feedback" aria-labelledby="feedback-title">
         <div class="chapter-head"><h2 id="feedback-title">标签与反馈</h2><p>标签说明「现在是什么状态」；提示条解释「发生了什么、接下来怎么办」。都不只靠颜色。</p></div>
         <div class="notice-list">
-          <div class="notice" data-tone="info"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span><strong class="notice-title">离线草稿。</strong> 恢复连接后再提交。</span></div>
-          <div class="notice" data-tone="success"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong class="notice-title">更改已保存。</strong> 其他成员现在可以看到新的名称。</span></div>
-          <div class="notice" data-tone="warning"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span><strong class="notice-title">结果待确认。</strong> 请求已发出，请先检查结果，再决定是否重试。</span></div>
-          <div class="notice" data-tone="danger"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span><strong class="notice-title">工作区不可写。</strong> 请选择有写入权限的目标。</span></div>
+          <div class="notice" data-tone="info"><svg class="icon" aria-hidden="true"><use href="#lucide-info"/></svg><span><strong class="notice-title">离线草稿。</strong> 恢复连接后再提交。</span></div>
+          <div class="notice" data-tone="success"><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span><strong class="notice-title">更改已保存。</strong> 其他成员现在可以看到新的名称。</span></div>
+          <div class="notice" data-tone="warning"><svg class="icon" aria-hidden="true"><use href="#lucide-info"/></svg><span><strong class="notice-title">结果待确认。</strong> 请求已发出，请先检查结果，再决定是否重试。</span></div>
+          <div class="notice" data-tone="danger"><svg class="icon" aria-hidden="true"><use href="#lucide-info"/></svg><span><strong class="notice-title">工作区不可写。</strong> 请选择有写入权限的目标。</span></div>
         </div>
         <div class="sample-row" id="badge-variants"><span class="sample-label">标签变体</span><span class="badge" data-variant="secondary" data-tone="info">次要</span><span class="badge" data-variant="outline" data-tone="info">描边</span><span class="badge" data-variant="ghost" data-tone="info">纯文字</span><span class="badge" data-variant="solid" data-tone="info" data-shape="pill">实底</span></div>
         <div class="sample-row"><span class="sample-label">状态标签</span><span class="badge">草稿</span><span class="badge" data-tone="info">同步中</span><span class="badge" data-tone="success"><i class="badge-dot"></i>已完成</span><span class="badge" data-tone="warning"><i class="badge-dot"></i>待确认</span><span class="badge" data-tone="danger">无法访问</span></div>
@@ -245,7 +259,7 @@
           <p class="inline-status" id="dialog-status" role="status"></p>
         </div></div>
         <dialog class="dialog confirm-dialog" id="delete-dialog" data-size="small" aria-labelledby="delete-title" aria-describedby="delete-description">
-          <div class="dialog-body confirm-body"><span class="confirm-icon"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></span><div><h3 class="dialog-title" id="delete-title">删除演示记录？</h3><p class="dialog-description" id="delete-description">真实项目中这类操作可能无法撤销。本例不会删除任何数据。</p></div></div>
+          <div class="dialog-body confirm-body"><span class="confirm-icon"><svg class="icon" aria-hidden="true"><use href="#lucide-trash-2"/></svg></span><div><h3 class="dialog-title" id="delete-title">删除演示记录？</h3><p class="dialog-description" id="delete-description">真实项目中这类操作可能无法撤销。本例不会删除任何数据。</p></div></div>
           <form class="dialog-actions" method="dialog"><button class="button" type="submit" value="cancel" autofocus>取消</button><button class="button" type="submit" data-variant="danger" value="confirm">删除记录</button></form>
         </dialog>
         <details class="snippet"><summary>查看 HTML 与打开方式</summary><pre><code>&lt;dialog id="confirm" class="dialog" aria-labelledby="confirm-title"&gt;
@@ -259,8 +273,8 @@
       </section>
 
       <section class="chapter" id="icons" aria-labelledby="icons-title">
-        <div class="chapter-head"><h2 id="icons-title">图标 <span>1.8px 描边 · 12–18px</span></h2></div>
-        <ul class="card icon-grid" aria-label="示例图标"><li title="手册"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="visually-hidden">手册</span></li><li title="网格"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="visually-hidden">网格</span></li><li title="表单"><svg class="icon" aria-hidden="true"><use href="#i-form"/></svg><span class="visually-hidden">表单</span></li><li title="层级"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="visually-hidden">层级</span></li><li title="搜索"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="visually-hidden">搜索</span></li><li title="设置"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="visually-hidden">设置</span></li><li title="侧栏"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg><span class="visually-hidden">侧栏</span></li><li title="会话"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg><span class="visually-hidden">会话</span></li><li title="信息"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span class="visually-hidden">信息</span></li><li title="对话框"><svg class="icon" aria-hidden="true"><use href="#i-dialog"/></svg><span class="visually-hidden">对话框</span></li><li title="代码"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span class="visually-hidden">代码</span></li><li title="新建"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="visually-hidden">新建</span></li><li title="附件"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"/></svg><span class="visually-hidden">附件</span></li><li title="删除"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span class="visually-hidden">删除</span></li><li title="完成"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span class="visually-hidden">完成</span></li><li title="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span class="visually-hidden">关闭</span></li><li title="跳转"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="visually-hidden">跳转</span></li><li title="浅色"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg><span class="visually-hidden">浅色</span></li><li title="深色"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span class="visually-hidden">深色</span></li><li title="系统"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg><span class="visually-hidden">系统</span></li></ul>
+        <div class="chapter-head"><h2 id="icons-title">图标 <span>Lucide · 12–18px</span></h2></div>
+        <ul class="card icon-grid" aria-label="示例图标"><li title="手册"><svg class="icon" aria-hidden="true"><use href="#lucide-book-open"/></svg><span class="visually-hidden">手册</span></li><li title="网格"><svg class="icon" aria-hidden="true"><use href="#lucide-layout-grid"/></svg><span class="visually-hidden">网格</span></li><li title="表单"><svg class="icon" aria-hidden="true"><use href="#lucide-list-filter"/></svg><span class="visually-hidden">表单</span></li><li title="层级"><svg class="icon" aria-hidden="true"><use href="#lucide-layers"/></svg><span class="visually-hidden">层级</span></li><li title="搜索"><svg class="icon" aria-hidden="true"><use href="#lucide-search"/></svg><span class="visually-hidden">搜索</span></li><li title="设置"><svg class="icon" aria-hidden="true"><use href="#lucide-sliders-horizontal"/></svg><span class="visually-hidden">设置</span></li><li title="侧栏"><svg class="icon" aria-hidden="true"><use href="#lucide-panel-left"/></svg><span class="visually-hidden">侧栏</span></li><li title="会话"><svg class="icon" aria-hidden="true"><use href="#lucide-message-square"/></svg><span class="visually-hidden">会话</span></li><li title="信息"><svg class="icon" aria-hidden="true"><use href="#lucide-info"/></svg><span class="visually-hidden">信息</span></li><li title="对话框"><svg class="icon" aria-hidden="true"><use href="#lucide-panel-top"/></svg><span class="visually-hidden">对话框</span></li><li title="代码"><svg class="icon" aria-hidden="true"><use href="#lucide-code-xml"/></svg><span class="visually-hidden">代码</span></li><li title="新建"><svg class="icon" aria-hidden="true"><use href="#lucide-plus"/></svg><span class="visually-hidden">新建</span></li><li title="附件"><svg class="icon" aria-hidden="true"><use href="#lucide-paperclip"/></svg><span class="visually-hidden">附件</span></li><li title="删除"><svg class="icon" aria-hidden="true"><use href="#lucide-trash-2"/></svg><span class="visually-hidden">删除</span></li><li title="完成"><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span class="visually-hidden">完成</span></li><li title="关闭"><svg class="icon" aria-hidden="true"><use href="#lucide-x"/></svg><span class="visually-hidden">关闭</span></li><li title="跳转"><svg class="icon" aria-hidden="true"><use href="#lucide-arrow-right"/></svg><span class="visually-hidden">跳转</span></li><li title="浅色"><svg class="icon" aria-hidden="true"><use href="#lucide-sun"/></svg><span class="visually-hidden">浅色</span></li><li title="深色"><svg class="icon" aria-hidden="true"><use href="#lucide-moon"/></svg><span class="visually-hidden">深色</span></li><li title="系统"><svg class="icon" aria-hidden="true"><use href="#lucide-monitor"/></svg><span class="visually-hidden">系统</span></li></ul>
       </section>
 
       <section class="chapter" id="general" aria-labelledby="general-title">
@@ -269,8 +283,8 @@
           <div class="board-bar">搜索与操作菜单 <span>SEARCH · DROPDOWN</span></div>
           <div class="board-body samples">
             <label for="library-search" class="visually-hidden">筛选示例表格</label>
-            <div class="input-group library-search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input class="input" id="library-search" type="search" placeholder="筛选示例表格…"></div>
-            <button class="button" type="button" popovertarget="library-options">显示选项 ▾</button>
+            <div class="input-group library-search"><svg class="icon" aria-hidden="true"><use href="#lucide-search"/></svg><input class="input" id="library-search" type="search" placeholder="筛选示例表格…"></div>
+            <button class="button" type="button" popovertarget="library-options">显示选项 <svg class="icon" aria-hidden="true"><use href="#lucide-chevron-down"/></svg></button>
             <div class="popover" id="library-options" popover role="group" aria-label="示例表格选项">
               <button class="button" data-variant="ghost" type="button" data-table-variant="grid">表格分隔线</button>
               <button class="button" data-variant="ghost" type="button" data-table-variant="striped">交替行底色</button>
@@ -332,9 +346,9 @@
       <section class="chapter" id="templates" aria-labelledby="templates-title">
         <div class="chapter-head"><h2 id="templates-title">页面模板 <span>复制页面源码，不是给库增加布局类</span></h2><p>页面引用公开样式，布局、窄屏行为和示例数据都由模板自己负责。</p></div>
         <div class="template-gallery">
-          <article class="card"><p class="template-kind">LIST / DETAIL</p><h3>三栏列表详情页</h3><p>左边分类，中间搜索和列表，右边详情。屏幕变窄后，目录和详情可按需打开。</p><a class="button" href="./templates/three-column/">打开三栏模板 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
-          <article class="card"><p class="template-kind">SETTINGS</p><h3>账户设置页</h3><p>分组表单、开关、保存反馈与危险确认。演示数据只存于当前浏览器。</p><a class="button" href="./templates/settings/">打开设置模板 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
-          <article class="card"><p class="template-kind">CONVERSATION</p><h3>对话应用</h3><p>会话目录、消息记录与输入区。可试用发送、切换草稿与附件，不连接后端。</p><a class="button" href="./templates/chat/">打开对话模板 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
+          <article class="card"><p class="template-kind">LIST / DETAIL</p><h3>三栏列表详情页</h3><p>左边分类，中间搜索和列表，右边详情。屏幕变窄后，目录和详情可按需打开。</p><a class="button" href="./templates/three-column/">打开三栏模板 <svg class="icon" aria-hidden="true"><use href="#lucide-arrow-right"/></svg></a></article>
+          <article class="card"><p class="template-kind">SETTINGS</p><h3>账户设置页</h3><p>分组表单、开关、保存反馈与危险确认。演示数据只存于当前浏览器。</p><a class="button" href="./templates/settings/">打开设置模板 <svg class="icon" aria-hidden="true"><use href="#lucide-arrow-right"/></svg></a></article>
+          <article class="card"><p class="template-kind">CONVERSATION</p><h3>对话应用</h3><p>会话目录、消息记录与输入区。可试用发送、切换草稿与附件，不连接后端。</p><a class="button" href="./templates/chat/">打开对话模板 <svg class="icon" aria-hidden="true"><use href="#lucide-arrow-right"/></svg></a></article>
         </div>
       </section>
 

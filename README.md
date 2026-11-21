@@ -55,6 +55,8 @@ React 使用同一结构，把 HTML 的 `class` 改成 `className` 即可。不�
 
 组件不绘制焦点状态；原生聚焦、键盘操作、选中态与错误态仍按各自的语义工作。
 
+示例和内置图标统一使用 [Lucide](https://lucide.dev/)；SVG 随源码提供，不需要加载图标脚本、字体或 CDN。[图标许可证](public/lucide-license.txt)。
+
 ### 标记约定
 
 | 组件 | 外观和结构 | 行为和语义 |
