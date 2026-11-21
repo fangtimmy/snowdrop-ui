@@ -20,6 +20,7 @@ const server = Bun.serve({
       <main data-ui data-theme="light"><button type="button" id="plain">Plain</button>
       <div class="button-group" id="group"><button type="button" class="button" id="default">Cancel</button><button type="button" class="button" data-variant="secondary" id="secondary">Later</button><button type="button" class="button" data-variant="primary" id="inside">Save</button></div>
       <div class="button-group" id="hidden-group" hidden><button class="button">Hidden</button></div>
+      <label class="choice"><input id="radio" class="radio" type="radio"> Radio</label>
       <label dir="rtl"><input id="rtl-switch" class="toggle" type="checkbox" role="switch" checked> RTL switch</label>
       <section data-ui data-theme="dark"><button type="button" id="dark" class="button">Nested theme</button></section></main></html>`, {
       headers: { 'content-type': 'text/html; charset=utf-8' },
@@ -169,7 +170,7 @@ try {
   await page.keyboard.press('Tab');
   await page.keyboard.press('Shift+Tab');
   assert.equal(await opener.evaluate((el) => el.matches(':focus-visible')), true);
-  assert.equal(await opener.evaluate((el) => getComputedStyle(el).outlineStyle), 'solid');
+  assert.equal(await opener.evaluate((el) => getComputedStyle(el).outlineStyle), 'none');
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: '删除演示记录？' });
   await dialog.waitFor();
@@ -212,7 +213,7 @@ try {
   });
   assert.equal(invalidFocus.visible, true);
   assert.equal(invalidFocus.outline, 'none');
-  assert.match(invalidFocus.shadow, /0px 0px 0px 3px/);
+  assert.equal(invalidFocus.shadow, 'none');
   await page.keyboard.press('Tab');
   assert.equal(await workspace.evaluate((el) => getComputedStyle(el).boxShadow), 'none');
   assert.equal(await workspace.evaluate((el) => getComputedStyle(el).borderColor), invalidFocus.border);
@@ -237,7 +238,7 @@ try {
   assert.notEqual(invalidGroup.border, restingGroup.border);
   assert.equal(focusedGroup.outline, 'none');
   assert.equal(focusedGroup.fieldOutline, 'none');
-  assert.match(focusedGroup.shadow, /0px 0px 0px 3px/);
+  assert.equal(focusedGroup.shadow, 'none');
   assert.equal(invalidGroup.shadow, 'none');
   await grouped.evaluate((el) => { el.removeAttribute('aria-invalid'); (el as HTMLInputElement).disabled = true; });
   assert.equal(await grouped.isDisabled(), true);
@@ -259,14 +260,11 @@ try {
         field.blur();
         return [resting, focused] as const;
       }, selector === '#sample-search');
-      assert.notEqual(focused.border, resting.border, `${selector}, forced-colors ${forcedColors}`);
+      assert.equal(focused.border, resting.border, `${selector}, forced-colors ${forcedColors}`);
       assert.equal(focused.height, resting.height);
       assert.equal(focused.outline, 'none');
       assert.equal(focused.fieldOutline, 'none');
-      if (forcedColors === 'none') {
-        assert.match(focused.shadow, /0px 0px 0px 3px/);
-        assert.doesNotMatch(focused.shadow, /inset/);
-      } else assert.equal(focused.shadow, 'none');
+      assert.equal(focused.shadow, 'none');
     }
   }
   await page.emulateMedia({ forcedColors: 'none' });
@@ -315,13 +313,23 @@ try {
   assert.deepEqual(rtlThumb, { right: '2px', offset: -12 });
   await consumer.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await consumer.locator('#inside').focus();
-  assert.equal(await consumer.locator('#inside').evaluate((el) => getComputedStyle(el).outlineStyle), 'solid');
+  assert.equal(await consumer.locator('#inside').evaluate((el) => getComputedStyle(el).outlineStyle), 'none');
   await consumer.emulateMedia({ forcedColors: 'none' });
   await consumer.goto(origin + '/tokens-only');
   assert.equal(await style('.button', 'backgroundColor'), 'rgb(29, 29, 29)');
   assert.notEqual(await style('.button', 'borderRadius'), '6px');
   await consumer.close();
 
+  const variants = page.locator('#badge-variants .badge');
+  const [secondary, outline, ghost, solid] = await variants.evaluateAll((els) => els.map((el) => {
+    const { backgroundColor, borderColor, borderRadius } = getComputedStyle(el);
+    return { backgroundColor, borderColor, borderRadius };
+  }));
+  assert.equal(outline!.backgroundColor, 'rgba(0, 0, 0, 0)');
+  assert.notEqual(outline!.borderColor, ghost!.borderColor);
+  assert.equal(ghost!.borderColor, 'rgba(0, 0, 0, 0)');
+  assert.notEqual(secondary!.backgroundColor, solid!.backgroundColor);
+  assert.equal(solid!.borderRadius, '999px');
   const motion = await browser.newPage({ reducedMotion: 'no-preference' });
   await motion.goto(origin + '/css-only');
   await motion.locator('#inside').focus();
@@ -331,6 +339,18 @@ try {
     return matrix !== 'none' && new DOMMatrix(matrix).a < .99;
   }, undefined, { timeout: 3000 });
   await motion.keyboard.up('Space');
+  const radio = motion.locator('#radio');
+  await motion.mouse.move(0, 0);
+  const border = await radio.evaluate((el) => getComputedStyle(el).borderColor);
+  await radio.hover();
+  await motion.waitForFunction((idle) => getComputedStyle(document.querySelector('#radio')!).borderColor !== idle, border);
+  await motion.mouse.down();
+  await motion.waitForFunction(() => {
+    const matrix = getComputedStyle(document.querySelector('#radio')!).transform;
+    return matrix !== 'none' && new DOMMatrix(matrix).a < .99;
+  });
+  await motion.mouse.up();
+  assert.equal(await radio.isChecked(), true);
   await motion.close();
   assert.deepEqual(errors, []);
   console.log('Passed: production handbook, WCAG axe scans, styles without JavaScript, keyboard, forms and mobile.');

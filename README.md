@@ -36,10 +36,10 @@ React 使用同一结构，把 HTML 的 `class` 改成 `className` 即可。不�
 ### 作用域、主题与密度
 
 - 在 `<html>` 上添加 `data-ui` 启用全站样式，也可以只在单个区域添加。作用域外的同名类不会获得库的组件样式；作用域内使用通用类名时，仍要检查宿主 CSS 冲突。库不做全局 reset。
-- 作用域根节点提供基础字体、文字颜色与画布背景。作用域内的原生控件继承字体和文字颜色，并获得焦点样式；裸 `button` 不获得 `.button` 的外观。
+- 作用域根节点提供基础字体、文字颜色与画布背景。作用域内的原生控件继承字体和文字颜色；裸 `button` 不获得 `.button` 的外观。
 - `data-theme="light"` / `"dark"` 固定明暗；省略或用 `system` 跟随系统。标准按钮高 30px，小号 26px，大号 36px。在 `.table` 上使用 `data-density="compact"` 收紧表格行，不改变外部控件。手册的布局和侧栏密度是手册本地偏好。
 - `data-contrast="more"` 或系统提高对比度偏好会增强控件边界和信息标签文字。深色危险按钮默认使用深色前景以保持对比度。可用 `data-contrast="regular"` 明确使用一般对比度。
-- 覆盖变量时在自己的作用域根节点写规则。例如更换主题强调色时同时校验 `--color-accent` 与 `--color-on-accent`。文本要能读清，键盘焦点必须仍然可辨。
+- 覆盖变量时在自己的作用域根节点写规则。例如更换主题强调色时同时校验 `--color-accent` 与 `--color-on-accent`。
 
 ### 设计变量
 
@@ -47,13 +47,13 @@ React 使用同一结构，把 HTML 的 `class` 改成 `className` 即可。不�
 | --- | --- |
 | 页面和内容层 | `--color-canvas`、`--color-sidebar`、`--color-surface`、`--color-subtle`、`--color-hover`、`--color-sunken` |
 | 边界 | `--color-line` 用于分隔和卡片；`--color-control-line` 用于必须可识别的控件边界 |
-| 文字与强调 | `--color-text`、`--color-muted`、`--color-accent`、`--color-on-accent`、`--color-focus` |
+| 文字与强调 | `--color-text`、`--color-muted`、`--color-accent`、`--color-on-accent` |
 | 反馈 | `--color-success`、`--color-warning`、`--color-danger` / `--color-on-danger`、`--color-info` |
 | 排版与节奏 | `--font-sans` / `--font-mono`、`--text-2xs` 到 `--text-2xl`、`--leading`、`--space-*`（4px 基准） |
 | 控件与层次 | `--control-sm` / `--control-md` / `--control-lg`、`--radius-*`、`--shadow-small` / `--shadow-overlay` |
 | 动效 | `--motion-fast`、`--motion-ease`；系统减少动态效果时停用非必要过渡及旋转 |
 
-输入、下拉选择、文本区和输入组聚焦时改变边色并显示淡光晕，不再叠加键盘焦点外轮廓；出错时保留错误色。别让业务页面重写同一种按钮的内边距或焦点；页面负责布局，组件负责自己的视觉。`--_` 开头的组件变量属于实现细节，不是定制入口。
+组件不绘制焦点状态；原生聚焦、键盘操作、选中态与错误态仍按各自的语义工作。
 
 ### 标记约定
 
@@ -62,7 +62,8 @@ React 使用同一结构，把 HTML 的 `class` 改成 `className` 即可。不�
 | `.button` | 默认次要；`data-variant="primary"` / `secondary` / `ghost` / `danger`；`data-size="small"` / `large`；`data-icon-only` | 动作用 `<button>`，跳转用有 `href` 的 `<a>`；图标按钮提供可访问名称。禁用优先用 `disabled`；`aria-busy` 只呈现处理中，不阻止重复提交。使用 `aria-disabled` 保留焦点时，调用方必须拦截激活。 |
 | `.field` | `.field-label` + `.input` / `.select` / `.textarea` + 可选 `.field-description`、`.field-error` | `label[for]` 关联唯一 `id`；`aria-describedby` 指向说明与当前可见错误；错误出现时设置 `aria-invalid`。只读和禁用使用原生属性。`.input`、`.select` 支持 `data-size`。 |
 | `.choice` | 包住原生 `.checkbox` / `.radio` / `.toggle` 和标签文字 | 同组单选使用同一 `name`，并用 `fieldset` / `legend` 提供组名。 |
-| `.badge`、`.notice` | 默认中性；`data-tone="success"` / `warning` / `danger` / `info`；提示标题用 `.notice-title` | 用文字表达状态。静态提示不必使用 live region；异步更新按需要使用 `role="status"` 等语义。 |
+| `.badge` | 状态、分类和胶囊标签共用一个类。`data-variant="secondary"`（默认）/ `outline` / `ghost` / `solid`；`data-shape="pill"`（可选）；`data-tone="success"` / `warning` / `danger` / `info` | 静态文字标签，不承担按钮行为。 |
+| `.notice` | 默认中性；使用同样的语义色；提示标题用 `.notice-title` | 静态提示不必使用 live region；异步更新按需使用 `role="status"`。 |
 | `.card`、`.dialog` | 卡片组织内容；原生 `<dialog>` 内可用 `.dialog-title`、`.dialog-description`、`.dialog-actions` | 用 `showModal()` 打开，提供 dialog 的可访问名称，关闭后回到触发处。危险确认优先聚焦取消；不要靠样式假装是模态框。 |
 | `.navigation-item` | 带文字的导航行，可选装饰图标 | 用真实链接导航；当前页面用 `aria-current="page"`，页内位置用 `aria-current="location"`。不换页的筛选可用原生按钮和 `aria-current="true"` 标记当前分类。 |
 | `.button-group` | 一组有间距、可换行的操作 | 不接管焦点、键盘、对齐意图或按钮外观；需要命名分组时由页面提供 `role="group"` 与名称。 |
@@ -105,6 +106,6 @@ bun pm pack --dry-run
 
 已有 Chromium 或 Chrome 时，也可以运行 `CHROMIUM_PATH=/path/to/chrome bun run test`，无需另外下载。
 
-浏览器测试覆盖构建版手册、默认浅深主题、窄屏布局、真实键盘焦点与按下状态、代码块复制、axe 检查，以及禁用 JS 时的 CSS 作用域和独立 token 入口。还会在临时目录安装实际打包后的组件库，独立构建并运行三个模板，确保它们不依赖手册 CSS 或脚本。安装包只包含样式、可选标签页模块和说明，不含 Block、模板页面或其依赖。
+浏览器测试覆盖构建版手册、默认浅深主题、窄屏布局、原生键盘操作与按下状态、代码块复制、axe 检查，以及禁用 JS 时的 CSS 作用域和独立 token 入口。还会在临时目录安装实际打包后的组件库，独立构建并运行三个模板，确保它们不依赖手册 CSS 或脚本。安装包只包含样式、可选标签页模块和说明，不含 Block、模板页面或其依赖。
 
 `tests/reference.ts` 保留为首个版本的参考稿对照脚本，针对基线提交 `4194647` 运行。它检查原稿的几何、色板与组件计算样式，不作为新版发布门槛；新版验收以浏览器测试和模板为准。原稿不打包进项目。

@@ -14,7 +14,7 @@
     background: var(--color-surface);
     color: var(--color-muted);
     font-size: var(--text-sm);
-    transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
+    transition: border-color var(--motion-fast);
   }
   :where(.input-group > .input) {
     flex: 1;
@@ -30,8 +30,7 @@
   :where(.input-group > .input)[data-size='large'] { block-size: calc(var(--control-lg) - 2px); }
   :where(.input-group > svg) { inline-size: 14px; block-size: 14px; flex: none; }
   :where(.input-group:has(> .input:not(:disabled))):hover { --_field-edge: color-mix(in srgb, var(--color-control-line) 60%, var(--color-faint)); }
-  :where(.input-group):focus-within { --_field-edge: var(--color-focus); box-shadow: 0 0 0 3px var(--_field-glow, var(--color-accent-soft)); }
-  :where(.input-group):has(> .input[aria-invalid='true']) { --_field-edge: var(--color-danger); --_field-glow: var(--color-danger-soft); }
+  :where(.input-group):has(> .input[aria-invalid='true']) { --_field-edge: var(--color-danger); }
   :where(.input-group):has(> .input:disabled) { background: var(--color-subtle); color: var(--color-faint); cursor: not-allowed; }
   :where(.input-group > .input):disabled { color: var(--color-faint); }
 

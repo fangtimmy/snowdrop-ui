@@ -32,13 +32,8 @@
 :where(.segment) { display: inline-flex; align-items: center; justify-content: center; gap: 5px; box-sizing: border-box; block-size: calc(var(--control-sm) - 2px); padding: 0 9px; border-radius: 5px; font-size: var(--text-xs); transition: background var(--motion-fast), color var(--motion-fast); }
 :where(.segment)[aria-pressed='true'] { background: var(--color-surface); color: var(--color-text); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--color-line); }
 
-:where(.tag, .pill, .chip) { box-sizing: border-box; display: inline-flex; align-items: center; white-space: nowrap; }
+:where(.chip) { box-sizing: border-box; display: inline-flex; align-items: center; white-space: nowrap; }
 
-:where(.badge)[data-tone='violet'] { --_tone: var(--color-violet); --_tint: color-mix(in srgb, var(--color-violet) 11%, transparent); }
-
-:where(.tag) { gap: 5px; block-size: 20px; padding: 0 7px 0 6px; border-radius: 5px; font-size: var(--text-xs); color: var(--color-muted); border: 1px solid var(--color-line); background: var(--color-surface); }
-:where(.tag-dot) { inline-size: 6px; block-size: 6px; border-radius: 2px; background: var(--tag-color, var(--color-accent)); }
-:where(.pill) { gap: 6px; block-size: var(--control-sm); padding: 0 7px; border: 1px solid var(--color-line); border-radius: var(--radius-md); font-size: var(--text-sm); }
 :where(.chip) { gap: 6px; block-size: var(--control-sm); padding: 0 4px 0 8px; border-radius: var(--radius-md); font-size: var(--text-xs); background: var(--color-accent-soft); color: var(--color-text); border: 1px solid var(--color-accent-line); }
 :where(.chip) > :where(.button[data-icon-only]) { --_height: 18px; }
 :where(.chip) > :where(.button[data-icon-only]) svg { inline-size: 12px; block-size: 12px; }

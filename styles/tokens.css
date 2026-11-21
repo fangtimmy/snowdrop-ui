@@ -19,7 +19,6 @@
   --color-on-accent: light-dark(#fff, #12131c);
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 10%, transparent);
   --color-accent-line: color-mix(in srgb, var(--color-accent) 38%, transparent);
-  --color-focus: var(--color-accent);
   --color-success: light-dark(#25754b, #5cba86);
   --color-warning: light-dark(#8f5e0e, #d8a443);
   --color-danger: light-dark(#b23c30, #e57d70);
