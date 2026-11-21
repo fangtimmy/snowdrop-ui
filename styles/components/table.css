@@ -1,0 +1,17 @@
+@scope ([data-ui]) {
+  :where(.table-wrap) { overflow: auto; border: 1px solid var(--color-line); border-radius: var(--radius-panel); }
+  :where(.table) { inline-size: 100%; border-spacing: 0; color: var(--color-text); background: var(--color-surface); font-size: var(--text-sm); }
+  :where(.table :is(th,td)) { text-align: start; padding: 4px 10px; border-block-end: 1px solid var(--color-divider); }
+  :where(.table th) { block-size: 34px; font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); border-block-end-color: var(--color-line); }
+  :where(.table td) { block-size: 36px; }
+  :where(.table)[data-variant='grid'] :where(:is(th, td):not(:last-child)) { border-inline-end: 1px solid var(--color-divider); }
+  :where(.table)[data-variant='striped'] :where(tbody tr:nth-child(even)) { background: var(--color-sunken); }
+  :where(.table tbody tr:last-child td) { border-block-end: 0; }
+  :where(.table[data-density='compact'] th) { block-size: 28px; }
+  :where(.table[data-density='compact'] td) { block-size: 30px; }
+  :where(.table) :where([data-align='end']) { text-align: end; font-variant-numeric: tabular-nums; }
+
+  @media (forced-colors: active) {
+    :where(.table-wrap) { border: 1px solid CanvasText; }
+  }
+}

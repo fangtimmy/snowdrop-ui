@@ -1,0 +1,37 @@
+@scope ([data-ui]) {
+  :where(.segmented) {
+    position: relative; isolation: isolate; box-sizing: border-box;
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px;
+    min-inline-size: 0; margin: 0; padding: 2px; border: 0;
+    border-radius: var(--radius-md); background: var(--color-hover);
+  }
+  :where(.segment) {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    box-sizing: border-box; min-block-size: calc(var(--control-sm) - 2px); padding: 0 9px;
+    border-radius: 5px; color: var(--color-muted); font-size: var(--text-xs); font-weight: 500;
+    cursor: pointer; transition: background var(--motion-fast), color var(--motion-fast), scale var(--motion-fast) var(--motion-ease);
+  }
+  :where(.segment) > :where(input[type='radio']) {
+    /* Keep the radio in the form and tab order; the label supplies the visible surface. */
+    position: absolute; inline-size: 1px; block-size: 1px; margin: 0; clip-path: inset(50%);
+  }
+  :where(.segment:not(:has(> input:disabled))):hover { color: var(--color-text); }
+  :where(.segment):has(> input:checked) { color: var(--color-text); }
+  :where(.segmented:not([data-sliding]) > .segment:has(> input:checked), .segment-indicator) {
+    background: var(--color-surface); box-shadow: var(--shadow-small), 0 0 0 1px var(--color-line);
+  }
+  :where(.segment-indicator) {
+    position: absolute; inset: 0 auto auto 0; z-index: -1; pointer-events: none; border-radius: 5px;
+    transition: scale var(--motion-fast) var(--motion-ease);
+  }
+  :where(.segment):has(> input:disabled) { opacity: .45; cursor: not-allowed; }
+  :where(.segment) > :where(svg) { inline-size: 13px; block-size: 13px; flex: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.segment:has(> input:enabled)):active { scale: .97; }
+    :where(.segment:has(> input:enabled):not(:has(> input:checked))):active { background: var(--color-subtle); }
+    :where(.segmented:has(> .segment:active > input:checked:enabled) > .segment-indicator) { scale: .97; }
+  }
+  @media (forced-colors: active) {
+    :where(.segment):has(> input:checked) { outline: 1px solid Highlight; outline-offset: -1px; }
+  }
+}

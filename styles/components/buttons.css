@@ -1,0 +1,85 @@
+@scope ([data-ui]) {
+  :where(.button) {
+    --_height: var(--control-md);
+    --_spinner: var(--color-muted);
+    --_hover-bg: var(--color-subtle);
+    --_active-bg: var(--color-hover);
+    box-sizing: border-box;
+    block-size: var(--_height);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 11px;
+    border: 1px solid var(--color-control-line);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-small);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: inherit;
+    white-space: nowrap;
+    text-decoration: none;
+    user-select: none;
+    cursor: pointer;
+    position: relative;
+    transition: background var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast), box-shadow var(--motion-fast), transform var(--motion-fast);
+  }
+  :where(.button)[data-size='small'] { --_height: var(--control-sm); padding: 0 8px; font-size: var(--text-xs); }
+  :where(.button)[data-size='large'] { --_height: var(--control-lg); padding: 0 14px; font-size: var(--text-md); }
+  :where(.button)[data-block] { inline-size: 100%; }
+  :where(.button)[data-variant='primary'] {
+    --_spinner: var(--color-on-accent);
+    --_hover-bg: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+    --_active-bg: color-mix(in srgb, var(--color-accent) 78%, var(--color-text));
+    border-color: transparent;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    box-shadow: inset 0 -1px 0 rgb(0 0 0 / .12);
+  }
+  :where(.button)[data-variant='ghost'] {
+    border-color: transparent;
+    background: transparent;
+    color: var(--color-muted);
+    box-shadow: none;
+  }
+  :where(.button)[data-variant='danger'] {
+    --_spinner: var(--color-on-danger);
+    --_hover-bg: color-mix(in srgb, var(--color-danger) 88%, black);
+    --_active-bg: color-mix(in srgb, var(--color-danger) 84%, black);
+    border-color: transparent;
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+    box-shadow: none;
+  }
+  :where(.button)[data-icon-only] { inline-size: var(--_height); flex: none; padding: 0; }
+  :where(.button)[data-icon-only][data-size='extra-small'] { --_height: var(--control-xs); border-radius: var(--radius-sm); }
+  :where(.button, .navigation-item) > :where(svg) { inline-size: 16px; block-size: 16px; flex: none; }
+  :where(.button:not([data-icon-only])) > :where(svg) { opacity: .9; }
+  :where(.button:not(:disabled, [aria-disabled='true'], [aria-busy='true'])):hover { background: var(--_hover-bg); }
+  :where(.button:not(:disabled, [aria-disabled='true'], [aria-busy='true'])):active { background: var(--_active-bg); }
+  :where(.button:not(:disabled, [aria-disabled='true'], [aria-busy='true'])):where([data-variant='ghost']):hover { color: var(--color-text); }
+  :where(.button)[aria-pressed='true'][data-variant='ghost'] { background: var(--color-hover); color: var(--color-text); }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.button:not([data-icon-only], :disabled, [aria-disabled='true'], [aria-busy='true'])):active { transform: scale(.97); }
+  }
+  :where(.button):is(:disabled,[aria-disabled='true']):not([aria-busy='true']) { opacity: .45; box-shadow: none; cursor: not-allowed; }
+  :where(.button[data-icon-only]):disabled { opacity: .4; }
+  :where(.button)[aria-busy='true'] { color: transparent; cursor: progress; }
+  :where(.button)[aria-busy='true']::after {
+    content: '';
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: 14px;
+    block-size: 14px;
+    border: 2px solid var(--_spinner);
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.button)[aria-busy='true']::after { animation: ui-spin .7s linear infinite; }
+  }
+}
+
+@keyframes ui-spin { to { transform: rotate(1turn); } }

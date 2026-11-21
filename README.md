@@ -4,6 +4,12 @@
 
 > 设计分层见 [设计架构](docs/design-architecture.md)。从 0.1 迁移请看 [变更记录](CHANGELOG.md)。
 
+## 仓库结构
+
+- `styles/` 是公开样式。`tokens.css` 定义主题和尺度，`components/` 放独立组件，`compositions/` 放组合布局；`index.css` 统一维护级联层顺序，`platform.css` 集中处理原生状态约定。消费端继续用 `styles.css` 或 `tokens.css`，不导入内部文件。
+- `behaviors/` 是可选的 DOM 行为。只有显式挂载才会读写页面；没有框架依赖或全局初始化。
+- `index.html`、`src/` 和 `public/` 是手册；`templates/` 是独立的页面示例。手册的布局、图标和示例代码不进入样式包。
+
 ## 查看手册
 
 ```sh
