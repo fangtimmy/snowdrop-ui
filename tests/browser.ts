@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { chromium, type Browser, type Page } from 'playwright';
+import { chromium, type Browser, type Locator, type Page } from 'playwright';
 
 const root = new URL('..', import.meta.url).pathname;
 const outDir = join(root, 'dist');
@@ -42,6 +42,18 @@ async function waitFor<T>(read: () => Promise<T>, ok: (value: T) => boolean, tim
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
   throw new Error('Timed out waiting for value');
+}
+
+async function assertVisible(locator: Locator) {
+  await waitFor(() => locator.isVisible(), (value) => value);
+}
+
+async function assertHidden(locator: Locator) {
+  await waitFor(() => locator.isVisible(), (value) => !value);
+}
+
+async function assertAttribute(locator: Locator, name: string, value: string) {
+  await waitFor(() => locator.getAttribute(name), (current) => current === value);
 }
 
 const style = (selector: string, property: string) =>
@@ -112,7 +124,7 @@ test('badge variants and tones', async () => {
 });
 
 test('dark theme switches tokens', async () => {
-  await page.getByRole('button', { name: '深色' }).click();
+  await page.getByRole('radio', { name: '深色' }).click();
   await waitFor(() => page.evaluate(() => document.documentElement.dataset.theme), (value) => value === 'dark');
   await page.waitForTimeout(250);
   const button = page.locator('#buttons [data-slot="button"]', { hasText: '取消' }).first();
@@ -124,7 +136,7 @@ test('dark theme switches tokens', async () => {
   expect(values.color).toBe('rgb(236, 235, 231)');
   expect(values.border).toBe('rgb(58, 57, 54)');
 
-  await page.getByRole('button', { name: '浅色' }).click();
+  await page.getByRole('radio', { name: '浅色' }).click();
   await waitFor(() => page.evaluate(() => document.documentElement.dataset.theme), (value) => value === 'light');
 });
 
@@ -145,6 +157,127 @@ test('no horizontal overflow at 320px', async () => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   await page.setViewportSize({ width: 1200, height: 900 });
+});
+
+test('popover opens, keeps its surface still while the trigger presses, and returns focus', async () => {
+  const trigger = page.getByRole('button', { name: '视图选项' });
+  await trigger.click();
+  const content = page.locator('[data-slot="popover-content"]');
+  await assertVisible(content);
+  await assertVisible(page.getByText('调整列表密度和显示内容，立即生效。'));
+  await page.waitForTimeout(250);
+
+  const before = (await content.boundingBox())!;
+  const anchorWidth = await content.evaluate((el) => getComputedStyle(el).getPropertyValue('--anchor-width'));
+  const triggerBox = (await trigger.boundingBox())!;
+  await page.mouse.move(triggerBox.x + triggerBox.width / 2, triggerBox.y + triggerBox.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(250);
+  const during = (await content.boundingBox())!;
+  expect(await trigger.evaluate((el) => getComputedStyle(el).scale)).toBe('0.97');
+  expect(during.x).toBe(before.x);
+  expect(during.y).toBe(before.y);
+  expect(await content.evaluate((el) => getComputedStyle(el).getPropertyValue('--anchor-width'))).toBe(anchorWidth);
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+
+  await trigger.click();
+  await assertVisible(content);
+  await page.keyboard.press('Escape');
+  await assertHidden(content);
+  expect(await page.evaluate(() => document.activeElement?.textContent?.includes('视图选项'))).toBe(true);
+});
+
+test('popover dismisses on outside press', async () => {
+  const trigger = page.getByRole('button', { name: '视图选项' });
+  await trigger.click();
+  const content = page.locator('[data-slot="popover-content"]');
+  await assertVisible(content);
+  await page.locator('.masthead h1').click();
+  await assertHidden(content);
+});
+
+test('tooltip appears on hover and names its trigger', async () => {
+  const trigger = page.locator('#overlays [data-slot="tooltip-trigger"]').first();
+  await trigger.scrollIntoViewIfNeeded();
+  const box = (await trigger.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 });
+  const tip = page.locator('#overlays [data-slot="tooltip-content"]').first();
+  await assertVisible(tip);
+  expect(await tip.textContent()).toBe('新建项目');
+  const tipStyle = await tip.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { bg: s.backgroundColor, color: s.color, radius: s.borderRadius };
+  });
+  expect(tipStyle.bg).toBe('rgb(29, 28, 26)');
+  expect(tipStyle.color).toBe('rgb(255, 255, 255)');
+  expect(tipStyle.radius).toBe('5px');
+  expect(await trigger.getAttribute('aria-describedby')).toContain('-content');
+  await page.mouse.move(4, 4);
+  await assertHidden(tip);
+});
+
+test('tooltip opens for keyboard focus in tab order', async () => {
+  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+  const trigger = page.locator('#overlays [data-slot="tooltip-trigger"]').first();
+  let reached = false;
+  for (let index = 0; index < 40; index += 1) {
+    await page.keyboard.press('Tab');
+    reached = await trigger.evaluate((el) => el === document.activeElement);
+    if (reached) break;
+  }
+  expect(reached).toBe(true);
+  const tip = page.locator('#overlays [data-slot="tooltip-content"]').first();
+  await assertVisible(tip);
+  await page.keyboard.press('Escape');
+  await assertHidden(tip);
+});
+
+test('segmented control slides, selects, and keeps a native radio', async () => {
+  const seg = page.locator('#segmented [data-slot="segmented-control"]').first();
+  const items = seg.locator('[data-slot="segmented-control-item"]');
+  const indicator = seg.locator('[data-slot="segmented-control-indicator"]');
+
+  expect(await items.evaluateAll((els) => els.map((el) => el.getAttribute('aria-checked')))).toEqual(['false', 'true', 'false']);
+  const startLeft = parseFloat(await indicator.evaluate((el) => getComputedStyle(el).left));
+
+  await items.nth(2).click();
+  await assertAttribute(items.nth(2), 'aria-checked', 'true');
+  await page.waitForTimeout(300);
+  const endLeft = parseFloat(await indicator.evaluate((el) => getComputedStyle(el).left));
+  expect(endLeft).toBeGreaterThan(startLeft);
+
+  const checkedRadio = await seg.evaluate((el) => {
+    const input = el.querySelector<HTMLInputElement>('input[type="radio"]:checked');
+    return input?.value ?? null;
+  });
+  expect(checkedRadio).toBe('month');
+
+  const box = (await items.nth(2).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(220);
+  expect(await items.nth(2).evaluate((el) => getComputedStyle(el).scale)).toBe('0.96');
+  await page.mouse.up();
+});
+
+test('segmented control follows arrow keys', async () => {
+  const seg = page.locator('#segmented [data-slot="segmented-control"]').first();
+  const items = seg.locator('[data-slot="segmented-control-item"]');
+  await items.nth(1).click();
+  await assertAttribute(items.nth(1), 'aria-checked', 'true');
+  await page.keyboard.press('ArrowRight');
+  await assertAttribute(items.nth(2), 'aria-checked', 'true');
+  await page.keyboard.press('ArrowLeft');
+  await assertAttribute(items.nth(1), 'aria-checked', 'true');
+});
+
+test('the toolbar groups the controls on one row', async () => {
+  const toolbar = page.getByRole('toolbar', { name: '工作台工具栏' });
+  await assertVisible(toolbar);
+  expect(await toolbar.locator('[data-slot="segmented-control"]').count()).toBe(1);
+  expect(await toolbar.locator('[data-slot="popover-trigger"]').count()).toBe(1);
+  expect(await toolbar.locator('[data-slot="tooltip-trigger"]').count()).toBe(3);
 });
 
 test('built CSS does not import the SDK default theme', () => {

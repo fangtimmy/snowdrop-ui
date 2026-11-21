@@ -1,0 +1,23 @@
+@scope ([data-ui]) {
+  .toolbar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    max-inline-size: 100%;
+    padding: 3px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+  }
+
+  .toolbar-separator {
+    inline-size: 1px;
+    block-size: 18px;
+    margin-inline: 3px;
+    background: var(--color-line);
+    flex: none;
+  }
+
+  .toolbar-spacer { flex: 1; }
+}

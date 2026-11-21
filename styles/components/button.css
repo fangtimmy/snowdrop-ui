@@ -2,6 +2,7 @@
   /* One skin for buttons and the SDK parts that render as buttons. */
   :where(
     [data-slot='button'],
+    [data-slot='tooltip-trigger'],
     [data-slot='toggle'],
     [data-slot='popover-trigger'],
     [data-slot='popover-close'],
@@ -50,205 +51,127 @@
       color var(--motion-fast),
       box-shadow var(--motion-fast),
       scale var(--motion-fast) var(--motion-ease);
-  }
 
-  :where(
-    [data-slot='button'],
-    [data-slot='toggle'],
-    [data-slot='popover-trigger'],
-    [data-slot='popover-close'],
-    [data-slot='dialog-trigger'],
-    [data-slot='dialog-close'],
-    [data-slot='alert-dialog-trigger'],
-    [data-slot='alert-dialog-close'],
-    [data-slot='menu-trigger'],
-    [data-slot='calendar-previous'],
-    [data-slot='calendar-next']
-  ):is(a) { text-decoration: none; }
+    &:is(a) { text-decoration: none; }
 
-  :where(
-    [data-slot='button'],
-    [data-slot='toggle'],
-    [data-slot='popover-trigger'],
-    [data-slot='popover-close'],
-    [data-slot='dialog-trigger'],
-    [data-slot='dialog-close'],
-    [data-slot='alert-dialog-trigger'],
-    [data-slot='alert-dialog-close'],
-    [data-slot='menu-trigger'],
-    [data-slot='calendar-previous'],
-    [data-slot='calendar-next']
-  ):hover:not(:disabled, [data-disabled]) { background: var(--_hover); }
+    &:hover:not(:disabled, [data-disabled]) { background: var(--_hover); }
+    &:active:not(:disabled, [data-disabled]) { background: var(--_active); }
 
-  :where(
-    [data-slot='button'],
-    [data-slot='toggle'],
-    [data-slot='popover-trigger'],
-    [data-slot='popover-close'],
-    [data-slot='dialog-trigger'],
-    [data-slot='dialog-close'],
-    [data-slot='alert-dialog-trigger'],
-    [data-slot='alert-dialog-close'],
-    [data-slot='menu-trigger'],
-    [data-slot='calendar-previous'],
-    [data-slot='calendar-next']
-  ):active:not(:disabled, [data-disabled]) { background: var(--_active); }
+    @media (prefers-reduced-motion: no-preference) {
+      &:active:not(:disabled, [data-disabled], [data-pending]) { scale: .97; }
+    }
 
-  @media (prefers-reduced-motion: no-preference) {
-    :where(
-      [data-slot='button'],
-      [data-slot='toggle'],
-      [data-slot='popover-trigger'],
-      [data-slot='popover-close'],
-      [data-slot='dialog-trigger'],
-      [data-slot='dialog-close'],
-      [data-slot='alert-dialog-trigger'],
-      [data-slot='alert-dialog-close'],
-      [data-slot='menu-trigger'],
-      [data-slot='calendar-previous'],
-      [data-slot='calendar-next']
-    ):active:not(:disabled, [data-disabled], [data-pending]) { scale: .97; }
-  }
+    &:is(:disabled, [data-disabled]):not([data-pending]) {
+      opacity: .45;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
 
-  /* Variants */
-  :where([data-slot='button'], [data-slot='toggle'])[data-variant='primary'],
-  :where([data-slot='popover-trigger'], [data-slot='dialog-trigger'], [data-slot='menu-trigger'])[data-variant='primary'] {
-    --_fg: var(--color-on-accent);
-    --_line: transparent;
-    --_bg: var(--color-accent);
-    --_hover: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
-    --_active: color-mix(in srgb, var(--color-accent) 78%, var(--color-text));
-    --_shadow: inset 0 -1px 0 rgb(0 0 0 / .12);
-  }
+    &[data-block] { inline-size: 100%; }
 
-  :where([data-slot='button'], [data-slot='toggle'])[data-variant='ghost'],
-  :where([data-slot='popover-trigger'], [data-slot='dialog-trigger'], [data-slot='menu-trigger'])[data-variant='ghost'] {
-    --_fg: var(--color-muted);
-    --_line: transparent;
-    --_bg: transparent;
-    --_hover: var(--color-subtle);
-    --_active: var(--color-hover);
-    --_shadow: none;
-  }
-  :where([data-slot='button'], [data-slot='toggle'])[data-variant='ghost']:hover:not(:disabled, [data-disabled]) { color: var(--color-text); }
-  :where([data-slot='button'], [data-slot='toggle'])[data-variant='ghost'][aria-pressed='true'],
-  :where([data-slot='button'], [data-slot='toggle'])[data-variant='ghost'][data-pressed] {
-    background: var(--color-hover);
-    color: var(--color-text);
-  }
+    & > :where(svg) {
+      inline-size: 16px;
+      block-size: 16px;
+      flex: none;
+    }
 
-  :where([data-slot='button'], [data-slot='toggle'])[data-variant='danger'],
-  :where([data-slot='popover-trigger'], [data-slot='dialog-trigger'], [data-slot='menu-trigger'])[data-variant='danger'] {
-    --_fg: var(--color-on-danger);
-    --_line: transparent;
-    --_bg: var(--color-danger);
-    --_hover: color-mix(in srgb, var(--color-danger) 88%, black);
-    --_active: color-mix(in srgb, var(--color-danger) 84%, black);
-    --_shadow: none;
-  }
+    &[data-size='sm'] {
+      --_height: var(--control-sm);
+      --_padding: 8px;
+      --_font: var(--text-xs);
 
-  /* Sizes */
-  [data-slot='button'][data-size='sm'],
-  [data-slot='popover-trigger'][data-size='sm'],
-  [data-slot='dialog-trigger'][data-size='sm'],
-  [data-slot='dialog-close'][data-size='sm'],
-  [data-slot='menu-trigger'][data-size='sm'],
-  [data-slot='calendar-previous'][data-size='sm'],
-  [data-slot='calendar-next'][data-size='sm'] {
-    --_height: var(--control-sm);
-    --_padding: 8px;
-    --_font: var(--text-xs);
-  }
+      & > :where(svg) { inline-size: 14px; block-size: 14px; }
+    }
 
-  [data-slot='button'][data-size='lg'] {
-    --_height: var(--control-lg);
-    --_padding: 14px;
-    --_font: var(--text-md);
-  }
+    &[data-size='lg'] {
+      --_height: var(--control-lg);
+      --_padding: 14px;
+      --_font: var(--text-md);
+    }
 
-  [data-slot='button'][data-size='icon'],
-  [data-slot='button'][data-size='icon-sm'],
-  [data-slot='popover-trigger'][data-size='icon'],
-  [data-slot='dialog-close'][data-size='icon'],
-  [data-slot='calendar-previous'][data-size='icon'],
-  [data-slot='calendar-next'][data-size='icon'] {
-    inline-size: var(--_height);
-    padding: 0;
-    flex: none;
-  }
-  [data-slot='button'][data-size='icon-sm'],
-  [data-slot='popover-trigger'][data-size='icon-sm'],
-  [data-slot='dialog-close'][data-size='icon-sm'],
-  [data-slot='calendar-previous'][data-size='icon-sm'],
-  [data-slot='calendar-next'][data-size='icon-sm'] {
-    --_height: var(--control-sm);
-    --_radius: var(--radius-sm);
-  }
+    &[data-size='icon'] {
+      inline-size: var(--_height);
+      padding: 0;
+      flex: none;
+    }
 
-  :where([data-slot='button'], [data-slot='popover-trigger'], [data-slot='dialog-trigger'], [data-slot='menu-trigger']) > :where(svg) {
-    inline-size: 16px;
-    block-size: 16px;
-    flex: none;
-  }
-  :where([data-slot='button'], [data-slot='popover-trigger'], [data-slot='dialog-trigger'], [data-slot='menu-trigger'])[data-size='sm'] > :where(svg) {
-    inline-size: 14px;
-    block-size: 14px;
-  }
+    &[data-size='icon-sm'] {
+      --_height: var(--control-sm);
+      --_radius: var(--radius-sm);
+      inline-size: var(--_height);
+      padding: 0;
+      flex: none;
+    }
 
-  [data-slot='button'][data-block] { inline-size: 100%; }
+    &[data-variant='primary'] {
+      --_fg: var(--color-on-accent);
+      --_line: transparent;
+      --_bg: var(--color-accent);
+      --_hover: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+      --_active: color-mix(in srgb, var(--color-accent) 78%, var(--color-text));
+      --_shadow: inset 0 -1px 0 rgb(0 0 0 / .12);
+    }
 
-  /* Disabled and pending are SDK/DOM state, never a variant. */
-  :where(
-    [data-slot='button'],
-    [data-slot='toggle'],
-    [data-slot='popover-trigger'],
-    [data-slot='popover-close'],
-    [data-slot='dialog-trigger'],
-    [data-slot='dialog-close'],
-    [data-slot='alert-dialog-trigger'],
-    [data-slot='alert-dialog-close'],
-    [data-slot='menu-trigger'],
-    [data-slot='calendar-previous'],
-    [data-slot='calendar-next']
-  ):is(:disabled, [data-disabled]):not([data-pending]) {
-    opacity: .45;
-    box-shadow: none;
-    cursor: not-allowed;
-  }
+    &[data-variant='ghost'] {
+      --_fg: var(--color-muted);
+      --_line: transparent;
+      --_bg: transparent;
+      --_hover: var(--color-subtle);
+      --_active: var(--color-hover);
+      --_shadow: none;
 
-  :where([data-slot='button'], [data-slot='popover-trigger'], [data-slot='dialog-trigger'], [data-slot='menu-trigger'])[data-pending] {
-    color: transparent;
-    cursor: progress;
-    box-shadow: none;
-  }
-  :where([data-slot='button'], [data-slot='popover-trigger'], [data-slot='dialog-trigger'], [data-slot='menu-trigger'])[data-pending] > * {
-    visibility: hidden;
-  }
-  :where([data-slot='button'], [data-slot='popover-trigger'], [data-slot='dialog-trigger'], [data-slot='menu-trigger'])[data-pending]::after {
-    content: '';
-    position: absolute;
-    box-sizing: border-box;
-    inline-size: 14px;
-    block-size: 14px;
-    border: 2px solid var(--_fg);
-    border-inline-end-color: transparent;
-    border-radius: 50%;
-  }
-  :where([data-slot='button'], [data-slot='popover-trigger'], [data-slot='dialog-trigger'], [data-slot='menu-trigger'])[data-pending] {
-    position: relative;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :where([data-slot='button'], [data-slot='popover-trigger'], [data-slot='dialog-trigger'], [data-slot='menu-trigger'])[data-pending]::after {
-      animation: button-spin .7s linear infinite;
+      &:hover:not(:disabled, [data-disabled]) { color: var(--color-text); }
+      &:is([aria-pressed='true'], [data-pressed]) {
+        background: var(--color-hover);
+        color: var(--color-text);
+      }
+    }
+
+    &[data-variant='danger'] {
+      --_fg: var(--color-on-danger);
+      --_line: transparent;
+      --_bg: var(--color-danger);
+      --_hover: color-mix(in srgb, var(--color-danger) 88%, black);
+      --_active: color-mix(in srgb, var(--color-danger) 84%, black);
+      --_shadow: none;
+    }
+
+    /* Pending is real SDK state: keep the box, swap the label for a spinner. */
+    &[data-pending] {
+      position: relative;
+      color: transparent;
+      cursor: progress;
+      box-shadow: none;
+
+      & > * { visibility: hidden; }
+
+      &::after {
+        content: '';
+        position: absolute;
+        box-sizing: border-box;
+        inline-size: 14px;
+        block-size: 14px;
+        border: 2px solid var(--_fg);
+        border-inline-end-color: transparent;
+        border-radius: 50%;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        &::after { animation: button-spin .7s linear infinite; }
+      }
     }
   }
 
   @media (forced-colors: active) {
-    :where([data-slot='button'], [data-slot='toggle'], [data-slot='popover-trigger'], [data-slot='dialog-trigger'], [data-slot='menu-trigger']) {
+    :where(
+      [data-slot='button'],
+      [data-slot='tooltip-trigger'],
+      [data-slot='toggle'],
+      [data-slot='popover-trigger'],
+      [data-slot='dialog-trigger'],
+      [data-slot='menu-trigger']
+    ) {
       border: 1px solid CanvasText;
-    }
-    :where([data-slot='button'], [data-slot='popover-trigger'], [data-slot='dialog-trigger'], [data-slot='menu-trigger'])[data-variant='primary'] {
-      border-color: ButtonText;
     }
   }
 }

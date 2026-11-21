@@ -1,6 +1,20 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@ui-sdk/react/button';
-import { Check, Copy, LayoutGrid, Moon, Plus, Search, SlidersHorizontal, Sun } from 'lucide-react';
+import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover';
+import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
+import {
+  Check,
+  Copy,
+  Ellipsis,
+  LayoutGrid,
+  Moon,
+  PanelLeft,
+  Plus,
+  Search,
+  SlidersHorizontal,
+  Sun,
+} from 'lucide-react';
 
 type Theme = 'light' | 'dark' | 'system';
 
@@ -95,7 +109,16 @@ const typeScale = [
 const nav = [
   { group: '基础', links: [['foundations', '颜色与尺度'], ['typography', '排版']] },
   { group: '组件', links: [['buttons', '按钮'], ['badges', '标签']] },
+  { group: '交互', links: [['overlays', '浮层'], ['segmented', '分段控制'], ['toolbar', '工具栏']] },
 ] as const;
+
+const views = [
+  ['day', '日'],
+  ['week', '周'],
+  ['month', '月'],
+] as const;
+
+type View = (typeof views)[number][0];
 
 function useActiveSection() {
   const [active, setActive] = useState('foundations');
@@ -119,6 +142,8 @@ function useActiveSection() {
 export function App() {
   const [theme, setTheme] = useTheme();
   const [saved, setSaved] = useState(false);
+  const [dense, setDense] = useState(true);
+  const [view, setView] = useState<View>('week');
   const active = useActiveSection();
 
   return (
@@ -142,20 +167,20 @@ export function App() {
         </nav>
 
         <div className="rail-footer">
-          <div className="theme-switch" role="group" aria-label="主题">
+          <SegmentedControl
+            data-block
+            value={theme}
+            onValueChange={(next) => next && setTheme(next as Theme)}
+            aria-label="主题"
+          >
+            <SegmentedControlIndicator />
             {themes.map(({ value, label }) => (
-              <Button
-                key={value}
-                data-variant={theme === value ? undefined : 'ghost'}
-                data-size="sm"
-                aria-pressed={theme === value}
-                onClick={() => setTheme(value)}
-              >
-                {value === 'light' ? <Sun size={13} aria-hidden="true" /> : value === 'dark' ? <Moon size={13} aria-hidden="true" /> : <SlidersHorizontal size={13} aria-hidden="true" />}
+              <SegmentedControlItem key={value} value={value}>
+                {value === 'light' ? <Sun size={12} aria-hidden="true" /> : value === 'dark' ? <Moon size={12} aria-hidden="true" /> : <SlidersHorizontal size={12} aria-hidden="true" />}
                 {label}
-              </Button>
+              </SegmentedControlItem>
             ))}
-          </div>
+          </SegmentedControl>
           <p className="rail-meta">React 19 · UI SDK beta</p>
         </div>
       </aside>
@@ -256,6 +281,140 @@ export function App() {
             </div>
           </Demo>
           <Snippet code={'<span className="badge">草稿</span>\n<span className="badge" data-tone="success">已完成</span>\n<span className="badge" data-variant="outline" data-shape="pill">稳定</span>'} />
+        </Section>
+
+        <Section id="overlays" title="浮层" note="提示和面板都由 UI SDK 定位；按钮、焦点返回和关闭逻辑不再自己实现。">
+          <Demo label="工具提示">
+            <div className="row">
+              <Tooltip>
+                <TooltipTrigger data-variant="ghost" data-size="icon" aria-label="新建项目">
+                  <Plus aria-hidden="true" />
+                </TooltipTrigger>
+                <TooltipContent>新建项目</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger data-variant="ghost" data-size="icon" aria-label="切换侧栏">
+                  <PanelLeft aria-hidden="true" />
+                </TooltipTrigger>
+                <TooltipContent side="bottom">切换侧栏</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger data-size="sm">
+                  <Search aria-hidden="true" />
+                  搜索
+                  <kbd>⌘K</kbd>
+                </TooltipTrigger>
+                <TooltipContent side="top">打开命令面板</TooltipContent>
+              </Tooltip>
+            </div>
+          </Demo>
+          <Demo label="弹出面板">
+            <div className="row">
+              <Popover>
+                <span className="popover-anchor" id="view-options-anchor">
+                  <PopoverTrigger data-variant="primary">
+                    <SlidersHorizontal aria-hidden="true" />
+                    视图选项
+                  </PopoverTrigger>
+                </span>
+                <PopoverContent anchor="#view-options-anchor" side="bottom" align="start">
+                  <div>
+                    <PopoverTitle>视图选项</PopoverTitle>
+                    <PopoverDescription>调整列表密度和显示内容，立即生效。</PopoverDescription>
+                  </div>
+                  <div className="popover-list">
+                    <Button
+                      data-variant="ghost"
+                      data-size="sm"
+                      aria-pressed={dense}
+                      onClick={() => setDense(!dense)}
+                    >
+                      <Check aria-hidden="true" style={{ opacity: dense ? 1 : 0 }} />
+                      紧凑行高
+                    </Button>
+                  </div>
+                  <div className="popover-actions">
+                    <PopoverClose data-variant="ghost">取消</PopoverClose>
+                    <PopoverClose data-variant="primary">完成</PopoverClose>
+                  </div>
+                </PopoverContent>
+              </Popover>
+              <span className="hint">当前：{dense ? '紧凑' : '舒适'}</span>
+            </div>
+          </Demo>
+          <Snippet code={'<Popover>\n  <span className="popover-anchor" id="options">\n    <PopoverTrigger data-variant="primary">视图选项</PopoverTrigger>\n  </span>\n  <PopoverContent anchor="#options" side="bottom" align="start">\n    <PopoverTitle>视图选项</PopoverTitle>\n    <PopoverDescription>调整列表密度。</PopoverDescription>\n    <PopoverClose data-variant="primary">完成</PopoverClose>\n  </PopoverContent>\n</Popover>'} />
+        </Section>
+
+        <Section id="segmented" title="分段控制" note="同一组互斥选项；滑块位置由 SDK 测量，按下时和按钮一样有回弹。">
+          <Demo label="视图切换">
+            <div className="row">
+              <SegmentedControl value={view} onValueChange={(next) => next && setView(next)} aria-label="时间范围">
+                <SegmentedControlIndicator />
+                {views.map(([value, label]) => (
+                  <SegmentedControlItem key={value} value={value}>{label}</SegmentedControlItem>
+                ))}
+              </SegmentedControl>
+              <span className="hint">当前：{views.find(([value]) => value === view)?.[1]}</span>
+            </div>
+          </Demo>
+          <Demo label="含禁用项">
+            <SegmentedControl defaultValue="list" aria-label="布局">
+              <SegmentedControlIndicator />
+              <SegmentedControlItem value="list">列表</SegmentedControlItem>
+              <SegmentedControlItem value="board">看板</SegmentedControlItem>
+              <SegmentedControlItem value="timeline" disabled>时间线</SegmentedControlItem>
+            </SegmentedControl>
+          </Demo>
+          <Snippet code={'<SegmentedControl value={view} onValueChange={setView} aria-label="时间范围">\n  <SegmentedControlIndicator />\n  <SegmentedControlItem value="day">日</SegmentedControlItem>\n  <SegmentedControlItem value="week">周</SegmentedControlItem>\n  <SegmentedControlItem value="month">月</SegmentedControlItem>\n</SegmentedControl>'} />
+        </Section>
+
+        <Section id="toolbar" title="工具栏" note="一排 30px 控件组成的操作带：图标按钮、分段控制和浮层共用一套外观与交互。">
+          <Demo label="工作台工具栏">
+            <div className="toolbar" role="toolbar" aria-label="工作台工具栏">
+              <Tooltip>
+                <TooltipTrigger data-variant="ghost" data-size="icon" aria-label="新建项目">
+                  <Plus aria-hidden="true" />
+                </TooltipTrigger>
+                <TooltipContent>新建项目</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger data-variant="ghost" data-size="icon" aria-label="切换侧栏">
+                  <PanelLeft aria-hidden="true" />
+                </TooltipTrigger>
+                <TooltipContent>切换侧栏</TooltipContent>
+              </Tooltip>
+              <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
+              <SegmentedControl defaultValue="week" aria-label="时间范围">
+                <SegmentedControlIndicator />
+                {views.map(([value, label]) => (
+                  <SegmentedControlItem key={value} value={value}>{label}</SegmentedControlItem>
+                ))}
+              </SegmentedControl>
+              <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
+              <Popover>
+                <span className="popover-anchor" id="filter-anchor">
+                  <PopoverTrigger data-variant="ghost" data-size="icon" aria-label="筛选">
+                    <SlidersHorizontal aria-hidden="true" />
+                  </PopoverTrigger>
+                </span>
+                <PopoverContent anchor="#filter-anchor" side="bottom" align="end">
+                  <PopoverTitle>筛选</PopoverTitle>
+                  <PopoverDescription>只看我负责、且本周有更新的项目。</PopoverDescription>
+                  <div className="popover-actions">
+                    <PopoverClose data-variant="ghost">取消</PopoverClose>
+                    <PopoverClose data-variant="primary">应用</PopoverClose>
+                  </div>
+                </PopoverContent>
+              </Popover>
+              <Tooltip>
+                <TooltipTrigger data-variant="ghost" data-size="icon" aria-label="更多操作">
+                  <Ellipsis aria-hidden="true" />
+                </TooltipTrigger>
+                <TooltipContent>更多操作</TooltipContent>
+              </Tooltip>
+            </div>
+          </Demo>
+          <Snippet code={'<div className="toolbar" role="toolbar" aria-label="工作台工具栏">\n  <Button data-variant="ghost" data-size="icon" aria-label="新建项目">…</Button>\n  <span className="toolbar-separator" role="separator" aria-orientation="vertical" />\n  <SegmentedControl …>…</SegmentedControl>\n  <Popover>…</Popover>\n</div>'} />
         </Section>
       </main>
     </div>

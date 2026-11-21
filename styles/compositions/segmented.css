@@ -1,0 +1,100 @@
+@scope ([data-ui]) {
+  [data-slot='segmented-control'] {
+    position: relative;
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--color-control-line);
+    border-radius: 7px;
+    background: var(--color-subtle);
+    isolation: isolate;
+
+    &[data-block] {
+      display: flex;
+      inline-size: 100%;
+    }
+
+    &[data-orientation='vertical'] { flex-direction: column; }
+
+    &[data-disabled] {
+      opacity: .5;
+      pointer-events: none;
+    }
+  }
+
+  [data-slot='segmented-control-item'] {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    block-size: 24px;
+    padding-inline: 11px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--color-muted);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color var(--motion-fast),
+      scale var(--motion-fast) var(--motion-ease);
+
+    &:hover:not(:disabled) { color: var(--color-text); }
+    &[data-checked] { color: var(--color-text); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:active:not(:disabled) { scale: .96; }
+    }
+
+    &:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+  }
+
+  [data-slot='segmented-control-indicator'] {
+    position: absolute;
+    inset-block-start: var(--segmented-control-indicator-top);
+    inset-inline-start: var(--segmented-control-indicator-left);
+    inline-size: var(--segmented-control-indicator-width);
+    block-size: var(--segmented-control-indicator-height);
+    border: 1px solid var(--color-control-line);
+    border-radius: 5px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-small);
+    transition:
+      inset-inline-start 180ms var(--motion-ease),
+      inset-block-start 180ms var(--motion-ease),
+      inline-size 180ms var(--motion-ease),
+      block-size 180ms var(--motion-ease),
+      background var(--motion-fast);
+  }
+
+  /* Checked hover darkens the sliding surface, not the transparent item. */
+  [data-slot='segmented-control']:has([data-slot='segmented-control-item'][data-checked]:hover)
+    [data-slot='segmented-control-indicator'] {
+    background: color-mix(in srgb, var(--color-surface) 94%, var(--color-text));
+  }
+
+  [data-slot='segmented-control']:has([data-slot='segmented-control-item']:active:not(:disabled))
+    [data-slot='segmented-control-indicator'] {
+    background: color-mix(in srgb, var(--color-surface) 90%, var(--color-text));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='segmented-control-indicator'] { transition: none; }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='segmented-control'] { border: 1px solid CanvasText; }
+    [data-slot='segmented-control-indicator'] { border-color: Highlight; }
+  }
+}
