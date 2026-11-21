@@ -11,6 +11,7 @@
     [data-slot='alert-dialog-trigger'],
     [data-slot='alert-dialog-close'],
     [data-slot='menu-trigger'],
+    [data-slot='select-trigger'],
     [data-slot='calendar-previous'],
     [data-slot='calendar-next']
   ) {
@@ -169,7 +170,8 @@
       [data-slot='toggle'],
       [data-slot='popover-trigger'],
       [data-slot='dialog-trigger'],
-      [data-slot='menu-trigger']
+      [data-slot='menu-trigger'],
+      [data-slot='select-trigger']
     ) {
       border: 1px solid CanvasText;
     }

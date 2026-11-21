@@ -190,6 +190,22 @@ kbd {
 .field-plain legend { margin-block-end: 6px; padding: 0; }
 .settings-actions { display: flex; justify-content: flex-end; gap: 6px; }
 .date-field { max-inline-size: 320px; }
+.slider-demo,
+.progress-demo {
+  display: grid;
+  gap: 12px;
+  inline-size: min(100%, 360px);
+}
+
+.slider-head,
+.progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.select-field { inline-size: max-content; }
 .save-note { margin: 10px 0 0; color: var(--color-success); font-size: var(--text-xs); }
 
 .tab-copy p { margin: 0 0 6px; }

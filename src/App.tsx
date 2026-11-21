@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger } from '@ui-sdk/react/accordion';
+import { Avatar, AvatarFallback, AvatarImage } from '@ui-sdk/react/avatar';
 import { Button } from '@ui-sdk/react/button';
 import { Calendar } from '@ui-sdk/react/calendar';
 import {
@@ -13,18 +15,46 @@ import {
 } from '@ui-sdk/react/date-picker';
 import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@ui-sdk/react/dialog';
 import { Field, FieldDescription, FieldLabel } from '@ui-sdk/react/field';
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuItemIndicator,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuShortcut,
+  MenuTrigger,
+} from '@ui-sdk/react/menu';
 import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover';
+import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from '@ui-sdk/react/progress';
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from '@ui-sdk/react/select';
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, SliderValue } from '@ui-sdk/react/slider';
 import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import {
   CalendarDays,
   Check,
+  ChevronDown,
   Copy,
   Ellipsis,
+  Link2,
   LayoutGrid,
   Moon,
   PanelLeft,
+  Pencil,
   Plus,
   Search,
   SlidersHorizontal,
@@ -125,11 +155,13 @@ const typeScale = [
 
 const nav = [
   { group: '基础', links: [['foundations', '颜色与尺度'], ['typography', '排版']] },
-  { group: '组件', links: [['buttons', '按钮'], ['badges', '标签']] },
+  { group: '组件', links: [['buttons', '按钮'], ['badges', '标签'], ['menu', '菜单'], ['select', '选择器']] },
   { group: '交互', links: [['overlays', '浮层'], ['segmented', '分段控制'], ['toolbar', '工具栏']] },
-  { group: '表单与结构', links: [['fields', '表单字段'], ['choices', '选择控件'], ['dialog', '对话框'], ['tabs', '标签页']] },
-  { group: '数据', links: [['dates', '日期']] },
+  { group: '表单与结构', links: [['fields', '表单字段'], ['choices', '选择控件'], ['slider', '滑块'], ['dialog', '对话框'], ['tabs', '标签页'], ['accordion', '折叠']] },
+  { group: '数据', links: [['dates', '日期'], ['avatar', '头像'], ['progress', '进度']] },
 ] as const;
+
+const portrait = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#4b5bd6"/><circle cx="20" cy="15" r="7" fill="#dfe3ff"/><path d="M6 40c1-9 7-13 14-13s13 4 14 13" fill="#dfe3ff"/></svg>');
 
 const views = [
   ['day', '日'],
@@ -165,6 +197,10 @@ export function App() {
   const [view, setView] = useState<View>('week');
   const [query, setQuery] = useState('');
   const [due, setDue] = useState('2026-11-21');
+  const [showDone, setShowDone] = useState(true);
+  const [density, setDensity] = useState('comfortable');
+  const [owner, setOwner] = useState('lin');
+  const [action, setAction] = useState('尚未操作');
   const [saveNote, setSaveNote] = useState<string | null>(null);
   const indeterminate = useRef<HTMLInputElement>(null);
   const active = useActiveSection();
@@ -439,15 +475,110 @@ export function App() {
                   </div>
                 </PopoverContent>
               </Popover>
-              <Tooltip>
-                <TooltipTrigger data-variant="ghost" data-size="icon" aria-label="更多操作">
-                  <Ellipsis aria-hidden="true" />
-                </TooltipTrigger>
-                <TooltipContent>更多操作</TooltipContent>
-              </Tooltip>
+              <span className="popover-anchor" id="toolbar-more">
+                <Menu>
+                  <MenuTrigger data-variant="ghost" data-size="icon" aria-label="更多操作">
+                    <Ellipsis aria-hidden="true" />
+                  </MenuTrigger>
+                  <MenuContent anchor="#toolbar-more" side="bottom" align="end">
+                    <MenuItem value="export" onSelect={() => setAction('导出')}>导出</MenuItem>
+                    <MenuItem value="duplicate" onSelect={() => setAction('创建副本')}>创建副本</MenuItem>
+                    <MenuSeparator />
+                    <MenuItem value="delete" destructive onSelect={() => setAction('删除')}>删除</MenuItem>
+                  </MenuContent>
+                </Menu>
+              </span>
             </div>
           </Demo>
           <Snippet code={'<div className="toolbar" role="toolbar" aria-label="工作台工具栏">\n  <Button data-variant="ghost" data-size="icon" aria-label="新建项目">…</Button>\n  <span className="toolbar-separator" role="separator" aria-orientation="vertical" />\n  <SegmentedControl …>…</SegmentedControl>\n  <Popover>…</Popover>\n</div>'} />
+        </Section>
+
+
+        <Section id="menu" title="菜单" note="一组操作放在按钮后面；方向键、类型筛选、复选和单选项都由 SDK 管理。">
+          <Demo label="操作菜单">
+            <div className="row">
+              <span className="popover-anchor" id="menu-anchor">
+                <Menu>
+                  <MenuTrigger data-size="sm">
+                    <Ellipsis aria-hidden="true" />
+                    更多
+                  </MenuTrigger>
+                  <MenuContent anchor="#menu-anchor" side="bottom" align="end">
+                    <MenuItem value="edit" onSelect={() => setAction('编辑')}>
+                      <Pencil aria-hidden="true" />
+                      编辑
+                      <MenuShortcut>⌘E</MenuShortcut>
+                    </MenuItem>
+                    <MenuItem value="duplicate" onSelect={() => setAction('创建副本')}>
+                      <Copy aria-hidden="true" />
+                      创建副本
+                    </MenuItem>
+                    <MenuItem value="link" onSelect={() => setAction('复制链接')}>
+                      <Link2 aria-hidden="true" />
+                      复制链接
+                    </MenuItem>
+                    <MenuSeparator />
+                    <MenuGroup>
+                      <MenuGroupLabel>显示</MenuGroupLabel>
+                      <MenuCheckboxItem
+                        value="done"
+                        checked={showDone}
+                        closeOnSelect={false}
+                        onCheckedChange={(checked) => setShowDone(checked === true)}
+                      >
+                        显示已完成
+                        <MenuItemIndicator><Check aria-hidden="true" /></MenuItemIndicator>
+                      </MenuCheckboxItem>
+                      <MenuRadioGroup value={density} onValueChange={setDensity}>
+                        <MenuRadioItem value="comfortable" closeOnSelect={false}>
+                          舒适行高
+                          <MenuItemIndicator><Check aria-hidden="true" /></MenuItemIndicator>
+                        </MenuRadioItem>
+                        <MenuRadioItem value="compact" closeOnSelect={false}>
+                          紧凑行高
+                          <MenuItemIndicator><Check aria-hidden="true" /></MenuItemIndicator>
+                        </MenuRadioItem>
+                      </MenuRadioGroup>
+                    </MenuGroup>
+                    <MenuSeparator />
+                    <MenuItem value="delete" destructive onSelect={() => setAction('删除')}>
+                      <Trash2 aria-hidden="true" />
+                      删除
+                    </MenuItem>
+                  </MenuContent>
+                </Menu>
+              </span>
+              <span className="hint">
+                上一次：{action} · {showDone ? '显示已完成' : '隐藏已完成'} · {density === 'compact' ? '紧凑' : '舒适'}
+              </span>
+            </div>
+          </Demo>
+          <Snippet code={'<Menu>\n  <MenuTrigger data-size="sm">更多</MenuTrigger>\n  <MenuContent align="end">\n    <MenuItem value="edit" onSelect={edit}>编辑<MenuShortcut>⌘E</MenuShortcut></MenuItem>\n    <MenuSeparator />\n    <MenuCheckboxItem value="done" checked={showDone} onCheckedChange={setShowDone}>\n      显示已完成\n    </MenuCheckboxItem>\n    <MenuItem value="delete" destructive>删除</MenuItem>\n  </MenuContent>\n</Menu>'} />
+        </Section>
+
+        <Section id="select" title="选择器" note="选项放在弹层里，触发器保持按钮尺寸；输入首字母可以直接跳到选项。">
+          <Demo label="选择负责人">
+            <div className="field select-field">
+              <Select name="owner" value={owner} onValueChange={(next) => setOwner(next ?? '')}>
+                <SelectLabel>负责人</SelectLabel>
+                <span className="popover-anchor" id="owner-anchor">
+                  <SelectTrigger>
+                    <SelectValue placeholder="选择成员" />
+                    <ChevronDown aria-hidden="true" />
+                  </SelectTrigger>
+                </span>
+                <SelectContent anchor="#owner-anchor" side="bottom" align="start">
+                  <SelectItem value="lin">林知</SelectItem>
+                  <SelectItem value="chen">陈默</SelectItem>
+                  <SelectItem value="zhou">周野</SelectItem>
+                  <SelectSeparator />
+                  <SelectItem value="none" disabled>未分配</SelectItem>
+                </SelectContent>
+              </Select>
+              <span className="field-hint">当前：{owner === 'lin' ? '林知' : owner === 'chen' ? '陈默' : owner === 'zhou' ? '周野' : '未分配'}</span>
+            </div>
+          </Demo>
+          <Snippet code={'<Select name="owner" value={owner} onValueChange={setOwner}>\n  <SelectLabel>负责人</SelectLabel>\n  <SelectTrigger>\n    <SelectValue placeholder="选择成员" />\n    <ChevronDown aria-hidden="true" />\n  </SelectTrigger>\n  <SelectContent>\n    <SelectItem value="lin">林知</SelectItem>\n    <SelectItem value="chen">陈默</SelectItem>\n  </SelectContent>\n</Select>'} />
         </Section>
 
         <Section id="fields" title="表单字段" note="标签、说明和错误各就各位；输入框保持 30px 高，和按钮对齐。">
@@ -586,6 +717,33 @@ export function App() {
           <Snippet code={'<label className="choice">\n  <input className="checkbox" type="checkbox" />\n  <span>在列表中显示图标</span>\n</label>\n\n<label className="switch-row">\n  <span className="field-label">桌面通知</span>\n  <input className="switch" type="checkbox" role="switch" />\n</label>'} />
         </Section>
 
+        <Section id="slider" title="滑块" note="轨道和滑块由 SDK 定位；拖动、方向键和表单值都沿用原生范围输入的语义。">
+          <Demo label="单值">
+            <div className="slider-demo">
+              <Slider defaultValue={42} min={0} max={100} aria-label="音量">
+                <div className="slider-head"><span className="field-label">音量</span><SliderValue /></div>
+                <SliderControl>
+                  <SliderTrack><SliderIndicator /></SliderTrack>
+                  <SliderThumb index={0} aria-label="音量" />
+                </SliderControl>
+              </Slider>
+            </div>
+          </Demo>
+          <Demo label="区间">
+            <div className="slider-demo">
+              <Slider defaultValue={[240, 680]} min={0} max={1000} step={10} aria-label="价格区间">
+                <div className="slider-head"><span className="field-label">价格区间</span><SliderValue /></div>
+                <SliderControl>
+                  <SliderTrack><SliderIndicator /></SliderTrack>
+                  <SliderThumb index={0} aria-label="最低价" />
+                  <SliderThumb index={1} aria-label="最高价" />
+                </SliderControl>
+              </Slider>
+            </div>
+          </Demo>
+          <Snippet code={'<Slider defaultValue={42} min={0} max={100} aria-label="音量">\n  <SliderControl>\n    <SliderTrack><SliderIndicator /></SliderTrack>\n    <SliderThumb index={0} aria-label="音量" />\n  </SliderControl>\n</Slider>'} />
+        </Section>
+
         <Section id="dialog" title="对话框" note="只在需要确认或补充信息时打断；打开、Esc、遮罩关闭和焦点返回都由 SDK 负责。">
           <Demo label="危险操作确认">
             <div className="row">
@@ -645,6 +803,38 @@ export function App() {
           <Snippet code={'<Tabs defaultValue="overview" aria-label="项目信息">\n  <TabsList>\n    <TabsIndicator />\n    <TabsTab value="overview">概览</TabsTab>\n    <TabsTab value="members">成员</TabsTab>\n  </TabsList>\n  <TabsPanel value="overview">…</TabsPanel>\n</Tabs>'} />
         </Section>
 
+        <Section id="accordion" title="折叠" note="一次只展开一段，标题保持按钮语义；展开状态和方向键由 SDK 管理。">
+          <Demo label="项目说明">
+            <Accordion defaultValue={['basics']} collapsible>
+              <AccordionItem value="basics">
+                <AccordionHeader>
+                  <AccordionTrigger>基础说明<ChevronDown aria-hidden="true" /></AccordionTrigger>
+                </AccordionHeader>
+                <AccordionPanel>
+                  <p>这套样式为桌面工作台准备：30px 控件、低对比边界和安静的中性灰。交互行为来自 UI SDK，视觉由这里的令牌决定。</p>
+                </AccordionPanel>
+              </AccordionItem>
+              <AccordionItem value="archive">
+                <AccordionHeader>
+                  <AccordionTrigger>归档规则<ChevronDown aria-hidden="true" /></AccordionTrigger>
+                </AccordionHeader>
+                <AccordionPanel>
+                  <p>完成 30 天后自动归档；归档项目仍可搜索，但默认不出现在项目列表里。</p>
+                </AccordionPanel>
+              </AccordionItem>
+              <AccordionItem value="access">
+                <AccordionHeader>
+                  <AccordionTrigger>成员权限<ChevronDown aria-hidden="true" /></AccordionTrigger>
+                </AccordionHeader>
+                <AccordionPanel>
+                  <p>维护者可以修改设置和成员；成员可以编辑内容；访客只能查看和评论。</p>
+                </AccordionPanel>
+              </AccordionItem>
+            </Accordion>
+          </Demo>
+          <Snippet code={'<Accordion defaultValue={["basics"]} collapsible>\n  <AccordionItem value="basics">\n    <AccordionHeader>\n      <AccordionTrigger>基础说明<ChevronDown /></AccordionTrigger>\n    </AccordionHeader>\n    <AccordionPanel>…</AccordionPanel>\n  </AccordionItem>\n</Accordion>'} />
+        </Section>
+
         <Section id="dates" title="日期" note="内联日历和日期选择都使用 SDK 的网格与键盘行为；输入框仍可手动输入，表单里提交 ISO 值。">
           <Demo label="内联日历">
             <Calendar defaultValue="2026-11-12" locale="zh-CN" weekStartsOn={1} min="2026-11-10" max="2027-01-31" showOutsideDays={false}>
@@ -688,6 +878,57 @@ export function App() {
             <span className="hint">当前：{due || '未选择'}</span>
           </Demo>
           <Snippet code={'<DatePicker value={due} onValueChange={setDue} locale="zh-CN" min="2026-11-05">\n  <span className="input-group">\n    <DatePickerInput className="input" />\n    <DatePickerTrigger className="input-action" aria-label="打开日历" />\n  </span>\n  <DatePickerContent side="bottom" align="start" />\n</DatePicker>'} />
+        </Section>
+
+        <Section id="avatar" title="头像" note="图片加载完成前显示首字母；同组头像可以叠放，边界用画布色隔开。">
+          <Demo label="成员">
+            <div className="row">
+              <span className="avatar-group">
+                <Avatar data-size="lg">
+                  <AvatarImage src={portrait} alt="林知" />
+                  <AvatarFallback>林</AvatarFallback>
+                </Avatar>
+                <Avatar><AvatarFallback>陈</AvatarFallback></Avatar>
+                <Avatar><AvatarFallback>周</AvatarFallback></Avatar>
+                <Avatar><AvatarFallback>+3</AvatarFallback></Avatar>
+              </span>
+              <span className="hint">图片失败或被延迟时保留回退。</span>
+            </div>
+          </Demo>
+          <Demo label="尺寸">
+            <div className="row">
+              <Avatar data-size="sm"><AvatarFallback>林</AvatarFallback></Avatar>
+              <Avatar><AvatarFallback>林</AvatarFallback></Avatar>
+              <Avatar data-size="lg"><AvatarFallback>林</AvatarFallback></Avatar>
+            </div>
+          </Demo>
+          <Snippet code={'<Avatar data-size="lg">\n  <AvatarImage src={portrait} alt="林知" />\n  <AvatarFallback>林</AvatarFallback>\n</Avatar>'} />
+        </Section>
+
+        <Section id="progress" title="进度" note="轨道 6px 高，数值用等宽数字；完成时自动换成成功色。">
+          <Demo label="进行中">
+            <div className="progress-demo">
+              <Progress value={64} max={100}>
+                <div className="progress-head">
+                  <ProgressLabel>上传设计资源</ProgressLabel>
+                  <ProgressValue />
+                </div>
+                <ProgressTrack><ProgressIndicator /></ProgressTrack>
+              </Progress>
+            </div>
+          </Demo>
+          <Demo label="已完成">
+            <div className="progress-demo">
+              <Progress value={100} max={100}>
+                <div className="progress-head">
+                  <ProgressLabel>同步成员</ProgressLabel>
+                  <ProgressValue />
+                </div>
+                <ProgressTrack><ProgressIndicator /></ProgressTrack>
+              </Progress>
+            </div>
+          </Demo>
+          <Snippet code={'<Progress value={64} max={100}>\n  <ProgressLabel>上传设计资源</ProgressLabel>\n  <ProgressValue />\n  <ProgressTrack><ProgressIndicator /></ProgressTrack>\n</Progress>'} />
         </Section>
       </main>
     </div>

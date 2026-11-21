@@ -219,10 +219,10 @@ test('tooltip appears on hover and names its trigger', async () => {
 });
 
 test('tooltip opens for keyboard focus in tab order', async () => {
-  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+  await page.locator('.masthead h1').click();
   const trigger = page.locator('#overlays [data-slot="tooltip-trigger"]').first();
   let reached = false;
-  for (let index = 0; index < 80; index += 1) {
+  for (let index = 0; index < 100; index += 1) {
     await page.keyboard.press('Tab');
     reached = await trigger.evaluate((el) => el === document.activeElement);
     if (reached) break;
@@ -278,7 +278,8 @@ test('the toolbar groups the controls on one row', async () => {
   await assertVisible(toolbar);
   expect(await toolbar.locator('[data-slot="segmented-control"]').count()).toBe(1);
   expect(await toolbar.locator('[data-slot="popover-trigger"]').count()).toBe(1);
-  expect(await toolbar.locator('[data-slot="tooltip-trigger"]').count()).toBe(3);
+  expect(await toolbar.locator('[data-slot="tooltip-trigger"]').count()).toBe(2);
+  expect(await toolbar.locator('[data-slot="menu-trigger"]').count()).toBe(1);
 });
 
 
@@ -400,7 +401,7 @@ test('tabs select panels and follow arrow keys', async () => {
 
   await tabs.nth(1).click();
   await assertAttribute(tabs.nth(1), 'aria-selected', 'true');
-  await assertVisible(page.getByText('林知'));
+  await assertVisible(page.locator('#tabs').getByText('林知'));
 
   await page.keyboard.press('ArrowRight');
   await assertAttribute(tabs.nth(2), 'aria-selected', 'true');
@@ -481,6 +482,159 @@ test('date picker opens from the keyboard', async () => {
   await page.keyboard.press('Escape');
   await assertHidden(content);
   expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('打开日历');
+});
+
+
+test('menu opens, highlights, and runs an item', async () => {
+  const trigger = page.locator('#menu [data-slot="menu-trigger"]').first();
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const content = page.locator('#menu [data-slot="menu-content"]');
+  await assertVisible(content);
+  expect(await content.getAttribute('role')).toBe('menu');
+  expect(await content.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('8px');
+
+  const first = page.locator('#menu [data-slot="menu-item"]').first();
+  await first.hover();
+  await waitFor(() => first.getAttribute('data-highlighted'), (value) => value === '');
+  expect(await first.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(237, 237, 237)');
+
+  await page.keyboard.press('Escape');
+  await assertHidden(content);
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await assertVisible(content);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await assertHidden(content);
+  await assertVisible(page.getByText('上一次：复制链接 · 显示已完成 · 舒适'));
+});
+
+test('menu checkbox and radio items stay open', async () => {
+  const trigger = page.locator('#menu [data-slot="menu-trigger"]').first();
+  await trigger.click();
+  const content = page.locator('#menu [data-slot="menu-content"]');
+  await assertVisible(content);
+
+  const checkbox = page.locator('#menu [data-slot="menu-checkbox-item"]');
+  expect(await checkbox.getAttribute('aria-checked')).toBe('true');
+  await checkbox.click();
+  await assertAttribute(checkbox, 'aria-checked', 'false');
+  await assertVisible(content);
+  await assertVisible(page.getByText('上一次：复制链接 · 隐藏已完成 · 舒适'));
+
+  const compact = page.locator('#menu [data-slot="menu-radio-item"]').nth(1);
+  await compact.click();
+  await assertAttribute(compact, 'aria-checked', 'true');
+  await assertVisible(content);
+  await assertVisible(page.getByText('上一次：复制链接 · 隐藏已完成 · 紧凑'));
+
+  const destructive = page.locator('#menu [data-slot="menu-item"][data-destructive]');
+  expect(await destructive.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(178, 60, 48)');
+  await page.keyboard.press('Escape');
+});
+
+test('select changes its value, rotates the chevron, and submits the value', async () => {
+  const trigger = page.locator('#select [data-slot="select-trigger"]');
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const content = page.locator('[data-slot="select-content"]');
+  await assertVisible(content);
+  await page.waitForTimeout(250);
+  expect(await content.getAttribute('role')).toBe('listbox');
+  const triggerWidth = (await trigger.boundingBox())!.width;
+  expect((await content.boundingBox())!.width).toBeGreaterThanOrEqual(triggerWidth);
+  expect(await trigger.locator('svg').evaluate((el) => getComputedStyle(el).rotate)).toBe('180deg');
+
+  const items = page.locator('[data-slot="select-item"]');
+  expect(await items.nth(0).getAttribute('aria-selected')).toBe('true');
+  expect(await items.nth(3).getAttribute('aria-disabled')).toBe('true');
+  await items.nth(1).click();
+  await assertHidden(content);
+  expect(await page.locator('#select [data-slot="select-value"]').textContent()).toBe('陈默');
+  await assertVisible(page.getByText('当前：陈默'));
+  expect(await page.evaluate(() => document.querySelector<HTMLTextAreaElement>('#select textarea[name="owner"]')?.value)).toBe('chen');
+});
+
+test('select works from the keyboard', async () => {
+  const trigger = page.locator('#select [data-slot="select-trigger"]');
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  const content = page.locator('[data-slot="select-content"]');
+  await assertVisible(content);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await assertHidden(content);
+  expect(await page.locator('#select [data-slot="select-value"]').textContent()).toBe('周野');
+  expect(await page.evaluate(() => document.querySelector<HTMLTextAreaElement>('#select textarea[name="owner"]')?.value)).toBe('zhou');
+});
+
+
+test('accordion opens one section at a time', async () => {
+  const triggers = page.locator('#accordion [data-slot="accordion-trigger"]');
+  expect(await triggers.count()).toBe(3);
+  await assertAttribute(triggers.nth(0), 'aria-expanded', 'true');
+  await assertAttribute(triggers.nth(1), 'aria-expanded', 'false');
+  expect(await triggers.nth(0).locator('svg').evaluate((el) => getComputedStyle(el).rotate)).toBe('180deg');
+
+  await triggers.nth(1).click();
+  await assertAttribute(triggers.nth(1), 'aria-expanded', 'true');
+  await assertAttribute(triggers.nth(0), 'aria-expanded', 'false');
+  const panel = page.locator('#accordion [data-slot="accordion-panel"]');
+  await assertVisible(panel);
+  await page.waitForTimeout(220);
+  expect(await triggers.nth(1).locator('svg').evaluate((el) => getComputedStyle(el).rotate)).toBe('180deg');
+
+  await triggers.nth(1).click();
+  await assertAttribute(triggers.nth(1), 'aria-expanded', 'false');
+  await assertHidden(panel);
+});
+
+test('slider follows the keyboard and presses its thumb', async () => {
+  const slider = page.locator('#slider [data-slot="slider"]').first();
+  const thumb = slider.locator('[data-slot="slider-thumb-input"]');
+  expect(await thumb.getAttribute('role')).toBe('slider');
+  expect(await thumb.inputValue()).toBe('42');
+  await thumb.focus();
+  await page.keyboard.press('ArrowRight');
+  expect(await thumb.inputValue()).toBe('43');
+  expect(await slider.locator('[data-slot="slider-value"]').textContent()).toBe('43');
+
+  const handle = slider.locator('[data-slot="slider-thumb"]');
+  const box = (await handle.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(220);
+  expect(await handle.evaluate((el) => getComputedStyle(el).scale)).toBe('1.12');
+  await page.mouse.up();
+
+  const range = page.locator('#slider [data-slot="slider"]').nth(1);
+  expect(await range.locator('[data-slot="slider-thumb-input"]').count()).toBe(2);
+  expect(await range.locator('[data-slot="slider-value"]').textContent()).toBe('240 – 680');
+});
+
+test('avatar falls back and keeps its sizes', async () => {
+  const avatars = page.locator('#avatar [data-slot="avatar"]');
+  const large = avatars.first();
+  await waitFor(() => large.getAttribute('data-loading-status'), (value) => value === 'loaded');
+  expect((await large.boundingBox())!.width).toBe(36);
+  expect(await large.locator('img').getAttribute('alt')).toBe('林知');
+  expect(await avatars.nth(4).boundingBox()).toMatchObject({ width: 22, height: 22 });
+  expect(await avatars.nth(5).boundingBox()).toMatchObject({ width: 28, height: 28 });
+  expect(await avatars.nth(6).boundingBox()).toMatchObject({ width: 36, height: 36 });
+  expect(await avatars.nth(1).textContent()).toBe('陈');
+});
+
+test('progress exposes its value and turns green when complete', async () => {
+  const bars = page.locator('#progress [data-slot="progress"]');
+  expect(await bars.nth(0).getAttribute('aria-valuenow')).toBe('64');
+  const track = bars.nth(0).locator('[data-slot="progress-track"]');
+  const indicator = bars.nth(0).locator('[data-slot="progress-indicator"]');
+  const ratio = (await indicator.boundingBox())!.width / (await track.boundingBox())!.width;
+  expect(Math.abs(ratio - 0.64)).toBeLessThan(0.02);
+  expect(await indicator.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(75, 91, 214)');
+  expect(await bars.nth(1).locator('[data-slot="progress-indicator"]').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(37, 117, 75)');
 });
 
 test('built CSS does not import the SDK default theme', () => {

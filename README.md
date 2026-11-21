@@ -86,9 +86,50 @@ import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@ui-sdk/r
 </Popover>
 ```
 
-`.popover-anchor` 把定位和按压缩放分开：触发按钮按下缩到 `.97`，面板和 `--anchor-width` 都不移动。用 `anchor="#id"` 指向这个外层元素。
+`.popover-anchor` 把定位和按压缩放分开：触发按钮按下缩到 `.97`，面板和 `--anchor-width` 都不移动。用 `anchor="#id"` 指向这个外层元素。Popover、Menu 和 Select 都可以这样组合。
 
 Tooltip 直接用 `Tooltip`、`TooltipTrigger`、`TooltipContent`；Segmented Control 用 `SegmentedControl`、`SegmentedControlItem`、`SegmentedControlIndicator`，滑块变量由 SDK 写入。
+
+## 菜单
+
+```tsx
+import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShortcut, MenuTrigger } from '@ui-sdk/react/menu';
+
+<Menu>
+  <MenuTrigger data-size="sm">更多</MenuTrigger>
+  <MenuContent align="end">
+    <MenuItem value="edit" onSelect={edit}>
+      编辑
+      <MenuShortcut>⌘E</MenuShortcut>
+    </MenuItem>
+    <MenuSeparator />
+    <MenuCheckboxItem value="done" checked={showDone} onCheckedChange={setShowDone}>
+      显示已完成
+    </MenuCheckboxItem>
+    <MenuItem value="delete" destructive>删除</MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+条目 28px 高，键盘高亮用 `data-highlighted`；复选和单选项默认保持菜单打开（`closeOnSelect={false}`）。`MenuItemIndicator` 放在文字后面，勾会靠右对齐。`data-destructive` 使用危险色。
+
+## 选择器
+
+```tsx
+<Select name="owner" value={owner} onValueChange={setOwner}>
+  <SelectLabel>负责人</SelectLabel>
+  <SelectTrigger>
+    <SelectValue placeholder="选择成员" />
+    <ChevronDown aria-hidden="true" />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value="lin">林知</SelectItem>
+    <SelectItem value="chen">陈默</SelectItem>
+  </SelectContent>
+</Select>
+```
+
+触发器复用按钮皮肤，宽 168px 起；展开时内部箭头旋转 180°。面板最小宽度跟随 `--anchor-width`，选项 28px 高，禁用项降低透明度。选择值通过隐藏的 `textarea` 参与表单提交。
 
 ## 表单
 
@@ -141,10 +182,56 @@ Tooltip 直接用 `Tooltip`、`TooltipTrigger`、`TooltipContent`；Segmented Co
 
 日期选择用 `DatePicker`、`DatePickerInput`、`DatePickerTrigger`、`DatePickerContent`；内联日历用 `Calendar`。组件保留 SDK 的网格、方向键、min/max 和表单 ISO 值。
 
+## 滑块
+
+```tsx
+<Slider defaultValue={42} min={0} max={100} aria-label="音量">
+  <SliderControl>
+    <SliderTrack><SliderIndicator /></SliderTrack>
+    <SliderThumb index={0} aria-label="音量" />
+  </SliderControl>
+</Slider>
+```
+
+轨道 4px，滑块 16px；拖动或按下时放大到 `1.12`。区间用两个 `SliderThumb`，`SliderValue` 自动用短横线连接。隐藏的原生范围输入负责键盘、步长和表单提交。
+
+## 折叠
+
+```tsx
+<Accordion defaultValue={['basics']} collapsible>
+  <AccordionItem value="basics">
+    <AccordionHeader>
+      <AccordionTrigger>基础说明<ChevronDown /></AccordionTrigger>
+    </AccordionHeader>
+    <AccordionPanel>…</AccordionPanel>
+  </AccordionItem>
+</Accordion>
+```
+
+条目 38px 高，标题是真实按钮；展开时箭头旋转 180°。默认单项展开，`collapsible` 允许再次收起。
+
+## 头像与进度
+
+```tsx
+<Avatar data-size="lg">
+  <AvatarImage src={portrait} alt="林知" />
+  <AvatarFallback>林</AvatarFallback>
+</Avatar>
+
+<Progress value={64} max={100}>
+  <ProgressLabel>上传设计资源</ProgressLabel>
+  <ProgressValue />
+  <ProgressTrack><ProgressIndicator /></ProgressTrack>
+</Progress>
+```
+
+头像默认 28px，`data-size` 支持 `sm`（22px）和 `lg`（36px）；`.avatar-group` 让同组头像叠放，并用画布色描边隔开。进度轨道 6px，`data-complete` 时自动换成成功色。
+
 ## 组合
 
 - `.toolbar` + `.toolbar-separator`：一条工具栏，把图标按钮、分段控制和浮层放在一起。
 - `.input-group`：图标、输入框和清除按钮共用一层边界。
+- `.avatar-group`：同组头像叠放，保留回退和边界。
 - `.settings-card` 只用于手册示例，不在包内。
 
 ## 目录
@@ -154,7 +241,7 @@ styles/
   index.css            层顺序与全部样式
   tokens.css           颜色、字号、间距、圆角、动效
   base.css             根范围、隐藏规则、基础重置
-  components/          button badge fields choices tooltip popover dialog tabs calendar
+  components/          button badge fields choices tooltip popover menu select dialog tabs calendar accordion slider avatar progress
   compositions/        segmented toolbar
 ```
 
@@ -165,4 +252,4 @@ bun run typecheck
 CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 ```
 
-浏览器测试覆盖浅深主题、320px、按压与悬停、真实表单提交、浮层关闭与焦点返回、日期选择、减少动效，以及浅深主题下 axe 的 WCAG A/AA 检查。跨浏览器与屏幕阅读器审计尚未完成。
+浏览器测试覆盖浅深主题、320px、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单与选择器键盘操作、折叠、滑块、头像回退、进度值、减少动效，以及浅深主题下 axe 的 WCAG A/AA 检查。跨浏览器与屏幕阅读器审计尚未完成。
