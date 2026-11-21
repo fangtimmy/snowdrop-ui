@@ -61,6 +61,7 @@
         <a class="navigation-item index-link" href="#general"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>通用组件</span></a>
         <p class="index-caption">组合组件 <span>COMPOSITIONS</span></p>
         <a class="navigation-item index-link" href="#compositions"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>按钮组</span></a>
+        <a class="navigation-item index-link" href="#input-group"><svg class="icon" aria-hidden="true"><use href="#i-form"/></svg><span>输入组</span></a>
         <p class="index-caption">复制与启动 <span>STARTERS</span></p>
         <a class="navigation-item index-link" href="#composer"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg><span>可复制代码块</span></a>
         <a class="navigation-item index-link" href="#templates"><svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg><span>页面模板</span></a>
@@ -192,7 +193,7 @@
             <div class="field"><label class="field-label" for="sample-name">工作区名称</label><input class="input" id="sample-name" placeholder="例如：设计工作台" aria-describedby="name-description"><p class="field-description" id="name-description">会显示在侧边栏。</p></div>
             <div class="field"><label class="field-label" for="sample-slug">访问标识</label><input class="input" id="sample-slug" value="My Workspace" aria-invalid="true" aria-describedby="slug-error"><p class="field-error" id="slug-error">只允许小写字母、数字和短横线。</p></div>
             <div class="field"><label class="field-label" for="sample-readonly">工作区编号</label><input class="input" id="sample-readonly" value="WS-001" disabled></div>
-            <div class="field"><label class="field-label" for="sample-search">搜索</label><div class="input-wrap"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input class="input" id="sample-search" placeholder="搜索任务" type="search"><kbd class="keyboard-key" aria-hidden="true">/</kbd></div></div>
+            <div class="field"><label class="field-label" for="sample-search">搜索</label><div class="input-group"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input class="input" id="sample-search" placeholder="搜索任务" type="search"></div></div>
             <div class="field"><label class="field-label" for="sample-select">每周起始日</label><select class="select" id="sample-select"><option>周一</option><option>周日</option></select></div>
             <div class="field"><label class="field-label" for="sample-date">日期</label><input class="input" id="sample-date" type="date" value="2026-11-24"></div>
             <div class="field"><label class="field-label" for="sample-time">时间</label><input class="input" id="sample-time" type="time" value="14:30"></div>
@@ -287,7 +288,8 @@
         <div class="board">
           <div class="board-bar">搜索与操作菜单 <span>SEARCH · DROPDOWN</span></div>
           <div class="board-body samples">
-            <div class="search-field library-search"><label for="library-search" class="visually-hidden">筛选示例表格</label><input class="input" id="library-search" type="search" placeholder="筛选示例表格…"></div>
+            <label for="library-search" class="visually-hidden">筛选示例表格</label>
+            <div class="input-group library-search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input class="input" id="library-search" type="search" placeholder="筛选示例表格…"></div>
             <button class="button" type="button" popovertarget="library-options">显示选项 ▾</button>
             <div class="popover" id="library-options" popover role="group" aria-label="示例表格选项">
               <button class="button" data-variant="ghost" type="button" data-table-variant="grid">表格分隔线</button>
@@ -333,6 +335,17 @@
         <details class="snippet"><summary>查看 HTML</summary><pre><code>&lt;div class="button-group"&gt;
   &lt;button class="button" type="button"&gt;取消&lt;/button&gt;
   &lt;button class="button" type="submit" data-variant="primary"&gt;保存&lt;/button&gt;
+&lt;/div&gt;</code></pre></details>
+      </section>
+
+      <section class="chapter" id="input-group" aria-labelledby="input-group-title">
+        <div class="chapter-head"><h2 id="input-group-title">输入组 <span>COMPOSITION</span></h2><p>把一个输入框与前缀、后缀或装饰图标放在同一个视觉边界内。输入框保留真实标签和原生状态；编排动作按钮时，用独立的按钮或按钮组。</p></div>
+        <div class="board"><div class="board-body field-grid"><div class="field"><label class="field-label" for="sample-budget">预算（人民币）</label><div class="input-group"><span aria-hidden="true">¥</span><input class="input" id="sample-budget" inputmode="decimal" value="1200"><span aria-hidden="true">元</span></div></div></div></div>
+        <details class="snippet"><summary>查看 HTML</summary><pre><code>&lt;label for="budget"&gt;预算（人民币）&lt;/label&gt;
+&lt;div class="input-group"&gt;
+  &lt;span aria-hidden="true"&gt;¥&lt;/span&gt;
+  &lt;input class="input" id="budget" inputmode="decimal"&gt;
+  &lt;span aria-hidden="true"&gt;元&lt;/span&gt;
 &lt;/div&gt;</code></pre></details>
       </section>
 

@@ -66,6 +66,7 @@ React 使用同一结构，把 HTML 的 `class` 改成 `className` 即可。不�
 | `.card`、`.dialog` | 卡片组织内容；原生 `<dialog>` 内可用 `.dialog-title`、`.dialog-description`、`.dialog-actions` | 用 `showModal()` 打开，提供 dialog 的可访问名称，关闭后回到触发处。危险确认优先聚焦取消；不要靠样式假装是模态框。 |
 | `.navigation-item` | 带文字的导航行，可选装饰图标 | 用真实链接导航；当前页面用 `aria-current="page"`，页内位置用 `aria-current="location"`。不换页的筛选可用原生按钮和 `aria-current="true"` 标记当前分类。 |
 | `.button-group` | 一组有间距、可换行的操作 | 不接管焦点、键盘、对齐意图或按钮外观；需要命名分组时由页面提供 `role="group"` 与名称。 |
+| `.input-group` | 一个 `.input` 加可选的非交互前缀、后缀或图标 | 真实 `label`、`disabled`、`aria-invalid` 和 `data-size` 都留在输入框上。装饰可用 `aria-hidden="true"`；有意义的单位同时写进标签或说明。 |
 | `.tabs` / `.tab` | 选中态使用 `aria-selected="true"` | 可用 `mountTabs` 处理方向键、焦点与面板切换；CSS 本身不接管交互。 |
 | `.popover` | 原生 `popover` 的表面与相对触发器的位置 | 用 `popovertarget` 连接触发器。内容可以是说明、按钮或链接；不会自动获得 ARIA Menu 行为。 |
 | `.table-wrap` / `.table` | 表格与滚动容器；`data-variant="grid"` 加列分隔，`striped` 加交替底色 | 用原生表头；`data-align="end"` 可对齐数字。数据、排序和选中行由调用方负责。 |

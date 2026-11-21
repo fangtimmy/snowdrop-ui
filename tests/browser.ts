@@ -219,6 +219,24 @@ try {
   await page.getByText('已模拟保存设置。').waitFor();
   assert.equal(await workspace.getAttribute('aria-invalid'), null);
 
+  const grouped = page.getByRole('textbox', { name: '预算（人民币）' });
+  const groupVisuals = () => grouped.evaluate((el) => {
+    const field = getComputedStyle(el.parentElement!);
+    return { border: field.borderColor, outline: field.outlineStyle, fieldOutline: getComputedStyle(el).outlineStyle };
+  });
+  const restingGroup = await groupVisuals();
+  await grouped.hover();
+  assert.notEqual((await groupVisuals()).border, restingGroup.border);
+  await grouped.evaluate((el) => el.setAttribute('aria-invalid', 'true'));
+  const invalidGroup = await groupVisuals();
+  await grouped.focus();
+  assert.deepEqual(await groupVisuals(), { ...invalidGroup, outline: 'solid', fieldOutline: 'none' });
+  assert.notEqual(invalidGroup.border, restingGroup.border);
+  await grouped.evaluate((el) => { el.removeAttribute('aria-invalid'); (el as HTMLInputElement).disabled = true; });
+  assert.equal(await grouped.isDisabled(), true);
+  assert.equal((await groupVisuals()).outline, 'none');
+  await grouped.evaluate((el) => { (el as HTMLInputElement).disabled = false; });
+
   const block = page.locator('[data-block="composer"]');
   await block.getByText('查看与复制源码').click();
   assert.match(await block.locator('[data-code="html"]').textContent() ?? '', /textarea/);

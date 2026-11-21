@@ -61,7 +61,7 @@ try {
     const display = (selector: string, property: string) => page.locator(selector).evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), property);
     assert.equal(await display('.workspace', 'display'), 'grid');
     assert.equal(await display('.workspace', 'grid-template-columns').then((columns) => columns.split(' ').length), 3);
-    assert.equal(await display('#query', 'height'), '30px');
+    assert.equal(await display('.list-toolbar .input-group', 'height'), '30px');
     assert.equal(await display('thead th:first-child', 'border-inline-end-width'), '1px');
     assert.equal(await page.getByRole('row').count(), 6);
     await a11y(page, 'three-column desktop');
