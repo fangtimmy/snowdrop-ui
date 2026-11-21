@@ -440,57 +440,75 @@ export function App() {
         <Section id="toolbar" title="工具栏" note="一排 30px 控件组成的操作带：图标按钮、分段控制和浮层共用一套外观与交互。">
           <Demo label="工作台工具栏">
             <div className="toolbar" role="toolbar" aria-label="工作台工具栏">
-              <Tooltip>
-                <TooltipTrigger data-variant="ghost" data-size="icon" aria-label="新建项目">
-                  <Plus aria-hidden="true" />
-                </TooltipTrigger>
-                <TooltipContent>新建项目</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger data-variant="ghost" data-size="icon" aria-label="切换侧栏">
-                  <PanelLeft aria-hidden="true" />
-                </TooltipTrigger>
-                <TooltipContent>切换侧栏</TooltipContent>
-              </Tooltip>
+              <div className="toolbar-group">
+                <Tooltip>
+                  <TooltipTrigger data-variant="ghost" data-size="icon" aria-label="新建项目">
+                    <Plus aria-hidden="true" />
+                  </TooltipTrigger>
+                  <TooltipContent>新建项目</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger data-variant="ghost" data-size="icon" aria-label="切换侧栏">
+                    <PanelLeft aria-hidden="true" />
+                  </TooltipTrigger>
+                  <TooltipContent>切换侧栏</TooltipContent>
+                </Tooltip>
+              </div>
               <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
-              <SegmentedControl defaultValue="week" aria-label="时间范围">
-                <SegmentedControlIndicator />
-                {views.map(([value, label]) => (
-                  <SegmentedControlItem key={value} value={value}>{label}</SegmentedControlItem>
-                ))}
-              </SegmentedControl>
+              <div className="toolbar-group">
+                <SegmentedControl defaultValue="week" aria-label="时间范围">
+                  <SegmentedControlIndicator />
+                  {views.map(([value, label]) => (
+                    <SegmentedControlItem key={value} value={value}>{label}</SegmentedControlItem>
+                  ))}
+                </SegmentedControl>
+              </div>
               <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
-              <Popover>
-                <span className="popover-anchor" id="filter-anchor">
-                  <PopoverTrigger data-variant="ghost" data-size="icon" aria-label="筛选">
-                    <SlidersHorizontal aria-hidden="true" />
-                  </PopoverTrigger>
+              <div className="toolbar-group">
+                <Popover>
+                  <span className="popover-anchor" id="filter-anchor">
+                    <PopoverTrigger data-variant="ghost" data-size="icon" aria-label="筛选">
+                      <SlidersHorizontal aria-hidden="true" />
+                    </PopoverTrigger>
+                  </span>
+                  <PopoverContent anchor="#filter-anchor" side="bottom" align="end">
+                    <PopoverTitle>筛选</PopoverTitle>
+                    <PopoverDescription>只看我负责、且本周有更新的项目。</PopoverDescription>
+                    <div className="popover-actions">
+                      <PopoverClose data-variant="ghost">取消</PopoverClose>
+                      <PopoverClose data-variant="primary">应用</PopoverClose>
+                    </div>
+                  </PopoverContent>
+                </Popover>
+                <span className="popover-anchor" id="toolbar-more">
+                  <Menu>
+                    <MenuTrigger data-variant="ghost" data-size="icon" aria-label="更多操作">
+                      <Ellipsis aria-hidden="true" />
+                    </MenuTrigger>
+                    <MenuContent anchor="#toolbar-more" side="bottom" align="end">
+                      <MenuItem value="export" onSelect={() => setAction('导出')}>导出</MenuItem>
+                      <MenuItem value="duplicate" onSelect={() => setAction('创建副本')}>创建副本</MenuItem>
+                      <MenuSeparator />
+                      <MenuItem value="delete" destructive onSelect={() => setAction('删除')}>删除</MenuItem>
+                    </MenuContent>
+                  </Menu>
                 </span>
-                <PopoverContent anchor="#filter-anchor" side="bottom" align="end">
-                  <PopoverTitle>筛选</PopoverTitle>
-                  <PopoverDescription>只看我负责、且本周有更新的项目。</PopoverDescription>
-                  <div className="popover-actions">
-                    <PopoverClose data-variant="ghost">取消</PopoverClose>
-                    <PopoverClose data-variant="primary">应用</PopoverClose>
-                  </div>
-                </PopoverContent>
-              </Popover>
-              <span className="popover-anchor" id="toolbar-more">
-                <Menu>
-                  <MenuTrigger data-variant="ghost" data-size="icon" aria-label="更多操作">
-                    <Ellipsis aria-hidden="true" />
-                  </MenuTrigger>
-                  <MenuContent anchor="#toolbar-more" side="bottom" align="end">
-                    <MenuItem value="export" onSelect={() => setAction('导出')}>导出</MenuItem>
-                    <MenuItem value="duplicate" onSelect={() => setAction('创建副本')}>创建副本</MenuItem>
-                    <MenuSeparator />
-                    <MenuItem value="delete" destructive onSelect={() => setAction('删除')}>删除</MenuItem>
-                  </MenuContent>
-                </Menu>
-              </span>
+              </div>
             </div>
           </Demo>
-          <Snippet code={'<div className="toolbar" role="toolbar" aria-label="工作台工具栏">\n  <Button data-variant="ghost" data-size="icon" aria-label="新建项目">…</Button>\n  <span className="toolbar-separator" role="separator" aria-orientation="vertical" />\n  <SegmentedControl …>…</SegmentedControl>\n  <Popover>…</Popover>\n</div>'} />
+          <Demo label="撑满宽度并保留主操作">
+            <div className="toolbar" data-block role="toolbar" aria-label="项目工具栏">
+              <div className="toolbar-group">
+                <Button data-variant="ghost" data-size="sm">概览</Button>
+                <Button data-variant="ghost" data-size="sm">成员</Button>
+              </div>
+              <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
+              <span className="toolbar-spacer" />
+              <Button data-size="sm" onClick={() => setAction('邀请成员')}>邀请成员</Button>
+              <Button data-variant="primary" data-size="sm" onClick={() => setAction('发布')}>发布</Button>
+            </div>
+          </Demo>
+          <Snippet code={'<div className="toolbar" role="toolbar" aria-label="工作台工具栏">\n  <div className="toolbar-group">\n    <Button data-variant="ghost" data-size="icon" aria-label="新建项目">…</Button>\n  </div>\n  <span className="toolbar-separator" role="separator" aria-orientation="vertical" />\n  <div className="toolbar-group">\n    <SegmentedControl …>…</SegmentedControl>\n  </div>\n  <span className="toolbar-separator" role="separator" aria-orientation="vertical" />\n  <div className="toolbar-group">\n    <Popover>…</Popover>\n  </div>\n</div>'} />
         </Section>
 
 
@@ -612,9 +630,21 @@ export function App() {
                 <textarea className="textarea" placeholder="补充上下文，方便团队接手。" rows={3} />
               </label>
               <label className="field">
-                <span className="field-label">通知邮箱</span>
+                <span className="field-row">
+                  <span className="field-label">通知邮箱</span>
+                  <span className="badge" data-variant="outline" data-tone="warning">未验证</span>
+                </span>
                 <input className="input" defaultValue="hello@" aria-invalid="true" aria-describedby="email-error" />
                 <span className="field-error" id="email-error">请输入有效的邮箱地址。</span>
+              </label>
+              <label className="field">
+                <span className="field-label">项目地址</span>
+                <span className="input-group">
+                  <span className="input-addon">app.example.com/</span>
+                  <input className="input" defaultValue="design-system" aria-label="项目路径" />
+                  <span className="input-addon">.json</span>
+                </span>
+                <span className="field-hint">前后缀只说明格式，不进入输入值。</span>
               </label>
             </div>
           </Demo>

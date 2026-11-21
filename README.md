@@ -153,7 +153,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </label>
 ```
 
-另有 `.textarea`、`.input-group`、`.input-addon`、`.input-action`、`.field-error`、`.radio`。校验状态用 `aria-invalid="true"`；输入组里的清除按钮保持普通按钮语义。
+另有 `.textarea`、`.input-group`、`.input-addon`、`.input-action`、`.field-row`、`.field-error`、`.radio`。校验状态用 `aria-invalid="true"`；输入组里的清除按钮保持普通按钮语义；`.input-addon` 放输入框前后的固定文字，`.field-row` 把标签和状态并排放。
 
 对话框、标签页和日期选择使用 SDK：
 
@@ -229,7 +229,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 
 ## 组合
 
-- `.toolbar` + `.toolbar-separator`：一条工具栏，把图标按钮、分段控制和浮层放在一起。
+- `.toolbar` + `.toolbar-group` + `.toolbar-separator`：一条工具栏，把图标按钮、分段控制和浮层放在一起。`toolbar-group` 内的控件不会被换行拆开，换行只发生在组之间；`data-block` 撑满可用宽度，`.toolbar-spacer` 把后面的主操作推到右侧。窄于 380px 时自动隐藏分隔线，避免换行后留下悬空的竖线。
 - `.input-group`：图标、输入框和清除按钮共用一层边界。
 - `.avatar-group`：同组头像叠放，保留回退和边界。
 - `.settings-card` 只用于手册示例，不在包内。
@@ -252,4 +252,4 @@ bun run typecheck
 CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 ```
 
-浏览器测试覆盖浅深主题、320px、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单与选择器键盘操作、折叠、滑块、头像回退、进度值、减少动效，以及浅深主题下 axe 的 WCAG A/AA 检查。跨浏览器与屏幕阅读器审计尚未完成。
+浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单与选择器键盘操作、折叠、滑块、头像回退、进度值、减少动效，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、Popover、对话框、日期面板打开后的状态。跨浏览器与屏幕阅读器审计尚未完成。

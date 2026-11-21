@@ -57,3 +57,12 @@
 - 日期选择的面板沿用浮层视觉，`data-starting-style` / `data-ending-style` 控制进出场。
 - 补齐 README、CHANGELOG 与打包检查；`package.json` 声明 React 19 / UI SDK beta 的 peer 依赖。
 - 验证：27 项浏览器测试通过；日期选择、范围禁用、隐藏 ISO 输入、Esc 关闭和焦点返回均覆盖。
+
+## 收口 · 工具栏换行与审计（0.5.1）
+
+- 工具栏原本在 320px 换行时会把分隔线留在行尾。现在控件按 `.toolbar-group` 分组，组内不拆行，换行只发生在组之间。
+- 窄于 380px 时隐藏分隔线，靠组间距区分；320px 下变成两行，没有悬空竖线。
+- 补上 `data-block` 和 `.toolbar-spacer` 的示例：宽工具栏把「发布」推到右侧。
+- 补上 `.field-row`（标签 + 未验证标签）和 `.input-addon`（地址前后缀）的示例与几何断言，消除只有声明没有验证的公开类。
+- axe 从只检查初始页面扩展到菜单、选择器、Popover、对话框和日期面板打开后的状态；浅深主题均无 serious/critical。
+- 验证：37 项浏览器测试通过。

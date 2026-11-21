@@ -87,3 +87,11 @@ import { Button } from '@ui-sdk/react/button';
 
 新增 CSS 都在 `styles/components/`；没有新增 React 组件。菜单和选择器直接使用 SDK 的部件，视觉只靠 `data-slot`、`data-*` 状态与 CSS 变量。后续仍按“真实重复结构才提取”处理，例如确认对话框；不按 SDK 目录继续补齐。
 
+## 7. 收口与审计（0.5.1）
+
+- 工具栏按 `.toolbar-group` 分组：组内控件不拆行，换行只发生在组之间；窄于 380px 隐藏分隔线，修复 320px 下分隔线悬空。
+- `data-block` + `.toolbar-spacer` 支持撑满宽度并把主操作推到右侧。
+- `.field-row`、`.input-addon` 补上手册示例，公开类不再有“声明了但未验证”的缺口。
+- axe 覆盖菜单、选择器、Popover、对话框和日期面板的打开状态；35 → 37 项测试，浅深主题无 serious/critical。
+- 下一步候选：Table（工作台最大结构缺口）、Toast / AlertDialog 反馈闭环、跨浏览器冒烟。
+

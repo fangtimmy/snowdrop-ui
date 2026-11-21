@@ -273,13 +273,50 @@ test('segmented control follows arrow keys', async () => {
   await assertAttribute(items.nth(1), 'aria-checked', 'true');
 });
 
-test('the toolbar groups the controls on one row', async () => {
+test('the toolbar keeps its groups together and drops separators when narrow', async () => {
   const toolbar = page.getByRole('toolbar', { name: '工作台工具栏' });
   await assertVisible(toolbar);
   expect(await toolbar.locator('[data-slot="segmented-control"]').count()).toBe(1);
   expect(await toolbar.locator('[data-slot="popover-trigger"]').count()).toBe(1);
   expect(await toolbar.locator('[data-slot="tooltip-trigger"]').count()).toBe(2);
   expect(await toolbar.locator('[data-slot="menu-trigger"]').count()).toBe(1);
+
+  const separator = toolbar.locator('.toolbar-separator').first();
+  expect(await separator.evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
+
+  await page.setViewportSize({ width: 320, height: 900 });
+  await toolbar.scrollIntoViewIfNeeded();
+  const groups = await toolbar.evaluate((el) =>
+    [...el.querySelectorAll('.toolbar-group')].map((group) => ({
+      row: Math.round(group.getBoundingClientRect().top),
+      children: [...group.children]
+        .filter((child) => child.getBoundingClientRect().height > 0)
+        .map((child) => Math.round(child.getBoundingClientRect().top)),
+    })),
+  );
+  expect(groups).toHaveLength(3);
+  for (const group of groups) expect(new Set(group.children).size).toBe(1);
+
+  for (const item of await toolbar.locator('.toolbar-separator').all()) {
+    expect(await item.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+  }
+  const narrow = (await toolbar.boundingBox())!;
+  expect(narrow.x + narrow.width).toBeLessThanOrEqual(320);
+  expect(narrow.height).toBeLessThanOrEqual(78);
+
+  await page.setViewportSize({ width: 1200, height: 900 });
+});
+
+test('a block toolbar keeps the spacer between its groups and actions', async () => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  const toolbar = page.getByRole('toolbar', { name: '项目工具栏' });
+  const box = (await toolbar.boundingBox())!;
+  const publish = (await toolbar.getByRole('button', { name: '发布' }).boundingBox())!;
+  const spacer = (await toolbar.locator('.toolbar-spacer').boundingBox())!;
+  const inset = box.x + box.width - (publish.x + publish.width);
+  expect(inset).toBeGreaterThanOrEqual(3);
+  expect(inset).toBeLessThanOrEqual(5);
+  expect(spacer.width).toBeGreaterThan(100);
 });
 
 
@@ -303,7 +340,7 @@ test('inputs align with buttons and keep the invalid state visible', async () =>
 });
 
 test('input group keeps the 30px rhythm and clears text', async () => {
-  const group = page.locator('#fields .input-group');
+  const group = page.locator('#fields .input-group').first();
   expect((await group.boundingBox())!.height).toBe(30);
   const input = group.locator('input');
   await input.fill('abc');
@@ -312,6 +349,16 @@ test('input group keeps the 30px rhythm and clears text', async () => {
   await clear.click();
   expect(await input.inputValue()).toBe('');
   await assertHidden(clear);
+
+  const addonGroup = page.locator('#fields .input-group').nth(1);
+  expect((await addonGroup.boundingBox())!.height).toBe(30);
+  expect(await addonGroup.locator('.input-addon').first().textContent()).toBe('app.example.com/');
+
+  const fieldRow = page.locator('#fields .field-row');
+  const label = (await fieldRow.locator('.field-label').boundingBox())!;
+  const badge = (await fieldRow.locator('.badge').boundingBox())!;
+  expect(Math.abs(label.y + label.height / 2 - (badge.y + badge.height / 2))).toBeLessThanOrEqual(1);
+  expect(badge.x + badge.width).toBeGreaterThan(label.x + label.width);
 });
 
 test('checkbox, radio, and switch share hover and press feedback', async () => {
@@ -430,6 +477,35 @@ test('no serious automated accessibility violations in either theme', async () =
     expect(serious.map((violation) => violation.id)).toEqual([]);
   }
 });
+
+const overlays: Array<[string, (target: Page) => Promise<void>]> = [
+  ['menu', (target) => target.locator('#menu [data-slot="menu-trigger"]').first().click()],
+  ['select', (target) => target.locator('#select [data-slot="select-trigger"]').first().click()],
+  ['popover', (target) => target.locator('#overlays [data-slot="popover-trigger"]').first().click()],
+  ['dialog', (target) => target.locator('#dialog [data-slot="dialog-trigger"]').first().click()],
+  ['date picker', async (target) => {
+    const trigger = target.getByRole('button', { name: '打开日历' });
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.click();
+  }],
+];
+
+test('open overlays stay accessible in either theme', async () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    for (const [name, open] of overlays) {
+      const context = await browser.newContext({ colorScheme });
+      const auditPage = await context.newPage();
+      await auditPage.goto(page.url());
+      await auditPage.waitForSelector('[data-slot="button"]');
+      await open(auditPage);
+      await auditPage.waitForTimeout(350);
+      const results = await new AxeBuilder({ page: auditPage }).withTags(['wcag2a', 'wcag2aa']).analyze();
+      await context.close();
+      const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
+      expect(serious.map((violation) => `${name}/${colorScheme}: ${violation.id}`)).toEqual([]);
+    }
+  }
+}, 60000);
 
 
 test('calendar renders a localized month and respects the range', async () => {
