@@ -117,6 +117,7 @@ try {
   await page.getByRole('button', { name: '浅色', exact: true }).click();
   await page.keyboard.press('Control+k');
   const search = page.getByRole('searchbox', { name: '搜索组件或章节' });
+  assert.equal(await search.evaluate((el) => getComputedStyle(el).outlineStyle), 'none');
   await search.fill('表单');
   await search.press('Enter');
   await page.waitForURL('**/#fields');
@@ -207,12 +208,13 @@ try {
   await page.keyboard.press('Shift+Tab');
   const invalidFocus = await workspace.evaluate((el) => {
     const focused = getComputedStyle(el);
-    return { visible: el.matches(':focus-visible'), outline: focused.outlineStyle, border: focused.borderColor };
+    return { visible: el.matches(':focus-visible'), outline: focused.outlineStyle, border: focused.borderColor, shadow: focused.boxShadow };
   });
   assert.equal(invalidFocus.visible, true);
-  assert.equal(invalidFocus.outline, 'solid');
+  assert.equal(invalidFocus.outline, 'none');
+  assert.match(invalidFocus.shadow, /inset/);
   await page.keyboard.press('Tab');
-  assert.equal(await workspace.evaluate((el) => getComputedStyle(el).outlineStyle), 'none');
+  assert.equal(await workspace.evaluate((el) => getComputedStyle(el).boxShadow), 'none');
   assert.equal(await workspace.evaluate((el) => getComputedStyle(el).borderColor), invalidFocus.border);
   await workspace.fill('测试项目');
   await save.click();
@@ -222,7 +224,7 @@ try {
   const grouped = page.getByRole('textbox', { name: '预算（人民币）' });
   const groupVisuals = () => grouped.evaluate((el) => {
     const field = getComputedStyle(el.parentElement!);
-    return { border: field.borderColor, outline: field.outlineStyle, fieldOutline: getComputedStyle(el).outlineStyle };
+    return { border: field.borderColor, shadow: field.boxShadow, outline: field.outlineStyle, fieldOutline: getComputedStyle(el).outlineStyle };
   });
   const restingGroup = await groupVisuals();
   await grouped.hover();
@@ -230,12 +232,42 @@ try {
   await grouped.evaluate((el) => el.setAttribute('aria-invalid', 'true'));
   const invalidGroup = await groupVisuals();
   await grouped.focus();
-  assert.deepEqual(await groupVisuals(), { ...invalidGroup, outline: 'solid', fieldOutline: 'none' });
+  const focusedGroup = await groupVisuals();
+  assert.equal(focusedGroup.border, invalidGroup.border);
   assert.notEqual(invalidGroup.border, restingGroup.border);
+  assert.equal(focusedGroup.outline, 'none');
+  assert.equal(focusedGroup.fieldOutline, 'none');
+  assert.match(focusedGroup.shadow, /inset/);
+  assert.equal(invalidGroup.shadow, 'none');
   await grouped.evaluate((el) => { el.removeAttribute('aria-invalid'); (el as HTMLInputElement).disabled = true; });
   assert.equal(await grouped.isDisabled(), true);
   assert.equal((await groupVisuals()).outline, 'none');
   await grouped.evaluate((el) => { (el as HTMLInputElement).disabled = false; });
+  for (const forcedColors of ['none', 'active'] as const) {
+    await page.emulateMedia({ forcedColors });
+    for (const selector of ['#sample-name', '#sample-select', '#sample-textarea', '#sample-search']) {
+      const [resting, focused] = await page.locator(selector).evaluate((el, grouped) => {
+        const field = el as HTMLElement;
+        const edge = grouped ? field.parentElement! : field;
+        const read = () => {
+          const style = getComputedStyle(edge);
+          return { border: style.borderColor, height: edge.getBoundingClientRect().height, shadow: style.boxShadow, outline: style.outlineStyle, fieldOutline: getComputedStyle(field).outlineStyle };
+        };
+        const resting = read();
+        field.focus({ preventScroll: true });
+        const focused = read();
+        field.blur();
+        return [resting, focused] as const;
+      }, selector === '#sample-search');
+      assert.notEqual(focused.border, resting.border, `${selector}, forced-colors ${forcedColors}`);
+      assert.equal(focused.height, resting.height);
+      assert.equal(focused.outline, 'none');
+      assert.equal(focused.fieldOutline, 'none');
+      if (forcedColors === 'none') assert.match(focused.shadow, /inset/);
+      else assert.equal(focused.shadow, 'none');
+    }
+  }
+  await page.emulateMedia({ forcedColors: 'none' });
 
   const block = page.locator('[data-block="composer"]');
   await block.getByText('查看与复制源码').click();

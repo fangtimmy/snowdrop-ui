@@ -2,13 +2,14 @@
   :where(.button-group) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 
   :where(.input-group) {
+    --_field-edge: var(--color-control-line);
     box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: var(--space-2);
     min-inline-size: 0;
     padding-inline: 9px;
-    border: 1px solid var(--color-control-line);
+    border: 1px solid var(--_field-edge);
     border-radius: var(--radius-md);
     background: var(--color-surface);
     color: var(--color-muted);
@@ -28,9 +29,9 @@
   :where(.input-group > .input)[data-size='small'] { block-size: calc(var(--control-sm) - 2px); }
   :where(.input-group > .input)[data-size='large'] { block-size: calc(var(--control-lg) - 2px); }
   :where(.input-group > svg) { inline-size: 14px; block-size: 14px; flex: none; }
-  :where(.input-group:has(> .input:not(:disabled))):hover { border-color: color-mix(in srgb, var(--color-control-line) 60%, var(--color-faint)); }
-  :where(.input-group):focus-within { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
-  :where(.input-group):has(> .input[aria-invalid='true']) { border-color: var(--color-danger); box-shadow: 0 0 0 3px var(--color-danger-soft); }
+  :where(.input-group:has(> .input:not(:disabled))):hover { --_field-edge: color-mix(in srgb, var(--color-control-line) 60%, var(--color-faint)); }
+  :where(.input-group):focus-within { --_field-edge: var(--color-focus); box-shadow: inset 0 0 0 1px var(--_field-edge); }
+  :where(.input-group):has(> .input[aria-invalid='true']) { --_field-edge: var(--color-danger); }
   :where(.input-group):has(> .input:disabled) { background: var(--color-subtle); color: var(--color-faint); cursor: not-allowed; }
   :where(.input-group > .input):disabled { color: var(--color-faint); }
 

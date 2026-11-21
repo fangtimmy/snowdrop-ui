@@ -161,6 +161,11 @@ main { inline-size: min(100%, 1160px); margin-inline: auto; padding: 28px 32px 7
 .search-dialog { inset-block-start: 12vh; inline-size: min(640px, calc(100% - 32px)); max-block-size: 70vh; }
 .search-input { display: flex; align-items: center; gap: 10px; padding: 0 14px; block-size: 50px; border-block-end: 1px solid var(--color-line); }
 .search-input input { flex: 1; min-inline-size: 0; border: 0; block-size: 80%; background: transparent; font-size: var(--text-base-up); }
+.search-input:focus-within { border-block-end-color: var(--color-focus); }
+.search-input input:focus { outline: none; }
+@media (forced-colors: active) {
+  .search-input:focus-within { border-block-end-color: Highlight; }
+}
 .search-results { display: grid; gap: 2px; padding: 6px; }
 .search-empty { margin: 0; padding: 12px 14px; color: var(--color-faint); }
 .toast-zone { position: fixed; inset: auto 16px 16px auto; z-index: 3; }

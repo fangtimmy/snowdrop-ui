@@ -86,12 +86,13 @@
   :where(.field-description, .field-error) { font-size: var(--text-xs); color: var(--color-faint); margin: 0; }
   :where(.field-error) { color: var(--color-danger); }
   :where(.input, .select, .textarea) {
+    --_field-edge: var(--color-control-line);
     box-sizing: border-box;
     inline-size: 100%;
     block-size: var(--control-md);
     padding: 0 10px;
     border-radius: var(--radius-md);
-    border: 1px solid var(--color-control-line);
+    border: 1px solid var(--_field-edge);
     background: var(--color-surface);
     font-size: var(--text-md);
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
@@ -100,9 +101,10 @@
   :where(.input, .select)[data-size='large'] { block-size: var(--control-lg); }
   :where(.textarea) { block-size: auto; min-block-size: 72px; padding: 8px 10px; line-height: 1.5; resize: vertical; }
   :where(.input, .textarea)::placeholder { color: var(--color-faint); opacity: 1; }
-  :where(.input, .select, .textarea):hover:not(:disabled) { border-color: color-mix(in srgb, var(--color-control-line) 60%, var(--color-faint)); }
-  :where(.input, .select, .textarea):focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
-  :where(.input, .select, .textarea)[aria-invalid='true'] { border-color: var(--color-danger); box-shadow: 0 0 0 3px var(--color-danger-soft); }
+  :where(.input:not(:disabled), .select:not(:disabled), .textarea:not(:disabled)):hover { --_field-edge: color-mix(in srgb, var(--color-control-line) 60%, var(--color-faint)); }
+  /* Focus thickens the same border inward, without changing the box or drawing outside it. */
+  :where(.input, .select, .textarea):focus { --_field-edge: var(--color-focus); box-shadow: inset 0 0 0 1px var(--_field-edge); }
+  :where(.input, .select, .textarea)[aria-invalid='true'] { --_field-edge: var(--color-danger); }
   :where(.input, .select, .textarea):disabled { background-color: var(--color-subtle); color: var(--color-faint); cursor: not-allowed; }
   :where(.select) {
     appearance: none;
