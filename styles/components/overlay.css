@@ -3,6 +3,7 @@
   :where(
     [data-slot='menu-content'],
     [data-slot='select-content'],
+    [data-slot='combobox-content'],
     [data-slot='popover-content'],
     [data-slot='date-picker-content']
   ) {
@@ -27,12 +28,14 @@
     }
   }
 
-  /* Command rows: menu, select, and later combobox and command parts. */
+  /* Command rows: menu, select, combobox, and command parts. */
   :where(
     [data-slot='menu-item'],
     [data-slot='menu-checkbox-item'],
     [data-slot='menu-radio-item'],
-    [data-slot='select-item']
+    [data-slot='select-item'],
+    [data-slot='combobox-item'],
+    [data-slot='command-item']
   ) {
     display: flex;
     align-items: center;
@@ -59,7 +62,11 @@
     }
   }
 
-  :where([data-slot='menu-item-indicator'], [data-slot='select-item-indicator']) {
+  :where(
+    [data-slot='menu-item-indicator'],
+    [data-slot='select-item-indicator'],
+    [data-slot='combobox-item-indicator']
+  ) {
     display: inline-grid;
     margin-inline-start: auto;
     place-items: center;
@@ -74,17 +81,33 @@
     }
   }
 
-  :where([data-slot='menu-separator'], [data-slot='select-separator']) {
+  :where(
+    [data-slot='menu-separator'],
+    [data-slot='select-separator'],
+    [data-slot='combobox-separator'],
+    [data-slot='command-separator']
+  ) {
     block-size: 1px;
     margin: 4px -4px;
     background: var(--color-divider);
     flex: none;
   }
 
-  :where([data-slot='menu-group-label'], [data-slot='select-group-label']) {
+  :where(
+    [data-slot='menu-group-label'],
+    [data-slot='select-group-label'],
+    [data-slot='combobox-group-label'],
+    [data-slot='command-group-label']
+  ) {
     padding: 6px 8px 3px;
     color: var(--color-faint);
     font-size: var(--text-2xs);
+    font-weight: 600;
+  }
+
+  :where([data-slot='combobox-item-text'], [data-slot='command-item-text']) mark {
+    background: transparent;
+    color: var(--color-accent-text);
     font-weight: 600;
   }
 }

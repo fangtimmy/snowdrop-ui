@@ -102,3 +102,12 @@
 - 新增 `.empty-state`：居中图标、标题、说明和操作组；图标是 36px 的克制的方形底座。
 - 手册新增“面板与设置”“提示条”“空状态”三节；业务类目进入侧栏。
 - 验证 42 → 45 项：面板分段与底栏底色、设置行首行无分隔线/次行有分隔线、提示条文字与图标色调、空状态水平居中。
+
+## 增量 · 检索、命令与分页（0.9.0）
+
+- 新增 `components/combobox.css`：单选直接复用 `.input-group`，多选补上 chips 外框、20px chip 和移除按钮；内容面板沿用 `overlay.css`。
+- 新增 `components/command.css`：`.command-search` 是 40px 搜索行，列表最高 260px，条目 32px；`CommandEmpty` 只在有文案时占位。
+- 新增 `components/pagination.css`：28px 页面与步骤，当前页用 accent-soft；`flex: none` 让 320px 下提示换行而不是压缩页码。
+- `overlay.css` 扩展 `combobox-content`、`combobox-item`、`command-item`、指示器、分隔线和分组标题；新组件只写差异。
+- 手册新增“组合框”“命令”“分页”，侧栏增加“检索与分页”组。
+- 验证 45 → 49 项：筛选与 Esc 回退、单选表单值、chip 增删、命令执行与空态、分页当前页/尺寸；axe 覆盖 Combobox 打开态。

@@ -129,3 +129,11 @@ import { Button } from '@ui-sdk/react/button';
 - 新增 `styles/compositions/empty-state.css`：图标、标题、说明、操作四层，默认居中；空状态不只留白。
 - 手册的 `.settings-card` 等重复样式删除，设置表单直接使用 `.panel`；`switch-row` 更名为 `settings-row`。
 - 验证 42 → 45 项，新增面板分段、设置行分隔线、提示条色调和空状态居中；320px 无横向溢出仍通过。
+
+## 12. 检索、命令与分页（0.9.0）
+
+- Combobox 单选复用 `.input-group`，多选使用 SDK 的 chips；内容面板和选项行直接继承 `overlay.css`，只补宽度、chips 和空态。
+- Command 增加 `.command-search` 辅助类；列表 260px 后内部滚动，条目 32px，分组标题和快捷键复用共享 recipe，空态用 `:empty` 隐藏。
+- Pagination 使用 28px 方形链接，当前页 accent-soft；设置 `flex: none`，窄屏时整体换行而不是压缩页码。
+- 三个组件都只写结构差异，没有复制浮层表面、分隔线或行高。
+- 验证 45 → 49 项，axe 增加 Combobox 打开态；320px 无横向溢出。

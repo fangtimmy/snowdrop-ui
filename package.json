@@ -1,6 +1,6 @@
 {
   "name": "design-system",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "A compact workbench design system for React, styled on top of UI SDK.",
   "type": "module",
   "files": ["styles", "README.md", "CHANGELOG.md", "docs/react-rebuild.md", "docs/design-rules.md"],

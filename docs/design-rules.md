@@ -97,6 +97,8 @@
 
 - `.panel` 是唯一的三段式容器；不再为“卡片”“设置卡”另起类名。头部放标题和操作，底栏放保存或确认。
 - 行式设置统一 `.settings-list` + `.settings-row` + `.settings-copy`，标签在左、控件在右；单行直接用 `.settings-row`。
+- Combobox 和 Command 的浮层、选项行、分组标题与分隔线复用 `overlay.css`；不再复制一套表面和行高。
+- 分页的当前页用 `--color-accent-soft`，实心 accent 留给主操作。
 - 页面内说明用 `.notice`，即时反馈用 Toast；不要用静态提示条模拟会自动消失的 Toast。
 - 空状态必须同时给出原因和下一步操作，图标只做辅助。
 

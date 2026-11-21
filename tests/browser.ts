@@ -518,6 +518,7 @@ test('no serious automated accessibility violations in either theme', async () =
 const overlays: Array<[string, (target: Page) => Promise<void>]> = [
   ['menu', (target) => target.locator('#menu [data-slot="menu-trigger"]').first().click()],
   ['select', (target) => target.locator('#select [data-slot="select-trigger"]').first().click()],
+  ['combobox', (target) => target.locator('#combobox [data-slot="combobox-trigger"]').first().click()],
   ['popover', (target) => target.locator('#overlays [data-slot="popover-trigger"]').first().click()],
   ['dialog', (target) => target.locator('#dialog [data-slot="dialog-trigger"]').first().click()],
   ['date picker', async (target) => {
@@ -684,6 +685,93 @@ test('select works from the keyboard', async () => {
   await assertHidden(content);
   expect(await page.locator('#select [data-slot="select-value"]').textContent()).toBe('周野');
   expect(await page.evaluate(() => document.querySelector<HTMLTextAreaElement>('#select textarea[name="owner"]')?.value)).toBe('zhou');
+});
+
+test('combobox filters, restores on Escape, and submits the value', async () => {
+  const input = page.locator('#combobox [data-slot="combobox-input"]').first();
+  await input.scrollIntoViewIfNeeded();
+  expect(await input.inputValue()).toBe('林知');
+
+  await input.click();
+  await input.fill('吴');
+  expect(await page.locator('[data-slot="combobox-item"]:visible').allTextContents()).toEqual(['吴桐']);
+  await page.keyboard.press('Escape');
+  await assertHidden(page.locator('[data-slot="combobox-content"]'));
+  expect(await input.inputValue()).toBe('林知');
+
+  await input.click();
+  const content = page.locator('[data-slot="combobox-content"]:visible');
+  await page.waitForTimeout(220);
+  expect(await content.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('10px');
+  await input.fill('吴');
+  await page.locator('[data-slot="combobox-item"]:visible').first().click();
+  await assertHidden(page.locator('[data-slot="combobox-content"]'));
+  expect(await input.inputValue()).toBe('吴桐');
+  expect(await page.locator('#combobox textarea[name="assignee"]').inputValue()).toBe('wu');
+  expect((await page.locator('[data-slot="combobox-item"]:visible').count())).toBe(0);
+});
+
+test('combobox chips add and remove multiple values', async () => {
+  const input = page.locator('#combobox [data-slot="combobox-input"]').nth(1);
+  await input.scrollIntoViewIfNeeded();
+  const chips = page.locator('#combobox [data-slot="combobox-chip"]');
+  expect(await chips.allTextContents()).toEqual(['设计系统', '文档']);
+  expect((await chips.first().boundingBox())!.height).toBe(20);
+
+  await input.click();
+  await input.fill('动效');
+  await page.locator('[data-slot="combobox-item"]:visible').first().click();
+  expect(await chips.allTextContents()).toEqual(['设计系统', '文档', '动效']);
+  expect(
+    await page.locator('#combobox input[name="tags"]').evaluateAll((nodes) =>
+      nodes.map((node) => (node as HTMLInputElement).value),
+    ),
+  ).toEqual(['design', 'docs', 'motion']);
+
+  await page.getByRole('button', { name: '移除 动效' }).click();
+  expect(await chips.allTextContents()).toEqual(['设计系统', '文档']);
+  expect(
+    await page.locator('#combobox input[name="tags"]').evaluateAll((nodes) =>
+      nodes.map((node) => (node as HTMLInputElement).value),
+    ),
+  ).toEqual(['design', 'docs']);
+});
+
+test('command filters, runs an action, and reports no matches', async () => {
+  const command = page.locator('#command');
+  await command.scrollIntoViewIfNeeded();
+  const input = command.locator('[data-slot="command-input"]');
+  await input.fill('复制');
+
+  const item = command.locator('[data-slot="command-item"]:visible').first();
+  await assertVisible(item);
+  expect(await item.getAttribute('data-highlighted')).not.toBeNull();
+  expect((await item.boundingBox())!.height).toBe(32);
+  await page.keyboard.press('Enter');
+  await assertVisible(command.getByText('上一次：复制链接'));
+
+  await input.fill('zzz');
+  const empty = command.locator('[data-slot="command-empty"]');
+  await assertVisible(empty);
+  expect(await empty.textContent()).toBe('没有匹配的命令。');
+  expect(await command.locator('[data-slot="command-item"]:visible').count()).toBe(0);
+});
+
+test('pagination keeps a 28px rhythm and follows page changes', async () => {
+  const pagination = page.locator('#pagination [data-slot="pagination"]');
+  await pagination.scrollIntoViewIfNeeded();
+  const current = pagination.locator('[data-slot="pagination-link"][data-current]');
+  expect(await current.textContent()).toBe('3');
+  expect(await current.evaluate((el) => getComputedStyle(el).fontWeight)).toBe('500');
+  expect((await current.boundingBox())!.height).toBe(28);
+  expect(await current.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('6px');
+
+  await pagination.getByRole('button', { name: '4', exact: true }).click();
+  expect(await pagination.locator('[data-current]').textContent()).toBe('4');
+  await assertVisible(page.getByText('第 4 / 12 页 · 共 236 项'));
+
+  await pagination.getByRole('button', { name: '上一页' }).click();
+  expect(await pagination.locator('[data-current]').textContent()).toBe('3');
 });
 
 

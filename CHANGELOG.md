@@ -1,5 +1,14 @@
 # 变更记录
 
+## 0.9.0 · 检索、命令与分页
+
+- 新增 Combobox 样式：单选复用 `.input-group` 的 30px 外框，多选使用 `ComboboxChips` 和 20px chip；面板沿用浮层表面，选项 28px，选中标记靠右。
+- 新增 Command 样式：`.command-search` 为 40px 搜索行，列表最高 260px，条目 32px；图标、分组标题和快捷键各就各位，空结果不占高度。
+- 新增 Pagination 样式：28px 方形页面链接，当前页使用 `--color-accent-soft`；两端的步骤保留焦点并降低透明度。
+- `overlay.css` 的浮层和行 recipe 扩展到 `combobox-content`、`combobox-item`、`command-item`、分组标题、分隔线和指示器；三个新组件没有复制表面规则。
+- 手册新增“组合框”“命令”“分页”三节，并补上多选 chip、命令空态和 320px 下的分页换行。
+- 验证增至 49 项浏览器测试，新增筛选/回退/表单值、chip 增删、命令执行与空态、分页当前页与尺寸；axe 增加 Combobox 打开态。
+
 ## 0.8.0 · 业务面板与反馈
 
 - 新增 `.panel`：`.panel-head` / `.panel-body` / `.panel-footer` 三段式容器，头部承载标题、说明和操作，底栏使用 `--color-subtle` 与顶部分隔线。

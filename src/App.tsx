@@ -5,6 +5,34 @@ import { Avatar, AvatarFallback, AvatarImage } from '@ui-sdk/react/avatar';
 import { Button } from '@ui-sdk/react/button';
 import { Calendar } from '@ui-sdk/react/calendar';
 import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChipRemove,
+  ComboboxChips,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxItemIndicator,
+  ComboboxItemText,
+  ComboboxLabel,
+  ComboboxList,
+  ComboboxTrigger,
+  ComboboxValue,
+} from '@ui-sdk/react/combobox';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandGroupLabel,
+  CommandInput,
+  CommandItem,
+  CommandItemIcon,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+} from '@ui-sdk/react/command';
+import {
   CalendarGrid,
   CalendarHeading,
   CalendarNext,
@@ -31,6 +59,15 @@ import {
   MenuTrigger,
 } from '@ui-sdk/react/menu';
 import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover';
+import {
+  Pagination,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationList,
+  PaginationNext,
+  PaginationPrevious,
+} from '@ui-sdk/react/pagination';
 import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from '@ui-sdk/react/progress';
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
 import {
@@ -50,6 +87,8 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   CircleCheck,
   CircleX,
   Copy,
@@ -163,6 +202,7 @@ const nav = [
   { group: '基础', links: [['foundations', '颜色与尺度'], ['typography', '排版']] },
   { group: '组件', links: [['buttons', '按钮'], ['badges', '标签'], ['menu', '菜单'], ['select', '选择器']] },
   { group: '交互', links: [['overlays', '浮层'], ['toasts', '通知'], ['segmented', '分段控制'], ['toolbar', '工具栏']] },
+  { group: '检索与分页', links: [['combobox', '组合框'], ['command', '命令'], ['pagination', '分页']] },
   { group: '表单与结构', links: [['fields', '表单字段'], ['choices', '选择控件'], ['slider', '滑块'], ['dialog', '对话框'], ['tabs', '标签页'], ['accordion', '折叠']] },
   { group: '数据', links: [['dates', '日期'], ['avatar', '头像'], ['progress', '进度'], ['table', '表格']] },
   { group: '业务', links: [['panels', '面板与设置'], ['notices', '提示条'], ['empty', '空状态']] },
@@ -187,6 +227,32 @@ const projects = [
 ] as const;
 
 type View = (typeof views)[number][0];
+
+const members = [
+  { value: 'lin', label: '林知' },
+  { value: 'chen', label: '陈默' },
+  { value: 'zhou', label: '周野' },
+  { value: 'wu', label: '吴桐' },
+  { value: 'zhao', label: '赵岚' },
+] as const;
+
+const tags = [
+  { value: 'design', label: '设计系统' },
+  { value: 'components', label: '组件库' },
+  { value: 'docs', label: '文档' },
+  { value: 'a11y', label: '无障碍' },
+  { value: 'motion', label: '动效' },
+] as const;
+
+const labelOf = (list: readonly { value: string; label: string }[], value: string) =>
+  list.find((item) => item.value === value)?.label ?? value;
+
+const commandLabels: Record<string, string> = {
+  'new-project': '新建项目',
+  settings: '打开设置',
+  'copy-link': '复制链接',
+  delete: '删除项目',
+};
 
 function useActiveSection() {
   const [active, setActive] = useState('foundations');
@@ -217,6 +283,7 @@ export function App() {
   const [showDone, setShowDone] = useState(true);
   const [density, setDensity] = useState('comfortable');
   const [owner, setOwner] = useState('lin');
+  const [page, setPage] = useState(3);
   const [action, setAction] = useState('尚未操作');
   const [saveNote, setSaveNote] = useState<string | null>(null);
   const [toaster] = useState(() => createToaster());
@@ -654,6 +721,149 @@ export function App() {
             </div>
           </Demo>
           <Snippet code={'<Select name="owner" value={owner} onValueChange={setOwner}>\n  <SelectLabel>负责人</SelectLabel>\n  <SelectTrigger>\n    <SelectValue placeholder="选择成员" />\n    <ChevronDown aria-hidden="true" />\n  </SelectTrigger>\n  <SelectContent>\n    <SelectItem value="lin">林知</SelectItem>\n    <SelectItem value="chen">陈默</SelectItem>\n  </SelectContent>\n</Select>'} />
+        </Section>
+
+        <Section id="combobox" title="组合框" note="输入即筛选；值是列表中的选项，关闭时回到已选标签，而不是保留临时查询。">
+          <Demo label="单选">
+            <div className="combobox-demo">
+              <Combobox name="assignee" defaultValue="lin" itemToLabel={(value) => labelOf(members, value)}>
+                <div className="field">
+                  <ComboboxLabel className="field-label">负责人</ComboboxLabel>
+                  <div className="input-group">
+                    <Search aria-hidden="true" />
+                    <ComboboxInput className="input" placeholder="搜索成员…" />
+                    <ComboboxTrigger className="input-action" aria-label="显示成员">
+                      <ChevronDown aria-hidden="true" />
+                    </ComboboxTrigger>
+                  </div>
+                  <span className="field-hint">↑ ↓ 移动，Enter 选择；Esc 回到已选值。</span>
+                </div>
+                <ComboboxContent>
+                  <ComboboxEmpty>没有匹配的成员。</ComboboxEmpty>
+                  <ComboboxList>
+                    {members.map((member) => (
+                      <ComboboxItem key={member.value} value={member.value} label={member.label}>
+                        <ComboboxItemText />
+                        <ComboboxItemIndicator><Check aria-hidden="true" /></ComboboxItemIndicator>
+                      </ComboboxItem>
+                    ))}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+            </div>
+          </Demo>
+          <Demo label="多选">
+            <div className="combobox-demo">
+              <Combobox
+                multiple
+                name="tags"
+                defaultValue={['design', 'docs']}
+                itemToLabel={(value) => labelOf(tags, value)}
+              >
+                <div className="field">
+                  <ComboboxLabel className="field-label">标签</ComboboxLabel>
+                  <ComboboxChips>
+                    <ComboboxValue>
+                      {(state) => (state.value as string[]).map((value) => (
+                        <ComboboxChip key={value} value={value}>
+                          {labelOf(tags, value)}
+                          <ComboboxChipRemove aria-label={`移除 ${labelOf(tags, value)}`}>
+                            <X aria-hidden="true" />
+                          </ComboboxChipRemove>
+                        </ComboboxChip>
+                      ))}
+                    </ComboboxValue>
+                    <ComboboxInput placeholder="添加标签…" />
+                  </ComboboxChips>
+                  <span className="field-hint">选择后继续留在列表；Backspace 删除最后一个。</span>
+                </div>
+                <ComboboxContent>
+                  <ComboboxEmpty>没有匹配的标签。</ComboboxEmpty>
+                  <ComboboxList>
+                    {tags.map((tag) => (
+                      <ComboboxItem key={tag.value} value={tag.value} label={tag.label}>
+                        <ComboboxItemText />
+                        <ComboboxItemIndicator><Check aria-hidden="true" /></ComboboxItemIndicator>
+                      </ComboboxItem>
+                    ))}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+            </div>
+          </Demo>
+          <Snippet code={'<Combobox defaultValue="lin" itemToLabel={labelOf}>\n  <ComboboxLabel>负责人</ComboboxLabel>\n  <ComboboxInput placeholder="搜索成员…" />\n  <ComboboxContent>\n    <ComboboxEmpty>没有匹配的成员。</ComboboxEmpty>\n    <ComboboxList>\n      <ComboboxItem value="lin" label="林知">\n        <ComboboxItemText />\n        <ComboboxItemIndicator><Check aria-hidden="true" /></ComboboxItemIndicator>\n      </ComboboxItem>\n    </ComboboxList>\n  </ComboboxContent>\n</Combobox>'} />
+        </Section>
+
+        <Section id="command" title="命令" note="常驻的搜索框加动作列表；输入筛选，↑ ↓ 移动，Enter 执行。放进对话框就是命令面板。">
+          <Demo label="项目命令">
+            <div className="command-demo">
+              <Command onAction={(value) => setAction(commandLabels[value] ?? value)}>
+                <div className="command-search">
+                  <Search aria-hidden="true" />
+                  <CommandInput aria-label="搜索命令" placeholder="搜索命令…" />
+                </div>
+                <CommandEmpty>没有匹配的命令。</CommandEmpty>
+                <CommandList>
+                  <CommandGroup>
+                    <CommandGroupLabel>项目</CommandGroupLabel>
+                    <CommandItem value="new-project" shortcut="mod+n">
+                      <CommandItemIcon><Plus aria-hidden="true" /></CommandItemIcon>
+                      <span>新建项目</span>
+                      <CommandShortcut />
+                    </CommandItem>
+                    <CommandItem value="settings" shortcut="mod+,">
+                      <CommandItemIcon><SlidersHorizontal aria-hidden="true" /></CommandItemIcon>
+                      <span>打开设置</span>
+                      <CommandShortcut />
+                    </CommandItem>
+                  </CommandGroup>
+                  <CommandSeparator />
+                  <CommandGroup>
+                    <CommandGroupLabel>操作</CommandGroupLabel>
+                    <CommandItem value="copy-link" shortcut="mod+shift+c">
+                      <CommandItemIcon><Link2 aria-hidden="true" /></CommandItemIcon>
+                      <span>复制链接</span>
+                      <CommandShortcut />
+                    </CommandItem>
+                    <CommandItem value="delete">
+                      <CommandItemIcon><Trash2 aria-hidden="true" /></CommandItemIcon>
+                      <span>删除项目</span>
+                    </CommandItem>
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+              <span className="hint">上一次：{action}</span>
+            </div>
+          </Demo>
+          <Snippet code={'<Command onAction={(value) => run(value)}>\n  <div className="command-search">\n    <Search aria-hidden="true" />\n    <CommandInput aria-label="搜索命令" placeholder="搜索命令…" />\n  </div>\n  <CommandEmpty>没有匹配的命令。</CommandEmpty>\n  <CommandList>\n    <CommandGroup>\n      <CommandGroupLabel>项目</CommandGroupLabel>\n      <CommandItem value="new-project" shortcut="mod+n">\n        <CommandItemIcon><Plus aria-hidden="true" /></CommandItemIcon>\n        <span>新建项目</span>\n        <CommandShortcut />\n      </CommandItem>\n    </CommandGroup>\n  </CommandList>\n</Command>'} />
+        </Section>
+
+        <Section id="pagination" title="分页" note="页面链接保持 28px 方形节奏；两端的步骤仍可获得焦点，只是标记为禁用。">
+          <Demo label="页码">
+            <div className="pagination-demo">
+              <Pagination aria-label="项目分页" pageCount={12} page={page} onPageChange={setPage}>
+                <PaginationList>
+                  {({ items }) => (
+                    <>
+                      <PaginationItem>
+                        <PaginationPrevious aria-label="上一页"><ChevronLeft aria-hidden="true" /></PaginationPrevious>
+                      </PaginationItem>
+                      {items.map((item, index) => (
+                        <PaginationItem key={typeof item === 'number' ? item : `gap-${index}`}>
+                          {typeof item === 'number' ? <PaginationLink page={item} /> : <PaginationEllipsis />}
+                        </PaginationItem>
+                      ))}
+                      <PaginationItem>
+                        <PaginationNext aria-label="下一页"><ChevronRight aria-hidden="true" /></PaginationNext>
+                      </PaginationItem>
+                    </>
+                  )}
+                </PaginationList>
+              </Pagination>
+              <span className="hint">第 {page} / 12 页 · 共 236 项</span>
+            </div>
+          </Demo>
+          <Snippet code={'<Pagination aria-label="项目分页" pageCount={12} page={page} onPageChange={setPage}>\n  <PaginationList>\n    {({ items }) => (\n      <>\n        <PaginationItem>\n          <PaginationPrevious aria-label="上一页"><ChevronLeft /></PaginationPrevious>\n        </PaginationItem>\n        {items.map((item) =>\n          typeof item === "number" ? (\n            <PaginationItem key={item}><PaginationLink page={item} /></PaginationItem>\n          ) : (\n            <PaginationItem key={item}><PaginationEllipsis /></PaginationItem>\n          ),\n        )}\n        <PaginationItem>\n          <PaginationNext aria-label="下一页"><ChevronRight /></PaginationNext>\n        </PaginationItem>\n      </>\n    )}\n  </PaginationList>\n</Pagination>'} />
         </Section>
 
         <Section id="fields" title="表单字段" note="标签、说明和错误各就各位；输入框保持 30px 高，和按钮对齐。">

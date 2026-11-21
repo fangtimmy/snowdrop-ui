@@ -1,0 +1,81 @@
+@scope ([data-ui]) {
+  [data-slot='command'] {
+    overflow: clip;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-small);
+  }
+
+  .command-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    block-size: 40px;
+    padding-inline: 12px;
+    border-block-end: 1px solid var(--color-divider);
+
+    & > svg {
+      inline-size: 15px;
+      block-size: 15px;
+      flex: none;
+      color: var(--color-icon);
+    }
+
+    & > input {
+      flex: 1;
+      min-inline-size: 0;
+      block-size: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--color-text);
+      font: inherit;
+      font-size: var(--text-md);
+      outline: none;
+
+      &::placeholder { color: var(--color-faint); }
+    }
+  }
+
+  [data-slot='command-list'] {
+    max-block-size: 260px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px;
+    outline: none;
+  }
+
+  [data-slot='command-item'] { min-block-size: 32px; }
+
+  [data-slot='command-item-icon'] {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 15px;
+    block-size: 15px;
+    flex: none;
+    color: var(--color-icon);
+
+    & > svg { inline-size: 15px; block-size: 15px; }
+  }
+
+  [data-slot='command-shortcut'] {
+    margin-inline-start: auto;
+    color: var(--color-faint);
+    font-size: var(--text-2xs);
+    white-space: nowrap;
+  }
+
+  [data-slot='command-empty'] {
+    padding: 22px 12px;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+
+    &:empty { display: none; }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='command'] { border: 1px solid CanvasText; }
+  }
+}

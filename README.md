@@ -170,6 +170,88 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 
 触发器复用按钮皮肤，宽 168px 起；展开时内部箭头旋转 180°。面板最小宽度跟随 `--anchor-width`，选项 28px 高，禁用项降低透明度。选择值通过隐藏的 `textarea` 参与表单提交。
 
+## 组合框
+
+输入即筛选；选中后，值是列表里的选项，不是临时输入的文本：
+
+```tsx
+<Combobox name="assignee" defaultValue="lin" itemToLabel={labelOf}>
+  <ComboboxLabel>负责人</ComboboxLabel>
+  <div className="input-group">
+    <Search aria-hidden="true" />
+    <ComboboxInput className="input" placeholder="搜索成员…" />
+    <ComboboxTrigger className="input-action" aria-label="显示成员">
+      <ChevronDown aria-hidden="true" />
+    </ComboboxTrigger>
+  </div>
+  <ComboboxContent>
+    <ComboboxEmpty>没有匹配的成员。</ComboboxEmpty>
+    <ComboboxList>
+      <ComboboxItem value="lin" label="林知">
+        <ComboboxItemText />
+        <ComboboxItemIndicator><Check aria-hidden="true" /></ComboboxItemIndicator>
+      </ComboboxItem>
+    </ComboboxList>
+  </ComboboxContent>
+</Combobox>
+```
+
+单选复用 `.input-group` 的 30px 外框；多选把 `ComboboxInput` 放进 `ComboboxChips`，每个值渲染成 20px 的 chip，并用 `ComboboxChipRemove` 提供移除按钮。`ComboboxContent` 沿用浮层表面和 28px 行高；表单提交的是选项值，查询文本不会提交。
+
+## 命令
+
+常驻的搜索框加动作列表；放进对话框就是命令面板：
+
+```tsx
+<Command onAction={run}>
+  <div className="command-search">
+    <Search aria-hidden="true" />
+    <CommandInput aria-label="搜索命令" placeholder="搜索命令…" />
+  </div>
+  <CommandEmpty>没有匹配的命令。</CommandEmpty>
+  <CommandList>
+    <CommandGroup>
+      <CommandGroupLabel>项目</CommandGroupLabel>
+      <CommandItem value="new-project" shortcut="mod+n">
+        <CommandItemIcon><Plus aria-hidden="true" /></CommandItemIcon>
+        <span>新建项目</span>
+        <CommandShortcut />
+      </CommandItem>
+    </CommandGroup>
+  </CommandList>
+</Command>
+```
+
+`.command-search` 负责 40px 搜索行；列表最高 260px 后内部滚动，条目 32px。`CommandShortcut` 会按平台格式化快捷键，匹配到的文字用强调色标出。没有结果时 `CommandEmpty` 显示说明，有结果时不占高度。
+
+## 分页
+
+```tsx
+<Pagination aria-label="项目分页" pageCount={12} page={page} onPageChange={setPage}>
+  <PaginationList>
+    {({ items }) => (
+      <>
+        <PaginationItem>
+          <PaginationPrevious aria-label="上一页"><ChevronLeft /></PaginationPrevious>
+        </PaginationItem>
+        {items.map((item, index) =>
+          typeof item === 'number' ? (
+            <PaginationItem key={item}><PaginationLink page={item} /></PaginationItem>
+          ) : (
+            <PaginationItem key={`gap-${index}`}><PaginationEllipsis /></PaginationItem>
+          ),
+        )}
+        <PaginationItem>
+          <PaginationNext aria-label="下一页"><ChevronRight /></PaginationNext>
+        </PaginationItem>
+      </>
+    )}
+  </PaginationList>
+</Pagination>
+```
+
+页面链接和上/下一步都是 28px 方形，当前页使用 `--color-accent-soft` 与强调色文字。两端的步骤保持可聚焦，只加 `data-disabled` 和 `.45` 透明度；页数、`siblings` 和 `boundaries` 由 SDK 计算。
+
 ## 表单
 
 文本、复选、单选和开关使用原生元素与短类名：
@@ -385,6 +467,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 - `.settings-list` + `.settings-row` + `.settings-copy`：设置行的标签在左、控件在右，列表模式自动加分隔线。
 - `.notice` + `.notice-icon` + `.notice-body`：页面内的持久提示，用 `data-tone` 选择语义色。
 - `.empty-state` + `.empty-state-icon/title/description/actions`：居中的空状态，给出原因和下一步。
+- `.command-search`：命令面板的 40px 搜索行，和 SDK 的 `CommandInput` 搭配。
 - `.input-group`：图标、输入框和清除按钮共用一层边界。
 - `.avatar-group`：同组头像叠放，保留回退和边界。
 
@@ -395,7 +478,7 @@ styles/
   index.css            层顺序与全部样式
   tokens.css           颜色、字号、间距、圆角、动效
   base.css             根范围、隐藏规则、基础重置
-  components/          overlay button badge fields choices tooltip popover menu select dialog tabs calendar accordion slider avatar progress table toast
+  components/          overlay button badge fields choices tooltip popover menu select combobox command pagination dialog tabs calendar accordion slider avatar progress table toast
   compositions/        segmented toolbar panel notice empty-state
 ```
 

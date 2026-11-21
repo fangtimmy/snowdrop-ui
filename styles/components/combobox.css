@@ -1,0 +1,93 @@
+@scope ([data-ui]) {
+  [data-slot='combobox-content'] {
+    inline-size: var(--anchor-width);
+    min-inline-size: 220px;
+    padding: 4px;
+  }
+
+  [data-slot='combobox-list'] {
+    max-block-size: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: none;
+  }
+
+  [data-slot='combobox-empty'] {
+    padding: 18px 8px;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  [data-slot='combobox-trigger'] > svg {
+    transition: rotate var(--motion-base) var(--motion-ease);
+  }
+
+  [data-slot='combobox-trigger'][data-open] > svg { rotate: 180deg; }
+
+  [data-slot='combobox-chips'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-block-size: var(--control-md);
+    padding: 3px 5px;
+    border: 1px solid var(--color-control-line);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-small);
+    transition: border-color var(--motion-fast);
+
+    &:hover { border-color: var(--color-control-line-hover); }
+    &[data-disabled] { opacity: var(--opacity-disabled); }
+
+    & > [data-slot='combobox-input'] {
+      flex: 1;
+      min-inline-size: 80px;
+      block-size: 22px;
+      padding: 0 4px;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      color: var(--color-text);
+      font: inherit;
+      font-size: var(--text-sm);
+      outline: none;
+
+      &::placeholder { color: var(--color-faint); }
+    }
+  }
+
+  [data-slot='combobox-chip'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    block-size: 20px;
+    padding-inline: 6px 2px;
+    border-radius: var(--radius-xs);
+    background: var(--color-sunken);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+
+  [data-slot='combobox-chip-remove'] {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 16px;
+    block-size: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: var(--color-icon);
+    cursor: pointer;
+
+    &:hover { background: var(--color-hover); color: var(--color-text); }
+    & > svg { inline-size: 11px; block-size: 11px; }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='combobox-chips'] { border: 1px solid CanvasText; }
+  }
+}

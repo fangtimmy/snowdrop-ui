@@ -184,6 +184,9 @@ kbd {
 
 .panel-form { max-inline-size: 420px; }
 .panel-demo { max-inline-size: 480px; }
+.combobox-demo { inline-size: min(100%, 300px); }
+.command-demo { display: grid; gap: 10px; inline-size: min(100%, 460px); }
+.pagination-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .notice-stack { display: grid; gap: 8px; max-inline-size: 560px; }
 .field-plain { margin: 0; padding: 0; border: 0; }
 .field-plain legend { margin-block-end: 6px; padding: 0; }
