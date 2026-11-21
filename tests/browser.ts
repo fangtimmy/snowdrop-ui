@@ -143,11 +143,16 @@ try {
   await page.keyboard.press('Escape');
   await sampleDrawer.waitFor({ state: 'hidden' });
   const templatePage = await desktop.newPage();
-  for (const name of ['打开三栏模板', '打开设置模板', '打开对话模板']) {
-    const href = await page.getByRole('link', { name }).getAttribute('href');
+  for (const [name, destination] of [['三栏', 'three-column'], ['设置', 'settings'], ['对话', 'chat']] as const) {
+    const href = await page.getByRole('link', { name: `打开${name}模板` }).getAttribute('href');
     assert(href);
     assert.equal((await templatePage.goto(new URL(href, origin).href))?.status(), 200);
     await templatePage.getByRole('main').waitFor();
+    const downloading = page.waitForEvent('download');
+    await page.getByRole('link', { name: `下载源码：${name}模板` }).click();
+    const download = await downloading;
+    assert.equal(download.suggestedFilename(), `${destination}.tar.gz`);
+    assert.equal(await download.failure(), null);
   }
   await templatePage.close();
 
