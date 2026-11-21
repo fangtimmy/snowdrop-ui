@@ -16,12 +16,9 @@ for (const [, name, body] of handbook.matchAll(/<symbol id="lucide-([\w-]+)"[^>]
 }
 assert(names.size > 0);
 for (const [, name] of handbook.matchAll(/<use href="#lucide-([\w-]+)"/g)) assert(names.has(name!), name!);
-const template = await read('templates/three-column/index.html');
-for (const [svg, name] of template.matchAll(/<svg class="lucide lucide-([\w-]+)"[^>]*>.*?<\/svg>/g)) {
-  assert.equal(normalize(geometry(svg)), await official(name!), name!);
-}
 assert.equal(normalize(geometry(await read('public/handbook-mark.svg'))), await official('layout-grid'));
-const components = await read('styles/components.css');
-const cssSvgs = [...components.matchAll(/data:image\/svg\+xml,([^"]+)/g)].map(([, data]) => normalize(geometry(decodeURIComponent(data!))));
-assert.deepEqual(cssSvgs, await Promise.all(['chevron-down', 'check', 'minus'].map(official)));
-console.log('Passed: vendored icons match Lucide geometry.');
+const withoutSprite = handbook.replace(/<svg class="sprite"[^>]*>[\s\S]*?<\/svg>/, '');
+for (const [svg] of withoutSprite.matchAll(/<svg\b[^>]*>[\s\S]*?<\/svg>/g)) {
+  assert.match(svg, /^<svg[^>]*><use href="#lucide-[\w-]+"\/><\/svg>$/);
+}
+console.log('Passed: handbook icons match Lucide geometry.');

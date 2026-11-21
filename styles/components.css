@@ -107,8 +107,7 @@
   :where(.select) {
     appearance: none;
     padding-inline-end: 28px;
-    /* Lucide Chevron Down */
-    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%239C988F'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'm6%209%206%206%206-6'%2F%3E%3C%2Fsvg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239C988F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 9px center;
     cursor: pointer;
@@ -133,10 +132,8 @@
   :where(.checkbox, .radio):hover:not(:disabled) { border-color: var(--color-icon); }
   :where(.checkbox)[data-shape='round'] { inline-size: 16px; block-size: 16px; border-radius: 50%; }
   :where(.checkbox):is(:checked, :indeterminate) { background: var(--color-accent); border-color: var(--color-accent); }
-  :where(.checkbox):is(:checked, :indeterminate)::after { content: ''; inline-size: 13px; block-size: 13px; background: var(--color-on-accent); mask: var(--_check-icon) center / contain no-repeat; }
-  /* Lucide Check and Minus */
-  :where(.checkbox):checked { --_check-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M20%206%209%2017l-5-5'%2F%3E%3C%2Fsvg%3E"); }
-  :where(.checkbox):indeterminate { --_check-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M5%2012h14'%2F%3E%3C%2Fsvg%3E"); }
+  :where(.checkbox):checked::after { content: ''; box-sizing: border-box; inline-size: 8px; block-size: 5px; border-left: 1.8px solid var(--color-on-accent); border-bottom: 1.8px solid var(--color-on-accent); transform: rotate(-45deg) translate(1px, -1px); }
+  :where(.checkbox):indeterminate::after { content: ''; inline-size: 7px; block-size: 1.8px; background: var(--color-on-accent); }
   @media (prefers-reduced-motion: no-preference) {
     :where(.checkbox, .radio) { transition: background var(--motion-fast), border-color var(--motion-fast), transform var(--motion-fast) var(--motion-ease); }
     :where(.checkbox, .radio):active:not(:disabled), :where(.choice:active) > :where(.checkbox, .radio):not(:disabled) { transform: scale(.88); }

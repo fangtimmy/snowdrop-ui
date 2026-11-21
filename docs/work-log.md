@@ -80,3 +80,8 @@
 - Tooltip 使用 `interestfor` / `popover="hint"`，Popover 保持 `popovertarget` 原生实现并加独立示例。提示中不放必要信息或操作。
 - Segmented Control 样式公开；选中态来自同名 radio，手册的主题选择直接复用。主题存储仍是手册的业务逻辑。
 - 验证：类型检查和 Chrome 全量回归通过；关掉 JS 后测试 tooltip 悬浮出现及锚定、popover 打开和关闭、分段点击与方向键切换。
+
+## 批次 13 · 将 Lucide 限定在手册展示
+
+- 按澄清收回对独立模板和控件内置符号的图标替换。手册的导航、状态、示例等 SVG 全部引用 Lucide；公共样式包不带任何 Lucide 依赖。
+- 验证：Lucide 源路径校验覆盖全部手册 SVG 引用，类型检查、Chrome 全量回归和打包预检通过。
