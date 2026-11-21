@@ -1,5 +1,5 @@
 @scope ([data-ui]) {
-  [data-slot='dialog-backdrop'] {
+  :where([data-slot='dialog-backdrop'], [data-slot='alert-dialog-backdrop']) {
     position: fixed;
     inset: 0;
     z-index: 70;
@@ -10,7 +10,7 @@
     &[data-ending-style] { opacity: 0; }
   }
 
-  [data-slot='dialog-content'] {
+  :where([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
     position: fixed;
     inset: 0;
     z-index: 71;
@@ -44,7 +44,7 @@
     }
   }
 
-  [data-slot='dialog-title'] {
+  :where([data-slot='dialog-title'], [data-slot='alert-dialog-title']) {
     margin: 0;
     font-size: var(--text-lg);
     font-weight: 600;
@@ -52,7 +52,7 @@
     letter-spacing: -.01em;
   }
 
-  [data-slot='dialog-description'] {
+  :where([data-slot='dialog-description'], [data-slot='alert-dialog-description']) {
     margin: 0;
     color: var(--color-muted);
     font-size: var(--text-sm);

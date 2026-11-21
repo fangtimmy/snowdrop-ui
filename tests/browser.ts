@@ -441,6 +441,31 @@ test('dialog opens, traps initial focus, closes on Escape, and restores focus', 
   await assertHidden(dialog);
 });
 
+test('alert dialog needs an explicit answer and returns focus', async () => {
+  const trigger = page.getByRole('button', { name: '删除工作区' });
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const dialog = page.locator('[data-slot="alert-dialog-content"]');
+  await assertVisible(dialog);
+  expect(await dialog.getAttribute('role')).toBe('alertdialog');
+  await page.waitForTimeout(250);
+  expect(await page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('取消');
+
+  await page.mouse.click(12, 300);
+  await page.waitForTimeout(250);
+  await assertVisible(dialog);
+
+  await page.keyboard.press('Escape');
+  await assertHidden(dialog);
+  expect(await page.evaluate(() => document.activeElement?.textContent?.includes('删除工作区'))).toBe(true);
+
+  await trigger.click();
+  await assertVisible(dialog);
+  await dialog.getByRole('button', { name: '确认删除' }).click();
+  await assertHidden(dialog);
+  await assertVisible(page.locator('#dialog').getByText('上一次：确认删除工作区'));
+});
+
 test('tabs select panels and follow arrow keys', async () => {
   const tabs = page.locator('#tabs [data-slot="tabs-tab"]');
   const indicator = page.locator('#tabs [data-slot="tabs-indicator"]');
@@ -488,6 +513,8 @@ const overlays: Array<[string, (target: Page) => Promise<void>]> = [
     await trigger.scrollIntoViewIfNeeded();
     await trigger.click();
   }],
+  ['toast', (target) => target.getByRole('button', { name: '保存成功' }).click()],
+  ['alert dialog', (target) => target.getByRole('button', { name: '删除工作区' }).click()],
 ];
 
 test('open overlays stay accessible in either theme', async () => {
@@ -713,6 +740,37 @@ test('progress exposes its value and turns green when complete', async () => {
   expect(await bars.nth(1).locator('[data-slot="progress-indicator"]').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(37, 117, 75)');
 });
 
+test('toasts show their type, keep a short stack, and dismiss', async () => {
+  const region = page.getByRole('region', { name: '通知' });
+  const successButton = page.getByRole('button', { name: '保存成功' });
+  await successButton.scrollIntoViewIfNeeded();
+  await successButton.click();
+  const first = region.locator('[data-slot="toast"]').first();
+  await assertVisible(first);
+  expect(await first.getAttribute('data-type')).toBe('success');
+  expect(await first.getAttribute('data-front')).not.toBeNull();
+  await assertVisible(first.getByText('设置已保存'));
+  await assertVisible(first.getByText('工作区设置已同步给 3 位成员。'));
+
+  await first.getByRole('button', { name: '撤销' }).click();
+  await assertHidden(first);
+
+  for (const name of ['新版本', '空间不足', '同步失败']) {
+    await page.getByRole('button', { name }).click();
+  }
+  await waitFor(() => region.locator('[data-slot="toast"]').count(), (count) => count === 3);
+  const types = await region
+    .locator('[data-slot="toast"]')
+    .evaluateAll((items) => items.map((item) => item.getAttribute('data-type')));
+  expect(types).toEqual(['error', 'warning', 'info']);
+
+  for (let index = 0; index < 3; index += 1) {
+    await region.locator('[data-slot="toast"]').first().getByRole('button', { name: '关闭通知' }).click();
+    await page.waitForTimeout(250);
+  }
+  await waitFor(() => region.locator('[data-slot="toast"]').count(), (count) => count === 0);
+});
+
 test('table keeps its density, selection, and numeric rhythm', async () => {
   const table = page.locator('#table .table');
   const rows = table.locator('tbody tr');
@@ -764,7 +822,7 @@ test('table header sticks and its row menu works', async () => {
   await assertVisible(menu);
   await page.getByRole('menuitem', { name: '打开' }).click();
   await assertHidden(menu);
-  await assertVisible(page.getByText('上一次：打开 设计系统', { exact: false }));
+  await assertVisible(page.locator('#menu').getByText('上一次：打开 设计系统', { exact: false }));
 });
 
 test('table scrolls inside its frame at 320px', async () => {

@@ -55,7 +55,7 @@ import { Button } from '@ui-sdk/react/button';
 - `data-block`：占满可用宽度。
 - 禁用和异步处理中来自 SDK：`:disabled`、`data-pending`、`aria-busy`。没有 `variant="loading"`。
 
-同一套外观也用于 `dialog-trigger`、`dialog-close`、`popover-trigger`、`popover-close`、`menu-trigger`、`tooltip-trigger`、`toggle` 和日历翻页按钮。
+同一套外观也用于 `dialog-trigger`、`dialog-close`、`alert-dialog-trigger`、`alert-dialog-close`、`popover-trigger`、`popover-close`、`menu-trigger`、`tooltip-trigger`、`toggle`、`toast-action`、`toast-close` 和日历翻页按钮。
 
 ## 标签
 
@@ -89,6 +89,45 @@ import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@ui-sdk/r
 `.popover-anchor` 把定位和按压缩放分开：触发按钮按下缩到 `.97`，面板和 `--anchor-width` 都不移动。用 `anchor="#id"` 指向这个外层元素。Popover、Menu 和 Select 都可以这样组合。
 
 Tooltip 直接用 `Tooltip`、`TooltipTrigger`、`TooltipContent`；Segmented Control 用 `SegmentedControl`、`SegmentedControlItem`、`SegmentedControlIndicator`，滑块变量由 SDK 写入。
+
+## 通知
+
+```tsx
+import {
+  Toast,
+  ToastAction,
+  ToastClose,
+  ToastDescription,
+  ToastRegion,
+  ToastTitle,
+  createToaster,
+} from '@ui-sdk/react/toast';
+
+const [toaster] = useState(() => createToaster());
+useEffect(() => () => toaster.dismiss(), [toaster]);
+
+<ToastRegion toaster={toaster} side="bottom" align="end" aria-label="通知">
+  {() => (
+    <Toast>
+      <div className="toast-copy">
+        <ToastTitle />
+        <ToastDescription />
+      </div>
+      <ToastAction data-variant="ghost" data-size="sm" />
+      <ToastClose data-variant="ghost" data-size="icon-sm" aria-label="关闭通知">…</ToastClose>
+    </Toast>
+  )}
+</ToastRegion>;
+
+toaster.success('设置已保存', {
+  description: '工作区设置已同步给 3 位成员。',
+  action: { label: '撤销', onAction: undo },
+});
+```
+
+- 区域在应用根部放一次；`side` / `align` 决定贴边位置，宽度最多 360px。
+- 类型通过 `data-type` 暴露为左侧 6px 圆点（success、info、warning、error、loading），标题和说明保持中性文字色。
+- 堆叠、悬停或聚焦暂停、Escape、划动关闭和屏幕阅读器播报都由 SDK 负责；默认最多同时显示 3 条。
 
 ## 菜单
 
@@ -167,6 +206,21 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
     <DialogClose data-variant="danger">确认删除</DialogClose>
   </DialogContent>
 </Dialog>
+```
+
+需要明确回答时用 `AlertDialog`：点击遮罩不会关闭，Esc 关闭并把焦点还给触发按钮。`AlertDialogClose` 的 `action` 会在关闭前运行，返回 Promise 时按钮保持处理中状态。
+
+```tsx
+<AlertDialog>
+  <AlertDialogTrigger data-variant="danger">删除工作区</AlertDialogTrigger>
+  <AlertDialogBackdrop />
+  <AlertDialogContent>
+    <AlertDialogTitle>删除工作区？</AlertDialogTitle>
+    <AlertDialogDescription>所有项目、成员和集成会永久删除。</AlertDialogDescription>
+    <AlertDialogClose data-variant="ghost">取消</AlertDialogClose>
+    <AlertDialogClose data-variant="danger" value="confirm">确认删除</AlertDialogClose>
+  </AlertDialogContent>
+</AlertDialog>
 ```
 
 ```tsx
@@ -275,7 +329,7 @@ styles/
   index.css            层顺序与全部样式
   tokens.css           颜色、字号、间距、圆角、动效
   base.css             根范围、隐藏规则、基础重置
-  components/          button badge fields choices tooltip popover menu select dialog tabs calendar accordion slider avatar progress table
+  components/          button badge fields choices tooltip popover menu select dialog tabs calendar accordion slider avatar progress table toast
   compositions/        segmented toolbar
 ```
 
@@ -286,4 +340,4 @@ bun run typecheck
 CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 ```
 
-浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单与选择器键盘操作、折叠、滑块、头像回退、进度值、减少动效，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、Popover、对话框、日期面板打开后的状态。跨浏览器与屏幕阅读器审计尚未完成。
+浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单与选择器键盘操作、折叠、滑块、头像回退、进度值、减少动效，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。跨浏览器与屏幕阅读器审计尚未完成。

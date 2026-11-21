@@ -13,7 +13,9 @@
     [data-slot='menu-trigger'],
     [data-slot='select-trigger'],
     [data-slot='calendar-previous'],
-    [data-slot='calendar-next']
+    [data-slot='calendar-next'],
+    [data-slot='toast-action'],
+    [data-slot='toast-close']
   ) {
     --_height: var(--control-md);
     --_padding: 11px;
@@ -171,7 +173,9 @@
       [data-slot='popover-trigger'],
       [data-slot='dialog-trigger'],
       [data-slot='menu-trigger'],
-      [data-slot='select-trigger']
+      [data-slot='select-trigger'],
+      [data-slot='toast-action'],
+      [data-slot='toast-close']
     ) {
       border: 1px solid CanvasText;
     }

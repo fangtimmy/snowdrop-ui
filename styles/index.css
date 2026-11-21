@@ -15,6 +15,7 @@
 @import './components/progress.css' layer(components);
 @import './components/table.css' layer(components);
 @import './components/slider.css' layer(components);
+@import './components/toast.css' layer(components);
 @import './components/dialog.css' layer(components);
 @import './components/tabs.css' layer(components);
 @import './components/calendar.css' layer(components);

@@ -104,3 +104,11 @@ import { Button } from '@ui-sdk/react/button';
 - 带色调 Badge 改为不透明底色：选中行的 `info` 徽标原来只有 4.26:1，改变后为 4.87:1，浅深主题 axe 均无 serious/critical。
 - 手册新增“表格”章节，复用菜单、选择器、头像、Badge 和分段控制；验证 37 → 40 项。
 
+## 9. 通知与确认（0.6.0）
+
+- Toast 接 SDK 的 `ToastRegion` / `Toast` / `ToastTitle` / `ToastDescription` / `ToastAction` / `ToastClose`；区域固定在右下，toast 是 360px 上限的浮层面板，类型用 `data-type` 驱动左侧圆点。
+- 堆叠、计时暂停、Escape 和划动关闭交给 SDK；本地只定义布局、层级、进出场与减少动效。
+- AlertDialog 与 Dialog 共用遮罩、面板和标题样式；新增 `alert-dialog-*` 选择器与按钮皮肤条目，不复制一套对话框视觉。
+- 新增两个目录项后发现侧栏底部溢出：导航改为内部滚动，主题切换在所有常用高度下都可见。
+- 验证 40 → 42 项，axe 增加 Toast 与 AlertDialog 打开态；浅深主题仍无 serious/critical。
+

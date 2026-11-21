@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger } from '@ui-sdk/react/accordion';
+import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger } from '@ui-sdk/react/alert-dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@ui-sdk/react/avatar';
 import { Button } from '@ui-sdk/react/button';
 import { Calendar } from '@ui-sdk/react/calendar';
@@ -43,6 +44,7 @@ import {
 } from '@ui-sdk/react/select';
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, SliderValue } from '@ui-sdk/react/slider';
 import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
+import { Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTitle, createToaster } from '@ui-sdk/react/toast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import {
   CalendarDays,
@@ -156,7 +158,7 @@ const typeScale = [
 const nav = [
   { group: '基础', links: [['foundations', '颜色与尺度'], ['typography', '排版']] },
   { group: '组件', links: [['buttons', '按钮'], ['badges', '标签'], ['menu', '菜单'], ['select', '选择器']] },
-  { group: '交互', links: [['overlays', '浮层'], ['segmented', '分段控制'], ['toolbar', '工具栏']] },
+  { group: '交互', links: [['overlays', '浮层'], ['toasts', '通知'], ['segmented', '分段控制'], ['toolbar', '工具栏']] },
   { group: '表单与结构', links: [['fields', '表单字段'], ['choices', '选择控件'], ['slider', '滑块'], ['dialog', '对话框'], ['tabs', '标签页'], ['accordion', '折叠']] },
   { group: '数据', links: [['dates', '日期'], ['avatar', '头像'], ['progress', '进度'], ['table', '表格']] },
 ] as const;
@@ -212,12 +214,33 @@ export function App() {
   const [owner, setOwner] = useState('lin');
   const [action, setAction] = useState('尚未操作');
   const [saveNote, setSaveNote] = useState<string | null>(null);
+  const [toaster] = useState(() => createToaster());
   const indeterminate = useRef<HTMLInputElement>(null);
   const active = useActiveSection();
+
+  useEffect(() => () => toaster.dismiss(), [toaster]);
 
   useEffect(() => {
     if (indeterminate.current) indeterminate.current.indeterminate = true;
   }, []);
+
+  function notify(kind: 'success' | 'info' | 'warning' | 'error') {
+    const copy: Record<
+      'success' | 'info' | 'warning' | 'error',
+      { title: string; description: string; action?: { label: string; onAction: () => void } }
+    > = {
+      success: {
+        title: '设置已保存',
+        description: '工作区设置已同步给 3 位成员。',
+        action: { label: '撤销', onAction: () => setAction('撤销保存') },
+      },
+      info: { title: '有新版本可用', description: '刷新页面即可使用 0.6.0。' },
+      warning: { title: '存储空间接近上限', description: '已使用 92%，建议清理历史版本。' },
+      error: { title: '同步失败', description: '网络连接中断，稍后会自动重试。' },
+    } as const;
+    const { title, description, action } = copy[kind];
+    toaster(title, { type: kind, description, ...(action ? { action } : {}) });
+  }
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -422,6 +445,25 @@ export function App() {
             </div>
           </Demo>
           <Snippet code={'<Popover>\n  <span className="popover-anchor" id="options">\n    <PopoverTrigger data-variant="primary">视图选项</PopoverTrigger>\n  </span>\n  <PopoverContent anchor="#options" side="bottom" align="start">\n    <PopoverTitle>视图选项</PopoverTitle>\n    <PopoverDescription>调整列表密度。</PopoverDescription>\n    <PopoverClose data-variant="primary">完成</PopoverClose>\n  </PopoverContent>\n</Popover>'} />
+        </Section>
+
+        <Section id="toasts" title="通知" note="操作结果的短暂反馈；堆叠、计时暂停、划动关闭和屏幕阅读器播报都由 SDK 管理。">
+          <Demo label="反馈类型">
+            <div className="row">
+              <Button data-size="sm" onClick={() => notify('success')}>保存成功</Button>
+              <Button data-size="sm" onClick={() => notify('info')}>新版本</Button>
+              <Button data-size="sm" onClick={() => notify('warning')}>空间不足</Button>
+              <Button data-size="sm" onClick={() => notify('error')}>同步失败</Button>
+              <span className="hint">最多同时显示 3 条；悬停或聚焦时暂停计时。</span>
+            </div>
+          </Demo>
+          <Demo label="带操作">
+            <div className="row">
+              <Button data-variant="primary" data-size="sm" onClick={() => notify('success')}>保存设置</Button>
+              <span className="hint">成功通知带一个“撤销”操作，执行后关闭。</span>
+            </div>
+          </Demo>
+          <Snippet code={'<ToastRegion toaster={toaster} side="bottom" align="end" aria-label="通知">\n  {() => (\n    <Toast>\n      <div className="toast-copy">\n        <ToastTitle />\n        <ToastDescription />\n      </div>\n      <ToastAction data-variant="ghost" data-size="sm" />\n      <ToastClose data-variant="ghost" data-size="icon-sm" aria-label="关闭通知">…</ToastClose>\n    </Toast>\n  )}\n</ToastRegion>\n\n// 保存完成后\ntoaster.success("设置已保存", {\n  description: "工作区设置已同步给 3 位成员。",\n  action: { label: "撤销", onAction: undo },\n});'} />
         </Section>
 
         <Section id="segmented" title="分段控制" note="同一组互斥选项；滑块位置由 SDK 测量，按下时和按钮一样有回弹。">
@@ -784,7 +826,7 @@ export function App() {
           <Snippet code={'<Slider defaultValue={42} min={0} max={100} aria-label="音量">\n  <SliderControl>\n    <SliderTrack><SliderIndicator /></SliderTrack>\n    <SliderThumb index={0} aria-label="音量" />\n  </SliderControl>\n</Slider>'} />
         </Section>
 
-        <Section id="dialog" title="对话框" note="只在需要确认或补充信息时打断；打开、Esc、遮罩关闭和焦点返回都由 SDK 负责。">
+        <Section id="dialog" title="对话框" note="只在需要确认或补充信息时打断；Dialog 可以点遮罩关闭，AlertDialog 必须明确回答，焦点都由 SDK 管理。">
           <Demo label="危险操作确认">
             <div className="row">
               <Dialog>
@@ -807,7 +849,37 @@ export function App() {
               <span className="hint">Esc 或点击遮罩关闭，焦点回到触发按钮。</span>
             </div>
           </Demo>
+          <Demo label="不可撤销的确认">
+            <div className="row">
+              <AlertDialog>
+                <AlertDialogTrigger data-variant="danger" data-size="sm">
+                  <Trash2 aria-hidden="true" />
+                  删除工作区
+                </AlertDialogTrigger>
+                <AlertDialogBackdrop />
+                <AlertDialogContent>
+                  <div>
+                    <AlertDialogTitle>删除「设计系统」工作区？</AlertDialogTitle>
+                    <AlertDialogDescription>所有项目、成员和集成会永久删除。此操作无法撤销。</AlertDialogDescription>
+                  </div>
+                  <div className="dialog-actions">
+                    <AlertDialogClose data-variant="ghost">取消</AlertDialogClose>
+                    <AlertDialogClose
+                      data-variant="danger"
+                      value="confirm"
+                      action={() => setAction('确认删除工作区')}
+                    >
+                      确认删除
+                    </AlertDialogClose>
+                  </div>
+                </AlertDialogContent>
+              </AlertDialog>
+              <span className="hint">点击遮罩不会关闭；Esc 关闭并把焦点还给触发按钮。</span>
+              <span className="hint">上一次：{action}</span>
+            </div>
+          </Demo>
           <Snippet code={'<Dialog>\n  <DialogTrigger data-variant="danger">删除项目</DialogTrigger>\n  <DialogBackdrop />\n  <DialogContent>\n    <DialogTitle>删除「设计系统」？</DialogTitle>\n    <DialogDescription>此操作无法撤销。</DialogDescription>\n    <DialogClose data-variant="danger">确认删除</DialogClose>\n  </DialogContent>\n</Dialog>'} />
+          <Snippet code={'<AlertDialog>\n  <AlertDialogTrigger data-variant="danger">删除工作区</AlertDialogTrigger>\n  <AlertDialogBackdrop />\n  <AlertDialogContent>\n    <AlertDialogTitle>删除工作区？</AlertDialogTitle>\n    <AlertDialogDescription>此操作无法撤销。</AlertDialogDescription>\n    <AlertDialogClose data-variant="ghost">取消</AlertDialogClose>\n    <AlertDialogClose data-variant="danger" value="confirm">确认删除</AlertDialogClose>\n  </AlertDialogContent>\n</AlertDialog>'} />
         </Section>
 
         <Section id="tabs" title="标签页" note="同一层级的内容分区，指示条由 SDK 测量；方向键切换，不改变页面滚动位置。">
@@ -1046,6 +1118,21 @@ export function App() {
           <Snippet code={'<div className="table-frame">\n  <table className="table" data-sticky>\n    <caption className="visually-hidden">项目列表</caption>\n    <thead>\n      <tr>\n        <th scope="col" className="table-check">…</th>\n        <th scope="col">项目</th>\n        <th scope="col" className="table-num">预算</th>\n        <th scope="col" className="table-actions">…</th>\n      </tr>\n    </thead>\n    <tbody>\n      <tr>\n        <td className="table-check"><input className="checkbox" type="checkbox" aria-label="选择设计系统" /></td>\n        <td>设计系统</td>\n        <td className="table-num">48,000</td>\n        <td className="table-actions">…</td>\n      </tr>\n    </tbody>\n  </table>\n</div>'} />
         </Section>
       </main>
+
+      <ToastRegion toaster={toaster} side="bottom" align="end" aria-label="通知">
+        {() => (
+          <Toast>
+            <div className="toast-copy">
+              <ToastTitle />
+              <ToastDescription />
+            </div>
+            <ToastAction data-variant="ghost" data-size="sm" />
+            <ToastClose data-variant="ghost" data-size="icon-sm" aria-label="关闭通知">
+              <X aria-hidden="true" />
+            </ToastClose>
+          </Toast>
+        )}
+      </ToastRegion>
     </div>
   );
 }
