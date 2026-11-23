@@ -36,7 +36,7 @@
     &[data-starting-style],
     &[data-ending-style] {
       opacity: 0;
-      scale: .98;
+      @media (prefers-reduced-motion: no-preference) { scale: .98; }
     }
 
     @media (forced-colors: active) {

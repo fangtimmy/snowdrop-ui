@@ -1,4 +1,9 @@
 @scope ([data-ui]) {
+  .toolbar-region {
+    container: toolbar / inline-size;
+    min-inline-size: 0;
+  }
+
   .toolbar {
     display: inline-flex;
     flex-wrap: wrap;
@@ -31,8 +36,11 @@
 
   .toolbar-spacer { flex: 1; min-inline-size: 8px; }
 
-  /* Once the bar wraps, a separator would start or end a row on its own. */
-  @media (width <= 380px) {
+  /* Prefer the local width. Keep the viewport fallback for unwrapped toolbars. */
+  @container toolbar (inline-size <= 380px) {
     .toolbar-separator { display: none; }
+  }
+  @media (width <= 380px) {
+    .toolbar-separator:not(.toolbar-region *) { display: none; }
   }
 }

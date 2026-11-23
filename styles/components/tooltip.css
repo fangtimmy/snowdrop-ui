@@ -9,6 +9,7 @@
     font-size: var(--text-xs);
     line-height: 1.35;
     box-shadow: var(--shadow-tooltip);
+    transform-origin: var(--transform-origin, center);
     transition:
       opacity var(--motion-fast) var(--motion-ease),
       scale var(--motion-fast) var(--motion-ease);
@@ -16,8 +17,10 @@
     &[data-starting-style],
     &[data-ending-style] {
       opacity: 0;
-      scale: .96;
+      @media (prefers-reduced-motion: no-preference) { scale: .96; }
     }
+
+    &[data-instant] { transition: none; }
 
     @media (forced-colors: active) {
       border: 1px solid CanvasText;

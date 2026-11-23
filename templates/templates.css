@@ -174,7 +174,7 @@
 
 .tpl-eyebrow {
   margin: 0 0 4px;
-  color: var(--color-accent-text);
+  color: var(--color-faint);
   font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: .06em;
@@ -189,7 +189,7 @@
   line-height: 1.2;
 }
 
-.tpl-page-head p {
+.tpl-page-head p:not(.tpl-eyebrow) {
   max-inline-size: 48ch;
   margin: 6px 0 0;
   color: var(--color-muted);

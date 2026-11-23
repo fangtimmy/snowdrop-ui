@@ -146,11 +146,11 @@ function Section({ id, title, note, children }: { id: string; title: string; not
   );
 }
 
-function Demo({ label, children, wide = false }: { label: string; children: ReactNode; wide?: boolean }) {
+function Demo({ label, children, wide = false, bodyClassName }: { label: string; children: ReactNode; wide?: boolean; bodyClassName?: string }) {
   return (
     <div className={'demo' + (wide ? ' demo-wide' : '')}>
       <div className="demo-bar"><span>{label}</span></div>
-      <div className="demo-body">{children}</div>
+      <div className={bodyClassName ? 'demo-body ' + bodyClassName : 'demo-body'}>{children}</div>
     </div>
   );
 }
@@ -566,7 +566,7 @@ export function App() {
         </Section>
 
         <Section id="toolbar" title="工具栏" note="一排 30px 控件组成的操作带：图标按钮、分段控制和浮层共用一套外观与交互。">
-          <Demo label="工作台工具栏">
+          <Demo label="工作台工具栏" bodyClassName="toolbar-region">
             <div className="toolbar" role="toolbar" aria-label="工作台工具栏">
               <div className="toolbar-group">
                 <Tooltip>
@@ -582,8 +582,8 @@ export function App() {
                   <TooltipContent>切换侧栏</TooltipContent>
                 </Tooltip>
               </div>
-              <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
               <div className="toolbar-group">
+                <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
                 <SegmentedControl defaultValue="week" aria-label="时间范围">
                   <SegmentedControlIndicator />
                   {views.map(([value, label]) => (
@@ -591,8 +591,8 @@ export function App() {
                   ))}
                 </SegmentedControl>
               </div>
-              <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
               <div className="toolbar-group">
+                <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
                 <Popover onOpenChange={(open) => { if (open) setToolbarFilterDraft(toolbarFilter); }}>
                   <span className="popover-anchor" id="filter-anchor">
                     <PopoverTrigger data-variant="ghost" data-size="icon" aria-label="筛选">
@@ -629,19 +629,21 @@ export function App() {
             </div>
             <p className="hint" role="status">{toolbarFilter ? '已筛选：我负责的项目' : '当前显示全部项目'}</p>
           </Demo>
-          <Demo label="撑满宽度并保留主操作">
+          <Demo label="撑满宽度并保留主操作" bodyClassName="toolbar-region">
             <div className="toolbar" data-block role="toolbar" aria-label="项目工具栏">
               <div className="toolbar-group">
                 <Button data-variant="ghost" data-size="sm">概览</Button>
                 <Button data-variant="ghost" data-size="sm">成员</Button>
+                <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
               </div>
-              <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
               <span className="toolbar-spacer" />
-              <Button data-size="sm" onClick={() => setAction('邀请成员')}>邀请成员</Button>
-              <Button data-variant="primary" data-size="sm" onClick={() => setAction('发布')}>发布</Button>
+              <div className="toolbar-group">
+                <Button data-size="sm" onClick={() => setAction('邀请成员')}>邀请成员</Button>
+                <Button data-variant="primary" data-size="sm" onClick={() => setAction('发布')}>发布</Button>
+              </div>
             </div>
           </Demo>
-          <Snippet code={'<div className="toolbar" role="toolbar" aria-label="工作台工具栏">\n  <div className="toolbar-group">\n    <Button data-variant="ghost" data-size="icon" aria-label="新建项目">…</Button>\n  </div>\n  <span className="toolbar-separator" role="separator" aria-orientation="vertical" />\n  <div className="toolbar-group">\n    <SegmentedControl …>…</SegmentedControl>\n  </div>\n  <span className="toolbar-separator" role="separator" aria-orientation="vertical" />\n  <div className="toolbar-group">\n    <Popover>…</Popover>\n  </div>\n</div>'} />
+          <Snippet code={'<div className="toolbar-region">\n  <div className="toolbar" role="toolbar" aria-label="工作台工具栏">\n    <div className="toolbar-group">\n      <Button data-variant="ghost" data-size="icon" aria-label="新建项目">…</Button>\n    </div>\n    <div className="toolbar-group">\n      <span className="toolbar-separator" role="separator" aria-orientation="vertical" />\n      <SegmentedControl …>…</SegmentedControl>\n    </div>\n  </div>\n</div>'} />
         </Section>
 
 
@@ -1143,7 +1145,7 @@ export function App() {
           <Snippet code={'<Tabs defaultValue="overview" aria-label="项目信息">\n  <TabsList>\n    <TabsIndicator />\n    <TabsTab value="overview">概览</TabsTab>\n    <TabsTab value="members">成员</TabsTab>\n  </TabsList>\n  <TabsPanel value="overview">…</TabsPanel>\n</Tabs>'} />
         </Section>
 
-        <Section id="accordion" title="折叠" note="一次只展开一段，标题保持按钮语义；展开状态和方向键由 SDK 管理。">
+        <Section id="accordion" title="折叠" note="一次只展开一段，面板按 SDK 测得的高度过渡；展开状态和方向键由 SDK 管理。">
           <Demo label="项目说明">
             <Accordion defaultValue={['basics']} collapsible>
               <AccordionItem value="basics">

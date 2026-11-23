@@ -37,13 +37,16 @@
     box-shadow: var(--shadow-overlay);
     font-size: var(--text-sm);
     translate: var(--toast-swipe-x, 0px) calc(var(--_y) + var(--toast-swipe-y, 0px));
-    scale: calc(1 - var(--toast-index) * .04);
-    transition:
-      translate var(--motion-slow) var(--motion-ease),
-      scale var(--motion-slow) var(--motion-ease),
-      opacity 200ms var(--motion-ease),
-      block-size 220ms var(--motion-ease);
     user-select: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scale: calc(1 - var(--toast-index) * .04);
+      transition:
+        translate var(--motion-slow) var(--motion-ease),
+        scale var(--motion-slow) var(--motion-ease),
+        opacity var(--motion-base) var(--motion-ease),
+        block-size var(--motion-base) var(--motion-ease);
+    }
   }
 
   /* The dot carries the toast type; the text stays neutral. */
@@ -89,11 +92,13 @@
 
   [data-slot='toast'][data-expanded] {
     --_y: calc(-1 * (var(--toast-offset) + var(--toast-index) * var(--_toast-gap)));
-    scale: 1;
+    @media (prefers-reduced-motion: no-preference) { scale: 1; }
   }
 
   [data-slot='toast'][data-starting-style] { transition: none; }
-  [data-slot='toast'][data-starting-style][data-front] { --_y: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot='toast'][data-starting-style][data-front] { --_y: 100%; }
+  }
 
   [data-slot='toast']:is(
     [data-starting-style]:not([data-front]),
@@ -103,10 +108,6 @@
   }
 
   [data-slot='toast'][data-swiping] { transition: none; }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-slot='toast'] { transition-property: opacity; }
-  }
 
   @media (forced-colors: active) {
     [data-slot='toast'] { border: 1px solid CanvasText; }

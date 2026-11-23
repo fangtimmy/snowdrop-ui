@@ -474,7 +474,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 
 ## 组合
 
-- `.toolbar` + `.toolbar-group` + `.toolbar-separator`：一条工具栏，把图标按钮、分段控制和浮层放在一起。`toolbar-group` 内的控件不会被换行拆开，换行只发生在组之间；`data-block` 撑满可用宽度，`.toolbar-spacer` 把后面的主操作推到右侧。窄于 380px 时自动隐藏分隔线，避免换行后留下悬空的竖线。
+- `.toolbar-region` + `.toolbar` + `.toolbar-group`：把图标按钮、分段控制和浮层放在一起。`toolbar-group` 内的控件不会被换行拆开，把 `.toolbar-separator` 放在相邻组的边缘，让竖线随组一起换行。外层 `.toolbar-region` 在自身不超过 380px 时隐藏分隔线，即使视口很宽也生效。`data-block` 撑满可用宽度，`.toolbar-spacer` 把后面的主操作推到右侧。
 - `.panel` + `.panel-head` + `.panel-body` + `.panel-footer`：三段式容器，头部放标题和操作，底栏放保存或确认。
 - `.settings-list` + `.settings-row` + `.settings-copy`：设置行的标签在左、控件在右，列表模式自动加分隔线。
 - `.notice` + `.notice-icon` + `.notice-body`：页面内的持久提示，用 `data-tone` 选择语义色。

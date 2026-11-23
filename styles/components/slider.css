@@ -47,9 +47,10 @@
     }
 
     &:is(:active, [data-dragging]):where(:not([data-disabled])) {
+      background: var(--color-hover);
       box-shadow: 0 0 0 1px var(--color-control-line-hover), var(--shadow-small);
       cursor: grabbing;
-      scale: 1.12;
+      @media (prefers-reduced-motion: no-preference) { scale: 1.12; }
     }
 
     &[data-disabled] {

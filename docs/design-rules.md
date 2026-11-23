@@ -91,9 +91,9 @@
 | `--motion-ease` | cubic-bezier(.23,1,.32,1) | 默认 |
 | `--motion-spring` | cubic-bezier(.34,1.56,.64,1) | 按压回弹 |
 
-系统减少动效时四个时长全部归零。层级只用 `--z-overlay`、`--z-tooltip`、`--z-backdrop`、`--z-dialog`；Toast 由 SDK 自己管理顶层。
+系统减少动效时四个时长全部归零，不做装饰性位移、缩放或淡入淡出；保留拖动跟手与必要的选中/按住颜色。层级只用 `--z-overlay`、`--z-tooltip`、`--z-backdrop`、`--z-dialog`；Toast 由 SDK 自己管理顶层。
 
-浮层只有一层 1px 边界，阴影只负责深度，不再在阴影里叠第二圈 ring。
+浮层只有一层 1px 边界，阴影只负责深度，不再在阴影里叠第二圈 ring。锚定浮层的缩放原点使用 SDK 的 `--transform-origin`；折叠动效使用 SDK 测量的面板高度。
 
 ## 8. 业务块
 

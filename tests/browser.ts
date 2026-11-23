@@ -67,14 +67,15 @@ const assertStyle = (locator: Locator, property: string, value: string) =>
   waitFor(() => computed(locator, property), (actual) => actual === value);
 
 async function assertPressColor(locator: Locator, color: string) {
+  const pointer = locator.page().mouse;
   await locator.hover();
-  await page.mouse.down();
+  await pointer.down();
   try {
     await assertStyle(locator, 'background-color', color);
     expect(['none', '1']).toContain(await computed(locator, 'scale'));
   } finally {
-    await page.mouse.move(4, 4);
-    await page.mouse.up();
+    await pointer.move(4, 4);
+    await pointer.up();
   }
 }
 
@@ -405,6 +406,18 @@ test('the toolbar keeps its groups together and drops separators when narrow', a
 
   const separator = toolbar.locator('.toolbar-separator').first();
   expect(await separator.evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
+  expect(await toolbar.locator('.toolbar-group > .toolbar-separator').count()).toBe(2);
+
+  const region = page.locator('#toolbar .toolbar-region').first();
+  await region.evaluate((el: HTMLElement) => { el.style.inlineSize = '220px'; });
+  try {
+    expect(page.viewportSize()?.width).toBe(1200);
+    expect(await computed(separator, 'display')).toBe('none');
+    const rows = await toolbar.locator('.toolbar-group').evaluateAll((groups) => groups.map((group) => group.getBoundingClientRect().top));
+    expect(new Set(rows).size).toBeGreaterThan(1);
+  } finally {
+    await region.evaluate((el: HTMLElement) => { el.style.removeProperty('inline-size'); });
+  }
 
   await page.setViewportSize({ width: 320, height: 900 });
   await toolbar.scrollIntoViewIfNeeded();
@@ -645,11 +658,55 @@ test('tabs select panels and follow arrow keys', async () => {
   expect(endLeft).toBeGreaterThan(startLeft);
 });
 
-test('reduced motion removes transitions', async () => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const duration = await page.locator('[data-slot="button"]').first().evaluate((el) => getComputedStyle(el).transitionDuration);
-  expect(duration.split(',').every((part) => part.trim() === '0s')).toBe(true);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+test('reduced motion keeps press and drag feedback without decorative movement', async () => {
+  const reduced = await browser.newPage({ reducedMotion: 'reduce', colorScheme: 'light' });
+  const noTransition = async (locator: Locator) => {
+    const duration = await computed(locator, 'transition-duration');
+    expect(duration.split(',').every((part) => part.trim() === '0s')).toBe(true);
+  };
+  try {
+    await reduced.goto(page.url());
+    const button = reduced.locator('#buttons [data-slot="button"]').first();
+    await noTransition(button);
+    await assertPressColor(button, 'rgb(227, 227, 227)');
+
+    const toolbar = reduced.locator('#toolbar');
+    await toolbar.getByRole('button', { name: '更多操作' }).click();
+    const menu = toolbar.getByRole('menu');
+    await assertVisible(menu);
+    await noTransition(menu);
+    expect(await computed(menu, 'scale')).toBe('none');
+    await reduced.keyboard.press('Escape');
+    await assertHidden(menu);
+
+    const accordion = reduced.locator('#accordion [data-slot="accordion-panel"]').first();
+    await noTransition(accordion);
+    const slider = reduced.locator('#slider [data-slot="slider"]').first();
+    const thumb = slider.locator('[data-slot="slider-thumb"]');
+    const thumbInput = slider.locator('[data-slot="slider-thumb-input"]');
+    await thumb.hover();
+    const position = (await thumb.boundingBox())!;
+    const value = await thumbInput.inputValue();
+    await reduced.mouse.down();
+    try {
+      await assertStyle(thumb, 'cursor', 'grabbing');
+      expect(await computed(thumb, 'scale')).toBe('none');
+      await reduced.mouse.move(position.x + position.width / 2 + 25, position.y + position.height / 2);
+      expect(await thumbInput.inputValue()).not.toBe(value);
+    } finally {
+      await reduced.mouse.up();
+    }
+
+    await reduced.getByRole('button', { name: '保存成功' }).click();
+    const toast = reduced.locator('[data-slot="toast"]');
+    await assertVisible(toast);
+    await noTransition(toast);
+    expect(await computed(toast, 'scale')).toBe('none');
+    await toast.getByRole('button', { name: '关闭通知' }).click();
+    await assertHidden(toast);
+  } finally {
+    await reduced.close();
+  }
 });
 
 test('no serious automated accessibility violations in either theme', async () => {
@@ -671,6 +728,7 @@ const overlays: Array<[string, (target: Page) => Promise<void>]> = [
   ['combobox', (target) => target.locator('#combobox [data-slot="combobox-trigger"]').first().click()],
   ['popover', (target) => target.locator('#overlays [data-slot="popover-trigger"]').first().click()],
   ['dialog', (target) => target.locator('#dialog [data-slot="dialog-trigger"]').first().click()],
+  ['new project', (target) => target.locator('.tpl-workbench').getByRole('button', { name: '新建项目' }).click()],
   ['date picker', async (target) => {
     const trigger = target.getByRole('button', { name: '打开日历' });
     await trigger.scrollIntoViewIfNeeded();
@@ -680,22 +738,24 @@ const overlays: Array<[string, (target: Page) => Promise<void>]> = [
   ['alert dialog', (target) => target.getByRole('button', { name: '删除工作区' }).click()],
 ];
 
-test('open overlays stay accessible in either theme', async () => {
-  for (const colorScheme of ['light', 'dark'] as const) {
-    for (const [name, open] of overlays) {
-      const context = await browser.newContext({ colorScheme });
-      const auditPage = await context.newPage();
-      await auditPage.goto(page.url());
-      await auditPage.waitForSelector('[data-slot="button"]');
-      await open(auditPage);
-      await auditPage.waitForTimeout(350);
-      const results = await new AxeBuilder({ page: auditPage }).withTags(['wcag2a', 'wcag2aa']).analyze();
-      await context.close();
-      const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
-      expect(serious.map((violation) => `${name}/${colorScheme}: ${violation.id}`)).toEqual([]);
-    }
+for (const colorScheme of ['light', 'dark'] as const) {
+  for (const [name, open] of overlays) {
+    test(`open ${name} has no serious axe violations (${colorScheme})`, async () => {
+      const context = await browser.newContext({ colorScheme, reducedMotion: 'reduce' });
+      try {
+        const auditPage = await context.newPage();
+        await auditPage.goto(page.url());
+        await auditPage.waitForSelector('[data-slot="button"]');
+        await open(auditPage);
+        const results = await new AxeBuilder({ page: auditPage }).withTags(['wcag2a', 'wcag2aa']).analyze();
+        const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
+        expect(serious.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
   }
-}, 60000);
+}
 
 
 test('calendar renders a localized month and respects the range', async () => {
@@ -758,7 +818,8 @@ test('menu opens, highlights, and runs an item', async () => {
   const content = page.locator('#menu [data-slot="menu-content"]');
   await assertVisible(content);
   expect(await content.getAttribute('role')).toBe('menu');
-  expect(await content.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('10px');
+  expect(await computed(content, 'border-radius')).toBe('10px');
+  expect(await computed(content, 'transform-origin')).toBe(await computed(content, '--transform-origin'));
 
   const first = page.locator('#menu [data-slot="menu-item"]').first();
   expect(await first.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('6px');
@@ -1034,12 +1095,22 @@ test('accordion opens one section at a time', async () => {
   await triggers.nth(1).click();
   await assertAttribute(triggers.nth(1), 'aria-expanded', 'true');
   await assertAttribute(triggers.nth(0), 'aria-expanded', 'false');
-  const panel = page.locator('#accordion [data-slot="accordion-panel"]');
+  const panel = page.locator('#accordion [data-slot="accordion-panel"]').filter({ hasText: '完成 30 天后自动归档' });
   await assertVisible(panel);
   await page.waitForTimeout(220);
   expect(await triggers.nth(1).locator('svg').evaluate((el) => getComputedStyle(el).rotate)).toBe('180deg');
 
-  await triggers.nth(1).click();
+  const exit = await panel.evaluate((el: HTMLElement) => new Promise<{ property: string; ending: boolean } | null>((resolve) => {
+    const trigger = document.getElementById(el.getAttribute('aria-labelledby') ?? '');
+    const timeout = setTimeout(() => resolve(null), 1000);
+    el.addEventListener('transitionrun', (event) => {
+      if (event.target !== el || event.propertyName !== 'height') return;
+      clearTimeout(timeout);
+      resolve({ property: event.propertyName, ending: el.hasAttribute('data-ending-style') });
+    });
+    trigger?.click();
+  }));
+  expect(exit).toEqual({ property: 'height', ending: true });
   await assertAttribute(triggers.nth(1), 'aria-expanded', 'false');
   await assertHidden(panel);
 });
