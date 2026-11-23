@@ -76,15 +76,21 @@
     color var(--motion-fast);
 }
 
-.tpl-nav a:hover,
-.tpl-back[href]:hover { background: var(--color-hover); color: var(--color-text); }
-
 .tpl :where(.tpl-nav-item, .tpl-back)[data-placeholder] { color: var(--color-faint); }
 
 .tpl-nav [aria-current='page'] {
   background: var(--color-surface);
   box-shadow: var(--shadow-small);
   color: var(--color-text);
+}
+
+@media (hover: hover) {
+  :where(.tpl-nav a, .tpl-back)[href]:hover { background: var(--color-hover); color: var(--color-text); }
+}
+:where(.tpl-nav a, .tpl-back)[href]:active {
+  background: var(--color-pressed);
+  color: var(--color-text);
+  transition-duration: var(--motion-press);
 }
 
 .tpl-nav :where(a, .tpl-nav-item) > svg,

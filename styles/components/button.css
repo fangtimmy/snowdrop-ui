@@ -10,7 +10,7 @@
     [data-slot='dialog-close'],
     [data-slot='alert-dialog-trigger'],
     [data-slot='alert-dialog-close'],
-    [data-slot='menu-trigger'],
+    [data-slot='menu-trigger']:not([data-slot='menu-content'] *),
     [data-slot='select-trigger'],
     [data-slot='calendar-previous'],
     [data-slot='calendar-next'],
@@ -25,7 +25,11 @@
     --_fg: var(--color-text);
     --_line: var(--color-control-line);
     --_hover: var(--color-subtle);
-    --_active: var(--color-hover);
+    --_active: var(--color-pressed);
+    --_engaged: var(--color-subtle);
+    --_engaged-hover: var(--color-hover);
+    --_hover-line: var(--color-control-line-hover);
+    --_press-scale: .97;
     --_shadow: var(--shadow-small);
 
     box-sizing: border-box;
@@ -57,14 +61,27 @@
 
     &:is(a) { text-decoration: none; }
 
-    &:hover:not(:disabled, [data-disabled]) { background: var(--_hover); }
-    &:active:not(:disabled, [data-disabled]) { background: var(--_active); }
-
-    @media (prefers-reduced-motion: no-preference) {
-      &:active:not(:disabled, [data-disabled], [data-pending]) { scale: .97; }
+    /* Persistent state should survive pointer-leave, without mimicking a press. */
+    &:where([data-open], [aria-pressed='true'], [data-pressed]) {
+      background: var(--_engaged);
+      --_hover-state: var(--_engaged-hover);
     }
 
-    &:is(:disabled, [data-disabled]):not([data-pending]) {
+    @media (hover: hover) {
+      &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
+        background: var(--_hover-state, var(--_hover));
+        border-color: var(--_hover-line);
+      }
+    }
+
+    &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
+      background: var(--_active);
+      transition-duration: var(--motion-press);
+
+      @media (prefers-reduced-motion: no-preference) { scale: var(--_press-scale); }
+    }
+
+    &:is(:disabled, [data-disabled], [aria-disabled='true']):not([data-pending], [aria-busy='true']) {
       opacity: var(--opacity-disabled);
       box-shadow: none;
       cursor: not-allowed;
@@ -92,6 +109,10 @@
       --_font: var(--text-md);
     }
 
+    &:is([data-size='icon'], [data-size='icon-sm'], [data-slot='calendar-previous'], [data-slot='calendar-next']) {
+      --_press-scale: none;
+    }
+
     &[data-size='icon'] {
       inline-size: var(--_height);
       padding: 0;
@@ -112,6 +133,9 @@
       --_bg: var(--color-accent);
       --_hover: var(--color-accent-hover);
       --_active: var(--color-accent-active);
+      --_engaged: var(--color-accent-hover);
+      --_engaged-hover: var(--color-accent-hover);
+      --_hover-line: transparent;
       --_shadow: inset 0 -1px 0 rgb(0 0 0 / .12);
     }
 
@@ -119,14 +143,15 @@
       --_fg: var(--color-muted);
       --_line: transparent;
       --_bg: transparent;
-      --_hover: var(--color-subtle);
-      --_active: var(--color-hover);
+      --_hover: var(--color-hover);
+      --_engaged-hover: color-mix(in srgb, var(--color-hover) 60%, var(--color-pressed));
+      --_hover-line: transparent;
       --_shadow: none;
 
-      &:hover:not(:disabled, [data-disabled]) { color: var(--color-text); }
-      &:is([aria-pressed='true'], [data-pressed]) {
-        background: var(--color-hover);
-        color: var(--color-text);
+      &:where([data-open], [aria-pressed='true'], [data-pressed]) { color: var(--color-text); }
+      &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) { color: var(--color-text); }
+      @media (hover: hover) {
+        &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) { color: var(--color-text); }
       }
     }
 
@@ -136,11 +161,14 @@
       --_bg: var(--color-danger);
       --_hover: color-mix(in srgb, var(--color-danger) 88%, black);
       --_active: color-mix(in srgb, var(--color-danger) 84%, black);
+      --_engaged: var(--_hover);
+      --_engaged-hover: var(--_hover);
+      --_hover-line: transparent;
       --_shadow: none;
     }
 
     /* Pending is real SDK state: keep the box, swap the label for a spinner. */
-    &[data-pending] {
+    &:is([data-pending], [aria-busy='true']) {
       position: relative;
       color: transparent;
       cursor: progress;
@@ -172,7 +200,7 @@
       [data-slot='toggle'],
       [data-slot='popover-trigger'],
       [data-slot='dialog-trigger'],
-      [data-slot='menu-trigger'],
+      [data-slot='menu-trigger']:not([data-slot='menu-content'] *),
       [data-slot='select-trigger'],
       [data-slot='toast-action'],
       [data-slot='toast-close']

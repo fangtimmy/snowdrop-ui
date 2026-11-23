@@ -60,6 +60,24 @@ async function assertAttribute(locator: Locator, name: string, value: string) {
 const style = (selector: string, property: string) =>
   page.locator(selector).first().evaluate((el, prop) => getComputedStyle(el).getPropertyValue(prop), property);
 
+const computed = (locator: Locator, property: string) =>
+  locator.evaluate((el, prop) => getComputedStyle(el).getPropertyValue(prop), property);
+
+const assertStyle = (locator: Locator, property: string, value: string) =>
+  waitFor(() => computed(locator, property), (actual) => actual === value);
+
+async function assertPressColor(locator: Locator, color: string) {
+  await locator.hover();
+  await page.mouse.down();
+  try {
+    await assertStyle(locator, 'background-color', color);
+    expect(['none', '1']).toContain(await computed(locator, 'scale'));
+  } finally {
+    await page.mouse.move(4, 4);
+    await page.mouse.up();
+  }
+}
+
 const box = async (selector: string) => {
   const b = await page.locator(selector).first().boundingBox();
   if (!b) throw new Error(`No box for ${selector}`);
@@ -100,11 +118,23 @@ test('disabled and pending come from real state', async () => {
   expect(await style('button:disabled', 'opacity')).toBe('0.45');
 
   const pending = page.locator('#buttons button', { hasText: '模拟保存' });
+  await pending.scrollIntoViewIfNeeded();
+  await page.mouse.move(4, 4);
+  const borderBox = (await pending.boundingBox())!;
+  const idle = await computed(pending, 'background-color');
   await pending.click();
   await waitFor(() => pending.getAttribute('data-pending'), (value) => value === '');
   expect(await pending.getAttribute('aria-busy')).toBe('true');
   expect(await pending.getAttribute('aria-disabled')).toBe('true');
   expect(await style('#buttons [data-pending]', 'cursor')).toBe('progress');
+  await assertStyle(pending, 'background-color', idle);
+  await page.mouse.down();
+  try {
+    expect(['none', '1']).toContain(await computed(pending, 'scale'));
+    expect((await pending.boundingBox())!.width).toBe(borderBox.width);
+  } finally {
+    await page.mouse.up();
+  }
   await waitFor(() => pending.getAttribute('data-pending'), (value) => value === null);
 });
 
@@ -151,6 +181,63 @@ test('pressing scales the button surface', async () => {
   await page.mouse.up();
   await page.waitForTimeout(220);
   expect(['none', '1']).toContain(await button.evaluate((el) => getComputedStyle(el).scale));
+});
+
+test('neutral row and icon feedback distinguishes hover from press in both themes', async () => {
+  const icon = page.locator('#buttons [data-slot="button"][data-size="icon"]');
+  const rows = [
+    page.locator('#tabs [data-slot="tabs-tab"]:not([data-selected])').first(),
+    page.locator('#accordion [data-slot="accordion-trigger"]:not([data-open])').first(),
+    page.locator('#dates [data-slot="calendar-day"]:not([data-disabled], [aria-disabled="true"], [data-selected])').first(),
+    page.locator('#pagination [data-slot="pagination-link"]:not([data-current])').first(),
+    page.locator('#dates .input-action'),
+    icon,
+  ];
+  try {
+    for (const [theme, hover, pressed] of [
+      ['浅色', 'rgb(237, 237, 237)', 'rgb(227, 227, 227)'],
+      ['深色', 'rgb(46, 46, 46)', 'rgb(57, 57, 57)'],
+    ] as const) {
+      await page.getByRole('radio', { name: theme }).click();
+      for (const row of rows) {
+        await row.hover();
+        await assertStyle(row, 'background-color', hover);
+        await assertPressColor(row, pressed);
+      }
+    }
+  } finally {
+    await page.getByRole('radio', { name: '浅色' }).click();
+  }
+});
+
+test('disabled row controls stay still under the pointer', async () => {
+  const controls = [
+    page.locator('#tabs [data-slot="tabs-tab"]').last(),
+    page.locator('#accordion [data-slot="accordion-trigger"]').last(),
+  ];
+  for (const control of controls) {
+    await control.evaluate((el) => { el.setAttribute('aria-disabled', 'true'); });
+    try {
+      await control.hover();
+      await assertPressColor(control, 'rgba(0, 0, 0, 0)');
+      expect(await computed(control, 'opacity')).toBe('0.45');
+    } finally {
+      await control.evaluate((el) => { el.removeAttribute('aria-disabled'); });
+    }
+  }
+});
+
+test('an icon trigger stays visually open after leaving it, then returns to rest', async () => {
+  const toolbar = page.locator('#toolbar');
+  const trigger = toolbar.getByRole('button', { name: '更多操作' });
+  const menu = toolbar.getByRole('menu');
+  await trigger.click();
+  await assertVisible(menu);
+  await page.mouse.move(4, 4);
+  await assertStyle(trigger, 'background-color', 'rgb(245, 245, 245)');
+  await page.keyboard.press('Escape');
+  await assertHidden(menu);
+  await assertStyle(trigger, 'background-color', 'rgba(0, 0, 0, 0)');
 });
 
 test('no horizontal overflow at 320px', async () => {
@@ -268,7 +355,16 @@ test('segmented control slides, selects, and keeps a native radio', async () => 
   expect(await items.evaluateAll((els) => els.map((el) => el.getAttribute('aria-checked')))).toEqual(['false', 'true', 'false']);
   const startLeft = parseFloat(await indicator.evaluate((el) => getComputedStyle(el).left));
 
-  await items.nth(2).click();
+  await items.nth(2).hover();
+  const rest = await computed(indicator, 'background-color');
+  await page.mouse.down();
+  try {
+    await assertStyle(items.nth(2), 'background-color', 'rgb(227, 227, 227)');
+    expect(await computed(indicator, 'background-color')).toBe(rest);
+    expect(await items.nth(1).getAttribute('aria-checked')).toBe('true');
+  } finally {
+    await page.mouse.up();
+  }
   await assertAttribute(items.nth(2), 'aria-checked', 'true');
   await page.waitForTimeout(300);
   const endLeft = parseFloat(await indicator.evaluate((el) => getComputedStyle(el).left));
@@ -385,6 +481,35 @@ test('input group keeps the 30px rhythm and clears text', async () => {
   const badge = (await fieldRow.locator('.badge').boundingBox())!;
   expect(Math.abs(label.y + label.height / 2 - (badge.y + badge.height / 2))).toBeLessThanOrEqual(1);
   expect(badge.x + badge.width).toBeGreaterThan(label.x + label.width);
+});
+
+test('invalid and disabled composite inputs style the outer boundary', async () => {
+  const group = page.locator('#dates .input-group');
+  const input = group.getByRole('textbox');
+  const initial = await input.inputValue();
+  try {
+    await input.fill('这不是日期');
+    await input.blur();
+    await assertAttribute(input, 'aria-invalid', 'true');
+    await group.hover();
+    await assertStyle(group, 'border-top-color', 'rgb(178, 60, 48)');
+    expect(await computed(input, 'border-top-width')).toBe('0px');
+  } finally {
+    await input.fill(initial);
+    await input.blur();
+  }
+
+  const search = page.locator('#fields .input-group').first();
+  const searchInput = search.locator('input');
+  await searchInput.evaluate((el: HTMLInputElement) => { el.disabled = true; });
+  try {
+    await search.hover();
+    await assertStyle(search, 'border-top-color', 'rgb(218, 215, 208)');
+    expect(await computed(search, 'opacity')).toBe('0.45');
+    expect(await computed(searchInput, 'opacity')).toBe('1');
+  } finally {
+    await searchInput.evaluate((el: HTMLInputElement) => { el.disabled = false; });
+  }
 });
 
 test('checkbox, radio, and switch share hover and press feedback', async () => {
@@ -639,7 +764,8 @@ test('menu opens, highlights, and runs an item', async () => {
   expect(await first.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('6px');
   await first.hover();
   await waitFor(() => first.getAttribute('data-highlighted'), (value) => value === '');
-  expect(await first.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(237, 237, 237)');
+  await assertStyle(first, 'background-color', 'rgb(237, 237, 237)');
+  await assertPressColor(first, 'rgb(227, 227, 227)');
 
   await page.keyboard.press('Escape');
   await assertHidden(content);

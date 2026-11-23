@@ -12,31 +12,11 @@
     /* Menu triggers inside a menu open submenus, not standalone buttons. */
     & [data-slot='menu-trigger'] {
       box-sizing: border-box;
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      min-block-size: 28px;
-      block-size: auto;
-      padding: 0 8px;
+      inline-size: 100%;
       border: 0;
-      border-radius: var(--radius-control);
-      background: transparent;
-      color: var(--color-text);
-      box-shadow: none;
-      font: inherit;
-      font-size: var(--text-sm);
-      font-weight: 400;
-      line-height: 1;
-
-      &:hover,
-      &[data-highlighted] { background: var(--color-hover); }
-      &[data-disabled] { opacity: var(--opacity-disabled); }
-      & > svg {
-        inline-size: 14px;
-        block-size: 14px;
-        color: var(--color-icon);
-      }
+      font-family: inherit;
+      text-align: start;
     }
   }
 

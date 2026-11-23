@@ -26,19 +26,31 @@
     block-size: 34px;
     padding-inline: 10px;
     border: 0;
-    background: none;
+    border-start-start-radius: var(--radius-control);
+    border-start-end-radius: var(--radius-control);
+    background: transparent;
     color: var(--color-muted);
     font: inherit;
     font-size: var(--text-sm);
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
-    transition: color var(--motion-fast);
+    transition: background-color var(--motion-fast), color var(--motion-fast);
 
-    &:hover { color: var(--color-text); }
     &[data-selected] { color: var(--color-text); }
+    @media (hover: hover) {
+      &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+        background: var(--color-hover);
+        color: var(--color-text);
+      }
+    }
+    &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+      background: var(--color-pressed);
+      color: var(--color-text);
+      transition-duration: var(--motion-press);
+    }
     & > svg { inline-size: 14px; block-size: 14px; }
-    &[data-disabled] { opacity: var(--opacity-disabled); cursor: not-allowed; }
+    &:is(:disabled, [data-disabled], [aria-disabled='true']) { opacity: var(--opacity-disabled); cursor: not-allowed; }
   }
 
   [data-slot='tabs-indicator'] {

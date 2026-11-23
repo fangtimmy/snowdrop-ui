@@ -77,11 +77,18 @@ nav a {
   text-decoration: none;
   transition: background var(--motion-fast), color var(--motion-fast);
 }
-nav a:hover { background: var(--color-hover); color: var(--color-text); }
 nav a[aria-current='true'] {
   background: var(--color-surface);
   box-shadow: var(--shadow-small);
   color: var(--color-text);
+}
+@media (hover: hover) {
+  nav a:hover { background: var(--color-hover); color: var(--color-text); }
+}
+nav a:active {
+  background: var(--color-pressed);
+  color: var(--color-text);
+  transition-duration: var(--motion-press);
 }
 
 .rail-footer { margin-block-start: auto; display: grid; gap: 10px; }

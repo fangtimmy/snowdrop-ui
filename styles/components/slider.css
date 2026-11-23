@@ -40,16 +40,16 @@
       scale var(--motion-fast) var(--motion-spring),
       box-shadow var(--motion-fast);
 
-    &:hover {
-      box-shadow:
-        0 0 0 1px color-mix(in srgb, var(--color-control-line) 55%, var(--color-text)),
-        var(--shadow-small);
+    @media (hover: hover) {
+      &:hover:where(:not([data-disabled])) {
+        box-shadow: 0 0 0 1px var(--color-control-line-hover), var(--shadow-small);
+      }
     }
 
-    &:active,
-    &[data-dragging] {
-      scale: 1.12;
+    &:is(:active, [data-dragging]):where(:not([data-disabled])) {
+      box-shadow: 0 0 0 1px var(--color-control-line-hover), var(--shadow-small);
       cursor: grabbing;
+      scale: 1.12;
     }
 
     &[data-disabled] {

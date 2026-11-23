@@ -61,7 +61,7 @@
 
 ## 5. 颜色角色
 
-- `canvas / surface / subtle / hover / sunken`：页面、卡片、悬停和下沉层级。
+- `canvas / surface / subtle / sunken` 定义中性表面层级；`hover / pressed` 定义中性操作反馈。
 - `line`：分隔线和容器边界；`control-line`：必须可识别的控件边界；`control-line-hover`：所有控件的悬停边界。
 - `text / muted / faint / icon`：正文、次要说明、脚注、图标。
 - `accent` 只指向当前动作或当前选中，不用于大面积装饰。
@@ -72,24 +72,26 @@
 
 | 状态 | 约定 |
 | --- | --- |
-| hover | 行类表面用 `--color-hover`，控件边界用 `--color-control-line-hover` |
-| active / pressed | 按钮缩小到 `.97`，小控件 `.9`；使用 `--motion-spring` 或 `--motion-ease` |
-| highlighted | SDK 菜单/选择器行用 `data-highlighted`，背景 `--color-hover` |
-| selected | 表格行跟随真实复选框；分段控制和标签页由 SDK 写入状态 |
-| disabled | 统一 `--opacity-disabled: .45`；容器已经淡出时，子项不再叠加透明度 |
-| pending | 只来自 SDK 的 `data-pending` / `aria-busy`，不新增 `data-loading` 视觉变体 |
+| hover | 行类表面用 `--color-hover`，控件边界用 `--color-control-line-hover`；指针悬停仅在支持 hover 的设备上生效 |
+| 按住 | `:active` 使用快入慢回；文字按钮缩到 `.97`，选择控件的标记可缩到 `.9`；图标按钮、行、标签页和分页只变色 |
+| highlighted | SDK 菜单、选项和命令行保留 `data-highlighted` 及 `--color-hover`，按住时才变成 `--color-pressed` |
+| open / selected | 由 SDK / DOM 的真实状态驱动，如 `data-open`、`data-selected`、`data-checked`、`aria-pressed`。打开、选中和按住要可区分；分段指示块只跟随已选项 |
+| disabled | 统一 `--opacity-disabled: .45`；不响应悬停或按住，容器已经淡出时子项不再叠加透明度 |
+| pending | 来自 SDK 的 `data-pending` / `aria-busy`；保留原尺寸，显示处理中反馈，不再响应悬停或按住 |
+| invalid | 普通输入由自身显示错误边界，组合输入由外框显示 SDK / DOM 的真实错误状态 |
 
 ## 7. 动效与层级
 
 | Token | 值 | 用途 |
 | --- | --- | --- |
+| `--motion-press` | 75ms | 按下反馈，松开回到普通时长 |
 | `--motion-fast` | 140ms | 颜色、背景、边框 |
 | `--motion-base` | 180ms | 指示条、箭头、分段滑块 |
 | `--motion-slow` | 320ms | Toast 堆叠 |
 | `--motion-ease` | cubic-bezier(.23,1,.32,1) | 默认 |
 | `--motion-spring` | cubic-bezier(.34,1.56,.64,1) | 按压回弹 |
 
-系统减少动效时三个时长全部归零。层级只用 `--z-overlay`、`--z-tooltip`、`--z-backdrop`、`--z-dialog`；Toast 由 SDK 自己管理顶层。
+系统减少动效时四个时长全部归零。层级只用 `--z-overlay`、`--z-tooltip`、`--z-backdrop`、`--z-dialog`；Toast 由 SDK 自己管理顶层。
 
 浮层只有一层 1px 边界，阴影只负责深度，不再在阴影里叠第二圈 ring。
 

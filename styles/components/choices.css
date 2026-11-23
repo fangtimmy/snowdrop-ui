@@ -33,12 +33,8 @@
       border-color var(--motion-fast),
       scale var(--motion-fast) var(--motion-ease);
 
-    &:hover:not(:disabled) {
-      border-color: var(--color-control-line-hover);
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      &:active:not(:disabled) { scale: .9; }
+    @media (hover: hover) {
+      &:hover:not(:disabled) { border-color: var(--color-control-line-hover); }
     }
 
     &:checked,
@@ -47,9 +43,21 @@
       background: var(--color-accent);
     }
 
-    &:is(:checked, :indeterminate):hover:not(:disabled) {
-      border-color: var(--color-accent-hover);
-      background: var(--color-accent-hover);
+    @media (hover: hover) {
+      &:is(:checked, :indeterminate):hover:not(:disabled) {
+        border-color: var(--color-accent-hover);
+        background: var(--color-accent-hover);
+      }
+    }
+
+    &:active:not(:disabled) {
+      background: var(--color-pressed);
+      transition-duration: var(--motion-press);
+      @media (prefers-reduced-motion: no-preference) { scale: .9; }
+    }
+    &:is(:checked, :indeterminate):active:not(:disabled) {
+      border-color: var(--color-accent-active);
+      background: var(--color-accent-active);
     }
 
     &:checked::after {
@@ -95,12 +103,8 @@
       background var(--motion-fast),
       scale var(--motion-fast) var(--motion-ease);
 
-    &:hover:not(:disabled) {
-      border-color: var(--color-control-line-hover);
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      &:active:not(:disabled) { scale: .9; }
+    @media (hover: hover) {
+      &:hover:not(:disabled) { border-color: var(--color-control-line-hover); }
     }
 
     &:checked { border-color: var(--color-accent); }
@@ -113,10 +117,21 @@
       background: var(--color-accent);
     }
 
-    &:checked:hover:not(:disabled) {
-      border-color: var(--color-accent-hover);
+    @media (hover: hover) {
+      &:checked:hover:not(:disabled) {
+        border-color: var(--color-accent-hover);
+        &::after { background: var(--color-accent-hover); }
+      }
+    }
 
-      &::after { background: var(--color-accent-hover); }
+    &:active:not(:disabled) {
+      background: var(--color-pressed);
+      transition-duration: var(--motion-press);
+      @media (prefers-reduced-motion: no-preference) { scale: .9; }
+    }
+    &:checked:active:not(:disabled) {
+      border-color: var(--color-accent-active);
+      &::after { background: var(--color-accent-active); }
     }
 
     &:disabled {
@@ -154,23 +169,25 @@
         scale var(--motion-fast) var(--motion-ease);
     }
 
-    &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--color-control-line) 82%, var(--color-icon));
-    }
-
     &:checked {
       background: var(--color-accent);
 
       &::after { translate: 14px 0; }
     }
 
-    &:checked:hover:not(:disabled) {
-      background: var(--color-accent-hover);
+    @media (hover: hover) {
+      &:hover:not(:disabled) { background: var(--color-control-line-hover); }
+      &:checked:hover:not(:disabled) { background: var(--color-accent-hover); }
     }
 
-    @media (prefers-reduced-motion: no-preference) {
-      &:active:not(:disabled)::after { scale: .9; }
+    &:active:not(:disabled) {
+      background: color-mix(in srgb, var(--color-control-line-hover) 70%, var(--color-icon));
+      transition-duration: var(--motion-press);
+      @media (prefers-reduced-motion: no-preference) {
+        &::after { scale: .9; }
+      }
     }
+    &:checked:active:not(:disabled) { background: var(--color-accent-active); }
 
     &:disabled {
       opacity: var(--opacity-disabled);

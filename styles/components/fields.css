@@ -27,16 +27,18 @@
 
     &::placeholder { color: var(--color-faint); }
 
-    &:hover:not(:disabled) {
-      border-color: var(--color-control-line-hover);
+    @media (hover: hover) {
+      &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+        border-color: var(--color-control-line-hover);
+      }
     }
 
-    &:disabled {
+    &:is(:disabled, [data-disabled], [aria-disabled='true']) {
       opacity: var(--opacity-disabled);
       cursor: not-allowed;
     }
 
-    &[aria-invalid='true'] { border-color: var(--color-danger); }
+    &:is([aria-invalid='true'], [data-invalid]) { border-color: var(--color-danger); }
 
     &[readonly] { background: var(--color-sunken); }
   }
@@ -49,19 +51,37 @@
     resize: vertical;
   }
 
-  .input-group {
+  :where(.input-group, [data-slot='combobox-chips']) {
     display: flex;
     align-items: center;
-    gap: 7px;
-    block-size: var(--control-md);
-    padding-inline: 9px;
     border: 1px solid var(--color-control-line);
     border-radius: var(--radius-control);
     background: var(--color-surface);
     box-shadow: var(--shadow-small);
     transition: border-color var(--motion-fast);
 
-    &:hover { border-color: var(--color-control-line-hover); }
+    @media (hover: hover) {
+      &:hover:where(:not([data-disabled], [aria-disabled='true'], :has(> :is(.input, [data-slot='combobox-input']):is(:disabled, [data-disabled], [aria-disabled='true'])))) {
+        border-color: var(--color-control-line-hover);
+      }
+    }
+
+    &:is([data-invalid], [aria-invalid='true'], :has(> :is(.input, [data-slot='combobox-input']):is([data-invalid], [aria-invalid='true']))) {
+      border-color: var(--color-danger);
+    }
+
+    &:is([data-disabled], [aria-disabled='true'], :has(> :is(.input, [data-slot='combobox-input']):is(:disabled, [data-disabled], [aria-disabled='true']))) {
+      opacity: var(--opacity-disabled);
+      cursor: not-allowed;
+
+      & :where(.input, .input-action, [data-slot='combobox-chip-remove']) { opacity: 1; }
+    }
+  }
+
+  .input-group {
+    gap: 7px;
+    block-size: var(--control-md);
+    padding-inline: 9px;
 
     & > svg {
       inline-size: 15px;
@@ -80,9 +100,6 @@
       box-shadow: none;
       font-size: var(--text-sm);
     }
-
-    &:has(:disabled) { opacity: var(--opacity-disabled); }
-    &:has(:disabled) > .input { opacity: 1; }
   }
 
   .input-addon {
@@ -92,11 +109,13 @@
     flex: none;
   }
 
-  .input-action {
+  :where(.input-action, [data-slot='combobox-chip-remove']) {
+    --_action-size: 20px;
+    --_action-icon: 13px;
     display: inline-grid;
     place-items: center;
-    inline-size: 20px;
-    block-size: 20px;
+    inline-size: var(--_action-size);
+    block-size: var(--_action-size);
     padding: 0;
     border: 0;
     border-radius: var(--radius-xs);
@@ -104,12 +123,28 @@
     color: var(--color-icon);
     cursor: pointer;
     flex: none;
+    transition: background-color var(--motion-fast), color var(--motion-fast);
 
-    &:hover { background: var(--color-hover); color: var(--color-text); }
-    & > svg { inline-size: 13px; block-size: 13px; }
+    &[data-open] { background: var(--color-subtle); color: var(--color-text); }
+    @media (hover: hover) {
+      &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+        background: var(--color-hover);
+        color: var(--color-text);
+      }
+    }
+    &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+      background: var(--color-pressed);
+      color: var(--color-text);
+      transition-duration: var(--motion-press);
+    }
+    &:is(:disabled, [data-disabled], [aria-disabled='true']) {
+      opacity: var(--opacity-disabled);
+      cursor: not-allowed;
+    }
+    & > svg { inline-size: var(--_action-icon); block-size: var(--_action-icon); }
   }
 
   @media (forced-colors: active) {
-    :where(.input, .textarea, .input-group) { border: 1px solid CanvasText; }
+    :where(.input, .textarea, .input-group, [data-slot='combobox-chips']) { border: 1px solid CanvasText; }
   }
 }

@@ -46,17 +46,24 @@
     cursor: pointer;
     user-select: none;
     transition:
+      background-color var(--motion-fast),
       color var(--motion-fast),
       scale var(--motion-fast) var(--motion-ease);
 
-    &:hover:not(:disabled) { color: var(--color-text); }
     &[data-checked] { color: var(--color-text); }
+    @media (hover: hover) {
+      &:hover:where(:not(:disabled, [data-disabled], [data-readonly])) { color: var(--color-text); }
+      &:hover:where(:not(:disabled, [data-disabled], [data-readonly], [data-checked])) { background: var(--color-hover); }
+    }
+    &:active:where(:not(:disabled, [data-disabled], [data-readonly])) {
+      color: var(--color-text);
+      transition-duration: var(--motion-press);
 
-    @media (prefers-reduced-motion: no-preference) {
-      &:active:not(:disabled) { scale: .96; }
+      &:where(:not([data-checked])) { background: var(--color-pressed); }
+      @media (prefers-reduced-motion: no-preference) { scale: .96; }
     }
 
-    &:disabled {
+    &:is(:disabled, [data-disabled]) {
       opacity: var(--opacity-disabled);
       cursor: not-allowed;
     }
@@ -80,15 +87,15 @@
       background var(--motion-fast);
   }
 
-  /* Checked hover darkens the sliding surface, not the transparent item. */
-  [data-slot='segmented-control']:has([data-slot='segmented-control-item'][data-checked]:hover)
-    [data-slot='segmented-control-indicator'] {
-    background: color-mix(in srgb, var(--color-surface) 94%, var(--color-text));
+  /* The indicator only reacts while interacting with the already checked item. */
+  @media (hover: hover) {
+    [data-slot='segmented-control']:has([data-slot='segmented-control-item'][data-checked]:hover:not(:disabled, [data-disabled], [data-readonly]))
+      [data-slot='segmented-control-indicator'] { background: var(--color-hover); }
   }
 
-  [data-slot='segmented-control']:has([data-slot='segmented-control-item']:active:not(:disabled))
+  [data-slot='segmented-control']:has([data-slot='segmented-control-item'][data-checked]:active:not(:disabled, [data-disabled], [data-readonly]))
     [data-slot='segmented-control-indicator'] {
-    background: color-mix(in srgb, var(--color-surface) 90%, var(--color-text));
+    background: var(--color-pressed);
   }
 
   @media (prefers-reduced-motion: reduce) {

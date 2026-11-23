@@ -30,6 +30,7 @@
 
   /* Command rows: menu, select, combobox, and command parts. */
   :where(
+    [data-slot='menu-content'] [data-slot='menu-trigger'],
     [data-slot='menu-item'],
     [data-slot='menu-checkbox-item'],
     [data-slot='menu-radio-item'],
@@ -43,15 +44,28 @@
     min-block-size: 28px;
     padding-inline: 8px;
     border-radius: var(--radius-control);
+    background: transparent;
     color: var(--color-text);
     font-size: var(--text-sm);
     line-height: 1;
     cursor: default;
     user-select: none;
     outline: none;
+    transition: background-color var(--motion-fast);
 
-    &[data-highlighted] { background: var(--color-hover); }
-    &[data-disabled] { opacity: var(--opacity-disabled); }
+    &:where([data-open]) { background: var(--color-subtle); }
+    &[data-highlighted]:where(:not([data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
+      background: var(--color-hover);
+    }
+    &:active:where(:not([data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
+      background: var(--color-pressed);
+      transition-duration: var(--motion-press);
+    }
+    &:is([data-disabled], [aria-disabled='true']):not([data-pending], [aria-busy='true']) {
+      opacity: var(--opacity-disabled);
+      cursor: not-allowed;
+    }
+    &:is([data-pending], [aria-busy='true']) { background: var(--color-subtle); cursor: progress; }
     &[data-destructive] { color: var(--color-danger); }
 
     & > svg {
