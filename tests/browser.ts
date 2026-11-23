@@ -165,7 +165,7 @@ test('popover opens, keeps its surface still while the trigger presses, and retu
   await trigger.click();
   const content = page.locator('[data-slot="popover-content"]');
   await assertVisible(content);
-  await assertVisible(page.getByText('调整列表密度和显示内容，立即生效。'));
+  await assertVisible(page.getByText('调整列表密度，立即生效。'));
   await page.waitForTimeout(250);
   expect(await content.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('10px');
 
@@ -197,6 +197,31 @@ test('popover dismisses on outside press', async () => {
   await assertVisible(content);
   await page.locator('.masthead h1').click();
   await assertHidden(content);
+});
+
+test('immediate view options and staged toolbar filters have different close behavior', async () => {
+  const overlays = page.locator('#overlays');
+  const view = overlays.getByRole('button', { name: '视图选项' });
+  await view.click();
+  const options = overlays.getByRole('dialog', { name: '视图选项' });
+  expect(await options.getByRole('button', { name: '取消' }).count()).toBe(0);
+  await options.getByRole('button', { name: '紧凑行高' }).click();
+  await options.getByRole('button', { name: '完成' }).click();
+  await assertVisible(overlays.getByText('当前：舒适'));
+
+  const toolbar = page.locator('#toolbar');
+  const filter = toolbar.getByRole('button', { name: '筛选' });
+  await filter.click();
+  const popup = toolbar.getByRole('dialog', { name: '筛选' });
+  const assigned = popup.getByRole('checkbox', { name: '只看我负责的项目' });
+  await assigned.check();
+  await popup.getByRole('button', { name: '取消' }).click();
+  await assertVisible(toolbar.getByText('当前显示全部项目'));
+  await filter.click();
+  expect(await assigned.isChecked()).toBe(false);
+  await assigned.check();
+  await popup.getByRole('button', { name: '应用' }).click();
+  await assertVisible(toolbar.getByText('已筛选：我负责的项目'));
 });
 
 test('tooltip appears on hover and names its trigger', async () => {
@@ -782,12 +807,22 @@ test('workbench template filters, searches, and pages', async () => {
   expect(await template.locator('.tpl-rail').evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
 
   const rows = template.locator('tbody tr');
+  const pagination = template.getByRole('navigation', { name: '项目分页' });
   expect(await rows.count()).toBe(4);
+  expect(await rows.first().textContent()).toContain('设计系统');
+  await pagination.getByRole('button', { name: '下一页' }).click();
+  await assertVisible(template.getByText('共 7 个项目 · 第 2 / 2 页'));
+  expect(await rows.count()).toBe(3);
+  expect(await rows.first().textContent()).toContain('使用指南');
+
   await template.getByRole('radio', { name: '已完成' }).click();
-  expect(await rows.count()).toBe(1);
+  expect(await rows.count()).toBe(2);
   expect(await rows.first().textContent()).toContain('成员目录');
+  expect(await pagination.count()).toBe(0);
 
   await template.getByRole('radio', { name: '全部' }).click();
+  await assertVisible(template.getByText('共 7 个项目 · 第 1 / 2 页'));
+  await pagination.getByRole('button', { name: '下一页' }).click();
   const search = template.getByRole('textbox', { name: '搜索项目或负责人' });
   await search.fill('计费');
   expect(await rows.count()).toBe(1);
@@ -795,11 +830,32 @@ test('workbench template filters, searches, and pages', async () => {
 
   await search.fill('不存在');
   await assertVisible(template.getByText('没有匹配的项目'));
+  expect(await pagination.count()).toBe(0);
   await template.getByRole('button', { name: '清除筛选' }).click();
-  expect(await rows.count()).toBe(4);
+  await assertVisible(template.getByText('共 7 个项目 · 第 1 / 2 页'));
+});
 
-  await template.getByRole('button', { name: '下一页' }).click();
-  await assertVisible(template.getByText('共 4 个项目 · 第 2 / 6 页'));
+test('workbench creates a project in the preview and marks unfinished actions', async () => {
+  const template = page.locator('.tpl-workbench');
+  expect(await template.getByRole('button', { name: '导入' }).isDisabled()).toBe(true);
+  expect(await template.getByRole('link', { name: '成员' }).count()).toBe(0);
+  await template.getByRole('radio', { name: '已完成' }).click();
+  const trigger = template.getByRole('button', { name: '新建项目' });
+  await trigger.click();
+  const dialog = template.getByRole('dialog', { name: '新建项目' });
+  const name = dialog.getByRole('textbox', { name: '项目名称' });
+  const create = dialog.getByRole('button', { name: '创建项目' });
+  expect(await create.isDisabled()).toBe(true);
+  await name.fill('临时项目');
+  await dialog.getByRole('button', { name: '取消' }).click();
+  await assertHidden(dialog);
+  await trigger.click();
+  expect(await name.inputValue()).toBe('');
+  await name.fill('  发布面板  ');
+  await create.click();
+  await assertHidden(dialog);
+  expect(await template.locator('tbody tr').first().textContent()).toContain('发布面板');
+  await assertVisible(template.getByText('共 8 个项目 · 第 1 / 2 页'));
 });
 
 test('settings template saves and resets', async () => {
@@ -807,14 +863,29 @@ test('settings template saves and resets', async () => {
   await template.scrollIntoViewIfNeeded();
   expect((await page.locator('#templates .template-frame').nth(1).boundingBox())!.height).toBe(720);
   const status = template.locator('.tpl-status');
-  expect(await status.textContent()).toBe('更改会立即应用到所有成员。');
-
-  await template.getByRole('button', { name: '保存更改' }).click();
+  const workspace = template.getByRole('textbox', { name: '工作区名称' });
+  const zone = template.getByRole('combobox', { name: '默认时区' });
+  const digest = template.getByRole('switch', { name: /每周摘要/ });
+  const save = template.getByRole('button', { name: '保存更改' });
+  const cancel = template.getByRole('button', { name: '取消' });
+  expect(await save.isDisabled()).toBe(true);
+  await workspace.fill('Atlas Lab');
+  await zone.selectOption('europe');
+  await digest.check();
+  await assertVisible(template.getByText('有未保存的更改。'));
+  await save.click();
   await assertVisible(template.getByText('设置已保存。'));
   expect(await status.getAttribute('data-saved')).not.toBeNull();
 
-  await template.getByRole('button', { name: '取消' }).click();
-  await assertVisible(template.getByText('更改会立即应用到所有成员。'));
+  await workspace.fill('未保存');
+  await zone.selectOption('america');
+  await digest.uncheck();
+  await cancel.click();
+  await assertVisible(template.getByText('已恢复上次保存的设置。'));
+  expect(await workspace.inputValue()).toBe('Atlas Lab');
+  expect(await zone.inputValue()).toBe('europe');
+  expect(await digest.isChecked()).toBe(true);
+  expect(await cancel.isDisabled()).toBe(true);
 });
 
 test('template rails collapse at narrow widths', async () => {

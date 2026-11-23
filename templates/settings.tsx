@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type SyntheticEvent } from 'react';
 import { Avatar, AvatarFallback } from '@ui-sdk/react/avatar';
 import { Button } from '@ui-sdk/react/button';
 import { ArrowLeft, Bell, CreditCard, Info, LayoutGrid, Shield, UserRound, Users } from 'lucide-react';
@@ -8,12 +8,31 @@ const nav = [
   { label: '工作区', items: [{ label: '成员', icon: Users }, { label: '通知', icon: Bell, current: true }, { label: '计费', icon: CreditCard }] },
 ] as const;
 
+const initialSettings = { desktop: true, digest: false, updates: true, workspace: 'Atlas Studio', timezone: 'asia' };
+type Settings = typeof initialSettings;
+
 export function SettingsTemplate() {
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(initialSettings);
+  const [draft, setDraft] = useState(initialSettings);
+  const [result, setResult] = useState<'saved' | 'discarded' | null>(null);
+  const dirty = (Object.keys(draft) as (keyof Settings)[]).some((key) => draft[key] !== saved[key]);
+
+  function edit<K extends keyof Settings>(key: K, value: Settings[K]) {
+    setDraft((current) => ({ ...current, [key]: value }));
+    setResult(null);
+  }
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSaved(true);
+    if (!dirty) return;
+    setSaved(draft);
+    setResult('saved');
+  }
+
+  function discard(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setDraft(saved);
+    setResult('discarded');
   }
 
   return (
@@ -29,26 +48,24 @@ export function SettingsTemplate() {
             {nav.map((group) => (
               <div className="tpl-nav-group" key={group.label}>
                 <p className="tpl-nav-label">{group.label}</p>
-                {group.items.map((item) => (
-                  <a
-                    key={item.label}
-                    href="#templates"
-                    aria-current={'current' in item && item.current ? 'page' : undefined}
-                    onClick={(event) => event.preventDefault()}
-                  >
-                    <item.icon aria-hidden="true" />
-                    {item.label}
-                  </a>
-                ))}
+                {group.items.map((item) => {
+                  const current = 'current' in item && item.current;
+                  return (
+                    <span key={item.label} className="tpl-nav-item" aria-current={current ? 'page' : undefined} data-placeholder={!current || undefined} title={current ? undefined : '预览中未接入'}>
+                      <item.icon aria-hidden="true" />
+                      {item.label}
+                    </span>
+                  );
+                })}
               </div>
             ))}
           </nav>
 
           <div className="tpl-rail-foot">
-            <a className="tpl-back" href="#templates" onClick={(event) => event.preventDefault()}>
+            <span className="tpl-back" data-placeholder title="预览中未接入">
               <ArrowLeft aria-hidden="true" />
               返回工作台
-            </a>
+            </span>
             <div className="tpl-user">
               <Avatar data-size="sm"><AvatarFallback>林</AvatarFallback></Avatar>
               <div className="tpl-user-copy">
@@ -74,7 +91,7 @@ export function SettingsTemplate() {
               </div>
             </div>
 
-            <form className="tpl-stack" onSubmit={save} onReset={() => setSaved(false)}>
+            <form className="tpl-stack" onSubmit={save} onReset={discard}>
               <section className="panel">
                 <div className="panel-head">
                   <div>
@@ -97,21 +114,21 @@ export function SettingsTemplate() {
                         <span className="field-label">桌面通知</span>
                         <span className="field-hint">被提及时在浏览器里提醒。</span>
                       </span>
-                      <input className="switch" type="checkbox" role="switch" defaultChecked />
+                      <input className="switch" type="checkbox" role="switch" name="desktop" checked={draft.desktop} onChange={(event) => edit('desktop', event.target.checked)} />
                     </label>
                     <label className="settings-row">
                       <span className="settings-copy">
                         <span className="field-label">每周摘要</span>
                         <span className="field-hint">周一早上发送上周的活动。</span>
                       </span>
-                      <input className="switch" type="checkbox" role="switch" />
+                      <input className="switch" type="checkbox" role="switch" name="digest" checked={draft.digest} onChange={(event) => edit('digest', event.target.checked)} />
                     </label>
                     <label className="settings-row">
                       <span className="settings-copy">
                         <span className="field-label">产品更新</span>
                         <span className="field-hint">每月一封，不发促销内容。</span>
                       </span>
-                      <input className="switch" type="checkbox" role="switch" defaultChecked />
+                      <input className="switch" type="checkbox" role="switch" name="updates" checked={draft.updates} onChange={(event) => edit('updates', event.target.checked)} />
                     </label>
                   </div>
                 </div>
@@ -128,11 +145,11 @@ export function SettingsTemplate() {
                   <div className="tpl-field-grid">
                     <label className="field">
                       <span className="field-label">工作区名称</span>
-                      <input className="input" name="workspace" defaultValue="Atlas Studio" />
+                      <input className="input" name="workspace" value={draft.workspace} onChange={(event) => edit('workspace', event.target.value)} required />
                     </label>
                     <label className="field">
                       <span className="field-label">默认时区</span>
-                      <select className="input" name="timezone" defaultValue="asia">
+                      <select className="input" name="timezone" value={draft.timezone} onChange={(event) => edit('timezone', event.target.value)}>
                         <option value="asia">Asia / Shanghai</option>
                         <option value="europe">Europe / London</option>
                         <option value="america">America / New York</option>
@@ -143,11 +160,11 @@ export function SettingsTemplate() {
               </section>
 
               <div className="tpl-form-actions">
-                <span className="tpl-status" data-saved={saved || undefined} role="status">
-                  {saved ? '设置已保存。' : '更改会立即应用到所有成员。'}
+                <span className="tpl-status" data-saved={result === 'saved' || undefined} role="status">
+                  {dirty ? '有未保存的更改。' : result === 'saved' ? '设置已保存。' : result === 'discarded' ? '已恢复上次保存的设置。' : '更改只保存到当前预览。'}
                 </span>
-                <Button type="reset" data-size="sm" data-variant="ghost">取消</Button>
-                <Button type="submit" data-size="sm" data-variant="primary">保存更改</Button>
+                <Button type="reset" data-size="sm" data-variant="ghost" disabled={!dirty}>取消</Button>
+                <Button type="submit" data-size="sm" data-variant="primary" disabled={!dirty}>保存更改</Button>
               </div>
             </form>
           </div>

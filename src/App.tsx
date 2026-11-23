@@ -280,6 +280,8 @@ export function App() {
   const [theme, setTheme] = useTheme();
   const [saved, setSaved] = useState(false);
   const [dense, setDense] = useState(true);
+  const [toolbarFilter, setToolbarFilter] = useState(false);
+  const [toolbarFilterDraft, setToolbarFilterDraft] = useState(false);
   const [view, setView] = useState<View>('week');
   const [query, setQuery] = useState('');
   const [due, setDue] = useState('2026-11-21');
@@ -497,7 +499,7 @@ export function App() {
                 <PopoverContent anchor="#view-options-anchor" side="bottom" align="start">
                   <div>
                     <PopoverTitle>视图选项</PopoverTitle>
-                    <PopoverDescription>调整列表密度和显示内容，立即生效。</PopoverDescription>
+                    <PopoverDescription>调整列表密度，立即生效。</PopoverDescription>
                   </div>
                   <div className="popover-list">
                     <Button
@@ -511,7 +513,6 @@ export function App() {
                     </Button>
                   </div>
                   <div className="popover-actions">
-                    <PopoverClose data-variant="ghost">取消</PopoverClose>
                     <PopoverClose data-variant="primary">完成</PopoverClose>
                   </div>
                 </PopoverContent>
@@ -592,7 +593,7 @@ export function App() {
               </div>
               <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
               <div className="toolbar-group">
-                <Popover>
+                <Popover onOpenChange={(open) => { if (open) setToolbarFilterDraft(toolbarFilter); }}>
                   <span className="popover-anchor" id="filter-anchor">
                     <PopoverTrigger data-variant="ghost" data-size="icon" aria-label="筛选">
                       <SlidersHorizontal aria-hidden="true" />
@@ -600,10 +601,14 @@ export function App() {
                   </span>
                   <PopoverContent anchor="#filter-anchor" side="bottom" align="end">
                     <PopoverTitle>筛选</PopoverTitle>
-                    <PopoverDescription>只看我负责、且本周有更新的项目。</PopoverDescription>
+                    <PopoverDescription>选择筛选条件，再应用到工具栏预览。</PopoverDescription>
+                    <label className="choice">
+                      <input className="checkbox" type="checkbox" checked={toolbarFilterDraft} onChange={(event) => setToolbarFilterDraft(event.target.checked)} />
+                      <span>只看我负责的项目</span>
+                    </label>
                     <div className="popover-actions">
                       <PopoverClose data-variant="ghost">取消</PopoverClose>
-                      <PopoverClose data-variant="primary">应用</PopoverClose>
+                      <PopoverClose data-variant="primary" onClick={() => setToolbarFilter(toolbarFilterDraft)}>应用</PopoverClose>
                     </div>
                   </PopoverContent>
                 </Popover>
@@ -622,6 +627,7 @@ export function App() {
                 </span>
               </div>
             </div>
+            <p className="hint" role="status">{toolbarFilter ? '已筛选：我负责的项目' : '当前显示全部项目'}</p>
           </Demo>
           <Demo label="撑满宽度并保留主操作">
             <div className="toolbar" data-block role="toolbar" aria-label="项目工具栏">
