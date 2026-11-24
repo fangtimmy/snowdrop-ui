@@ -1793,6 +1793,7 @@ test('touch baseline drops the native tap flash and keeps gestures native', asyn
       tap: root.getPropertyValue('-webkit-tap-highlight-color'),
       touchAction: own.touchAction,
       overscroll: root.overscrollBehaviorY,
+      textSize: root.getPropertyValue('text-size-adjust'),
     };
   });
   expect(values.tap).toBe('rgba(0, 0, 0, 0)');
@@ -1800,10 +1801,19 @@ test('touch baseline drops the native tap flash and keeps gestures native', asyn
   expect(values.touchAction).toBe('manipulation');
   // Native overscroll stays: rubber band and pull-to-refresh belong to the app.
   expect(values.overscroll).toBe('auto');
+  // Safari must not inflate text when the phone turns to landscape.
+  expect(values.textSize).toBe('100%');
   // Blink does not reflect the WebKit-only callout property, so check the source.
-  for (const file of ['styles/components/button.css', 'styles/components/overlay.css']) {
+  for (const file of ['styles/base.css', 'styles/components/button.css', 'styles/components/overlay.css']) {
     expect(readFileSync(join(root, file), 'utf8')).toContain('-webkit-touch-callout: none');
   }
+  // Notches and the home indicator must stay outside dialogs, overlays and toasts.
+  expect(readFileSync(join(root, 'styles/components/dialog.css'), 'utf8'))
+    .toContain('env(safe-area-inset-bottom)');
+  expect(readFileSync(join(root, 'styles/components/toast.css'), 'utf8'))
+    .toContain('max(16px, env(safe-area-inset-top))');
+  expect(readFileSync(join(root, 'styles/components/tabs.css'), 'utf8'))
+    .toContain('overflow-x: auto');
 });
 
 test('every hover rule sits behind a hover-capable pointer', () => {

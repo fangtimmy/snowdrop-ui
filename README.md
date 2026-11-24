@@ -93,12 +93,14 @@ bun add design-system@file:../design-system @ui-sdk/react @ui-sdk/core
 
 - 不绘制系统点击高亮（`-webkit-tap-highlight-color: transparent`）；按压反馈来自各自的 `:active` 状态。
 - 可点元素用 `touch-action: manipulation`：去掉双击缩放延迟，保留双指缩放。
+- `text-size-adjust: 100%` 阻止 Safari 横屏时自行放大正文。
 - 所有 `:hover` 规则都在 `@media (hover: hover)` 内，点完不会留下悬停颜色（`tests/browser.ts` 会扫描源码断言）。
-- 按钮和菜单项长按不弹系统菜单；文本框保持可选中、可长按操作。
+- 按钮、标签页、分段项、日历日期等可点控件长按不弹系统菜单、不选中文字；文本框和正文保持可选中、可长按操作。
+- 标签页在 320px 下横向滚动，不再把页面撑宽；隐藏滚动条但保留触摸滑动。
 - 保留原生 overscroll：回弹和下拉刷新都还在，主题不改根元素的滚动行为；浮层内部仍用 `overscroll-behavior: contain` 防止滚动链。
-- Toast 区让开安全区：`env(safe-area-inset-bottom/right)`。
+- Toast 区四边都让开安全区；Dialog 的宽高和菜单、选择器、Popover 的最大宽度同样扣除 `env(safe-area-inset-*)`。Dialog 的高度读取 `--viewport-height`，应用可以用它换成 `visualViewport.height`，让键盘弹出时面板跟着缩小。
 
-**有意不做**：粗指针下不放大控件、不改输入字号。控件仍是 30px、字段值仍是 13.5px，触摸目标大小由应用自己决定。安全区需要应用在 viewport meta 里写 `viewport-fit=cover`，否则 `env()` 恒为 0。
+**有意不做**：粗指针下不放大控件、不改输入字号。控件仍是 30px、字段值仍是 13.5px，触摸目标大小由应用自己决定。注意 iOS Safari 会把小于 16px 的字段在聚焦时放大整页；需要避免时，应用自己把这几个字段在粗指针下覆盖成 16px。安全区需要应用在 viewport meta 里写 `viewport-fit=cover`，否则 `env()` 恒为 0。
 
 ## 按钮
 

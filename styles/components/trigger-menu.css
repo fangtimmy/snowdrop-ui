@@ -2,7 +2,7 @@
   [data-slot='trigger-menu-content'] {
     inline-size: max-content;
     min-inline-size: 180px;
-    max-inline-size: min(320px, calc(100vw - 24px));
+    max-inline-size: min(320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
     max-block-size: min(320px, var(--available-height, 320px));
     padding: 4px;
     overflow-y: auto;

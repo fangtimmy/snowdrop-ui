@@ -12,7 +12,7 @@
     gap: 12px;
     inline-size: max-content;
     min-inline-size: 240px;
-    max-inline-size: min(320px, calc(100vw - 24px));
+    max-inline-size: min(320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
     padding: 14px;
     font-size: var(--text-md);
   }

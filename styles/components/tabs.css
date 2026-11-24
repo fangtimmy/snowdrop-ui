@@ -11,11 +11,18 @@
     display: flex;
     gap: 2px;
     /* Keep the tab surface separate from the track and its sliding indicator. */
-    padding-block-end: var(--space-1);
+    padding-block-end: calc(var(--space-1) + 1px);
     border-block-end: 1px solid var(--color-line);
+    /* Long label sets scroll instead of pushing the page wider on phones. */
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
 
     &[data-orientation='vertical'] {
       flex-direction: column;
+      overflow: visible;
       padding-block-end: 0;
       padding-inline-end: var(--space-1);
       border-block-end: 0;
@@ -58,7 +65,7 @@
 
   [data-slot='tabs-indicator'] {
     position: absolute;
-    inset-block-end: -1px;
+    inset-block-end: 0;
     inset-inline-start: var(--active-tab-left);
     inline-size: var(--active-tab-width);
     block-size: 2px;

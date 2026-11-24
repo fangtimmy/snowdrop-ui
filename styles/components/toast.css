@@ -1,10 +1,9 @@
 @scope ([data-ui]) {
   [data-slot='toast-region'] {
-    inline-size: min(360px, calc(100vw - 32px));
-    margin: 16px;
-    /* Keep the stack clear of the home indicator and rounded corners. */
-    margin-block-end: max(16px, env(safe-area-inset-bottom));
-    margin-inline-end: max(16px, env(safe-area-inset-right));
+    inline-size: min(360px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    /* A region can sit on any edge, so every side clears its safe area. */
+    margin-block: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom));
+    margin-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
     block-size: var(--toast-front-height);
   }
 

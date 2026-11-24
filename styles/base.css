@@ -12,6 +12,9 @@
       background: var(--color-canvas);
       -webkit-font-smoothing: antialiased;
       font-feature-settings: 'ss01', 'cv11';
+      /* Safari inflates text in landscape unless the document opts out. */
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
       /* Touch baseline. The browser's tap flash is blue on Android and grey on
          iOS; our own pressed states carry the feedback instead. */
       -webkit-tap-highlight-color: transparent;
@@ -24,6 +27,17 @@
       [role='switch'], [role='checkbox'], [role='radio'], [role='slider'], [role='combobox']
     ) {
       touch-action: manipulation;
+    }
+
+    /* A long press is a click, not a request to select or copy the label.
+       Text fields and prose keep selection and the native callout. */
+    :where(
+      button, summary,
+      [role='button'], [role='menuitem'], [role='option'], [role='tab'],
+      [role='switch'], [role='checkbox'], [role='radio'], [role='slider'], [role='combobox']
+    ) {
+      -webkit-touch-callout: none;
+      user-select: none;
     }
 
     :where(button, input, select, textarea) { font: inherit; color: inherit; }
