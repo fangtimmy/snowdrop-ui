@@ -1,4 +1,32 @@
 @scope ([data-ui]) {
+  /* Shared press motion; each control still owns its size and colors. */
+  :where(
+    [data-slot='button'], [data-slot='tooltip-trigger'], [data-slot='toggle'],
+    [data-slot='popover-trigger'], [data-slot='popover-close'],
+    [data-slot='dialog-trigger'], [data-slot='dialog-close'],
+    [data-slot='alert-dialog-trigger'], [data-slot='alert-dialog-close'],
+    [data-slot='menu-trigger']:not([data-slot='menu-content'] *), [data-slot='select-trigger'],
+    [data-slot='calendar-previous'], [data-slot='calendar-next'],
+    [data-slot='toast-action'], [data-slot='toast-close'],
+    .input-action, [data-slot='input-clear'], [data-slot='combobox-chip-remove'],
+    [data-slot='pagination-previous'], [data-slot='pagination-next'],
+    [data-slot='pagination-first'], [data-slot='pagination-last'], [data-slot='pagination-link']
+  ) {
+    transition:
+      background var(--motion-fast),
+      border-color var(--motion-fast),
+      color var(--motion-fast),
+      box-shadow var(--motion-fast),
+      scale var(--motion-fast) var(--motion-ease);
+
+    &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
+      transition-duration: var(--motion-press);
+      @media (prefers-reduced-motion: no-preference) {
+        &:where(:not([data-slot='pagination-link'])) { scale: .97; }
+      }
+    }
+  }
+
   /* One skin for buttons and the SDK parts that render as buttons. */
   :where(
     [data-slot='button'],
@@ -51,12 +79,6 @@
     text-decoration: none;
     user-select: none;
     cursor: pointer;
-    transition:
-      background var(--motion-fast),
-      border-color var(--motion-fast),
-      color var(--motion-fast),
-      box-shadow var(--motion-fast),
-      scale var(--motion-fast) var(--motion-ease);
 
     &:is(a) { text-decoration: none; }
 
@@ -75,9 +97,6 @@
 
     &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
       background: var(--_active);
-      transition-duration: var(--motion-press);
-
-      @media (prefers-reduced-motion: no-preference) { scale: .97; }
     }
 
     &:is(:disabled, [data-disabled], [aria-disabled='true']):not([data-pending], [aria-busy='true']) {
@@ -192,15 +211,6 @@
     /* Opening a menu on pointer-down can take :active off the trigger immediately. */
     :where([data-slot='menu-trigger'][data-open]:not([data-slot='menu-content'] *, :disabled, [data-disabled], [aria-disabled='true'])) {
       animation: menu-trigger-press calc(var(--motion-press) + var(--motion-fast)) var(--motion-ease);
-    }
-
-    /* Embedded icon controls use the same whole-button press as the button skin. */
-    :where(
-      .input-action, [data-slot='combobox-chip-remove'],
-      [data-slot='pagination-previous'], [data-slot='pagination-next'],
-      [data-slot='pagination-first'], [data-slot='pagination-last']
-    ):active:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
-      scale: .97;
     }
   }
 

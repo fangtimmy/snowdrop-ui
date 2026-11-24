@@ -255,7 +255,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 
 ## 表单
 
-文本、复选、单选和开关使用原生元素与短类名：
+原生表单控件可以使用短类名：
 
 ```tsx
 <label className="field">
@@ -278,7 +278,26 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </label>
 ```
 
-另有 `.textarea`、`.input-group`、`.input-addon`、`.input-action`、`.field-row`、`.field-error`、`.radio`。校验状态用 `aria-invalid="true"`；输入组里的清除按钮保持普通按钮语义；`.input-addon` 放输入框前后的固定文字，`.field-row` 把标签和状态并排放。
+另有 `.textarea`、`.input-group`、`.input-addon`、`.input-action`、`.field-row`、`.field-error`、`.radio`。原生字段用 `aria-invalid="true"` 标记错误；`.input-addon` 放固定前后缀，`.field-row` 把标签和状态并排放。
+
+SDK 的 `Input`、`Textarea`、`InputGroup`、`InputClear`、`DateInput`、`TimeInput`、`Checkbox` 和 `Switch` 无需添加同名类或 React 包装。编辑时只改变 1px 外框颜色，SDK 的校验错误色优先。`InputClear` 自动控制显隐、清空并归还焦点。
+
+```tsx
+import { Input, InputClear, InputGroup } from '@ui-sdk/react/input';
+import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
+
+<InputGroup>
+  <Input aria-label="查找项目" />
+  <InputClear aria-label="清除"><X aria-hidden="true" /></InputClear>
+</InputGroup>
+
+<label className="choice">
+  <Checkbox><CheckboxIndicator /></Checkbox>
+  <span>显示日程</span>
+</label>
+```
+
+空的 `CheckboxIndicator` 会绘制勾号或半选短线，也可传入自己的图标。`Switch` 内直接放 `SwitchThumb`。日期和时间可用 `FieldLabel` 命名，分段、键盘步进和表单值由 SDK 管理。
 
 对话框、标签页和日期选择使用 SDK：
 

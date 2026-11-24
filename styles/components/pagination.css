@@ -39,10 +39,6 @@
     font-variant-numeric: tabular-nums;
     text-decoration: none;
     cursor: pointer;
-    transition:
-      background var(--motion-fast),
-      color var(--motion-fast),
-      scale var(--motion-fast) var(--motion-ease);
 
     &[data-current] {
       background: var(--color-accent-soft);
@@ -61,7 +57,6 @@
     &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
       background: var(--_page-active);
       color: var(--color-text);
-      transition-duration: var(--motion-press);
     }
 
     &:is(:disabled, [data-disabled], [aria-disabled='true']) {

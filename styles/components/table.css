@@ -47,11 +47,11 @@
     & tbody tr:hover > * { background: var(--color-subtle); }
 
     /* Selection follows the real checkbox state; data-selected covers row-only selection. */
-    & tbody tr:where([data-selected='true'], :has(.checkbox:checked)) > * {
+    & tbody tr:where([data-selected='true'], :has(:is(.checkbox:checked, [data-slot='checkbox'][data-checked]))) > * {
       background: var(--color-accent-soft);
     }
 
-    & tbody tr:where([data-selected='true'], :has(.checkbox:checked)):hover > * {
+    & tbody tr:where([data-selected='true'], :has(:is(.checkbox:checked, [data-slot='checkbox'][data-checked]))):hover > * {
       background: color-mix(in srgb, var(--color-accent) 16%, transparent);
     }
 
@@ -78,7 +78,7 @@
     white-space: nowrap;
 
     /* A block-level grid keeps the checkmark from changing the inline baseline. */
-    & > .checkbox { display: grid; margin-block: 0; }
+    & > :where(.checkbox, [data-slot='checkbox']) { display: grid; margin-block: 0; }
   }
 
   .table .table-num {

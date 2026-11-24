@@ -515,7 +515,7 @@ test('inputs align with buttons and keep the invalid state visible', async () =>
 });
 
 test('input group keeps the 30px rhythm and clears text', async () => {
-  const group = page.locator('#fields .input-group').first();
+  const group = page.locator('#fields [data-slot="input-group"]');
   expect((await group.boundingBox())!.height).toBe(30);
   const input = group.locator('input');
   await input.click();
@@ -528,8 +528,9 @@ test('input group keeps the 30px rhythm and clears text', async () => {
   await clear.click();
   expect(await input.inputValue()).toBe('');
   await assertHidden(clear);
+  expect(await input.evaluate((el) => el === document.activeElement)).toBe(true);
 
-  const addonGroup = page.locator('#fields .input-group').nth(1);
+  const addonGroup = page.locator('#fields .input-group');
   expect((await addonGroup.boundingBox())!.height).toBe(30);
   expect(await addonGroup.locator('.input-addon').first().textContent()).toBe('app.example.com/');
 
@@ -556,7 +557,7 @@ test('invalid and disabled composite inputs style the outer boundary', async () 
     await input.blur();
   }
 
-  const search = page.locator('#fields .input-group').first();
+  const search = page.locator('#fields [data-slot="input-group"]');
   const searchInput = search.locator('input');
   await searchInput.evaluate((el: HTMLInputElement) => { el.disabled = true; });
   try {
@@ -630,6 +631,52 @@ test('checkbox, radio, and switch share hover and press feedback', async () => {
     }
     await waitFor(() => thumbStyle(control, 'inline-size'), (width) => width === '14px');
   }
+});
+
+test('SDK date and time segments edit on the 30px surface without gaining a ring', async () => {
+  for (const [slot, part] of [['date-input', 'day'], ['time-input', 'minute']] as const) {
+    const group = page.locator(`#fields [data-slot="${slot}"]`).first();
+    const segment = group.locator(`input[data-type="${part}"]`);
+    const shadow = await computed(group, 'box-shadow');
+    const original = await segment.inputValue();
+    expect(await computed(group, 'height')).toBe('30px');
+    await segment.press('ArrowUp');
+    expect(await segment.inputValue()).not.toBe(original);
+    await assertStyle(group, 'border-top-color', 'rgb(75, 91, 214)');
+    expect(await computed(group, 'border-top-width')).toBe('1px');
+    expect(await computed(group, 'box-shadow')).toBe(shadow);
+    expect(await computed(segment, 'outline-style')).toBe('none');
+    await segment.press('ArrowDown');
+    await segment.blur();
+  }
+
+  const invalid = page.locator('#fields [data-slot="time-input"][data-invalid]');
+  await invalid.locator('input[data-type="hour"]').focus();
+  await assertStyle(invalid, 'border-top-color', 'rgb(178, 60, 48)');
+});
+
+test('SDK choices use native geometry, indicators, and press feedback', async () => {
+  const checkbox = page.getByRole('checkbox', { name: '显示日程', exact: true });
+  const mixed = page.getByRole('checkbox', { name: '部分日历已选' });
+  const toggle = page.getByRole('switch', { name: '全天日程' });
+  const thumb = toggle.locator('[data-slot="switch-thumb"]');
+  expect(await computed(checkbox, 'width')).toBe(await computed(page.locator('#choices .checkbox').first(), 'width'));
+  await assertAttribute(mixed, 'aria-checked', 'mixed');
+  expect(await mixed.locator('[data-slot="checkbox-indicator"]').evaluate((el) => getComputedStyle(el, '::after').width)).toBe('8px');
+  await checkbox.press('Space');
+  await assertAttribute(checkbox, 'aria-checked', 'false');
+  await checkbox.press('Space');
+  await assertAttribute(checkbox, 'aria-checked', 'true');
+  await toggle.hover();
+  await page.mouse.down();
+  try {
+    await assertStyle(thumb, 'width', '18px');
+    expect(await computed(thumb, 'inset-inline-start')).toBe('1px');
+  } finally {
+    await page.mouse.up();
+  }
+  await assertAttribute(toggle, 'aria-checked', 'true');
+  await assertStyle(thumb, 'inset-inline-start', '15px');
 });
 
 test('a native form collects the settings and resets', async () => {

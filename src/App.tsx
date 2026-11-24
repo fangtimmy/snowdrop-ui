@@ -4,6 +4,7 @@ import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent,
 import { Avatar, AvatarFallback, AvatarImage } from '@ui-sdk/react/avatar';
 import { Button } from '@ui-sdk/react/button';
 import { Calendar } from '@ui-sdk/react/calendar';
+import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 import {
   Combobox,
   ComboboxChip,
@@ -46,8 +47,10 @@ import {
   DatePickerInput,
   DatePickerTrigger,
 } from '@ui-sdk/react/date-picker';
+import { DateInput } from '@ui-sdk/react/date-input';
 import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@ui-sdk/react/dialog';
 import { Field, FieldDescription, FieldLabel } from '@ui-sdk/react/field';
+import { Input, InputClear, InputGroup } from '@ui-sdk/react/input';
 import {
   Menu,
   MenuCheckboxItem,
@@ -84,7 +87,10 @@ import {
   SelectValue,
 } from '@ui-sdk/react/select';
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, SliderValue } from '@ui-sdk/react/slider';
+import { Switch, SwitchThumb } from '@ui-sdk/react/switch';
 import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
+import { Textarea } from '@ui-sdk/react/textarea';
+import { TimeInput } from '@ui-sdk/react/time-input';
 import { Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTitle, createToaster } from '@ui-sdk/react/toast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import { SettingsTemplate } from '../templates/settings';
@@ -296,7 +302,6 @@ export function App() {
   const [toolbarFilter, setToolbarFilter] = useState(false);
   const [toolbarFilterDraft, setToolbarFilterDraft] = useState(false);
   const [view, setView] = useState<View>('week');
-  const [query, setQuery] = useState('');
   const [due, setDue] = useState('2026-11-21');
   const [showDone, setShowDone] = useState(true);
   const [density, setDensity] = useState('comfortable');
@@ -898,27 +903,18 @@ export function App() {
                 <input className="input" name="projectName" defaultValue="设计系统" />
                 <span className="field-hint">显示在侧栏和页面标题上。</span>
               </label>
-              <label className="field">
-                <span className="field-label">查找项目</span>
-                <span className="input-group">
+              <Field>
+                <FieldLabel>查找项目</FieldLabel>
+                <InputGroup>
                   <Search aria-hidden="true" />
-                  <input
-                    className="input"
-                    placeholder="名称、标识或链接"
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                  />
-                  {query && (
-                    <button type="button" className="input-action" aria-label="清除" onClick={() => setQuery('')}>
-                      <X aria-hidden="true" />
-                    </button>
-                  )}
-                </span>
-                <span className="field-hint">输入后可直接清除，不改变按钮语义。</span>
-              </label>
+                  <Input placeholder="名称、标识或链接" />
+                  <InputClear aria-label="清除"><X aria-hidden="true" /></InputClear>
+                </InputGroup>
+                <FieldDescription>输入后可直接清除。</FieldDescription>
+              </Field>
               <label className="field">
                 <span className="field-label">备注</span>
-                <textarea className="textarea" placeholder="补充上下文，方便团队接手。" rows={3} />
+                <Textarea placeholder="补充上下文，方便团队接手。" rows={3} />
               </label>
               <label className="field">
                 <span className="field-row">
@@ -937,6 +933,23 @@ export function App() {
                 </span>
                 <span className="field-hint">前后缀只说明格式，不进入输入值。</span>
               </label>
+            </div>
+          </Demo>
+          <Demo label="SDK 分段日期和时间">
+            <div className="form-grid">
+              <Field>
+                <FieldLabel>计划日期</FieldLabel>
+                <DateInput locale="zh-CN" defaultValue="2026-11-21" />
+              </Field>
+              <Field>
+                <FieldLabel>开始时间</FieldLabel>
+                <TimeInput locale="zh-CN" defaultValue="09:30" />
+              </Field>
+              <Field>
+                <FieldLabel>最早可预约时间</FieldLabel>
+                <TimeInput locale="zh-CN" defaultValue="08:00" min="09:00" />
+                <FieldDescription>早于 09:00 时提示错误。</FieldDescription>
+              </Field>
             </div>
           </Demo>
           <Demo label="设置面板">
@@ -983,7 +996,7 @@ export function App() {
           <Snippet code={'<label className="field">\n  <span className="field-label">项目名称</span>\n  <input className="input" name="projectName" />\n  <span className="field-hint">显示在侧栏和页面标题上。</span>\n</label>'} />
         </Section>
 
-        <Section id="choices" title="选择控件" note="复选框、单选和开关都用原生输入；悬停加深边界，选中悬停加深强调色，按下有回弹。">
+        <Section id="choices" title="选择控件" note="原生与 SDK 的复选框和开关共用外观：复选框按住微缩，开关滑块向内拉长。">
           <Demo label="复选">
             <div className="choice-stack">
               <label className="choice">
@@ -1037,6 +1050,13 @@ export function App() {
                 </span>
                 <input className="switch" type="checkbox" role="switch" />
               </label>
+            </div>
+          </Demo>
+          <Demo label="SDK 选择控件">
+            <div className="choice-stack">
+              <label className="choice"><Checkbox defaultChecked><CheckboxIndicator /></Checkbox><span>显示日程</span></label>
+              <label className="choice"><Checkbox defaultChecked="indeterminate"><CheckboxIndicator /></Checkbox><span>部分日历已选</span></label>
+              <label className="settings-row"><span className="field-label">全天日程</span><Switch><SwitchThumb /></Switch></label>
             </div>
           </Demo>
           <Snippet code={'<label className="choice">\n  <input className="checkbox" type="checkbox" />\n  <span>在列表中显示图标</span>\n</label>\n\n<label className="settings-row">\n  <span className="settings-copy">\n    <span className="field-label">桌面通知</span>\n    <span className="field-hint">只在被提及时提醒。</span>\n  </span>\n  <input className="switch" type="checkbox" role="switch" />\n</label>'} />

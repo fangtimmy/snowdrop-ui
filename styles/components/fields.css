@@ -8,11 +8,12 @@
   .field-error { margin: 0; color: var(--color-danger); font-size: var(--text-xs); line-height: 1.5; }
   .field-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 
-  :where(.input, .textarea) {
+  :where(
+    .input, .textarea, [data-slot='input'], [data-slot='textarea'],
+    .input-group, [data-slot='input-group'], [data-slot='combobox-chips'],
+    [data-slot='date-input'], [data-slot='time-input']
+  ) {
     box-sizing: border-box;
-    inline-size: 100%;
-    block-size: var(--control-md);
-    padding: 0 10px;
     border: 1px solid var(--color-control-line);
     border-radius: var(--radius-control);
     background: var(--color-surface);
@@ -21,33 +22,45 @@
     font: inherit;
     font-size: var(--text-md);
     line-height: 1.4;
-    transition:
-      border-color var(--motion-fast),
-      background var(--motion-fast);
-
-    &::placeholder { color: var(--color-faint); }
+    transition: border-color var(--motion-fast), background var(--motion-fast);
 
     @media (hover: hover) {
-      &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+      &:where(:hover):where(:not(:disabled, [data-disabled], [aria-disabled='true'], :has(> input:not([type='hidden']):is(:disabled, [aria-disabled='true'])))) {
         border-color: var(--color-control-line-hover);
       }
     }
 
-    &:focus:where(input, textarea):where(:not(:disabled, [readonly], [aria-readonly='true'], [data-disabled], [aria-disabled='true'])) {
-      border-color: var(--color-accent);
+    /* Only actual editing activates the border, not a focused clear/trigger button. */
+    &:where(:focus:is(input, textarea), :has(> :is(input, textarea):focus)):where(:not(
+      :disabled, [data-disabled], [aria-disabled='true'], [readonly], [data-readonly], [aria-readonly='true'],
+      :has(> :focus:is(:disabled, [data-disabled], [aria-disabled='true'], [readonly], [data-readonly], [aria-readonly='true']))
+    )) { border-color: var(--color-accent); }
+
+    &:where([aria-invalid='true'], [data-invalid], :has(> :where(input:not([type='hidden']), textarea):is([data-invalid], [aria-invalid='true']))) {
+      border-color: var(--color-danger);
     }
 
-    &:is(:disabled, [data-disabled], [aria-disabled='true']) {
+    &:where([readonly], [data-readonly], [aria-readonly='true']) { background: var(--color-sunken); }
+
+    &:where(:disabled, [data-disabled], [aria-disabled='true'], :has(> input:not([type='hidden']):is(:disabled, [aria-disabled='true']))) {
       opacity: var(--opacity-disabled);
       cursor: not-allowed;
+
+      & > :where(.input, [data-slot='input'], .input-action, [data-slot='input-clear'], [data-slot='combobox-chip-remove']) { opacity: 1; }
     }
 
-    &:is([aria-invalid='true'], [data-invalid]) { border-color: var(--color-danger); }
-
-    &[readonly] { background: var(--color-sunken); }
+    @media (forced-colors: active) { border-color: CanvasText; }
   }
 
-  .textarea {
+  :where(.input, .textarea, [data-slot='input'], [data-slot='textarea']) {
+    inline-size: 100%;
+    block-size: var(--control-md);
+    padding: 0 10px;
+
+    &::placeholder { color: var(--color-faint); }
+  }
+
+  :where(.textarea, [data-slot='textarea']) {
     block-size: auto;
     min-block-size: 72px;
     padding: 8px 10px;
@@ -55,38 +68,12 @@
     resize: vertical;
   }
 
-  :where(.input-group, [data-slot='combobox-chips']) {
+  :where(.input-group, [data-slot='input-group'], [data-slot='combobox-chips'], [data-slot='date-input'], [data-slot='time-input']) {
     display: flex;
     align-items: center;
-    border: 1px solid var(--color-control-line);
-    border-radius: var(--radius-control);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-small);
-    transition: border-color var(--motion-fast);
-
-    @media (hover: hover) {
-      &:hover:where(:not([data-disabled], [aria-disabled='true'], :has(> :is(.input, [data-slot='combobox-input']):is(:disabled, [data-disabled], [aria-disabled='true'])))) {
-        border-color: var(--color-control-line-hover);
-      }
-    }
-
-    &:has(> :where(input, textarea):focus:where(:not(:disabled, [readonly], [aria-readonly='true'], [data-disabled], [aria-disabled='true']))):where(:not([data-disabled], [aria-disabled='true'])) {
-      border-color: var(--color-accent);
-    }
-
-    &:is([data-invalid], [aria-invalid='true'], :has(> :is(.input, [data-slot='combobox-input']):is([data-invalid], [aria-invalid='true']))) {
-      border-color: var(--color-danger);
-    }
-
-    &:is([data-disabled], [aria-disabled='true'], :has(> :is(.input, [data-slot='combobox-input']):is(:disabled, [data-disabled], [aria-disabled='true']))) {
-      opacity: var(--opacity-disabled);
-      cursor: not-allowed;
-
-      & :where(.input, .input-action, [data-slot='combobox-chip-remove']) { opacity: 1; }
-    }
   }
 
-  .input-group {
+  :where(.input-group, [data-slot='input-group']) {
     gap: 7px;
     block-size: var(--control-md);
     padding-inline: 9px;
@@ -98,7 +85,7 @@
       color: var(--color-icon);
     }
 
-    & > .input {
+    & > :where(.input, [data-slot='input'], [data-slot='combobox-input'], [data-slot='date-picker-input']) {
       flex: 1;
       min-inline-size: 0;
       block-size: auto;
@@ -110,6 +97,33 @@
     }
   }
 
+  :where([data-slot='date-input'], [data-slot='time-input']) {
+    min-inline-size: 0;
+    block-size: var(--control-md);
+    padding-inline: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where([data-slot='date-input-segment'], [data-slot='time-input-segment']) {
+    &[data-type='literal'] { color: var(--color-faint); }
+
+    &:where(input) {
+      box-sizing: content-box;
+      inline-size: 2.2ch;
+      min-inline-size: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: center;
+
+      &[data-type='year'] { inline-size: 4.4ch; }
+      &[data-type='dayPeriod'] { inline-size: 3em; }
+      &::placeholder { color: var(--color-faint); }
+    }
+  }
+
   .input-addon {
     color: var(--color-faint);
     font-size: var(--text-xs);
@@ -117,7 +131,7 @@
     flex: none;
   }
 
-  :where(.input-action, [data-slot='combobox-chip-remove']) {
+  :where(.input-action, [data-slot='input-clear'], [data-slot='combobox-chip-remove']) {
     --_action-size: 20px;
     --_action-icon: 13px;
     display: inline-grid;
@@ -131,10 +145,6 @@
     color: var(--color-icon);
     cursor: pointer;
     flex: none;
-    transition:
-      background-color var(--motion-fast),
-      color var(--motion-fast),
-      scale var(--motion-fast) var(--motion-ease);
 
     &[data-open] { background: var(--color-subtle); color: var(--color-text); }
     @media (hover: hover) {
@@ -146,16 +156,11 @@
     &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
       background: var(--color-pressed);
       color: var(--color-text);
-      transition-duration: var(--motion-press);
     }
     &:is(:disabled, [data-disabled], [aria-disabled='true']) {
       opacity: var(--opacity-disabled);
       cursor: not-allowed;
     }
     & > svg { inline-size: var(--_action-icon); block-size: var(--_action-icon); }
-  }
-
-  @media (forced-colors: active) {
-    :where(.input, .textarea, .input-group, [data-slot='combobox-chips']) { border: 1px solid CanvasText; }
   }
 }
