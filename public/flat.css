@@ -1,0 +1,23 @@
+/* Copy into an app stylesheet loaded after design-system/styles.css. */
+:root {
+  --color-canvas: light-dark(#f4f4f4, #171717);
+  --color-surface: light-dark(#ffffff, #232323);
+  --color-sunken: light-dark(#ebebeb, #121212);
+  --color-subtle: light-dark(#eaeaea, #303030);
+  --color-hover: light-dark(#e1e1e1, #383838);
+  --color-pressed: light-dark(#d8d8d8, #414141);
+  --color-frame: transparent;
+
+  --color-button-fill: light-dark(#f4f4f4, #2c2c2c);
+  --color-button-fill-hover: light-dark(#e1e1e1, #383838);
+  --color-button-line: transparent;
+  --color-button-line-hover: transparent;
+  --color-field-fill: light-dark(#f8f8f8, #2e2e2e);
+  --color-field-fill-hover: light-dark(#f1f1f1, #333333);
+  --color-field-line: transparent;
+  --color-field-line-hover: transparent;
+
+  --color-switch-track: light-dark(#d8d8d8, #505050);
+  --color-switch-track-hover: light-dark(#c0c0c0, #656565);
+  --shadow-small: none;
+}

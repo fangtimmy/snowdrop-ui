@@ -34,7 +34,19 @@ bun add design-system @ui-sdk/react @ui-sdk/core
 <html data-ui lang="zh-CN">
 ```
 
-主题默认跟随系统。需要固定主题时，在根元素上设置 `data-theme="light"` 或 `data-theme="dark"`。token 在 `design-system/tokens.css`，可以单独导入并覆盖。圆角、高度、字号、状态和动效约定见 [设计规则](docs/design-rules.md)。
+配色默认跟随系统；设定根元素的 `data-theme="light"` 或 `data-theme="dark"` 可固定浅色或深色。要改变外观，在 `design-system/styles.css` 之后加载自己的变量覆盖，不需要 React 包装或样式属性。公开变量见 `design-system/tokens.css`，具体规则见 [设计规则](docs/design-rules.md)。
+
+### 自定义外观
+
+| 变量 | 影响范围 |
+| --- | --- |
+| `--color-frame` | 面板、工具栏、表格、命令面板、内联日历等的外框。不影响分隔线、浮层外框或明确要求描边的变体。 |
+| `--color-button-fill`、`--color-button-line` | 普通按钮及沿用普通按钮样式的触发器；悬停可独立覆盖 `--color-button-fill-hover`、`--color-button-line-hover`。主按钮、危险和幽灵变体保留原有语义。 |
+| `--color-field-fill`、`--color-field-line` | 原生及 SDK 文本字段、组合输入和分段日期时间；对应的 `-hover` 变量只改悬停。编辑和错误仍可给原有 1px 边框着色。 |
+| `--color-switch-track`、`--color-switch-track-hover` | 未开启开关的轨道，与复选框、单选框和输入边线独立；开启状态仍用强调色。 |
+| `--shadow-small`、`--shadow-overlay` | 分别控制日常浅阴影与浮层深度。 |
+
+[扁平外观示例](public/flat.css) 是一份只含变量覆盖的普通 CSS，可以复制到项目。它用灰度填充区分层次，保留输入状态边框、拖拽分隔线和浮层层次。全应用换肤时建议在根元素上覆盖，让挂载到根部的浮层也继承这些值。去掉边线后，注意测试字段底色在实际背景上是否可辨；需要更高对比度时可以单独恢复字段描边。手册可用 `?appearance=flat` 预览，`?appearance=default` 查看默认外观；这个参数仅用于手册。
 
 ## 按钮
 
@@ -573,4 +585,4 @@ bun run typecheck
 CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 ```
 
-浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。当前共 82 项。跨浏览器与屏幕阅读器审计尚未完成。
+浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。当前共 84 项。跨浏览器与屏幕阅读器审计尚未完成。

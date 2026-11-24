@@ -173,6 +173,99 @@ test('dark theme switches tokens', async () => {
   await waitFor(() => page.evaluate(() => document.documentElement.dataset.theme), (value) => value === 'light');
 });
 
+test('theme variables override roles without affecting neighboring components', async () => {
+  const custom = await browser.newPage({ reducedMotion: 'reduce', colorScheme: 'light' });
+  try {
+    await custom.goto(page.url());
+    const panel = custom.locator('#panels .panel').first();
+    const button = custom.getByRole('button', { name: '取消', exact: true }).first();
+    const input = custom.locator('#fields .input').first();
+    const checkbox = custom.locator('#choices .checkbox').nth(2);
+    const toggle = custom.locator('#choices .switch').nth(1);
+    const handle = custom.locator('[data-slot="resizable-handle"]').first();
+    const [initialButton, initialField, initialChoice, initialTrack, initialHandle] = await Promise.all([
+      computed(button, 'background-color'), computed(input, 'background-color'), computed(checkbox, 'border-top-color'),
+      computed(toggle, 'background-color'), computed(handle, 'background-color'),
+    ]);
+    await custom.addStyleTag({ content: `:root { --color-frame: transparent; }` });
+    expect(await computed(panel, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
+    expect(await computed(handle, 'background-color')).toBe(initialHandle);
+    expect(await computed(button, 'background-color')).toBe(initialButton);
+    expect(await computed(input, 'background-color')).toBe(initialField);
+
+    await custom.addStyleTag({ content: `:root { --color-button-fill: #cddecf; --color-button-line: transparent; }` });
+    expect(await computed(button, 'background-color')).toBe('rgb(205, 222, 207)');
+    expect(await computed(input, 'background-color')).toBe(initialField);
+    await custom.addStyleTag({ content: `:root { --color-field-fill: #e3ded4; --color-field-line: transparent; }` });
+    expect(await computed(input, 'background-color')).toBe('rgb(227, 222, 212)');
+    expect(await computed(checkbox, 'border-top-color')).toBe(initialChoice);
+    expect(await computed(toggle, 'background-color')).toBe(initialTrack);
+    await custom.addStyleTag({ content: `:root { --color-switch-track: #b1b8c1; }` });
+    expect(await computed(toggle, 'background-color')).toBe('rgb(177, 184, 193)');
+    expect(await computed(checkbox, 'border-top-color')).toBe(initialChoice);
+  } finally {
+    await custom.close();
+  }
+});
+
+test('the copyable flat stylesheet preserves geometry and interaction in both color schemes', async () => {
+  const flat = await browser.newPage({ reducedMotion: 'reduce' });
+  try {
+    const url = new URL(page.url());
+    url.searchParams.set('appearance', 'flat');
+    await flat.goto(url.href);
+    const button = flat.locator('#buttons').getByRole('button', { name: '取消', exact: true }).first();
+    const field = flat.locator('#fields .input').first();
+    const invalid = flat.locator('#fields .input[aria-invalid="true"]');
+    const panel = flat.locator('#panels .panel').first();
+    const table = flat.locator('#table .table-frame');
+    const handle = flat.locator('[data-slot="resizable-handle"]').first();
+    const checkbox = flat.locator('#choices .checkbox').nth(2);
+    for (const [scheme, buttonFill, fieldFill, hover, accent, error] of [
+      ['light', '244, 244, 244', '248, 248, 248', '225, 225, 225', '75, 91, 214', '178, 60, 48'],
+      ['dark', '44, 44, 44', '46, 46, 46', '56, 56, 56', '142, 154, 243', '229, 125, 112'],
+    ] as const) {
+      await flat.emulateMedia({ colorScheme: scheme });
+      await flat.mouse.move(2, 2);
+      await assertStyle(button, 'background-color', `rgb(${buttonFill})`);
+      expect(await computed(field, 'background-color')).toBe(`rgb(${fieldFill})`);
+      for (const item of [button, field, panel, table]) {
+        expect(await computed(item, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
+        expect(await computed(item, 'border-top-width')).toBe('1px');
+      }
+      for (const item of [button, field]) {
+        expect(await computed(item, 'height')).toBe('30px');
+        expect(await computed(item, 'box-shadow')).toBe('none');
+      }
+      expect(await computed(handle, 'background-color')).not.toBe('rgba(0, 0, 0, 0)');
+      expect(await computed(checkbox, 'border-top-color')).not.toBe('rgba(0, 0, 0, 0)');
+      await button.hover();
+      await assertStyle(button, 'background-color', `rgb(${hover})`);
+      expect(await computed(button, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
+      await field.focus();
+      expect(await computed(field, 'border-top-color')).toBe(`rgb(${accent})`);
+      expect(await computed(field, 'outline-style')).toBe('none');
+      await invalid.focus();
+      expect(await computed(invalid, 'border-top-color')).toBe(`rgb(${error})`);
+      await invalid.blur();
+
+      await flat.getByRole('button', { name: '视图选项' }).click();
+      const popover = flat.locator('[data-slot="popover-content"]');
+      await assertVisible(popover);
+      expect(await computed(popover, 'box-shadow')).not.toBe('none');
+      expect(await computed(popover, 'border-top-color')).not.toBe('rgba(0, 0, 0, 0)');
+      await flat.keyboard.press('Escape');
+      await assertHidden(popover);
+    }
+    await flat.emulateMedia({ forcedColors: 'active' });
+    expect(await computed(field, 'border-top-color')).not.toBe('rgba(0, 0, 0, 0)');
+    expect(await computed(button, 'border-top-color')).not.toBe('rgba(0, 0, 0, 0)');
+    expect(await computed(handle, 'background-color')).not.toBe('rgba(0, 0, 0, 0)');
+  } finally {
+    await flat.close();
+  }
+});
+
 test('pressing scales the button surface', async () => {
   const button = page.locator('#buttons [data-variant="primary"]').first();
   const b = (await button.boundingBox())!;
