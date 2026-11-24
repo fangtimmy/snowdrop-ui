@@ -1,0 +1,86 @@
+@scope ([data-ui]) {
+  [data-slot='token-input'] {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  [data-slot='token-input-editor'] {
+    box-sizing: border-box;
+    display: block;
+    inline-size: 100%;
+    min-block-size: var(--control-sm);
+    max-block-size: 200px;
+    padding: 2px 4px;
+    overflow-y: auto;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-md);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  [data-slot='token-input-editor'][data-empty]::before {
+    content: attr(aria-placeholder);
+    color: var(--color-faint);
+    pointer-events: none;
+  }
+
+  /* A token sits in the text as one unbreakable word. */
+  :where([data-slot='token-input-host'], [data-slot='token-input-token']) {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    vertical-align: baseline;
+  }
+
+  [data-slot='token-input-token'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    max-inline-size: 100%;
+    block-size: 20px;
+    margin-inline: 1px;
+    padding: 0 2px 0 5px;
+    border-radius: var(--radius-xs);
+    background: var(--color-subtle);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: default;
+    user-select: none;
+
+    &:where([data-token-type='mention']) { color: var(--color-accent-text); }
+    &:where([data-selected]) { background: var(--color-hover); }
+    &:where([data-pending], [data-unresolved]) { color: var(--color-muted); }
+    &:where([data-pending]) { opacity: .7; }
+    &:where([data-unresolved]) { outline: 1px dashed var(--color-danger); }
+    &:where([data-disabled], [data-readonly]) { opacity: var(--opacity-disabled); }
+
+    @media (forced-colors: active) { border: 1px solid CanvasText; }
+  }
+
+  [data-slot='token-input-token-remove'] {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 14px;
+    block-size: 14px;
+    flex: none;
+    margin-inline-start: 1px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: var(--color-faint);
+    cursor: pointer;
+
+    & > svg {
+      inline-size: 10px;
+      block-size: 10px;
+    }
+
+    @media (hover: hover) {
+      &:hover { background: var(--color-pressed); color: var(--color-text); }
+    }
+  }
+}

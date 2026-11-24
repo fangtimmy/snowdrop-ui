@@ -2,6 +2,7 @@
   /* Floating surfaces: one border, one radius, one entrance. */
   :where(
     [data-slot='menu-content'],
+    [data-slot='trigger-menu-content'],
     [data-slot='select-content'],
     [data-slot='combobox-content'],
     [data-slot='popover-content'],
@@ -33,6 +34,7 @@
   :where(
     [data-slot='menu-content'] [data-slot='menu-trigger'],
     [data-slot='menu-item'],
+    [data-slot='trigger-menu-item'],
     [data-slot='menu-checkbox-item'],
     [data-slot='menu-radio-item'],
     [data-slot='select-item'],

@@ -1,0 +1,47 @@
+@scope ([data-ui]) {
+  [data-slot='trigger-menu-content'] {
+    inline-size: max-content;
+    min-inline-size: 180px;
+    max-inline-size: min(320px, calc(100vw - 24px));
+    max-block-size: min(320px, var(--available-height, 320px));
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: var(--text-sm);
+  }
+
+  [data-slot='trigger-menu-list'] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-slot='trigger-menu-item'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='trigger-menu-item-icon'] {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 14px;
+    block-size: 14px;
+    flex: none;
+    color: var(--color-icon);
+  }
+
+  :where([data-slot='trigger-menu-status'], [data-slot='trigger-menu-empty']) {
+    padding: 6px 8px;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+
+  [data-slot='trigger-menu-empty'][data-empty] { color: var(--color-faint); }
+
+  /* Ghost text that names the trigger while a menu with no items is open. */
+  [data-slot='trigger-menu-hint'] {
+    color: var(--color-faint);
+    pointer-events: none;
+  }
+}

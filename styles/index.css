@@ -11,6 +11,8 @@
 @import './components/popover.css' layer(components);
 @import './components/overlay.css' layer(components);
 @import './components/menu.css' layer(components);
+@import './components/trigger-menu.css' layer(components);
+@import './components/token-input.css' layer(components);
 @import './components/select.css' layer(components);
 @import './components/combobox.css' layer(components);
 @import './components/command.css' layer(components);
