@@ -29,7 +29,6 @@
     --_engaged: var(--color-subtle);
     --_engaged-hover: var(--color-hover);
     --_hover-line: var(--color-control-line-hover);
-    --_press-scale: .97;
     --_shadow: var(--shadow-small);
 
     box-sizing: border-box;
@@ -78,7 +77,7 @@
       background: var(--_active);
       transition-duration: var(--motion-press);
 
-      @media (prefers-reduced-motion: no-preference) { scale: var(--_press-scale); }
+      @media (prefers-reduced-motion: no-preference) { scale: .97; }
     }
 
     &:is(:disabled, [data-disabled], [aria-disabled='true']):not([data-pending], [aria-busy='true']) {
@@ -107,10 +106,6 @@
       --_height: var(--control-lg);
       --_padding: 14px;
       --_font: var(--text-md);
-    }
-
-    &:is([data-size='icon'], [data-size='icon-sm'], [data-slot='calendar-previous'], [data-slot='calendar-next']) {
-      --_press-scale: none;
     }
 
     &[data-size='icon'] {
@@ -193,6 +188,22 @@
     }
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    /* Opening a menu on pointer-down can take :active off the trigger immediately. */
+    :where([data-slot='menu-trigger'][data-open]:not([data-slot='menu-content'] *, :disabled, [data-disabled], [aria-disabled='true'])) {
+      animation: menu-trigger-press calc(var(--motion-press) + var(--motion-fast)) var(--motion-ease);
+    }
+
+    /* Embedded icon controls use the same whole-button press as the button skin. */
+    :where(
+      .input-action, [data-slot='combobox-chip-remove'],
+      [data-slot='pagination-previous'], [data-slot='pagination-next'],
+      [data-slot='pagination-first'], [data-slot='pagination-last']
+    ):active:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
+      scale: .97;
+    }
+  }
+
   @media (forced-colors: active) {
     :where(
       [data-slot='button'],
@@ -208,6 +219,11 @@
       border: 1px solid CanvasText;
     }
   }
+}
+
+@keyframes menu-trigger-press {
+  0%, 100% { scale: 1; }
+  35% { scale: .97; }
 }
 
 @keyframes button-spin {

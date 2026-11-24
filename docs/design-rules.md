@@ -40,7 +40,7 @@
 | 分段控制条目 | 24px |
 | 菜单、选择器、命令面板条目 | 28px |
 | 表头 | 32px |
-| 标签页 | 34px |
+| 标签页 | 30px（与标准按钮共用 `--control-md`） |
 | 表格行、折叠标题 | 38px（紧凑表格 30px） |
 
 控件高度用 `--control-*`。只出现一次的行高直接写在组件里，不为每个值造 token。
@@ -73,12 +73,13 @@
 | 状态 | 约定 |
 | --- | --- |
 | hover | 行类表面用 `--color-hover`，控件边界用 `--color-control-line-hover`；指针悬停仅在支持 hover 的设备上生效 |
-| 按住 | `:active` 使用快入慢回；文字按钮缩到 `.97`，选择控件的标记可缩到 `.9`；图标按钮、行、标签页和分页只变色 |
+| 按住 | `:active` 使用快入慢回；文字按钮和图标按钮整体缩到 `.97`；需要稳定定位的浮层用独立锚点；复选框和单选框微缩，开关滑块向轨道内侧拉长；操作行、标签页和数字页码只变色 |
 | highlighted | SDK 菜单、选项和命令行保留 `data-highlighted` 及 `--color-hover`，按住时才变成 `--color-pressed` |
 | open / selected | 由 SDK / DOM 的真实状态驱动，如 `data-open`、`data-selected`、`data-checked`、`aria-pressed`。打开、选中和按住要可区分；分段指示块只跟随已选项 |
 | disabled | 统一 `--opacity-disabled: .45`；不响应悬停或按住，容器已经淡出时子项不再叠加透明度 |
 | pending | 来自 SDK 的 `data-pending` / `aria-busy`；保留原尺寸，显示处理中反馈，不再响应悬停或按住 |
-| invalid | 普通输入由自身显示错误边界，组合输入由外框显示 SDK / DOM 的真实错误状态 |
+| editing | 正在编辑的输入框将原有 1px 边框换成强调色；组合输入只改变外框，不加 ring |
+| invalid | 普通输入由自身、组合输入由外框显示 SDK / DOM 的真实错误状态；错误色优先于编辑态 |
 
 ## 7. 动效与层级
 
@@ -101,6 +102,7 @@
 - 行式设置统一 `.settings-list` + `.settings-row` + `.settings-copy`，标签在左、控件在右；单行直接用 `.settings-row`。
 - Combobox 和 Command 的浮层、选项行、分组标题与分隔线复用 `overlay.css`；不再复制一套表面和行高。
 - 分页的当前页用 `--color-accent-soft`，实心 accent 留给主操作。
+- 标签页悬停与按住使用独立的圆角矩形，与底部或侧边指示线留出间距。
 - 页面内说明用 `.notice`，即时反馈用 Toast；不要用静态提示条模拟会自动消失的 Toast。
 - 空状态必须同时给出原因和下一步操作，图标只做辅助。
 

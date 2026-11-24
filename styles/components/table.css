@@ -76,6 +76,9 @@
     inline-size: 1%;
     padding-inline: 12px 4px;
     white-space: nowrap;
+
+    /* A block-level grid keeps the checkmark from changing the inline baseline. */
+    & > .checkbox { display: grid; margin-block: 0; }
   }
 
   .table .table-num {

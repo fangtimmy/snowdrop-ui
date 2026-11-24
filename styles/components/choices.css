@@ -141,6 +141,7 @@
   }
 
   :where(.switch) {
+    --_thumb-width: 14px;
     appearance: none;
     position: relative;
     inline-size: 32px;
@@ -159,20 +160,20 @@
       position: absolute;
       inset-block-start: 1px;
       inset-inline-start: 1px;
-      inline-size: 14px;
+      inline-size: var(--_thumb-width);
       block-size: 14px;
-      border-radius: 50%;
+      border-radius: var(--radius-pill);
       background: var(--color-surface);
       box-shadow: var(--shadow-thumb);
       transition:
-        translate var(--motion-fast) var(--motion-ease),
-        scale var(--motion-fast) var(--motion-ease);
+        inset-inline-start var(--motion-fast) var(--motion-ease),
+        inline-size var(--motion-fast) var(--motion-ease);
     }
 
     &:checked {
       background: var(--color-accent);
 
-      &::after { translate: 14px 0; }
+      &::after { inset-inline-start: calc(100% - 1px - var(--_thumb-width)); }
     }
 
     @media (hover: hover) {
@@ -184,7 +185,8 @@
       background: color-mix(in srgb, var(--color-control-line-hover) 70%, var(--color-icon));
       transition-duration: var(--motion-press);
       @media (prefers-reduced-motion: no-preference) {
-        &::after { scale: .9; }
+        --_thumb-width: 18px;
+        &::after { transition-duration: var(--motion-press); }
       }
     }
     &:checked:active:not(:disabled) { background: var(--color-accent-active); }

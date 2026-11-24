@@ -33,6 +33,10 @@
       }
     }
 
+    &:focus:where(input, textarea):where(:not(:disabled, [readonly], [aria-readonly='true'], [data-disabled], [aria-disabled='true'])) {
+      border-color: var(--color-accent);
+    }
+
     &:is(:disabled, [data-disabled], [aria-disabled='true']) {
       opacity: var(--opacity-disabled);
       cursor: not-allowed;
@@ -64,6 +68,10 @@
       &:hover:where(:not([data-disabled], [aria-disabled='true'], :has(> :is(.input, [data-slot='combobox-input']):is(:disabled, [data-disabled], [aria-disabled='true'])))) {
         border-color: var(--color-control-line-hover);
       }
+    }
+
+    &:has(> :where(input, textarea):focus:where(:not(:disabled, [readonly], [aria-readonly='true'], [data-disabled], [aria-disabled='true']))):where(:not([data-disabled], [aria-disabled='true'])) {
+      border-color: var(--color-accent);
     }
 
     &:is([data-invalid], [aria-invalid='true'], :has(> :is(.input, [data-slot='combobox-input']):is([data-invalid], [aria-invalid='true']))) {
@@ -123,7 +131,10 @@
     color: var(--color-icon);
     cursor: pointer;
     flex: none;
-    transition: background-color var(--motion-fast), color var(--motion-fast);
+    transition:
+      background-color var(--motion-fast),
+      color var(--motion-fast),
+      scale var(--motion-fast) var(--motion-ease);
 
     &[data-open] { background: var(--color-subtle); color: var(--color-text); }
     @media (hover: hover) {

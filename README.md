@@ -53,6 +53,7 @@ import { Button } from '@ui-sdk/react/button';
 - `data-variant`：默认 `secondary`，另有 `primary`、`ghost`、`danger`。
 - `data-size`：默认 30px，另有 `sm`（26px）、`lg`（36px）、`icon`、`icon-sm`。
 - `data-block`：占满可用宽度。
+- 文本和图标按钮按下时均整体缩到 `.97`，松开恢复；减少动效时只改变颜色。
 - 禁用和异步处理中来自 SDK：`:disabled`、`data-pending`、`aria-busy`。没有 `variant="loading"`。
 
 同一套外观也用于 `dialog-trigger`、`dialog-close`、`alert-dialog-trigger`、`alert-dialog-close`、`popover-trigger`、`popover-close`、`menu-trigger`、`tooltip-trigger`、`toggle`、`toast-action`、`toast-close` 和日历翻页按钮。
@@ -343,7 +344,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Slider>
 ```
 
-轨道 4px，滑块 16px；拖动或按下时放大到 `1.12`。区间用两个 `SliderThumb`，`SliderValue` 自动用短横线连接。隐藏的原生范围输入负责键盘、步长和表单提交。
+轨道 5px，把手是 8 × 16px 的圆角短块，与已填充的轨道共用强调色；拖动或按下时加深颜色，允许动效时轻微放大。区间用两个 `SliderThumb`，`SliderValue` 自动用短横线连接。隐藏的原生范围输入负责键盘、步长和表单提交。
 
 ## 折叠
 

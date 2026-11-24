@@ -9,14 +9,14 @@
     position: relative;
     display: flex;
     align-items: center;
-    block-size: 20px;
+    block-size: 24px;
     touch-action: none;
   }
 
   [data-slot='slider-track'] {
     position: relative;
     flex: 1;
-    block-size: 4px;
+    block-size: 5px;
     border-radius: var(--radius-pill);
     background: var(--color-hover);
     overflow: visible;
@@ -28,27 +28,24 @@
   }
 
   [data-slot='slider-thumb'] {
-    inline-size: 16px;
+    inline-size: 8px;
     block-size: 16px;
-    border-radius: var(--radius-pill);
-    background: var(--color-surface);
-    box-shadow:
-      0 0 0 1px var(--color-control-line),
-      var(--shadow-small);
+    border-radius: var(--radius-xs);
+    background: var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-surface);
     cursor: grab;
     transition:
       scale var(--motion-fast) var(--motion-spring),
-      box-shadow var(--motion-fast);
+      background-color var(--motion-fast);
 
     @media (hover: hover) {
       &:hover:where(:not([data-disabled])) {
-        box-shadow: 0 0 0 1px var(--color-control-line-hover), var(--shadow-small);
+        background: var(--color-accent-hover);
       }
     }
 
     &:is(:active, [data-dragging]):where(:not([data-disabled])) {
-      background: var(--color-hover);
-      box-shadow: 0 0 0 1px var(--color-control-line-hover), var(--shadow-small);
+      background: var(--color-accent-active);
       cursor: grabbing;
       @media (prefers-reduced-motion: no-preference) { scale: 1.12; }
     }
@@ -66,5 +63,10 @@
 
   [data-slot='slider'][data-disabled] {
     opacity: var(--opacity-disabled);
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='slider-track'] { outline: 1px solid CanvasText; }
+    [data-slot='slider-thumb'] { border: 1px solid ButtonText; }
   }
 }

@@ -66,13 +66,14 @@ const computed = (locator: Locator, property: string) =>
 const assertStyle = (locator: Locator, property: string, value: string) =>
   waitFor(() => computed(locator, property), (actual) => actual === value);
 
-async function assertPressColor(locator: Locator, color: string) {
+async function assertPressColor(locator: Locator, color: string, scale?: string) {
   const pointer = locator.page().mouse;
   await locator.hover();
   await pointer.down();
   try {
     await assertStyle(locator, 'background-color', color);
-    expect(['none', '1']).toContain(await computed(locator, 'scale'));
+    if (scale) await assertStyle(locator, 'scale', scale);
+    else expect(['none', '1']).toContain(await computed(locator, 'scale'));
   } finally {
     await pointer.move(4, 4);
     await pointer.up();
@@ -191,8 +192,6 @@ test('neutral row and icon feedback distinguishes hover from press in both theme
     page.locator('#accordion [data-slot="accordion-trigger"]:not([data-open])').first(),
     page.locator('#dates [data-slot="calendar-day"]:not([data-disabled], [aria-disabled="true"], [data-selected])').first(),
     page.locator('#pagination [data-slot="pagination-link"]:not([data-current])').first(),
-    page.locator('#dates .input-action'),
-    icon,
   ];
   try {
     for (const [theme, hover, pressed] of [
@@ -200,14 +199,42 @@ test('neutral row and icon feedback distinguishes hover from press in both theme
       ['深色', 'rgb(46, 46, 46)', 'rgb(57, 57, 57)'],
     ] as const) {
       await page.getByRole('radio', { name: theme }).click();
-      for (const row of rows) {
-        await row.hover();
-        await assertStyle(row, 'background-color', hover);
-        await assertPressColor(row, pressed);
+      for (const control of [...rows, icon, page.locator('#dates .input-action')]) {
+        await control.hover();
+        await assertStyle(control, 'background-color', hover);
+        await assertPressColor(control, pressed, rows.includes(control) ? undefined : '0.97');
       }
     }
   } finally {
     await page.getByRole('radio', { name: '浅色' }).click();
+  }
+});
+
+test('icon buttons scale and release the whole button like text buttons', async () => {
+  const buttons = [
+    page.locator('#buttons [data-slot="button"][data-size="icon"]'),
+    page.locator('#buttons [data-slot="button"][data-size="icon-sm"]').first(),
+    page.locator('#dates .input-action'),
+    page.locator('#dates [data-slot="calendar-next"]').first(),
+    page.locator('#combobox [data-slot="combobox-chip-remove"]').first(),
+    page.locator('#pagination [data-slot="pagination-next"]'),
+  ];
+  for (const button of buttons) {
+    const icon = button.locator(':scope > svg');
+    await button.hover();
+    const bounds = (await button.boundingBox())!;
+    await page.mouse.down();
+    try {
+      await assertStyle(button, 'scale', '0.97');
+      expect(await computed(icon, 'scale')).toBe('none');
+      const pressed = (await button.boundingBox())!;
+      expect(pressed.width / bounds.width).toBeCloseTo(.97, 3);
+      expect(pressed.height / bounds.height).toBeCloseTo(.97, 3);
+    } finally {
+      await page.mouse.move(4, 4);
+      await page.mouse.up();
+    }
+    await assertStyle(button, 'scale', 'none');
   }
 });
 
@@ -234,6 +261,8 @@ test('an icon trigger stays visually open after leaving it, then returns to rest
   const menu = toolbar.getByRole('menu');
   await trigger.click();
   await assertVisible(menu);
+  expect(await computed(trigger, 'animation-name')).toBe('menu-trigger-press');
+  expect(await computed(trigger.locator('svg'), 'animation-name')).toBe('none');
   await page.mouse.move(4, 4);
   await assertStyle(trigger, 'background-color', 'rgb(245, 245, 245)');
   await page.keyboard.press('Escape');
@@ -470,14 +499,29 @@ test('inputs align with buttons and keep the invalid state visible', async () =>
   const invalid = page.locator('#fields .input[aria-invalid="true"]');
   expect(await invalid.evaluate((el) => getComputedStyle(el).borderColor)).toBe('rgb(178, 60, 48)');
 
-  await input.focus();
-  expect(await input.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+  await input.click();
+  await assertStyle(input, 'border-top-color', 'rgb(75, 91, 214)');
+  expect(await computed(input, 'border-top-width')).toBe('1px');
+  expect(await computed(input, 'outline-style')).toBe('none');
+  const shadow = await computed(input, 'box-shadow');
+  await page.mouse.move(4, 4);
+  await input.blur();
+  await assertStyle(input, 'border-top-color', 'rgb(218, 215, 208)');
+  expect(await computed(input, 'box-shadow')).toBe(shadow);
+
+  await invalid.click();
+  await assertStyle(invalid, 'border-top-color', 'rgb(178, 60, 48)');
+  await invalid.blur();
 });
 
 test('input group keeps the 30px rhythm and clears text', async () => {
   const group = page.locator('#fields .input-group').first();
   expect((await group.boundingBox())!.height).toBe(30);
   const input = group.locator('input');
+  await input.click();
+  await assertStyle(group, 'border-top-color', 'rgb(75, 91, 214)');
+  expect(await computed(input, 'border-top-width')).toBe('0px');
+  expect(await computed(input, 'outline-style')).toBe('none');
   await input.fill('abc');
   const clear = group.getByRole('button', { name: '清除' });
   await assertVisible(clear);
@@ -504,7 +548,7 @@ test('invalid and disabled composite inputs style the outer boundary', async () 
     await input.fill('这不是日期');
     await input.blur();
     await assertAttribute(input, 'aria-invalid', 'true');
-    await group.hover();
+    await input.click();
     await assertStyle(group, 'border-top-color', 'rgb(178, 60, 48)');
     expect(await computed(input, 'border-top-width')).toBe('0px');
   } finally {
@@ -563,18 +607,29 @@ test('checkbox, radio, and switch share hover and press feedback', async () => {
   const switchOn = page.locator('#choices .switch').first();
   const switchOff = page.locator('#choices .switch').nth(1);
   expect(await switchOn.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(75, 91, 214)');
-  expect(await switchOn.evaluate((el) => getComputedStyle(el, '::after').translate)).toBe('14px');
+  const thumbStyle = (control: Locator, property: string) =>
+    control.evaluate((el, prop) => getComputedStyle(el, '::after').getPropertyValue(prop), property);
+  expect(await thumbStyle(switchOn, 'inset-inline-start')).toBe('15px');
   await switchOff.scrollIntoViewIfNeeded();
   const offBg = await switchOff.evaluate((el) => getComputedStyle(el).backgroundColor);
   const switchBox = (await switchOff.boundingBox())!;
   await page.mouse.move(switchBox.x + switchBox.width / 2, switchBox.y + switchBox.height / 2);
   await page.waitForTimeout(200);
   expect(await switchOff.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(offBg);
-  await page.mouse.down();
-  await page.waitForTimeout(220);
-  expect(await switchOff.evaluate((el) => getComputedStyle(el, '::after').scale)).toBe('0.9');
-  await page.mouse.up();
-  await page.mouse.move(4, 4);
+  for (const [control, start] of [[switchOff, '1px'], [switchOn, '11px']] as const) {
+    await control.hover();
+    await page.mouse.down();
+    try {
+      await waitFor(() => thumbStyle(control, 'inline-size'), (width) => width === '18px');
+      expect(await thumbStyle(control, 'block-size')).toBe('14px');
+      expect(await thumbStyle(control, 'inset-inline-start')).toBe(start);
+      expect(await thumbStyle(control, 'scale')).toBe('none');
+    } finally {
+      await page.mouse.move(4, 4);
+      await page.mouse.up();
+    }
+    await waitFor(() => thumbStyle(control, 'inline-size'), (width) => width === '14px');
+  }
 });
 
 test('a native form collects the settings and resets', async () => {
@@ -645,6 +700,15 @@ test('tabs select panels and follow arrow keys', async () => {
   const tabs = page.locator('#tabs [data-slot="tabs-tab"]');
   const indicator = page.locator('#tabs [data-slot="tabs-indicator"]');
   const startLeft = parseFloat(await indicator.evaluate((el) => getComputedStyle(el).left));
+  const selectedTab = tabs.first();
+  await selectedTab.hover();
+  await assertStyle(selectedTab, 'background-color', 'rgb(237, 237, 237)');
+  expect(await computed(selectedTab, 'border-radius')).toBe('6px');
+  const tabBox = (await selectedTab.boundingBox())!;
+  const buttonBox = (await page.locator('#buttons [data-slot="button"]').first().boundingBox())!;
+  expect(tabBox.height).toBe(buttonBox.height);
+  const indicatorBox = (await indicator.boundingBox())!;
+  expect(indicatorBox.y - (tabBox.y + tabBox.height)).toBeGreaterThanOrEqual(3);
 
   await tabs.nth(1).click();
   await assertAttribute(tabs.nth(1), 'aria-selected', 'true');
@@ -669,6 +733,25 @@ test('reduced motion keeps press and drag feedback without decorative movement',
     const button = reduced.locator('#buttons [data-slot="button"]').first();
     await noTransition(button);
     await assertPressColor(button, 'rgb(227, 227, 227)');
+    const iconButton = reduced.locator('#buttons [data-slot="button"][data-size="icon"]');
+    await iconButton.hover();
+    await reduced.mouse.down();
+    try {
+      expect(await computed(iconButton, 'scale')).toBe('none');
+    } finally {
+      await reduced.mouse.move(4, 4);
+      await reduced.mouse.up();
+    }
+
+    const toggle = reduced.locator('#choices .switch').first();
+    await toggle.hover();
+    await reduced.mouse.down();
+    try {
+      expect(await toggle.evaluate((el) => getComputedStyle(el, '::after').inlineSize)).toBe('14px');
+    } finally {
+      await reduced.mouse.move(4, 4);
+      await reduced.mouse.up();
+    }
 
     const toolbar = reduced.locator('#toolbar');
     await toolbar.getByRole('button', { name: '更多操作' }).click();
@@ -1132,15 +1215,23 @@ test('slider follows the keyboard and presses its thumb', async () => {
   expect(await slider.locator('[data-slot="slider-value"]').textContent()).toBe('43');
 
   const handle = slider.locator('[data-slot="slider-thumb"]');
+  const track = slider.locator('[data-slot="slider-track"]');
+  const fill = slider.locator('[data-slot="slider-indicator"]');
   const box = (await handle.boundingBox())!;
+  expect(box).toMatchObject({ width: 8, height: 16 });
+  expect(await computed(handle, 'border-radius')).toBe('4px');
+  expect(await computed(track, 'height')).toBe('5px');
+  expect(await computed(handle, 'background-color')).toBe(await computed(fill, 'background-color'));
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await page.waitForTimeout(220);
-  expect(await handle.evaluate((el) => getComputedStyle(el).scale)).toBe('1.12');
+  await assertStyle(handle, 'scale', '1.12');
   await page.mouse.up();
 
   const range = page.locator('#slider [data-slot="slider"]').nth(1);
   expect(await range.locator('[data-slot="slider-thumb-input"]').count()).toBe(2);
+  for (const handle of await range.locator('[data-slot="slider-thumb"]').all()) {
+    expect(await handle.boundingBox()).toMatchObject({ width: 8, height: 16 });
+  }
   expect(await range.locator('[data-slot="slider-value"]').textContent()).toBe('240 – 680');
 });
 
@@ -1231,6 +1322,36 @@ test('table keeps its density, selection, and numeric rhythm', async () => {
   expect(await rowHeight(rows.first())).toBe(30);
   await page.locator('#table [data-slot="segmented-control-item"]', { hasText: '舒适' }).click();
   await waitFor(() => rowHeight(rows.first()), (height) => height === 38);
+});
+
+test('table checkboxes stay centered when toggled at either density', async () => {
+  const table = page.locator('#table .table');
+  const check = table.locator('tbody .table-check > .checkbox').first();
+  const offset = () => check.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const cell = el.parentElement!.getBoundingClientRect();
+    return { x: box.left - cell.left, y: box.top - cell.top };
+  });
+  const original = await check.isChecked();
+  const comfy = page.locator('#table').getByRole('radio', { name: '舒适' });
+  const compact = page.locator('#table').getByRole('radio', { name: '紧凑' });
+  try {
+    for (const density of [comfy, compact]) {
+      await density.click();
+      const before = await offset();
+      await check.setChecked(!original);
+      await page.mouse.move(4, 4);
+      await assertStyle(check, 'scale', 'none');
+      expect(await offset()).toEqual(before);
+      await check.setChecked(original);
+      await page.mouse.move(4, 4);
+      await assertStyle(check, 'scale', 'none');
+      expect(await offset()).toEqual(before);
+    }
+  } finally {
+    await check.setChecked(original);
+    await comfy.click();
+  }
 });
 
 test('table header sticks and its row menu works', async () => {

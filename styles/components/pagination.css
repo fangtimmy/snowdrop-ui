@@ -41,7 +41,8 @@
     cursor: pointer;
     transition:
       background var(--motion-fast),
-      color var(--motion-fast);
+      color var(--motion-fast),
+      scale var(--motion-fast) var(--motion-ease);
 
     &[data-current] {
       background: var(--color-accent-soft);
