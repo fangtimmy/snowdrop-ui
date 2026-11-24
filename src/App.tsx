@@ -81,6 +81,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectItemIndicator,
   SelectLabel,
   SelectSeparator,
   SelectTrigger,
@@ -239,10 +240,10 @@ const views = [
 ] as const;
 
 const projects = [
-  { name: '设计系统', owner: '林知', status: '进行中', tone: 'info', updated: '今天 10:24', budget: '48,000', selected: true },
+  { name: '设计系统', owner: '林知', status: '进行中', tone: undefined, updated: '今天 10:24', budget: '48,000', selected: true },
   { name: '手册改版', owner: '陈默', status: '已完成', tone: 'success', updated: '昨天 16:02', budget: '12,500', selected: false },
   { name: '移动端工作台', owner: '周野', status: '风险', tone: 'warning', updated: '11月19日', budget: '96,000', selected: false },
-  { name: '计费后台', owner: '林知', status: '进行中', tone: 'info', updated: '11月18日', budget: '64,000', selected: true },
+  { name: '计费后台', owner: '林知', status: '进行中', tone: undefined, updated: '11月18日', budget: '64,000', selected: true },
   { name: '成员目录', owner: '陈默', status: '草稿', tone: undefined, updated: '11月16日', budget: '—', selected: false },
   { name: '审计日志', owner: '周野', status: '已完成', tone: 'success', updated: '11月12日', budget: '8,400', selected: false },
   { name: '通知中心', owner: '林知', status: '已暂停', tone: 'danger', updated: '11月08日', budget: '21,000', selected: false },
@@ -472,9 +473,10 @@ export function App() {
               <span className="badge" data-tone="success"><i className="badge-dot" aria-hidden="true" />已完成</span>
               <span className="badge" data-tone="warning">待确认</span>
               <span className="badge" data-tone="danger">失败</span>
-              <span className="badge" data-tone="info">同步中</span>
+              <span className="badge">同步中</span>
+              <span className="badge" data-tone="info">只读副本</span>
               <span className="badge" data-tone="success" data-variant="outline" data-shape="pill">稳定</span>
-              <span className="badge" data-tone="info" data-variant="solid" data-shape="pill">新</span>
+              <span className="badge" data-tone="info" data-variant="solid" data-shape="pill">仅供参考</span>
             </div>
           </Demo>
           <Snippet code={'<span className="badge">草稿</span>\n<span className="badge" data-tone="success">已完成</span>\n<span className="badge" data-variant="outline" data-shape="pill">稳定</span>'} />
@@ -727,7 +729,7 @@ export function App() {
           <Snippet code={'<Menu>\n  <MenuTrigger data-size="sm">更多</MenuTrigger>\n  <MenuContent align="end">\n    <MenuItem value="edit" onSelect={edit}>编辑<MenuShortcut>⌘E</MenuShortcut></MenuItem>\n    <MenuSeparator />\n    <MenuCheckboxItem value="done" checked={showDone} onCheckedChange={setShowDone}>\n      显示已完成\n    </MenuCheckboxItem>\n    <MenuItem value="delete" destructive>删除</MenuItem>\n  </MenuContent>\n</Menu>'} />
         </Section>
 
-        <Section id="select" title="选择器" note="选项放在弹层里，触发器保持按钮尺寸；输入首字母可以直接跳到选项。">
+        <Section id="select" title="选择器" note="灰底是当前高亮，勾号是已选值；输入首字母可跳到相应选项。">
           <Demo label="选择负责人">
             <div className="field select-field">
               <Select name="owner" value={owner} onValueChange={(next) => setOwner(next ?? '')}>
@@ -739,9 +741,9 @@ export function App() {
                   </SelectTrigger>
                 </span>
                 <SelectContent anchor="#owner-anchor" side="bottom" align="start">
-                  <SelectItem value="lin">林知</SelectItem>
-                  <SelectItem value="chen">陈默</SelectItem>
-                  <SelectItem value="zhou">周野</SelectItem>
+                  <SelectItem value="lin">林知<SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator></SelectItem>
+                  <SelectItem value="chen">陈默<SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator></SelectItem>
+                  <SelectItem value="zhou">周野<SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator></SelectItem>
                   <SelectSeparator />
                   <SelectItem value="none" disabled>未分配</SelectItem>
                 </SelectContent>
@@ -749,7 +751,7 @@ export function App() {
               <span className="field-hint">当前：{owner === 'lin' ? '林知' : owner === 'chen' ? '陈默' : owner === 'zhou' ? '周野' : '未分配'}</span>
             </div>
           </Demo>
-          <Snippet code={'<Select name="owner" value={owner} onValueChange={setOwner}>\n  <SelectLabel>负责人</SelectLabel>\n  <SelectTrigger>\n    <SelectValue placeholder="选择成员" />\n    <ChevronDown aria-hidden="true" />\n  </SelectTrigger>\n  <SelectContent>\n    <SelectItem value="lin">林知</SelectItem>\n    <SelectItem value="chen">陈默</SelectItem>\n  </SelectContent>\n</Select>'} />
+          <Snippet code={'<Select name="owner" value={owner} onValueChange={setOwner}>\n  <SelectLabel>负责人</SelectLabel>\n  <SelectTrigger>\n    <SelectValue placeholder="选择成员" />\n    <ChevronDown aria-hidden="true" />\n  </SelectTrigger>\n  <SelectContent>\n    <SelectItem value="lin">林知<SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator></SelectItem>\n    <SelectItem value="chen">陈默<SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator></SelectItem>\n  </SelectContent>\n</Select>'} />
         </Section>
 
         <Section id="combobox" title="组合框" note="输入即筛选；值是列表中的选项，关闭时回到已选标签，而不是保留临时查询。">

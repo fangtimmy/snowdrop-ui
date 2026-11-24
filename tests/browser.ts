@@ -150,7 +150,7 @@ test('badge variants and tones', async () => {
   expect(await outline.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
 
   const solid = page.locator('.badge[data-variant="solid"][data-tone="info"]');
-  expect(await solid.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(75, 91, 214)');
+  expect(await computed(solid, 'background-color')).toBe('rgb(45, 100, 182)');
 
   const pill = page.locator('.badge[data-shape="pill"]').first();
   expect(await pill.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('999px');
@@ -790,14 +790,22 @@ test('reduced motion keeps press and drag feedback without decorative movement',
       await reduced.mouse.up();
     }
 
-    const toggle = reduced.locator('#choices .switch').first();
-    await toggle.hover();
-    await reduced.mouse.down();
-    try {
-      expect(await toggle.evaluate((el) => getComputedStyle(el, '::after').inlineSize)).toBe('14px');
-    } finally {
-      await reduced.mouse.move(4, 4);
-      await reduced.mouse.up();
+    const nativeSwitch = reduced.locator('#choices .switch').first();
+    const sdkSwitch = reduced.getByRole('switch', { name: '全天日程' });
+    const sdkThumb = sdkSwitch.locator('[data-slot="switch-thumb"]');
+    await noTransition(sdkThumb);
+    for (const toggle of [nativeSwitch, sdkSwitch]) {
+      await toggle.hover();
+      await reduced.mouse.down();
+      try {
+        expect(await toggle.evaluate((el) => {
+          const thumb = el.querySelector('[data-slot="switch-thumb"]');
+          return thumb ? getComputedStyle(thumb).inlineSize : getComputedStyle(el, '::after').inlineSize;
+        })).toBe('14px');
+      } finally {
+        await reduced.mouse.move(4, 4);
+        await reduced.mouse.up();
+      }
     }
 
     const toolbar = reduced.locator('#toolbar');
@@ -1015,6 +1023,11 @@ test('select changes its value, rotates the chevron, and submits the value', asy
   const items = page.locator('[data-slot="select-item"]');
   expect(await items.nth(0).getAttribute('aria-selected')).toBe('true');
   expect(await items.nth(3).getAttribute('aria-disabled')).toBe('true');
+  await items.nth(1).hover();
+  await assertAttribute(items.nth(1), 'data-highlighted', '');
+  await assertVisible(items.nth(0).locator('[data-slot="select-item-indicator"]'));
+  await assertHidden(items.nth(1).locator('[data-slot="select-item-indicator"]'));
+  await assertStyle(items.nth(0), 'background-color', 'rgba(0, 0, 0, 0)');
   await items.nth(1).click();
   await assertHidden(content);
   expect(await page.locator('#select [data-slot="select-value"]').textContent()).toBe('陈默');
@@ -1454,7 +1467,8 @@ test('notices tint their tone while the text stays neutral', async () => {
   expect(await info.getAttribute('data-tone')).toBe('info');
   expect(await info.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
   expect(await info.locator('.notice-title').evaluate((el) => getComputedStyle(el).color)).toBe('rgb(29, 28, 26)');
-  expect(await info.locator('.notice-icon').evaluate((el) => getComputedStyle(el).color)).toBe('rgb(53, 112, 196)');
+  const badge = page.locator('.badge[data-variant="solid"][data-tone="info"]');
+  expect(await computed(info.locator('.notice-icon'), 'color')).toBe(await computed(badge, 'background-color'));
   await assertVisible(page.locator('#notices').getByRole('button', { name: '查看限制' }));
 });
 

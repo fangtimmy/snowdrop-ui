@@ -30,7 +30,7 @@ type Project = {
 };
 
 const pageSize = 4;
-const toneByStatus = { 进行中: 'info', 风险: 'warning', 已完成: 'success', 待处理: undefined } as const;
+const toneByStatus = { 进行中: undefined, 风险: 'warning', 已完成: 'success', 待处理: undefined } as const;
 const initialProjects: Project[] = [
   { id: 1, name: '设计系统', detail: '组件与文档', owner: '林知', status: '进行中', progress: 64, updated: '今天 10:24' },
   { id: 2, name: '计费后台', detail: '订阅与发票', owner: '陈默', status: '进行中', progress: 38, updated: '昨天 16:02' },

@@ -65,7 +65,7 @@
 - `line`：分隔线和容器边界；`control-line`：必须可识别的控件边界；`control-line-hover`：所有控件的悬停边界。
 - `text / muted / faint / icon`：正文、次要说明、脚注、图标。
 - `accent` 只指向当前动作或当前选中，不用于大面积装饰。
-- `success / warning / danger / info` 只表达反馈。带色调的 Badge 使用不透明底色，避免放在选中行上时对比度漂移。
+- `success / warning / danger / info` 只表达反馈。Badge、Notice 和 Toast 的 `info` 使用同一信息色；「进行中」「同步中」这类流程状态使用中性标签。带色调的 Badge 使用不透明底色，避免放在选中行上时对比度漂移。
 - 强调色的悬停和按下只使用 `--color-accent-hover`、`--color-accent-active`，不在组件里重新混色。
 
 ## 6. 状态
@@ -74,7 +74,7 @@
 | --- | --- |
 | hover | 行类表面用 `--color-hover`，控件边界用 `--color-control-line-hover`；指针悬停仅在支持 hover 的设备上生效 |
 | 按住 | `:active` 使用快入慢回；文字按钮和图标按钮整体缩到 `.97`；需要稳定定位的浮层用独立锚点；复选框和单选框微缩，开关滑块向轨道内侧拉长；操作行、标签页和数字页码只变色 |
-| highlighted | SDK 菜单、选项和命令行保留 `data-highlighted` 及 `--color-hover`，按住时才变成 `--color-pressed` |
+| highlighted | SDK 菜单、选项和命令行保留 `data-highlighted` 及 `--color-hover`，按住时才变成 `--color-pressed`；Select、Combobox 用独立勾号标记已选值 |
 | open / selected | 由 SDK / DOM 的真实状态驱动，如 `data-open`、`data-selected`、`data-checked`、`aria-pressed`。打开、选中和按住要可区分；分段指示块只跟随已选项 |
 | disabled | 统一 `--opacity-disabled: .45`；不响应悬停或按住，容器已经淡出时子项不再叠加透明度 |
 | pending | 来自 SDK 的 `data-pending` / `aria-busy`；保留原尺寸，显示处理中反馈，不再响应悬停或按住 |

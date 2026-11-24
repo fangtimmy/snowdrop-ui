@@ -23,7 +23,7 @@
   :where(.badge)[data-tone='success'] { --_tone: var(--color-success); --_tint: color-mix(in srgb, var(--color-success) 11%, var(--color-surface)); }
   :where(.badge)[data-tone='warning'] { --_tone: var(--color-warning); --_tint: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface)); }
   :where(.badge)[data-tone='danger'] { --_tone: var(--color-danger); --_tint: color-mix(in srgb, var(--color-danger) 10%, var(--color-surface)); }
-  :where(.badge)[data-tone='info'] { --_tone: var(--color-accent-text); --_tint: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface)); }
+  :where(.badge)[data-tone='info'] { --_tone: var(--color-info); --_tint: color-mix(in srgb, var(--color-info) 10%, var(--color-surface)); }
 
   :where(.badge)[data-tone] { border-color: transparent; }
 

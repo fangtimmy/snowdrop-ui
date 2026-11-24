@@ -163,13 +163,13 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
     <ChevronDown aria-hidden="true" />
   </SelectTrigger>
   <SelectContent>
-    <SelectItem value="lin">林知</SelectItem>
-    <SelectItem value="chen">陈默</SelectItem>
+    <SelectItem value="lin">林知<SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator></SelectItem>
+    <SelectItem value="chen">陈默<SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator></SelectItem>
   </SelectContent>
 </Select>
 ```
 
-触发器复用按钮皮肤，宽 168px 起；展开时内部箭头旋转 180°。面板最小宽度跟随 `--anchor-width`，选项 28px 高，禁用项降低透明度。选择值通过隐藏的 `textarea` 参与表单提交。
+触发器复用按钮皮肤，宽 168px 起；展开时内部箭头旋转 180°。面板最小宽度跟随 `--anchor-width`，选项 28px 高，禁用项降低透明度。和组合框一样，灰底标记 SDK 当前高亮，右侧勾号标记已选。选择值通过隐藏的 `textarea` 参与表单提交。
 
 ## 组合框
 
