@@ -7,8 +7,6 @@
   --color-hover: light-dark(#e1e1e1, #383838);
   --color-pressed: light-dark(#d8d8d8, #414141);
   --color-frame: transparent;
-  --color-overlay-line: transparent;
-  --color-segmented-line: transparent;
 
   --color-button-fill: light-dark(#f4f4f4, #2c2c2c);
   --color-button-fill-hover: light-dark(#e1e1e1, #383838);

@@ -68,6 +68,7 @@
 - `text / muted / faint / icon`：正文、次要说明、脚注、图标。
 - `accent` 只指向当前动作或当前选中，不用于大面积装饰。
 - `success / warning / danger / info` 只表达反馈。Badge、Notice 和 Toast 的 `info` 使用同一信息色；「进行中」「同步中」这类流程状态使用中性标签。带色调的 Badge 使用不透明底色，避免放在选中行上时对比度漂移。
+- 着色按钮共用 `--shadow-button-solid` 的底部内嵌细线；它不是容器描边，也不随日常浅阴影一起关闭。
 - 强调色的悬停和按下只使用 `--color-accent-hover`、`--color-accent-active`，不在组件里重新混色。
 
 ## 6. 状态
@@ -96,7 +97,7 @@
 
 系统减少动效时四个时长全部归零，不做装饰性位移、缩放或淡入淡出；保留拖动跟手与必要的选中/按住颜色。层级只用 `--z-overlay`、`--z-tooltip`、`--z-backdrop`、`--z-dialog`；Toast 由 SDK 自己管理顶层。
 
-浮层最多一层 1px 可见边线，通过 `--color-overlay-line` 可独立隐藏；阴影只负责深度，不再叠第二圈 ring。分段控件可用 `--color-segmented-line` 隐藏两层边线，仍靠底色区分选中。锚定浮层的缩放原点使用 SDK 的 `--transform-origin`；Accordion 和 Collapsible 共用箭头与面板高度动效，各自使用 SDK 测出的高度。
+浮层默认用阴影区分层级，不显示边线。需要描边时可覆盖 `--color-overlay-line`，不在阴影里叠加 ring。分段控件默认用底色区分轨道和已选块，不显示边线；已选块悬停只轻微变色，避免贴近轨道底色。需要边线时可覆盖 `--color-segmented-line`。锚定浮层的缩放原点使用 SDK 的 `--transform-origin`；Accordion 和 Collapsible 共用箭头与面板高度动效，各自使用 SDK 测出的高度。
 
 ## 8. 业务块
 

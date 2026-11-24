@@ -20,8 +20,9 @@
 
   /* Surface roles. Override these independently without changing the shared palette. */
   --color-frame: var(--color-line);
-  --color-overlay-line: var(--color-line);
-  --color-segmented-line: var(--color-control-line);
+  --color-overlay-line: transparent;
+  --color-segmented-line: transparent;
+  --color-segmented-selected-hover: color-mix(in srgb, var(--color-surface) 80%, var(--color-hover));
   --color-button-fill: var(--color-surface);
   --color-button-fill-hover: var(--color-subtle);
   --color-button-line: var(--color-control-line);
@@ -55,6 +56,7 @@
   /* Elevation. Floating surfaces can keep their shadow without a visible border. */
   --color-overlay: light-dark(rgb(24 22 19 / .28), rgb(0 0 0 / .55));
   --shadow-small: 0 1px 2px light-dark(rgb(28 25 20 / .05), rgb(0 0 0 / .3));
+  --shadow-button-solid: inset 0 -1px 0 rgb(0 0 0 / .12);
   --shadow-thumb: 0 1px 2px rgb(0 0 0 / .25);
   --shadow-overlay:
     0 12px 32px -8px light-dark(rgb(28 25 20 / .16), rgb(0 0 0 / .6)),

@@ -90,7 +90,7 @@
   /* The indicator only reacts while interacting with the already checked item. */
   @media (hover: hover) {
     [data-slot='segmented-control']:has([data-slot='segmented-control-item'][data-checked]:hover:not(:disabled, [data-disabled], [data-readonly]))
-      [data-slot='segmented-control-indicator'] { background: var(--color-hover); }
+      [data-slot='segmented-control-indicator'] { background: var(--color-segmented-selected-hover); }
   }
 
   [data-slot='segmented-control']:has([data-slot='segmented-control-item'][data-checked]:active:not(:disabled, [data-disabled], [data-readonly]))

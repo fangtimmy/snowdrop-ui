@@ -106,6 +106,10 @@ test('button variants', async () => {
   expect(await style('[data-variant="ghost"]', 'background-color')).toBe('rgba(0, 0, 0, 0)');
   expect(await style('[data-variant="ghost"]', 'border-color')).toBe('rgba(0, 0, 0, 0)');
   expect(await style('[data-variant="danger"]', 'background-color')).toBe('rgb(178, 60, 48)');
+  const solidEdge = await style('[data-variant="primary"]', 'box-shadow');
+  expect(solidEdge).toContain('inset');
+  expect(await style('[data-variant="danger"]', 'box-shadow')).toBe(solidEdge);
+  expect(await style('[data-variant="ghost"]', 'box-shadow')).toBe('none');
 });
 
 test('button sizes', async () => {
@@ -221,6 +225,8 @@ test('the copyable flat stylesheet preserves geometry and interaction in both co
     const table = flat.locator('#table .table-frame');
     const handle = flat.locator('[data-slot="resizable-handle"]').first();
     const checkbox = flat.locator('#choices .checkbox').nth(2);
+    const primary = flat.locator('#buttons [data-variant="primary"]').first();
+    const danger = flat.locator('#buttons [data-variant="danger"]').first();
     const demoBody = flat.locator('#fields .demo-body').first();
     const segmented = flat.locator('#segmented [data-slot="segmented-control"]').first();
     const indicator = segmented.locator('[data-slot="segmented-control-indicator"]');
@@ -232,6 +238,9 @@ test('the copyable flat stylesheet preserves geometry and interaction in both co
       await flat.mouse.move(2, 2);
       await assertStyle(button, 'background-color', `rgb(${buttonFill})`);
       expect(await computed(field, 'background-color')).toBe(`rgb(${fieldFill})`);
+      const solidEdge = await computed(primary, 'box-shadow');
+      expect(solidEdge).toContain('inset');
+      expect(await computed(danger, 'box-shadow')).toBe(solidEdge);
       expect(await computed(demoBody, 'background-color')).toBe(`rgb(${surface})`);
       expect(await computed(segmented, 'background-color')).not.toBe(await computed(indicator, 'background-color'));
       expect(await computed(indicator, 'box-shadow')).toBe('none');
@@ -399,6 +408,8 @@ test('popover opens, keeps its surface still while the trigger presses, and retu
   await assertVisible(page.getByText('调整列表密度，立即生效。'));
   await page.waitForTimeout(250);
   expect(await content.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('10px');
+  expect(await computed(content, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
+  expect(await computed(content, 'box-shadow')).not.toBe('none');
 
   const before = (await content.boundingBox())!;
   const anchorWidth = await content.evaluate((el) => getComputedStyle(el).getPropertyValue('--anchor-width'));
@@ -537,6 +548,43 @@ test('segmented control follows arrow keys', async () => {
   await assertAttribute(items.nth(2), 'aria-checked', 'true');
   await page.keyboard.press('ArrowLeft');
   await assertAttribute(items.nth(1), 'aria-checked', 'true');
+});
+
+test('selected segment hover stays close to its resting surface in both appearances', async () => {
+  const preview = await browser.newPage({ reducedMotion: 'reduce' });
+  try {
+    for (const appearance of ['default', 'flat']) {
+      const url = new URL(page.url());
+      url.searchParams.set('appearance', appearance);
+      await preview.goto(url.href);
+      const segment = preview.locator('#segmented [data-slot="segmented-control"]').first();
+      const indicator = segment.locator('[data-slot="segmented-control-indicator"]');
+      const selected = segment.locator('[data-slot="segmented-control-item"][data-checked]');
+      const red = (element: Locator) => element.evaluate((node) => {
+        const context = document.createElement('canvas').getContext('2d')!;
+        context.fillStyle = getComputedStyle(node).backgroundColor;
+        context.fillRect(0, 0, 1, 1);
+        return context.getImageData(0, 0, 1, 1).data[0]!;
+      });
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await preview.emulateMedia({ colorScheme });
+        await preview.mouse.move(2, 2);
+        await assertStyle(indicator, 'background-color', colorScheme === 'light'
+          ? 'rgb(255, 255, 255)'
+          : appearance === 'flat' ? 'rgb(35, 35, 35)' : 'rgb(30, 30, 30)');
+        expect(await computed(segment, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
+        expect(await computed(indicator, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
+        const rest = await red(indicator);
+        const track = await red(segment);
+        await selected.hover();
+        const hovered = await red(indicator);
+        expect(Math.abs(hovered - rest)).toBeGreaterThan(0);
+        expect(Math.abs(hovered - rest)).toBeLessThan(Math.abs(hovered - track));
+      }
+    }
+  } finally {
+    await preview.close();
+  }
 });
 
 test('the toolbar keeps its groups together and drops separators when narrow', async () => {

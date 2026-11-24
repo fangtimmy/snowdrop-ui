@@ -41,12 +41,13 @@ bun add design-system @ui-sdk/react @ui-sdk/core
 | 变量 | 影响范围 |
 | --- | --- |
 | `--color-frame` | 面板、工具栏、表格、命令面板、内联日历等的外框。不影响分隔线、浮层外框或明确要求描边的变体。 |
-| `--color-overlay-line` | 菜单、选择器、Popover、对话框、Toast 等的外框，可独立于浮层阴影隐藏。 |
-| `--color-segmented-line` | 分段控件的轨道及选中指示块的边线；设为透明时由两层底色区分。 |
+| `--color-overlay-line` | 菜单、选择器、Popover、对话框、Toast 等的外框。默认透明，靠阴影区分层级；如需描边，可单独设置。 |
+| `--color-segmented-line`、`--color-segmented-selected-hover` | 分段控件的边线和已选块的悬停底色。默认不显示边线，已选块只轻微变色，不使用整档悬停灰。 |
 | `--color-button-fill`、`--color-button-line` | 普通按钮及沿用普通按钮样式的触发器；悬停可独立覆盖 `--color-button-fill-hover`、`--color-button-line-hover`。主按钮、危险和幽灵变体保留原有语义。 |
 | `--color-field-fill`、`--color-field-line` | 原生及 SDK 文本字段、组合输入和分段日期时间；对应的 `-hover` 变量只改悬停。编辑和错误仍可给原有 1px 边框着色。 |
 | `--color-switch-track`、`--color-switch-track-hover` | 未开启开关的轨道，与复选框、单选框和输入边线独立；开启状态仍用强调色。 |
 | `--shadow-small`、`--shadow-overlay` | 分别控制日常浅阴影与浮层深度。 |
+| `--shadow-button-solid` | 着色按钮（主操作、危险操作）共用的底部内嵌细线，与普通按钮阴影独立。 |
 
 [扁平外观示例](public/flat.css) 是一份只含变量覆盖的普通 CSS，可以复制到项目。它用灰度填充区分层次，保留输入状态边框、拖拽分隔线和浮层层次。全应用换肤时建议在根元素上覆盖，让挂载到根部的浮层也继承这些值。去掉边线后，注意测试字段底色在实际背景上是否可辨；需要更高对比度时可以单独恢复字段描边。手册可用 `?appearance=flat` 预览，`?appearance=default` 查看默认外观；这个参数仅用于手册。
 
@@ -587,4 +588,4 @@ bun run typecheck
 CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 ```
 
-浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。当前共 84 项。跨浏览器与屏幕阅读器审计尚未完成。
+浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。当前共 85 项。跨浏览器与屏幕阅读器审计尚未完成。
