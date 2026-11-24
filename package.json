@@ -9,6 +9,7 @@
     ".": "./styles/index.css",
     "./styles.css": "./styles/index.css",
     "./tokens.css": "./styles/tokens.css",
+    "./flat.css": "./public/flat.css",
     "./resizable-sidebar": {
       "types": "./motion/resizable-sidebar.d.ts",
       "default": "./motion/resizable-sidebar.js"

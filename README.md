@@ -49,7 +49,14 @@ bun add design-system @ui-sdk/react @ui-sdk/core
 | `--shadow-small`、`--shadow-overlay` | 分别控制日常浅阴影与浮层深度。 |
 | `--shadow-button-solid` | 着色按钮（主操作、危险操作）共用的底部内嵌细线，与普通按钮阴影独立。 |
 
-[扁平外观示例](public/flat.css) 是一份只含变量覆盖的普通 CSS，可以复制到项目。它用灰度填充区分层次，保留输入状态边框、拖拽分隔线和浮层层次。全应用换肤时建议在根元素上覆盖，让挂载到根部的浮层也继承这些值。去掉边线后，注意测试字段底色在实际背景上是否可辨；需要更高对比度时可以单独恢复字段描边。手册可用 `?appearance=flat` 预览，`?appearance=default` 查看默认外观；这个参数仅用于手册。
+[扁平外观示例](public/flat.css) 是一份只含变量覆盖的普通 CSS，可以复制到项目，也可以在基础样式之后直接导入：
+
+```css
+@import 'design-system/styles.css';
+@import 'design-system/flat.css';
+```
+
+它用灰度填充区分层次，保留输入状态边框、拖拽分隔线和浮层层次。全应用换肤时建议在根元素上覆盖，让挂载到根部的浮层也继承这些值。去掉边线后，注意测试字段底色在实际背景上是否可辨；需要更高对比度时可以单独恢复字段描边。手册可用 `?appearance=flat` 预览，`?appearance=default` 查看默认外观；这个参数仅用于手册。
 
 ## 按钮
 
