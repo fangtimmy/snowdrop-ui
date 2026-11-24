@@ -2,6 +2,9 @@
   [data-slot='toast-region'] {
     inline-size: min(360px, calc(100vw - 32px));
     margin: 16px;
+    /* Keep the stack clear of the home indicator and rounded corners. */
+    margin-block-end: max(16px, env(safe-area-inset-bottom));
+    margin-inline-end: max(16px, env(safe-area-inset-right));
     block-size: var(--toast-front-height);
   }
 

@@ -1784,6 +1784,51 @@ test('built CSS does not import the SDK default theme', () => {
   expect(sheets.reduce((longest, css) => (css.length > longest.length ? css : longest))).toContain('@layer ui-sdk');
 });
 
+test('touch baseline drops the native tap flash and keeps gestures native', async () => {
+  const button = page.locator('#buttons [data-slot="button"]').first();
+  const values = await button.evaluate((el) => {
+    const root = getComputedStyle(document.documentElement);
+    const own = getComputedStyle(el);
+    return {
+      tap: root.getPropertyValue('-webkit-tap-highlight-color'),
+      touchAction: own.touchAction,
+      overscroll: root.overscrollBehaviorY,
+    };
+  });
+  expect(values.tap).toBe('rgba(0, 0, 0, 0)');
+  // Manipulation removes the double-tap delay without taking pinch zoom away.
+  expect(values.touchAction).toBe('manipulation');
+  expect(values.overscroll).toBe('none');
+  // Blink does not reflect the WebKit-only callout property, so check the source.
+  for (const file of ['styles/components/button.css', 'styles/components/overlay.css']) {
+    expect(readFileSync(join(root, file), 'utf8')).toContain('-webkit-touch-callout: none');
+  }
+});
+
+test('every hover rule sits behind a hover-capable pointer', () => {
+  const folders = ['styles', 'styles/components', 'styles/compositions', 'styles/skins'];
+  const files = folders.flatMap((folder) =>
+    readdirSync(join(root, folder))
+      .filter((name) => name.endsWith('.css'))
+      .map((name) => join(folder, name)),
+  );
+  const violations: string[] = [];
+  for (const file of files) {
+    let depth = 0;
+    const guards: number[] = [];
+    readFileSync(join(root, file), 'utf8').split('\n').forEach((line, index) => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('/*') || trimmed.startsWith('*')) return;
+      if (/@media\s*\(hover:\s*hover\)/.test(trimmed)) guards.push(depth);
+      if (/:hover/.test(trimmed) && guards.length === 0) violations.push(`${file}:${index + 1}`);
+      depth += (line.match(/\{/g)?.length ?? 0) - (line.match(/\}/g)?.length ?? 0);
+      while (guards.length > 0 && depth <= guards[guards.length - 1]!) guards.pop();
+    });
+  }
+  // A tap leaves no hover colour behind on touch screens.
+  expect(violations).toEqual([]);
+});
+
 test('every skin only declares custom properties on the root', () => {
   const skinsDir = join(root, 'styles/skins');
   const skins = readdirSync(skinsDir).filter((name) => name.endsWith('.css'));

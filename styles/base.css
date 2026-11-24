@@ -12,6 +12,20 @@
       background: var(--color-canvas);
       -webkit-font-smoothing: antialiased;
       font-feature-settings: 'ss01', 'cv11';
+      /* Touch baseline. The browser's tap flash is blue on Android and grey on
+         iOS; our own pressed states carry the feedback instead. */
+      -webkit-tap-highlight-color: transparent;
+      /* Keep pull-to-refresh from competing with sheets and overlays on touch. */
+      overscroll-behavior-y: none;
+    }
+
+    /* Drop the double-tap zoom delay on controls without disabling pinch zoom. */
+    :where(
+      button, a[href], summary, label, input, select, textarea,
+      [role='button'], [role='menuitem'], [role='option'], [role='tab'],
+      [role='switch'], [role='checkbox'], [role='radio'], [role='slider'], [role='combobox']
+    ) {
+      touch-action: manipulation;
     }
 
     :where(button, input, select, textarea) { font: inherit; color: inherit; }

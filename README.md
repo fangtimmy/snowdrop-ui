@@ -87,6 +87,19 @@ bun add design-system@file:../design-system-react @ui-sdk/react @ui-sdk/core
 
 `design-system/flat.css` 保留为兼容别名：扁平外观已是默认，导入它不再改变任何东西。手册用 `?skin=soft` 预览柔和皮肤。
 
+## 触摸
+
+触屏上只做了手势和反馈层的基础处理，不改变尺寸：
+
+- 不绘制系统点击高亮（`-webkit-tap-highlight-color: transparent`）；按压反馈来自各自的 `:active` 状态。
+- 可点元素用 `touch-action: manipulation`：去掉双击缩放延迟，保留双指缩放。
+- 所有 `:hover` 规则都在 `@media (hover: hover)` 内，点完不会留下悬停颜色（`tests/browser.ts` 会扫描源码断言）。
+- 按钮和菜单项长按不弹系统菜单；文本框保持可选中、可长按操作。
+- 根元素 `overscroll-behavior-y: none`，下拉刷新不与浮层抢手势。
+- Toast 区让开安全区：`env(safe-area-inset-bottom/right)`。
+
+**有意不做**：粗指针下不放大控件、不改输入字号。控件仍是 30px、字段值仍是 13.5px，触摸目标大小由应用自己决定。安全区需要应用在 viewport meta 里写 `viewport-fit=cover`，否则 `env()` 恒为 0。
+
 ## 按钮
 
 ```tsx

@@ -12,6 +12,7 @@
     [data-slot='pagination-previous'], [data-slot='pagination-next'],
     [data-slot='pagination-first'], [data-slot='pagination-last'], [data-slot='pagination-link']
   ) {
+    -webkit-touch-callout: none;
     transition:
       background var(--motion-fast),
       border-color var(--motion-fast),

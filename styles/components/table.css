@@ -44,15 +44,17 @@
       transition: background var(--motion-fast);
     }
 
-    & tbody tr:hover > * { background: var(--color-subtle); }
+    @media (hover: hover) {
+      & tbody tr:hover > * { background: var(--color-subtle); }
+
+      & tbody tr:where([data-selected='true'], :has(:is(.checkbox:checked, [data-slot='checkbox'][data-checked]))):hover > * {
+        background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+      }
+    }
 
     /* Selection follows the real checkbox state; data-selected covers row-only selection. */
     & tbody tr:where([data-selected='true'], :has(:is(.checkbox:checked, [data-slot='checkbox'][data-checked]))) > * {
       background: var(--color-accent-soft);
-    }
-
-    & tbody tr:where([data-selected='true'], :has(:is(.checkbox:checked, [data-slot='checkbox'][data-checked]))):hover > * {
-      background: color-mix(in srgb, var(--color-accent) 16%, transparent);
     }
 
     & tfoot td {
