@@ -1290,6 +1290,79 @@ test('collapsible uses the SDK state for keyboard disclosure, chevron, and panel
   await assertStyle(chevron, 'rotate', '-90deg');
 });
 
+test('resizable sidebar follows the pointer and keeps its content width during collapse', async () => {
+  const demo = page.locator('#resizable');
+  const panel = demo.locator('#demo-navigation');
+  const content = panel.locator('.resizable-sidebar-content');
+  const handle = demo.getByRole('separator', { name: '调整示例导航宽度' });
+  const width = () => panel.evaluate((node) => node.getBoundingClientRect().width);
+  const atWidth = (target: number) => waitFor(width, (value) => Math.abs(value - target) < 1);
+  await handle.scrollIntoViewIfNeeded();
+  await assertAttribute(handle, 'aria-valuenow', '35');
+  const initial = await width();
+  const main = demo.locator('[data-slot="resizable-panel"]').last();
+  const space = initial + (await main.boundingBox())!.width;
+  const minimum = Math.round(space * .27);
+  const box = (await handle.boundingBox())!;
+  const start = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const origin = start - initial;
+  await page.mouse.move(start, y);
+  await page.mouse.down();
+  try {
+    await page.mouse.move(start + 38, y);
+    await atWidth(initial + 38);
+    expect(await panel.getAttribute('data-resizing-transition')).toBeNull();
+    await page.mouse.move(origin + minimum * .75, y);
+    await atWidth(minimum);
+
+    await page.mouse.move(origin + minimum * .35, y);
+    await assertAttribute(panel, 'data-collapsed', '');
+    expect(await panel.getAttribute('inert')).toBe('');
+    expect(Math.abs(parseFloat(await computed(content, 'width')) - minimum)).toBeLessThan(1);
+    const motion = await panel.evaluate((node) => node.getAnimations().map((item) => item.effect?.getTiming().duration));
+    expect(motion).toContain(180);
+
+    // Reverse before that animation finishes, then keep dragging past the minimum.
+    await page.mouse.move(origin + minimum * .75, y);
+    await assertAttribute(handle, 'aria-valuenow', '27');
+    await page.mouse.move(origin + minimum + 33, y);
+    await atWidth(minimum + 33);
+    expect(await panel.getAttribute('data-resizing-transition')).toBeNull();
+    await page.keyboard.press('Escape');
+  } finally {
+    await page.mouse.up();
+  }
+  await atWidth(initial);
+  await handle.press('Enter');
+  await atWidth(0);
+  await assertHidden(content);
+  expect(await handle.evaluate((node) => document.activeElement === node)).toBe(true);
+  await handle.press('Enter');
+  await atWidth(initial);
+  await handle.press('ArrowRight');
+  expect(await width()).toBeGreaterThan(initial);
+  await handle.press('ArrowLeft');
+  await atWidth(initial);
+});
+
+test('resizable sidebar skips the fold animation with reduced motion', async () => {
+  const reduced = await browser.newPage({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  try {
+    await reduced.goto(page.url());
+    const panel = reduced.locator('#demo-navigation');
+    const handle = reduced.getByRole('separator', { name: '调整示例导航宽度' });
+    await handle.press('Enter');
+    await assertAttribute(panel, 'inert', '');
+    expect(await panel.evaluate((node) => node.getBoundingClientRect().width)).toBe(0);
+    expect(await panel.evaluate((node) => node.getAnimations().length)).toBe(0);
+    await handle.press('Enter');
+    await assertVisible(panel.locator('.resizable-sidebar-content'));
+  } finally {
+    await reduced.close();
+  }
+});
+
 test('slider follows the keyboard and presses its thumb', async () => {
   const slider = page.locator('#slider [data-slot="slider"]').first();
   const thumb = slider.locator('[data-slot="slider-thumb-input"]');

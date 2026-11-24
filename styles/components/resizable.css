@@ -1,0 +1,22 @@
+@scope ([data-ui]) {
+  :where([data-slot='resizable-handle']) {
+    position: relative;
+    z-index: 1;
+    background: var(--color-line);
+    transition: background-color var(--motion-fast);
+
+    &[data-orientation='horizontal'] { inline-size: 1px; }
+    &[data-orientation='vertical'] { block-size: 1px; }
+    &:where([data-hovering], :focus-visible):not([data-disabled]) { background: var(--color-icon); }
+    &[data-dragging] { background: var(--color-accent); }
+  }
+
+  @media (forced-colors: active) {
+    :where([data-slot='resizable-handle']) {
+      forced-color-adjust: none;
+      background: CanvasText;
+
+      &:where([data-hovering], [data-dragging], :focus-visible):not([data-disabled]) { background: Highlight; }
+    }
+  }
+}

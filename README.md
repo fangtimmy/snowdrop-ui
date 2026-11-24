@@ -389,6 +389,33 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 </Collapsible>
 ```
 
+## 可拖拽分栏
+
+用 SDK 的 `Resizable`、`ResizablePanel`、`ResizableHandle`。大小限制、拖拽阈值、方向键、Enter 折叠/恢复和 Escape 取消都由 SDK 管理。分隔线视觉上只有 1px，保留 SDK 的指针和触屏命中区。
+
+```tsx
+import { useRef, useState } from 'react';
+import { Resizable, ResizableHandle, ResizablePanel } from '@ui-sdk/react/resizable';
+import { createResizableSidebarMotion } from 'design-system/resizable-sidebar';
+
+function Workspace() {
+  const sidebar = useRef<HTMLDivElement>(null);
+  const [motion] = useState(() => createResizableSidebarMotion(() => sidebar.current));
+  return (
+    <Resizable onLayoutChange={motion}>
+      <ResizablePanel ref={sidebar} className="resizable-sidebar"
+        defaultSize="264px" minSize="200px" maxSize="360px" collapsible>
+        <aside className="resizable-sidebar-content">导航</aside>
+      </ResizablePanel>
+      <ResizableHandle aria-label="调整导航宽度" />
+      <ResizablePanel>工作区</ResizablePanel>
+    </Resizable>
+  );
+}
+```
+
+动效是可选的：宽度随指针即时变化，只在进入或退出 0 宽度时过渡；动画期间裁切内容，不改变内容的排版宽度。使用不带 `defaultSize` 的主区吸收剩余空间；`onLayoutCommit` 可用于保存偏好。窄屏何时换成抽屉由应用决定。
+
 ## 头像与进度
 
 ```tsx
@@ -546,4 +573,4 @@ bun run typecheck
 CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 ```
 
-浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。当前共 80 项。跨浏览器与屏幕阅读器审计尚未完成。
+浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。当前共 82 项。跨浏览器与屏幕阅读器审计尚未完成。

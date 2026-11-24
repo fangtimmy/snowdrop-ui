@@ -20,12 +20,14 @@
 @import './components/progress.css' layer(components);
 @import './components/table.css' layer(components);
 @import './components/slider.css' layer(components);
+@import './components/resizable.css' layer(components);
 @import './components/toast.css' layer(components);
 @import './components/dialog.css' layer(components);
 @import './components/tabs.css' layer(components);
 @import './components/calendar.css' layer(components);
 @import './compositions/segmented.css' layer(compositions);
 @import './compositions/toolbar.css' layer(compositions);
+@import './compositions/resizable-sidebar.css' layer(compositions);
 @import './compositions/panel.css' layer(compositions);
 @import './compositions/notice.css' layer(compositions);
 @import './compositions/empty-state.css' layer(compositions);

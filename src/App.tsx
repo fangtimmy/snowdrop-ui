@@ -77,6 +77,7 @@ import {
   PaginationPrevious,
 } from '@ui-sdk/react/pagination';
 import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from '@ui-sdk/react/progress';
+import { Resizable, ResizableHandle, ResizablePanel, createResizableController } from '@ui-sdk/react/resizable';
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
 import {
   Select,
@@ -95,6 +96,7 @@ import { Textarea } from '@ui-sdk/react/textarea';
 import { TimeInput } from '@ui-sdk/react/time-input';
 import { Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTitle, createToaster } from '@ui-sdk/react/toast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
+import { createResizableSidebarMotion } from '../motion/resizable-sidebar.js';
 import { SettingsTemplate } from '../templates/settings';
 import { WorkbenchTemplate } from '../templates/workbench';
 import {
@@ -167,6 +169,35 @@ function Demo({ label, children, wide = false, bodyClassName }: { label: string;
   );
 }
 
+function ResizableExample() {
+  const panel = useRef<HTMLDivElement>(null);
+  const [controller] = useState(createResizableController);
+  const [motion] = useState(() => createResizableSidebarMotion(() => panel.current));
+  const [open, setOpen] = useState(true);
+  return (
+    <Resizable className="resizable-demo" controller={controller} onLayoutChange={(layout, details) => {
+      motion(layout, details);
+      setOpen(layout[0] !== 0);
+    }}>
+      <ResizablePanel id="demo-navigation" ref={panel} className="resizable-sidebar" defaultSize={35} minSize={27} maxSize={65} collapsible>
+        <div className="resizable-sidebar-content resizable-demo-pane">
+          <strong>导航</strong>
+          <div>项目与常用操作</div>
+          <div className="field-hint">最近打开的项目</div>
+        </div>
+      </ResizablePanel>
+      <ResizableHandle aria-label="调整示例导航宽度" />
+      <ResizablePanel className="resizable-demo-pane" minSize={35}>
+        <Button data-variant="ghost" data-size="sm" aria-controls="demo-navigation" aria-expanded={open}
+          onClick={() => open ? controller.collapse('demo-navigation') : controller.expand('demo-navigation')}>
+          {open ? '收起导航' : '打开导航'}
+        </Button>
+        <div className="field-hint">工作区占用剩余空间。</div>
+      </ResizablePanel>
+    </Resizable>
+  );
+}
+
 function NumberedCalendarGrid() {
   return (
     <CalendarGrid>
@@ -226,7 +257,7 @@ const nav = [
   { group: '组件', links: [['buttons', '按钮'], ['badges', '标签'], ['menu', '菜单'], ['select', '选择器']] },
   { group: '交互', links: [['overlays', '浮层'], ['toasts', '通知'], ['segmented', '分段控制'], ['toolbar', '工具栏']] },
   { group: '检索与分页', links: [['combobox', '组合框'], ['command', '命令'], ['pagination', '分页']] },
-  { group: '表单与结构', links: [['fields', '表单字段'], ['choices', '选择控件'], ['slider', '滑块'], ['dialog', '对话框'], ['tabs', '标签页'], ['accordion', '折叠']] },
+  { group: '表单与结构', links: [['fields', '表单字段'], ['choices', '选择控件'], ['slider', '滑块'], ['dialog', '对话框'], ['tabs', '标签页'], ['accordion', '折叠'], ['resizable', '可拖拽分栏']] },
   { group: '数据', links: [['dates', '日期'], ['avatar', '头像'], ['progress', '进度'], ['table', '表格']] },
   { group: '业务', links: [['panels', '面板与设置'], ['notices', '提示条'], ['empty', '空状态']] },
   { group: '模板', links: [['templates', '页面模板']] },
@@ -1217,6 +1248,10 @@ export function App() {
             </Collapsible>
           </Demo>
           <Snippet code={'<Accordion defaultValue={["basics"]} collapsible>\n  <AccordionItem value="basics">\n    <AccordionHeader>\n      <AccordionTrigger>基础说明<ChevronDown /></AccordionTrigger>\n    </AccordionHeader>\n    <AccordionPanel>…</AccordionPanel>\n  </AccordionItem>\n</Accordion>'} />
+        </Section>
+
+        <Section id="resizable" title="可拖拽分栏" note="拖分隔线调整导航宽度，拖过阈值收起。聚焦分隔线后可用方向键调整，Enter 收起或恢复，拖动时 Escape 取消。">
+          <Demo label="可折叠侧栏"><ResizableExample /></Demo>
         </Section>
 
         <Section id="dates" title="日期" note="内联日历和日期选择都使用 SDK 的网格与键盘行为；输入框仍可手动输入，表单里提交 ISO 值。">

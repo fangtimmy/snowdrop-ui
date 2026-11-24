@@ -1,0 +1,16 @@
+@scope ([data-ui]) {
+  /* Docked side panel: the SDK owns the target flex-basis. Only the clip animates. */
+  :where([data-slot='resizable-panel'].resizable-sidebar) {
+    /* The adjacent flexible pane takes the remaining space on every frame. */
+    flex-shrink: 0 !important;
+    overflow: clip;
+    background: var(--color-surface);
+  }
+
+  :where([data-slot='resizable-panel'].resizable-sidebar > .resizable-sidebar-content) {
+    inline-size: var(--resizable-sidebar-content-width, 100%);
+    block-size: 100%;
+  }
+
+  :where(.resizable-sidebar[data-collapsed][inert]:not([data-resizing-transition]) > .resizable-sidebar-content) { visibility: hidden; }
+}

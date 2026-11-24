@@ -3,12 +3,16 @@
   "version": "1.0.0",
   "description": "A compact workbench design system for React, styled on top of UI SDK.",
   "type": "module",
-  "files": ["styles", "templates", "README.md", "CHANGELOG.md", "docs/react-rebuild.md", "docs/design-rules.md"],
+  "files": ["styles", "templates", "motion", "README.md", "CHANGELOG.md", "docs/react-rebuild.md", "docs/design-rules.md"],
   "sideEffects": ["**/*.css"],
   "exports": {
     ".": "./styles/index.css",
     "./styles.css": "./styles/index.css",
-    "./tokens.css": "./styles/tokens.css"
+    "./tokens.css": "./styles/tokens.css",
+    "./resizable-sidebar": {
+      "types": "./motion/resizable-sidebar.d.ts",
+      "default": "./motion/resizable-sidebar.js"
+    }
   },
   "scripts": {
     "dev": "bun --bun vite",
