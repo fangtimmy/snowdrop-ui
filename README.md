@@ -24,7 +24,7 @@ UI SDK 的主题层：交互、真实状态和浮层定位来自 [UI SDK](https:
 本包不发布到 npm（`private: true`），在同仓或相邻目录里用路径引用：
 
 ```sh
-bun add design-system@file:../design-system-react @ui-sdk/react @ui-sdk/core
+bun add design-system@file:../design-system @ui-sdk/react @ui-sdk/core
 ```
 
 `file:` 依赖在安装时复制到应用的 `node_modules`，改完样式需要在应用里重跑一次 `bun install`；也可以用 `bun link` 换成链接，改样式即时生效。版本号只用来标记“主题—SDK”的兼容组合。
