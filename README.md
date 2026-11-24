@@ -1,6 +1,6 @@
 # Design System
 
-一套面向桌面工作台的紧凑 React 样式层。交互、真实状态和浮层定位来自 [UI SDK](https://ui-sdk.dev)，颜色、密度、描边、动效和视觉变体在这里定义。
+UI SDK 的主题层：交互、真实状态和浮层定位来自 [UI SDK](https://ui-sdk.dev)，颜色、密度、描边、动效和视觉变体在这里定义。默认外观是扁平的，其他外观以皮肤（skins）形式提供。
 
 - **只面向 React 19**，不提供 Vue、Solid 或纯 HTML 入口。
 - 不导入 `@ui-sdk/core/web.css`。生产样式只匹配 SDK 公开的 `data-slot`、状态属性和 CSS 变量。
@@ -9,9 +9,13 @@
 
 ## 安装
 
+本包不发布到 npm（`private: true`），在同仓或相邻目录里用路径引用：
+
 ```sh
-bun add design-system @ui-sdk/react @ui-sdk/core
+bun add design-system@file:../design-system-react @ui-sdk/react @ui-sdk/core
 ```
+
+`file:` 依赖在安装时复制到应用的 `node_modules`，改完样式需要在应用里重跑一次 `bun install`；也可以用 `bun link` 换成链接，改样式即时生效。版本号只用来标记“主题—SDK”的兼容组合。
 
 样式需要 `@scope`、`light-dark()` 和 `:has()`。目标为较新的 Chrome、Safari 和 Firefox。
 
@@ -34,7 +38,7 @@ bun add design-system @ui-sdk/react @ui-sdk/core
 <html data-ui lang="zh-CN">
 ```
 
-配色默认跟随系统；设定根元素的 `data-theme="light"` 或 `data-theme="dark"` 可固定浅色或深色。要改变外观，在 `design-system/styles.css` 之后加载自己的变量覆盖，不需要 React 包装或样式属性。公开变量见 `design-system/tokens.css`，具体规则见 [设计规则](docs/design-rules.md)。
+配色默认跟随系统；设定根元素的 `data-theme="light"` 或 `data-theme="dark"` 可固定浅色或深色。要改变外观，在 `design-system/styles.css` 之后加载自己的变量覆盖或一个皮肤文件，不需要 React 包装或样式属性。公开变量见 `design-system/tokens.css`，具体规则见 [设计规则](docs/design-rules.md)。
 
 ### 自定义外观
 
@@ -49,14 +53,27 @@ bun add design-system @ui-sdk/react @ui-sdk/core
 | `--shadow-small`、`--shadow-overlay` | 分别控制日常浅阴影与浮层深度。 |
 | `--shadow-button-solid` | 着色按钮（主操作、危险操作）共用的底部内嵌细线，与普通按钮阴影独立。 |
 
-[扁平外观示例](public/flat.css) 是一份只含变量覆盖的普通 CSS，可以复制到项目，也可以在基础样式之后直接导入：
+## 皮肤
+
+默认外观是扁平的：层次只靠填充色区分，框架边线透明，控件保留 1px 边框但在默认外观下不可见。输入状态边框、拖拽分隔线和浮层层次仍然保留。去掉边线后，注意测试字段底色在实际背景上是否可辨；需要更高对比度时可以单独恢复字段描边。
+
+其他外观是独立的皮肤文件，只声明变量，在基础样式之后导入：
 
 ```css
 @import 'design-system/styles.css';
-@import 'design-system/flat.css';
+@import 'design-system/skins/soft.css';
 ```
 
-它用灰度填充区分层次，保留输入状态边框、拖拽分隔线和浮层层次。全应用换肤时建议在根元素上覆盖，让挂载到根部的浮层也继承这些值。去掉边线后，注意测试字段底色在实际背景上是否可辨；需要更高对比度时可以单独恢复字段描边。手册可用 `?appearance=flat` 预览，`?appearance=default` 查看默认外观；这个参数仅用于手册。
+| 皮肤 | 外观 |
+| --- | --- |
+| 默认（扁平） | 透明框架、灰度填充、无日常阴影 |
+| `skins/soft.css` | 面板、工具栏和表格带描边；按钮与字段用表面色，阴影轻微 |
+
+皮肤只改 `:root` 上的自定义属性，不改几何、层级或任何组件规则，因此互换皮肤不会移动布局，也不会让组件失去状态反馈。新增皮肤只需在 `styles/skins/` 下放一个同样只含变量覆盖的文件，`design-system/skins/*` 已按通配导出，不需要改 `package.json`。
+
+皮肤不做运行时切换：换皮肤就是换一张样式表。浅/深色仍由 `data-theme` 或系统配色控制。
+
+`design-system/flat.css` 保留为兼容别名：扁平外观已是默认，导入它不再改变任何东西。手册用 `?skin=soft` 预览柔和皮肤。
 
 ## 按钮
 
@@ -577,8 +594,10 @@ function Workspace() {
 ```text
 styles/
   index.css            层顺序与全部样式
-  tokens.css           颜色、字号、间距、圆角、动效
+  tokens.css           颜色、字号、间距、圆角、动效（默认扁平外观）
   base.css             根范围、隐藏规则、基础重置
+  flat.css             兼容别名；扁平外观已是默认，不声明规则
+  skins/               soft.css：只含变量覆盖的可选外观
   components/          overlay button badge fields choices tooltip popover menu select combobox command pagination dialog tabs calendar accordion slider avatar progress table toast
   compositions/        segmented toolbar panel notice empty-state
 templates/
@@ -595,4 +614,4 @@ bun run typecheck
 CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 ```
 
-浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。当前共 85 项。跨浏览器与屏幕阅读器审计尚未完成。
+浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存、默认扁平外观与 `soft` 皮肤并存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。当前共 87 项。跨浏览器与屏幕阅读器审计尚未完成。
