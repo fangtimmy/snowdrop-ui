@@ -4,7 +4,7 @@
     display: inline-flex;
     gap: 2px;
     padding: 2px;
-    border: 1px solid var(--color-control-line);
+    border: 1px solid var(--color-segmented-line);
     border-radius: var(--radius-panel);
     background: var(--color-subtle);
     isolation: isolate;
@@ -75,7 +75,7 @@
     inset-inline-start: var(--segmented-control-indicator-left);
     inline-size: var(--segmented-control-indicator-width);
     block-size: var(--segmented-control-indicator-height);
-    border: 1px solid var(--color-control-line);
+    border: 1px solid var(--color-segmented-line);
     border-radius: var(--radius-control);
     background: var(--color-surface);
     box-shadow: var(--shadow-small);

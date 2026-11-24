@@ -221,15 +221,21 @@ test('the copyable flat stylesheet preserves geometry and interaction in both co
     const table = flat.locator('#table .table-frame');
     const handle = flat.locator('[data-slot="resizable-handle"]').first();
     const checkbox = flat.locator('#choices .checkbox').nth(2);
-    for (const [scheme, buttonFill, fieldFill, hover, accent, error] of [
-      ['light', '244, 244, 244', '248, 248, 248', '225, 225, 225', '75, 91, 214', '178, 60, 48'],
-      ['dark', '44, 44, 44', '46, 46, 46', '56, 56, 56', '142, 154, 243', '229, 125, 112'],
+    const demoBody = flat.locator('#fields .demo-body').first();
+    const segmented = flat.locator('#segmented [data-slot="segmented-control"]').first();
+    const indicator = segmented.locator('[data-slot="segmented-control-indicator"]');
+    for (const [scheme, buttonFill, fieldFill, hover, accent, error, surface] of [
+      ['light', '244, 244, 244', '248, 248, 248', '225, 225, 225', '75, 91, 214', '178, 60, 48', '255, 255, 255'],
+      ['dark', '44, 44, 44', '46, 46, 46', '56, 56, 56', '142, 154, 243', '229, 125, 112', '35, 35, 35'],
     ] as const) {
       await flat.emulateMedia({ colorScheme: scheme });
       await flat.mouse.move(2, 2);
       await assertStyle(button, 'background-color', `rgb(${buttonFill})`);
       expect(await computed(field, 'background-color')).toBe(`rgb(${fieldFill})`);
-      for (const item of [button, field, panel, table]) {
+      expect(await computed(demoBody, 'background-color')).toBe(`rgb(${surface})`);
+      expect(await computed(segmented, 'background-color')).not.toBe(await computed(indicator, 'background-color'));
+      expect(await computed(indicator, 'box-shadow')).toBe('none');
+      for (const item of [button, field, panel, table, segmented, indicator]) {
         expect(await computed(item, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
         expect(await computed(item, 'border-top-width')).toBe('1px');
       }
@@ -249,18 +255,33 @@ test('the copyable flat stylesheet preserves geometry and interaction in both co
       expect(await computed(invalid, 'border-top-color')).toBe(`rgb(${error})`);
       await invalid.blur();
 
-      await flat.getByRole('button', { name: '视图选项' }).click();
-      const popover = flat.locator('[data-slot="popover-content"]');
-      await assertVisible(popover);
-      expect(await computed(popover, 'box-shadow')).not.toBe('none');
-      expect(await computed(popover, 'border-top-color')).not.toBe('rgba(0, 0, 0, 0)');
-      await flat.keyboard.press('Escape');
-      await assertHidden(popover);
+      const floatingSurfaces = [
+        [flat.locator('#menu [data-slot="menu-trigger"]').first(), 'menu-content'],
+        [flat.getByRole('button', { name: '视图选项' }), 'popover-content'],
+        [flat.getByRole('button', { name: '删除项目' }), 'dialog-content'],
+        [flat.getByRole('button', { name: '删除工作区' }), 'alert-dialog-content'],
+        [flat.getByRole('button', { name: '保存成功' }), 'toast'],
+      ] as const;
+      for (const [trigger, slot] of floatingSurfaces) {
+        await trigger.click();
+        const floating = flat.locator(`[data-slot="${slot}"]`);
+        await assertVisible(floating);
+        expect(await computed(floating, 'box-shadow')).not.toBe('none');
+        expect(await computed(floating, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
+        if (slot === 'toast') await floating.getByRole('button', { name: '关闭通知' }).click();
+        else await flat.keyboard.press('Escape');
+        await assertHidden(floating);
+      }
     }
     await flat.emulateMedia({ forcedColors: 'active' });
     expect(await computed(field, 'border-top-color')).not.toBe('rgba(0, 0, 0, 0)');
     expect(await computed(button, 'border-top-color')).not.toBe('rgba(0, 0, 0, 0)');
     expect(await computed(handle, 'background-color')).not.toBe('rgba(0, 0, 0, 0)');
+    expect(await computed(segmented, 'border-top-color')).not.toBe('rgba(0, 0, 0, 0)');
+    await flat.getByRole('button', { name: '视图选项' }).click();
+    const popover = flat.locator('[data-slot="popover-content"]');
+    await assertVisible(popover);
+    expect(await computed(popover, 'border-top-color')).not.toBe('rgba(0, 0, 0, 0)');
   } finally {
     await flat.close();
   }

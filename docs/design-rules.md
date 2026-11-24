@@ -96,7 +96,7 @@
 
 系统减少动效时四个时长全部归零，不做装饰性位移、缩放或淡入淡出；保留拖动跟手与必要的选中/按住颜色。层级只用 `--z-overlay`、`--z-tooltip`、`--z-backdrop`、`--z-dialog`；Toast 由 SDK 自己管理顶层。
 
-浮层只有一层 1px 边界，阴影只负责深度，不再在阴影里叠第二圈 ring。锚定浮层的缩放原点使用 SDK 的 `--transform-origin`；Accordion 和 Collapsible 共用箭头与面板高度动效，各自使用 SDK 测出的高度。
+浮层最多一层 1px 可见边线，通过 `--color-overlay-line` 可独立隐藏；阴影只负责深度，不再叠第二圈 ring。分段控件可用 `--color-segmented-line` 隐藏两层边线，仍靠底色区分选中。锚定浮层的缩放原点使用 SDK 的 `--transform-origin`；Accordion 和 Collapsible 共用箭头与面板高度动效，各自使用 SDK 测出的高度。
 
 ## 8. 业务块
 

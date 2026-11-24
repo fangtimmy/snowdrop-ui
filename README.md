@@ -41,6 +41,8 @@ bun add design-system @ui-sdk/react @ui-sdk/core
 | 变量 | 影响范围 |
 | --- | --- |
 | `--color-frame` | 面板、工具栏、表格、命令面板、内联日历等的外框。不影响分隔线、浮层外框或明确要求描边的变体。 |
+| `--color-overlay-line` | 菜单、选择器、Popover、对话框、Toast 等的外框，可独立于浮层阴影隐藏。 |
+| `--color-segmented-line` | 分段控件的轨道及选中指示块的边线；设为透明时由两层底色区分。 |
 | `--color-button-fill`、`--color-button-line` | 普通按钮及沿用普通按钮样式的触发器；悬停可独立覆盖 `--color-button-fill-hover`、`--color-button-line-hover`。主按钮、危险和幽灵变体保留原有语义。 |
 | `--color-field-fill`、`--color-field-line` | 原生及 SDK 文本字段、组合输入和分段日期时间；对应的 `-hover` 变量只改悬停。编辑和错误仍可给原有 1px 边框着色。 |
 | `--color-switch-track`、`--color-switch-track-hover` | 未开启开关的轨道，与复选框、单选框和输入边线独立；开启状态仍用强调色。 |

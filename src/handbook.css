@@ -152,7 +152,7 @@ nav a:active {
   font-size: var(--text-xs);
   font-weight: 500;
 }
-.demo-body { padding: 20px; background: var(--color-sunken); }
+.demo-body { padding: 20px; background: var(--color-surface); }
 .demo-body > .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 .resizable-demo {
