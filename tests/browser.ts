@@ -1798,7 +1798,8 @@ test('touch baseline drops the native tap flash and keeps gestures native', asyn
   expect(values.tap).toBe('rgba(0, 0, 0, 0)');
   // Manipulation removes the double-tap delay without taking pinch zoom away.
   expect(values.touchAction).toBe('manipulation');
-  expect(values.overscroll).toBe('none');
+  // Native overscroll stays: rubber band and pull-to-refresh belong to the app.
+  expect(values.overscroll).toBe('auto');
   // Blink does not reflect the WebKit-only callout property, so check the source.
   for (const file of ['styles/components/button.css', 'styles/components/overlay.css']) {
     expect(readFileSync(join(root, file), 'utf8')).toContain('-webkit-touch-callout: none');

@@ -15,8 +15,6 @@
       /* Touch baseline. The browser's tap flash is blue on Android and grey on
          iOS; our own pressed states carry the feedback instead. */
       -webkit-tap-highlight-color: transparent;
-      /* Keep pull-to-refresh from competing with sheets and overlays on touch. */
-      overscroll-behavior-y: none;
     }
 
     /* Drop the double-tap zoom delay on controls without disabling pinch zoom. */
