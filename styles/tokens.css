@@ -1,38 +1,40 @@
 :root {
   color-scheme: light dark;
 
-  /* Surfaces */
-  --color-canvas: light-dark(#fafafa, #191919);
-  --color-surface: light-dark(#ffffff, #1e1e1e);
-  --color-subtle: light-dark(#f5f5f5, #262626);
-  --color-hover: light-dark(#ededed, #2e2e2e);
-  --color-pressed: light-dark(#e3e3e3, #393939);
-  --color-sunken: light-dark(#f6f6f6, #171717);
+  /* Surfaces. The default appearance is flat: hierarchy comes from fill only,
+     frames are transparent, and each control keeps its 1px border while showing none.
+     A skin replaces these values; the palette below is shared by every skin. */
+  --color-canvas: light-dark(#f4f4f4, #171717);
+  --color-surface: light-dark(#ffffff, #232323);
+  --color-subtle: light-dark(#eaeaea, #303030);
+  --color-hover: light-dark(#e1e1e1, #383838);
+  --color-pressed: light-dark(#d8d8d8, #414141);
+  --color-sunken: light-dark(#ebebeb, #121212);
   --color-line: light-dark(#e9e7e2, #2c2b29);
   --color-control-line: light-dark(#dad7d0, #3a3936);
   --color-control-line-hover: color-mix(in srgb, var(--color-control-line) 66%, var(--color-icon));
   --color-divider: light-dark(#f0eeea, #252523);
   --color-text: light-dark(#1d1c1a, #ecebe7);
   --color-muted: light-dark(#57544e, #b5b2ab);
-  --color-faint: light-dark(#6b6760, #9a968f);
+  --color-faint: light-dark(#645f57, #aba79f);
   --color-icon: light-dark(#8c8880, #6f6c66);
   --color-inverse: light-dark(#ffffff, #151515);
 
   /* Surface roles. Override these independently without changing the shared palette. */
-  --color-frame: var(--color-line);
+  --color-frame: transparent;
   --color-overlay-line: transparent;
   --color-segmented-line: transparent;
   --color-segmented-selected-hover: color-mix(in srgb, var(--color-surface) 80%, var(--color-hover));
-  --color-button-fill: var(--color-surface);
-  --color-button-fill-hover: var(--color-subtle);
-  --color-button-line: var(--color-control-line);
-  --color-button-line-hover: var(--color-control-line-hover);
-  --color-field-fill: var(--color-surface);
-  --color-field-fill-hover: var(--color-field-fill);
-  --color-field-line: var(--color-control-line);
-  --color-field-line-hover: var(--color-control-line-hover);
-  --color-switch-track: light-dark(#e4e2dd, #32312f);
-  --color-switch-track-hover: light-dark(#bfbcb5, #4c4a46);
+  --color-button-fill: light-dark(#f4f4f4, #2c2c2c);
+  --color-button-fill-hover: light-dark(#e1e1e1, #383838);
+  --color-button-line: transparent;
+  --color-button-line-hover: transparent;
+  --color-field-fill: light-dark(#f8f8f8, #2e2e2e);
+  --color-field-fill-hover: light-dark(#f1f1f1, #333333);
+  --color-field-line: transparent;
+  --color-field-line-hover: transparent;
+  --color-switch-track: light-dark(#d8d8d8, #505050);
+  --color-switch-track-hover: light-dark(#c0c0c0, #656565);
 
   /* Accent and feedback */
   --color-accent: light-dark(#4b5bd6, #8e9af3);
@@ -55,7 +57,7 @@
 
   /* Elevation. Floating surfaces can keep their shadow without a visible border. */
   --color-overlay: light-dark(rgb(24 22 19 / .28), rgb(0 0 0 / .55));
-  --shadow-small: 0 1px 2px light-dark(rgb(28 25 20 / .05), rgb(0 0 0 / .3));
+  --shadow-small: none;
   --shadow-button-solid: inset 0 -1px 0 rgb(0 0 0 / .12);
   --shadow-thumb: 0 1px 2px rgb(0 0 0 / .25);
   --shadow-overlay:

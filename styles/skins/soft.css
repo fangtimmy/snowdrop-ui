@@ -1,0 +1,25 @@
+/* Soft skin: bordered frames, surface-colored controls and a lifted neutral ramp.
+   Import after design-system/styles.css. A skin only declares custom properties on
+   :root, so geometry, layering and every component rule stay in the base theme. */
+:root {
+  --color-canvas: light-dark(#fafafa, #191919);
+  --color-surface: light-dark(#ffffff, #1e1e1e);
+  --color-subtle: light-dark(#f5f5f5, #262626);
+  --color-hover: light-dark(#ededed, #2e2e2e);
+  --color-pressed: light-dark(#e3e3e3, #393939);
+  --color-sunken: light-dark(#f6f6f6, #171717);
+
+  --color-frame: var(--color-line);
+  --color-button-fill: var(--color-surface);
+  --color-button-fill-hover: var(--color-subtle);
+  --color-button-line: var(--color-control-line);
+  --color-button-line-hover: var(--color-control-line-hover);
+  --color-field-fill: var(--color-surface);
+  --color-field-fill-hover: var(--color-field-fill);
+  --color-field-line: var(--color-control-line);
+  --color-field-line-hover: var(--color-control-line-hover);
+  --color-switch-track: light-dark(#e4e2dd, #32312f);
+  --color-switch-track-hover: light-dark(#bfbcb5, #4c4a46);
+
+  --shadow-small: 0 1px 2px light-dark(rgb(28 25 20 / .05), rgb(0 0 0 / .3));
+}

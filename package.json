@@ -1,19 +1,22 @@
 {
   "name": "design-system",
-  "version": "1.0.0",
-  "description": "A compact workbench design system for React, styled on top of UI SDK.",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A flat-by-default theme layer for UI SDK on React 19, with swappable skins.",
   "type": "module",
-  "files": ["styles", "templates", "motion", "public/flat.css", "README.md", "CHANGELOG.md", "docs/react-rebuild.md", "docs/design-rules.md"],
+  "files": ["styles", "motion", "README.md", "CHANGELOG.md"],
   "sideEffects": ["**/*.css"],
   "exports": {
     ".": "./styles/index.css",
     "./styles.css": "./styles/index.css",
     "./tokens.css": "./styles/tokens.css",
-    "./flat.css": "./public/flat.css",
+    "./flat.css": "./styles/flat.css",
+    "./skins/*": "./styles/skins/*",
     "./resizable-sidebar": {
       "types": "./motion/resizable-sidebar.d.ts",
       "default": "./motion/resizable-sidebar.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "scripts": {
     "dev": "bun --bun vite",

@@ -7,14 +7,13 @@ import './handbook.css';
 import '../templates/templates.css';
 import { App } from './App';
 
-// Handbook only: the preview loads the same variable overrides an app would copy.
-const appearance = new URLSearchParams(location.search).get('appearance');
-if (appearance === 'flat' || (appearance === null && import.meta.env.VITE_HANDBOOK_APPEARANCE === 'flat')) {
-  const stylesheet = document.createElement('link');
-  stylesheet.rel = 'stylesheet';
-  stylesheet.href = `${import.meta.env.BASE_URL}flat.css`;
-  document.head.append(stylesheet);
-}
+// Handbook only: a skin is a separate stylesheet, so the preview loads the same file
+// an application would import. Nothing about skins is runtime state.
+const skin = new URLSearchParams(location.search).get('skin') ?? import.meta.env.VITE_HANDBOOK_SKIN;
+const skins: Record<string, () => Promise<unknown>> = {
+  soft: () => import('../styles/skins/soft.css'),
+};
+await skins[skin ?? '']?.();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
