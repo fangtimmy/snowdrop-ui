@@ -7,7 +7,13 @@
     background: var(--color-surface);
   }
 
+  :where(.resizable-sidebar[data-resizable-sidebar-edge='end']) {
+    display: flex;
+    justify-content: flex-end;
+  }
+
   :where([data-slot='resizable-panel'].resizable-sidebar > .resizable-sidebar-content) {
+    flex: none;
     inline-size: var(--resizable-sidebar-content-width, 100%);
     block-size: 100%;
   }
