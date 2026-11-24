@@ -183,6 +183,41 @@
       --_hover-line: transparent;
     }
 
+    /* An inline text action: no surface or fixed height, borrowing the type
+       around it for links, message actions and dense status rows. */
+    &[data-variant='text'] {
+      --_height: auto;
+      --_padding: 0;
+      --_radius: 0;
+      --_bg: transparent;
+      --_line: transparent;
+      --_hover: transparent;
+      --_active: transparent;
+      --_engaged: transparent;
+      --_engaged-hover: transparent;
+      --_hover-line: transparent;
+      --_shadow: none;
+      --_fg: var(--color-muted);
+
+      block-size: auto;
+      border: 0;
+      color: var(--_fg);
+      font-size: inherit;
+      font-weight: inherit;
+      line-height: inherit;
+
+      &:focus-visible { color: var(--color-text); }
+      @media (hover: hover) {
+        &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
+          color: var(--color-text);
+        }
+      }
+      &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
+        color: var(--color-text);
+      }
+      @media (forced-colors: active) { border: 0; }
+    }
+
     /* Pending is real SDK state: keep the box, swap the label for a spinner. */
     &:is([data-pending], [aria-busy='true']) {
       position: relative;

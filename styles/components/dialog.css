@@ -65,4 +65,13 @@
     gap: 8px;
     margin-block-start: 4px;
   }
+
+  /* The shared confirm() builds its buttons in an unclassed row; it is the one
+     SDK composition whose markup an app cannot change. */
+  [data-slot='alert-dialog-content'] > div:last-of-type {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-block-start: 4px;
+  }
 }
