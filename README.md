@@ -7,6 +7,18 @@ UI SDK 的主题层：交互、真实状态和浮层定位来自 [UI SDK](https:
 - 不绘制焦点环；键盘顺序、焦点返回和事件语义仍由浏览器与 SDK 负责。
 - 当前验证版本：`@ui-sdk/react` / `@ui-sdk/core` `0.1.0-beta.16`。
 
+## 文档
+
+| 文件 | 内容 |
+| --- | --- |
+| [README](README.md) | 接入方式、皮肤、各部件用法 |
+| [样式参考](docs/reference.md) | 全部 token、公开类、`data-*` 取值和已样式化的部件（由样式生成） |
+| [设计规则](docs/design-rules.md) | 圆角、尺寸、字号、状态和适配清单 |
+| [变更记录](CHANGELOG.md) | 每个版本的新增、行为变化和破坏性变更 |
+| [历史](docs/history/) | 重建计划与工作日志；记录当时的决定，不代表当前接口 |
+
+能生成的东西不手写：`docs/reference.md` 从 `styles/` 生成，`tests/docs.ts` 校验它、文档里的相对链接、`design-system/*` 导出路径、SDK 版本号和 token 名称都还成立。改了样式或皮肤后跑 `bun run docs`。
+
 ## 安装
 
 本包不发布到 npm（`private: true`），在同仓或相邻目录里用路径引用：
@@ -89,7 +101,7 @@ import { Button } from '@ui-sdk/react/button';
 </Button>
 ```
 
-- `data-variant`：默认 `secondary`，另有 `primary`、`ghost`、`danger`。
+- `data-variant`：默认 `secondary`，另有 `primary`、`ghost`、`danger`、`text`（无表面、无固定高度，用于正文里的动作）。
 - `data-size`：默认 30px，另有 `sm`（26px）、`lg`（36px）、`icon`、`icon-sm`。
 - `data-block`：占满可用宽度。
 - 文本和图标按钮按下时均整体缩到 `.97`，松开恢复；减少动效时只改变颜色。
@@ -598,20 +610,27 @@ styles/
   base.css             根范围、隐藏规则、基础重置
   flat.css             兼容别名；扁平外观已是默认，不声明规则
   skins/               soft.css：只含变量覆盖的可选外观
-  components/          overlay button badge fields choices tooltip popover menu select combobox command pagination dialog tabs calendar accordion slider avatar progress table toast
+  components/          每个 SDK 部件一份样式，文件清单见 index.css 的导入顺序
   compositions/        segmented toolbar panel notice empty-state
-templates/
-  workbench.tsx        工作台 / 项目列表
-  settings.tsx         设置 / 通知
-  templates.css        .tpl-* 页面外壳与响应式
-  README.md            复制与接入说明
+motion/
+  resizable-sidebar   可选的分栏裁切动效
+scripts/
+  docs.ts             从样式生成 docs/reference.md
+src/                  手册（不随包发布）
+templates/            可复制的页面骨架（不随包发布）
+tests/                browser.ts 视觉与交互，docs.ts 文档契约
+docs/
+  reference.md        生成的样式参考
+  design-rules.md     设计规则
+  history/            重建计划与工作日志
 ```
 
 ## 验证
 
 ```sh
 bun run typecheck
+bun run docs          # 改了样式或皮肤后重新生成参考
 CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 ```
 
-浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存、默认扁平外观与 `soft` 皮肤并存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。当前共 87 项。跨浏览器与屏幕阅读器审计尚未完成。
+浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存、默认扁平外观与 `soft` 皮肤并存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。`tests/docs.ts` 不需要浏览器，负责拦住文档与样式、包导出、SDK 版本之间的漂移。跨浏览器与屏幕阅读器审计尚未完成。
