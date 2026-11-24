@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@ui-sdk/react/avatar';
 import { Button } from '@ui-sdk/react/button';
 import { Calendar } from '@ui-sdk/react/calendar';
 import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import {
   Combobox,
   ComboboxChip,
@@ -1180,7 +1181,7 @@ export function App() {
           <Snippet code={'<Tabs defaultValue="overview" aria-label="项目信息">\n  <TabsList>\n    <TabsIndicator />\n    <TabsTab value="overview">概览</TabsTab>\n    <TabsTab value="members">成员</TabsTab>\n  </TabsList>\n  <TabsPanel value="overview">…</TabsPanel>\n</Tabs>'} />
         </Section>
 
-        <Section id="accordion" title="折叠" note="一次只展开一段，面板按 SDK 测得的高度过渡；展开状态和方向键由 SDK 管理。">
+        <Section id="accordion" title="折叠" note="Accordion 管理一组折叠项；Collapsible 用于单独展开一段内容。两者共用箭头和高度动效。">
           <Demo label="项目说明">
             <Accordion defaultValue={['basics']} collapsible>
               <AccordionItem value="basics">
@@ -1208,6 +1209,12 @@ export function App() {
                 </AccordionPanel>
               </AccordionItem>
             </Accordion>
+          </Demo>
+          <Demo label="独立折叠">
+            <Collapsible>
+              <CollapsibleTrigger>显示高级选项<ChevronDown data-disclosure-icon="side" aria-hidden="true" /></CollapsibleTrigger>
+              <CollapsiblePanel><p className="field-hint">归档后仍可在搜索结果中查看。</p></CollapsiblePanel>
+            </Collapsible>
           </Demo>
           <Snippet code={'<Accordion defaultValue={["basics"]} collapsible>\n  <AccordionItem value="basics">\n    <AccordionHeader>\n      <AccordionTrigger>基础说明<ChevronDown /></AccordionTrigger>\n    </AccordionHeader>\n    <AccordionPanel>…</AccordionPanel>\n  </AccordionItem>\n</Accordion>'} />
         </Section>

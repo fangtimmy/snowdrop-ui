@@ -819,6 +819,13 @@ test('reduced motion keeps press and drag feedback without decorative movement',
 
     const accordion = reduced.locator('#accordion [data-slot="accordion-panel"]').first();
     await noTransition(accordion);
+    const disclosure = reduced.getByRole('button', { name: '显示高级选项' });
+    await disclosure.press('Enter');
+    const disclosurePanel = reduced.locator('[data-slot="collapsible-panel"]');
+    await assertVisible(disclosurePanel);
+    await noTransition(disclosurePanel);
+    await disclosure.press('Space');
+    await assertHidden(disclosurePanel);
     const slider = reduced.locator('#slider [data-slot="slider"]').first();
     const thumb = slider.locator('[data-slot="slider-thumb"]');
     const thumbInput = slider.locator('[data-slot="slider-thumb-input"]');
@@ -1262,6 +1269,25 @@ test('accordion opens one section at a time', async () => {
   expect(exit).toEqual({ property: 'height', ending: true });
   await assertAttribute(triggers.nth(1), 'aria-expanded', 'false');
   await assertHidden(panel);
+});
+
+test('collapsible uses the SDK state for keyboard disclosure, chevron, and panel height', async () => {
+  const disclosure = page.locator('[data-slot="collapsible"]');
+  const trigger = disclosure.getByRole('button', { name: '显示高级选项' });
+  const panel = disclosure.locator('[data-slot="collapsible-panel"]');
+  const chevron = trigger.locator('svg');
+  await assertHidden(panel);
+  expect(await computed(chevron, 'rotate')).toBe('-90deg');
+  await trigger.press('Enter');
+  await assertAttribute(trigger, 'aria-expanded', 'true');
+  await assertVisible(panel);
+  await assertStyle(chevron, 'rotate', '0deg');
+  expect(await computed(panel, 'transition-property')).toBe('height');
+  expect(await trigger.getAttribute('aria-controls')).toBe(await panel.getAttribute('id'));
+  await trigger.press('Space');
+  await assertAttribute(trigger, 'aria-expanded', 'false');
+  await assertHidden(panel);
+  await assertStyle(chevron, 'rotate', '-90deg');
 });
 
 test('slider follows the keyboard and presses its thumb', async () => {

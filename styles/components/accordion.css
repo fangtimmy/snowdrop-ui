@@ -14,7 +14,7 @@
 
   [data-slot='accordion-header'] { margin: 0; }
 
-  [data-slot='accordion-trigger'] {
+  :where([data-slot='accordion-trigger'], [data-slot='collapsible-trigger']) {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -41,7 +41,7 @@
       transition-duration: var(--motion-press);
     }
 
-    & > svg {
+    & > :where(svg) {
       flex: none;
       inline-size: 14px;
       block-size: 14px;
@@ -49,27 +49,35 @@
       transition: rotate var(--motion-base) var(--motion-ease);
     }
 
-    &[data-open] > svg { rotate: 180deg; }
+    &[data-open] > :where(svg) { rotate: 180deg; }
+    & > :where([data-disclosure-icon='side']) { rotate: -90deg; }
+    & > :where([data-disclosure-icon='side']:dir(rtl)) { rotate: 90deg; }
+    &[data-open] > :where([data-disclosure-icon='side']) { rotate: 0deg; }
     &:is(:disabled, [data-disabled], [aria-disabled='true']) { opacity: var(--opacity-disabled); cursor: not-allowed; }
   }
 
-  [data-slot='accordion-panel'] {
-    height: var(--accordion-panel-height, auto);
-    overflow: hidden;
-    padding-inline: 12px;
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-    line-height: 1.55;
-
-    &[hidden]:not([hidden='until-found']) { display: none; }
-    & p { margin: 0; }
-
-    /* The inset is inside the measured height, so it can collapse to zero. */
-    &::after { content: ''; display: block; block-size: 12px; }
+  :where([data-slot='accordion-panel'], [data-slot='collapsible-panel']) {
+    height: var(--_disclosure-height, auto);
+    overflow: clip;
 
     @media (prefers-reduced-motion: no-preference) {
       transition: height var(--motion-base) var(--motion-ease);
       &:is([data-starting-style], [data-ending-style]) { height: 0; }
     }
+  }
+
+  :where([data-slot='collapsible-panel']) { --_disclosure-height: var(--collapsible-panel-height); }
+
+  [data-slot='accordion-panel'] {
+    --_disclosure-height: var(--accordion-panel-height);
+    padding-inline: 12px;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+
+    & p { margin: 0; }
+
+    /* The inset is inside the measured height, so it can collapse to zero. */
+    &::after { content: ''; display: block; block-size: 12px; }
   }
 }

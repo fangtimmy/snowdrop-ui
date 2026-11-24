@@ -380,6 +380,15 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 
 条目 38px 高，标题是真实按钮；展开时箭头旋转 180°。默认单项展开，`collapsible` 允许再次收起。
 
+独立的展开区域可直接用 `Collapsible`（从 `@ui-sdk/react/collapsible` 导入），与 Accordion 共用标题行和 SDK 实测高度动效。默认用向下的箭头；侧栏里可给它加 `data-disclosure-icon="side"`，收起时朝向行尾，展开时朝下。
+
+```tsx
+<Collapsible>
+  <CollapsibleTrigger>显示高级选项<ChevronDown aria-hidden="true" /></CollapsibleTrigger>
+  <CollapsiblePanel>…</CollapsiblePanel>
+</Collapsible>
+```
+
 ## 头像与进度
 
 ```tsx
@@ -537,4 +546,4 @@ bun run typecheck
 CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 ```
 
-浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。当前共 52 项。跨浏览器与屏幕阅读器审计尚未完成。
+浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。当前共 80 项。跨浏览器与屏幕阅读器审计尚未完成。
