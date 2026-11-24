@@ -116,7 +116,7 @@
   padding: 8px;
   border-radius: var(--radius-control);
   background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-frame);
 }
 
 .tpl-user-copy { display: grid; min-inline-size: 0; }
@@ -208,7 +208,7 @@
   display: grid;
   gap: 2px;
   padding: 12px 14px;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-frame);
   border-radius: var(--radius-panel);
   background: var(--color-surface);
 }

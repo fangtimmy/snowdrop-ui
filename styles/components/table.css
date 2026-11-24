@@ -2,7 +2,7 @@
   .table-frame {
     overflow: auto;
     max-inline-size: 100%;
-    border: 1px solid var(--color-line);
+    border: 1px solid var(--color-frame);
     border-radius: var(--radius-panel);
     background: var(--color-surface);
   }

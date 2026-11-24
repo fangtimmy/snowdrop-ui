@@ -14,9 +14,9 @@
     [data-slot='date-input'], [data-slot='time-input']
   ) {
     box-sizing: border-box;
-    border: 1px solid var(--color-control-line);
+    border: 1px solid var(--color-field-line);
     border-radius: var(--radius-control);
-    background: var(--color-surface);
+    background: var(--color-field-fill);
     color: var(--color-text);
     box-shadow: var(--shadow-small);
     font: inherit;
@@ -26,7 +26,8 @@
 
     @media (hover: hover) {
       &:where(:hover):where(:not(:disabled, [data-disabled], [aria-disabled='true'], :has(> input:not([type='hidden']):is(:disabled, [aria-disabled='true'])))) {
-        border-color: var(--color-control-line-hover);
+        border-color: var(--color-field-line-hover);
+        background: var(--color-field-fill-hover);
       }
     }
 

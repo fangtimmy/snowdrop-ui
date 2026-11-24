@@ -18,6 +18,19 @@
   --color-icon: light-dark(#8c8880, #6f6c66);
   --color-inverse: light-dark(#ffffff, #151515);
 
+  /* Surface roles. Override these independently without changing the shared palette. */
+  --color-frame: var(--color-line);
+  --color-button-fill: var(--color-surface);
+  --color-button-fill-hover: var(--color-subtle);
+  --color-button-line: var(--color-control-line);
+  --color-button-line-hover: var(--color-control-line-hover);
+  --color-field-fill: var(--color-surface);
+  --color-field-fill-hover: var(--color-field-fill);
+  --color-field-line: var(--color-control-line);
+  --color-field-line-hover: var(--color-control-line-hover);
+  --color-switch-track: light-dark(#e4e2dd, #32312f);
+  --color-switch-track-hover: light-dark(#bfbcb5, #4c4a46);
+
   /* Accent and feedback */
   --color-accent: light-dark(#4b5bd6, #8e9af3);
   --color-accent-text: var(--color-accent);

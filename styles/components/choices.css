@@ -168,7 +168,7 @@
     padding: 0;
     border: 1px solid transparent;
     border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--color-control-line) 72%, var(--color-surface));
+    background: var(--color-switch-track);
     cursor: pointer;
     flex: none;
     transition: background var(--motion-fast);
@@ -196,12 +196,12 @@
     }
 
     @media (hover: hover) {
-      &:hover:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) { background: var(--color-control-line-hover); }
+      &:hover:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) { background: var(--color-switch-track-hover); }
       &:is(:checked, [data-checked]):hover:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) { background: var(--color-accent-hover); }
     }
 
     &:active:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) {
-      background: color-mix(in srgb, var(--color-control-line-hover) 70%, var(--color-icon));
+      background: color-mix(in srgb, var(--color-switch-track-hover) 70%, var(--color-icon));
       transition-duration: var(--motion-press);
       @media (prefers-reduced-motion: no-preference) {
         --_thumb-width: 18px;

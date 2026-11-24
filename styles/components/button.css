@@ -49,14 +49,14 @@
     --_padding: 11px;
     --_font: var(--text-sm);
     --_radius: var(--radius-control);
-    --_bg: var(--color-surface);
+    --_bg: var(--color-button-fill);
     --_fg: var(--color-text);
-    --_line: var(--color-control-line);
-    --_hover: var(--color-subtle);
+    --_line: var(--color-button-line);
+    --_hover: var(--color-button-fill-hover);
     --_active: var(--color-pressed);
     --_engaged: var(--color-subtle);
     --_engaged-hover: var(--color-hover);
-    --_hover-line: var(--color-control-line-hover);
+    --_hover-line: var(--color-button-line-hover);
     --_shadow: var(--shadow-small);
 
     box-sizing: border-box;
