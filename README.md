@@ -5,7 +5,7 @@
 - **只面向 React 19**，不提供 Vue、Solid 或纯 HTML 入口。
 - 不导入 `@ui-sdk/core/web.css`。生产样式只匹配 SDK 公开的 `data-slot`、状态属性和 CSS 变量。
 - 不绘制焦点环；键盘顺序、焦点返回和事件语义仍由浏览器与 SDK 负责。
-- 当前验证版本：`@ui-sdk/react` / `@ui-sdk/core` `0.1.0-beta.13`。
+- 当前验证版本：`@ui-sdk/react` / `@ui-sdk/core` `0.1.0-beta.16`。
 
 ## 安装
 
