@@ -321,6 +321,17 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 
 日期选择用 `DatePicker`、`DatePickerInput`、`DatePickerTrigger`、`DatePickerContent`；内联日历用 `Calendar`。组件保留 SDK 的网格、方向键、min/max 和表单 ISO 值。
 
+中文月历的日期格只显示数字（如 `1`、`12`），月份标题和星期名仍用 `zh-CN`。空的 `CalendarGrid` 会使用 SDK 的本地化文案（如「12日」）；要与手册一致，可显式渲染日格内容，不覆盖 SDK 的完整日期标签：
+
+```tsx
+<CalendarGrid>
+  <CalendarWeekdays>{(index) => <CalendarWeekday index={index} />}</CalendarWeekdays>
+  <CalendarWeeks>{({ date }) => <CalendarDay value={date}>{Number(date.slice(-2))}</CalendarDay>}</CalendarWeeks>
+</CalendarGrid>
+```
+
+这些部件从 `@ui-sdk/react/calendar` 或 `@ui-sdk/react/date-picker` 导入，分别用在内联日历或日期选择器里。
+
 ## 滑块
 
 ```tsx

@@ -764,6 +764,8 @@ test('calendar renders a localized month and respects the range', async () => {
   expect(await calendar.locator('[data-slot="calendar-heading"]').textContent()).toBe('2026年11月');
 
   const selected = calendar.locator('[data-slot="calendar-day"][data-value="2026-11-12"]');
+  expect(await selected.textContent()).toBe('12');
+  expect(await selected.getAttribute('aria-label')).toContain('2026年11月12日');
   expect(await selected.getAttribute('aria-selected')).toBe('true');
   expect(await selected.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(75, 91, 214)');
 
@@ -773,6 +775,7 @@ test('calendar renders a localized month and respects the range', async () => {
   await page.mouse.move(4, 4);
 
   const beforeMin = calendar.locator('[data-slot="calendar-day"][data-value="2026-11-04"]');
+  expect(await beforeMin.textContent()).toBe('4');
   expect(await beforeMin.getAttribute('aria-disabled')).toBe('true');
   expect(await beforeMin.evaluate((el) => getComputedStyle(el).opacity)).toBe('0.45');
 
@@ -791,7 +794,10 @@ test('date picker writes the ISO value and closes on select', async () => {
   await assertVisible(content);
   expect(await content.getAttribute('aria-label')).toBe('选择日期');
 
-  await content.locator('[data-slot="calendar-day"][data-value="2026-11-25"]').click();
+  const day = content.locator('[data-slot="calendar-day"][data-value="2026-11-25"]');
+  expect(await day.textContent()).toBe('25');
+  expect(await day.getAttribute('aria-label')).toContain('2026年11月25日');
+  await day.click();
   await assertHidden(content);
   expect(await page.locator('[data-slot="date-picker-input"]').inputValue()).toBe('2026/11/25');
   expect(await page.locator('input[name="due"]').inputValue()).toBe('2026-11-25');

@@ -33,10 +33,14 @@ import {
   CommandShortcut,
 } from '@ui-sdk/react/command';
 import {
+  CalendarDay,
   CalendarGrid,
   CalendarHeading,
   CalendarNext,
   CalendarPrevious,
+  CalendarWeekday,
+  CalendarWeekdays,
+  CalendarWeeks,
   DatePicker,
   DatePickerContent,
   DatePickerInput,
@@ -152,6 +156,15 @@ function Demo({ label, children, wide = false, bodyClassName }: { label: string;
       <div className="demo-bar"><span>{label}</span></div>
       <div className={bodyClassName ? 'demo-body ' + bodyClassName : 'demo-body'}>{children}</div>
     </div>
+  );
+}
+
+function NumberedCalendarGrid() {
+  return (
+    <CalendarGrid>
+      <CalendarWeekdays>{(index) => <CalendarWeekday index={index} />}</CalendarWeekdays>
+      <CalendarWeeks>{({ date }) => <CalendarDay value={date}>{Number(date.slice(-2))}</CalendarDay>}</CalendarWeeks>
+    </CalendarGrid>
   );
 }
 
@@ -1181,11 +1194,11 @@ export function App() {
           <Demo label="内联日历">
             <Calendar defaultValue="2026-11-12" locale="zh-CN" weekStartsOn={1} min="2026-11-10" max="2027-01-31" showOutsideDays={false}>
               <div className="calendar-head">
-                <CalendarPrevious aria-label="上个月">‹</CalendarPrevious>
+                <CalendarPrevious aria-label="上个月"><ChevronLeft aria-hidden="true" /></CalendarPrevious>
                 <CalendarHeading />
-                <CalendarNext aria-label="下个月">›</CalendarNext>
+                <CalendarNext aria-label="下个月"><ChevronRight aria-hidden="true" /></CalendarNext>
               </div>
-              <CalendarGrid />
+              <NumberedCalendarGrid />
             </Calendar>
           </Demo>
           <Demo label="日期选择">
@@ -1208,18 +1221,18 @@ export function App() {
                 </span>
                 <DatePickerContent side="bottom" align="start" aria-label="选择日期">
                   <div className="calendar-head">
-                    <CalendarPrevious aria-label="上个月">‹</CalendarPrevious>
+                    <CalendarPrevious aria-label="上个月"><ChevronLeft aria-hidden="true" /></CalendarPrevious>
                     <CalendarHeading />
-                    <CalendarNext aria-label="下个月">›</CalendarNext>
+                    <CalendarNext aria-label="下个月"><ChevronRight aria-hidden="true" /></CalendarNext>
                   </div>
-                  <CalendarGrid />
+                  <NumberedCalendarGrid />
                 </DatePickerContent>
               </DatePicker>
               <FieldDescription>可直接输入，也可以从日历选择；范围外日期不可选。</FieldDescription>
             </Field>
             <span className="hint">当前：{due || '未选择'}</span>
           </Demo>
-          <Snippet code={'<DatePicker value={due} onValueChange={setDue} locale="zh-CN" min="2026-11-05">\n  <span className="input-group">\n    <DatePickerInput className="input" />\n    <DatePickerTrigger className="input-action" aria-label="打开日历" />\n  </span>\n  <DatePickerContent side="bottom" align="start" />\n</DatePicker>'} />
+          <Snippet code={'<DatePicker value={due} onValueChange={setDue} locale="zh-CN" min="2026-11-05">\n  <span className="input-group">\n    <DatePickerInput className="input" />\n    <DatePickerTrigger className="input-action" aria-label="打开日历" />\n  </span>\n  <DatePickerContent side="bottom" align="start">\n    <CalendarHeading />\n    <CalendarGrid>\n      <CalendarWeekdays>{(index) => <CalendarWeekday index={index} />}</CalendarWeekdays>\n      <CalendarWeeks>{({ date }) => <CalendarDay value={date}>{Number(date.slice(-2))}</CalendarDay>}</CalendarWeeks>\n    </CalendarGrid>\n  </DatePickerContent>\n</DatePicker>'} />
         </Section>
 
         <Section id="avatar" title="头像" note="图片加载完成前显示首字母；同组头像可以叠放，边界用画布色隔开。">
