@@ -67,7 +67,7 @@
 | `--shadow-thumb` | `0 1px 2px rgb(0 0 0 / .25)` | — |
 | `--shadow-overlay` | `0 12px 32px -8px light-dark(rgb(28 25 20 / .16), rgb(0 0 0 / .6)), 0 2px 6px -2px light-dark(rgb(28 25 20 / .06), transparent)` | — |
 | `--shadow-tooltip` | `0 4px 12px -4px rgb(0 0 0 / .35)` | — |
-| `--font-sans` | `'Geist Variable', 'Geist', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` | — |
+| `--font-sans` | `'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', Arial, sans-serif` | — |
 | `--font-mono` | `'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` | — |
 | `--text-2xs` | `.6875rem` | — |
 | `--text-xs` | `.75rem` | — |
