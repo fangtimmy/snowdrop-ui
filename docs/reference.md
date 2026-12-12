@@ -28,7 +28,7 @@
 | `--color-divider` | `oklch(0.945 0.003 265)` | `oklch(0.26 0.005 265)` |
 | `--color-text` | `oklch(0.245 0.004 265)` | `oklch(0.955 0.003 265)` |
 | `--color-muted` | `oklch(0.52 0.007 265)` | `oklch(0.735 0.007 265)` |
-| `--color-faint` | `oklch(0.62 0.007 265)` | `oklch(0.64 0.007 265)` |
+| `--color-faint` | `oklch(0.53 0.007 265)` | `oklch(0.64 0.007 265)` |
 | `--color-icon` | `var(--color-faint)` | — |
 | `--color-inverse` | `oklch(1 0 0)` | `oklch(0.16 0.004 265)` |
 | `--color-frame` | `transparent` | — |
