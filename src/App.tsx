@@ -249,7 +249,7 @@ const typeScale = [
   ['2xl', '--text-2xl', '页面标题'],
   ['xl', '--text-xl', '区块标题'],
   ['lg', '--text-lg', '卡片标题'],
-  ['base', '--text-base-up', '引导正文'],
+  ['lg', '--text-lg', '引导正文'],
   ['md', '--text-md', '界面正文'],
   ['sm', '--text-sm', '控件标签'],
   ['xs', '--text-xs', '辅助说明'],
@@ -446,15 +446,15 @@ export function App() {
             ))}
           </div>
           <div className="scale-row">
-            <div><span>控件</span><b>30px</b><code>--control-md</code></div>
-            <div><span>小控件</span><b>26px</b><code>--control-sm</code></div>
+            <div><span>控件</span><b>32px</b><code>--control-md</code></div>
+            <div><span>小控件</span><b>28px</b><code>--control-sm</code></div>
             <div><span>圆角</span><b>6px</b><code>--radius-control</code></div>
-            <div><span>正文</span><b>13.5px</b><code>--text-md</code></div>
+            <div><span>正文</span><b>14px</b><code>--text-md</code></div>
             <div><span>间距</span><b>4px 基数</b><code>--space-1</code></div>
           </div>
         </Section>
 
-        <Section id="typography" title="排版" note="界面文字保持在 11–14.5px；更大的字号留给页面标题，不用于控件。">
+        <Section id="typography" title="排版" note="界面文字保持在 11–14px；更大的字号留给页面标题，不用于控件。">
           <div className="type-samples">
             {typeScale.map(([name, token, sample]) => (
               <div className="type-row" key={token}>
@@ -621,7 +621,7 @@ export function App() {
           <Snippet code={'<SegmentedControl value={view} onValueChange={setView} aria-label="时间范围">\n  <SegmentedControlIndicator />\n  <SegmentedControlItem value="day">日</SegmentedControlItem>\n  <SegmentedControlItem value="week">周</SegmentedControlItem>\n  <SegmentedControlItem value="month">月</SegmentedControlItem>\n</SegmentedControl>'} />
         </Section>
 
-        <Section id="toolbar" title="工具栏" note="一排 30px 控件组成的操作带：图标按钮、分段控制和浮层共用一套外观与交互。">
+        <Section id="toolbar" title="工具栏" note="一排 32px 控件组成的操作带：图标按钮、分段控制和浮层共用一套外观与交互。">
           <Demo label="工作台工具栏" bodyClassName="toolbar-region">
             <div className="toolbar" role="toolbar" aria-label="工作台工具栏">
               <div className="toolbar-group">
@@ -933,7 +933,7 @@ export function App() {
           <Snippet code={'<Pagination aria-label="项目分页" pageCount={12} page={page} onPageChange={setPage}>\n  <PaginationList>\n    {({ items }) => (\n      <>\n        <PaginationItem>\n          <PaginationPrevious aria-label="上一页"><ChevronLeft /></PaginationPrevious>\n        </PaginationItem>\n        {items.map((item) =>\n          typeof item === "number" ? (\n            <PaginationItem key={item}><PaginationLink page={item} /></PaginationItem>\n          ) : (\n            <PaginationItem key={item}><PaginationEllipsis /></PaginationItem>\n          ),\n        )}\n        <PaginationItem>\n          <PaginationNext aria-label="下一页"><ChevronRight /></PaginationNext>\n        </PaginationItem>\n      </>\n    )}\n  </PaginationList>\n</Pagination>'} />
         </Section>
 
-        <Section id="fields" title="表单字段" note="标签、说明和错误各就各位；输入框保持 30px 高，和按钮对齐。">
+        <Section id="fields" title="表单字段" note="标签、说明和错误各就各位；输入框保持 32px 高，和按钮对齐。">
           <Demo label="文本与输入组">
             <div className="form-grid">
               <label className="field">
@@ -1224,7 +1224,7 @@ export function App() {
                   <AccordionTrigger>基础说明<ChevronDown aria-hidden="true" /></AccordionTrigger>
                 </AccordionHeader>
                 <AccordionPanel>
-                  <p>这套样式为桌面工作台准备：30px 控件、低对比边界和安静的中性灰。交互行为来自 UI SDK，视觉由这里的令牌决定。</p>
+                  <p>这套样式为桌面工作台准备：32px 控件、低对比边界和安静的中性灰。交互行为来自 UI SDK，视觉由这里的令牌决定。</p>
                 </AccordionPanel>
               </AccordionItem>
               <AccordionItem value="archive">

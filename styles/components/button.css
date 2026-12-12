@@ -83,6 +83,13 @@
 
     &:is(a) { text-decoration: none; }
 
+    /* Focus without a ring: one inset line. No halo, no layout shift, and it
+       works for every variant including ghost and text. */
+    &:focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+
     /* Persistent state should survive pointer-leave, without mimicking a press. */
     &:where([data-open], [aria-pressed='true'], [data-pressed]) {
       background: var(--_engaged);
