@@ -131,4 +131,12 @@
   @media (prefers-reduced-motion: reduce) {
     [data-slot='tabs-indicator'] { transition: none; }
   }
+
+  /* In forced-colors the accent background is forced to Canvas, so an indicator
+     drawn only by colour disappears. The system Highlight colour is the one the
+     user chose to mean "selected". */
+  @media (forced-colors: active) {
+    [data-slot='tabs-indicator'] { background: Highlight; forced-color-adjust: none; }
+    [data-slot='tabs-tab'][data-selected] { color: HighlightText; }
+  }
 }
