@@ -1,15 +1,20 @@
 ## Unreleased
 
+- **tabs:** the indicator travels with `translate` instead of `inset-inline-start`.
+  Switching tabs often mounts a panel full of rows in the same frame; a
+  transition on a layout property is then dropped and the underline snaps,
+  while `translate` goes to the compositor and keeps moving. The measurement
+  properties are registered with `@property`, so engines that treat an
+  unregistered custom property as discrete can interpolate them too.
+
+## Unreleased
+
 - **fields:** a select trigger is a field, so it wears the field chrome — one
   border, one fill, one height, the same as an input next to it. It also gains
   the `data-size="sm"` step inputs already had. A form that mixes a filled
   borderless select with a bordered input is a form with two visual grammars.
 
 ## Unreleased
-
-- **tabs:** a tab is text plus its indicator. No hover fill, no 6px radius, no
-  pressed block — the background made a strip read as chips and fought the
-  underline for attention. Hover and press move the text tone only.
 
 # 变更记录
 
