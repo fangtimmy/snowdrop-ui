@@ -30,6 +30,18 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* Border-box everywhere inside the theme. A component that declares
+       block-size and border is describing the box the operator sees, not its
+       content area: the segmented control's indicator asked for 24px and drew
+       26px, one border past the track it is supposed to sit inside. Components
+       that genuinely want the old behaviour (a checkbox drawing its own tick,
+       a progress ring) say so locally. */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
     /* Drop the double-tap zoom delay on controls without disabling pinch zoom. */
     :where(
       button, a[href], summary, label, input, select, textarea,

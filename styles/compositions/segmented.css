@@ -71,6 +71,10 @@
 
   [data-slot='segmented-control-indicator'] {
     position: absolute;
+    /* The indicator's box is its border box: its geometry comes from the item it
+       covers (24px tall), and a 1px border on each side must not make it 26px
+       and push it past the control's rounded edge. */
+    box-sizing: border-box;
     inset-block-start: var(--segmented-control-indicator-top);
     inset-inline-start: var(--segmented-control-indicator-left);
     inline-size: var(--segmented-control-indicator-width);
