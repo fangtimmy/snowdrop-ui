@@ -55,9 +55,7 @@
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 10%, transparent);
   --color-accent-line: color-mix(in srgb, var(--color-accent) 38%, transparent);
   /* Focus without a ring: a 1px inset line in this colour. */
-  /* Opaque on purpose: 2.30:1 was measured for the 62% mix over a button fill,
-     under the 3:1 WCAG asks of a focus indicator. Solid accent is 4.08:1 light. */
-  --color-focus-line: var(--color-accent);
+  --color-focus-line: color-mix(in srgb, var(--color-accent) 62%, transparent);
 
   --color-success: light-dark(oklch(0.52 0.12 158), oklch(0.74 0.13 158));
   --color-warning: light-dark(oklch(0.55 0.12 75), oklch(0.80 0.12 78));
