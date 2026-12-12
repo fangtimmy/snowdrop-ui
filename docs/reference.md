@@ -187,7 +187,7 @@
 | `data-starting-style` | （存在即可） | `components/accordion.css`、`components/dialog.css`、`components/overlay.css`、`components/toast.css`、`components/tooltip.css` |
 | `data-ending-style` | （存在即可） | `components/accordion.css`、`components/dialog.css`、`components/overlay.css`、`components/toast.css`、`components/tooltip.css` |
 | `data-size` | `sm`、`lg`、`icon`、`icon-sm` | `components/avatar.css`、`components/button.css`、`components/fields.css` |
-| `data-tone` | `success`、`warning`、`danger`、`info`、（存在即可） | `components/badge.css`、`components/button.css`、`compositions/notice.css` |
+| `data-tone` | `accent`、`success`、`warning`、`danger`、`info`、（存在即可） | `components/badge.css`、`components/button.css`、`compositions/notice.css` |
 | `data-variant` | `outline`、`ghost`、`solid`、`primary`、`danger`、`text` | `components/badge.css`、`components/button.css` |
 | `data-shape` | `pill` | `components/badge.css` |
 | `data-pending` | （存在即可） | `components/button.css`、`components/overlay.css`、`components/token-input.css` |
