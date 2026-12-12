@@ -8,9 +8,12 @@
   .field-error { margin: 0; color: var(--color-danger); font-size: var(--text-xs); line-height: 1.5; }
   .field-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 
+  /* A select is a field. Its trigger wears the same chrome as an input, or a
+     form mixing the two looks like two different kinds of question. */
   :where(
     .input, .textarea, [data-slot='input'], [data-slot='textarea'],
     .input-group, [data-slot='input-group'], [data-slot='combobox-chips'],
+    [data-slot='select-trigger'], [data-slot='trigger-menu-trigger'],
     [data-slot='date-input'], [data-slot='time-input']
   ) {
     box-sizing: border-box;
@@ -68,6 +71,16 @@
     block-size: var(--control-sm);
     padding-inline: 8px;
     font-size: var(--text-sm);
+  }
+
+  :where([data-slot='select-trigger'], [data-slot='trigger-menu-trigger']) {
+    block-size: var(--control-md);
+    box-shadow: var(--shadow-small);
+
+    &[data-size='sm'] {
+      block-size: var(--control-sm);
+      font-size: var(--text-sm);
+    }
   }
 
   :where(.textarea, [data-slot='textarea']) {
