@@ -30,6 +30,10 @@
     }
   }
 
+  /* A tab is text plus the indicator underneath, not a button: no fill, no
+     radius, no pressed block. Painting a background behind the label is what
+     makes a tab strip read as a row of chips, and it competes with the
+     indicator for the eye. Hover and press move the text tone only. */
   [data-slot='tabs-tab'] {
     display: inline-flex;
     align-items: center;
@@ -37,7 +41,7 @@
     block-size: var(--control-md);
     padding-inline: 10px;
     border: 0;
-    border-radius: var(--radius-control);
+    border-radius: 0;
     background: transparent;
     color: var(--color-muted);
     font: inherit;
@@ -45,17 +49,15 @@
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color var(--motion-fast), color var(--motion-fast);
+    transition: color var(--motion-fast);
 
     &[data-selected] { color: var(--color-text); }
     @media (hover: hover) {
       &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
-        background: var(--color-hover);
         color: var(--color-text);
       }
     }
     &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
-      background: var(--color-pressed);
       color: var(--color-text);
       transition-duration: var(--motion-press);
     }
