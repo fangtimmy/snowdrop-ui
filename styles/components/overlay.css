@@ -61,6 +61,15 @@
     &[data-highlighted]:where(:not([data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
       background: var(--color-hover);
     }
+    /* A background-only highlight is forced to Canvas in forced-colors, which
+       hides the row the keyboard is on. */
+    @media (forced-colors: active) {
+      &[data-highlighted]:where(:not([data-disabled], [aria-disabled='true'])) {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+    }
     &:active:where(:not([data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
       background: var(--color-pressed);
       transition-duration: var(--motion-press);
