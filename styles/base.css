@@ -67,27 +67,6 @@
     :where(kbd, code, pre) { font-family: var(--font-mono); }
     :where(input, textarea, [contenteditable]) { caret-color: var(--color-accent); }
     :where(:focus) { outline: none; }
-
-    /* The reset above deletes the browser's ring, so every control family needs
-       one back. Buttons and fields draw their own (components layer wins); the
-       rest would have been invisible to keyboard users. Offset inwards where the
-       control is clipped by a track or a strip. */
-    :where(
-      button, a[href], summary, [role='button'],
-      input[type='checkbox'], input[type='radio'],
-      [data-slot='switch'], [data-slot='switch-thumb'],
-      [data-slot='tabs-tab'], [data-slot='segmented-control-item'],
-      [data-slot='accordion-trigger'], [data-slot='collapsible-trigger'],
-      [data-slot='calendar-day'], [data-slot='pagination-link'],
-      [contenteditable]
-    ):focus-visible {
-      outline: 2px solid var(--color-focus-line);
-      outline-offset: 2px;
-    }
-
-    :where([data-slot='tabs-tab'], [data-slot='segmented-control-item'], input[type='checkbox'], input[type='radio']):focus-visible {
-      outline-offset: -2px;
-    }
     ::selection { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
     :where(.visually-hidden) {
       position: absolute;

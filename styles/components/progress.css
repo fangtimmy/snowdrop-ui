@@ -32,15 +32,14 @@
     inline-size: var(--progress-value);
     border-radius: inherit;
     background: var(--color-accent);
-    transition: inline-size var(--motion-slow) var(--motion-ease), background-color var(--motion-fast);
+    transition: inline-size 240ms var(--motion-ease), background-color var(--motion-fast);
   }
 
   [data-slot='progress'][data-complete] [data-slot='progress-indicator'] {
     background: var(--color-success);
   }
 
-  @media (forced-colors: active) {
-    [data-slot='progress-track'] { border: 1px solid CanvasText; }
-    [data-slot='progress-indicator'] { background: Highlight; forced-color-adjust: none; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='progress-indicator'] { transition: none; }
   }
 }
