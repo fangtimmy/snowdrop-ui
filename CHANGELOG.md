@@ -1,3 +1,9 @@
+## Unreleased
+
+- **tabs:** a tab is text plus its indicator. No hover fill, no 6px radius, no
+  pressed block — the background made a strip read as chips and fought the
+  underline for attention. Hover and press move the text tone only.
+
 # 变更记录
 
 ## 未发布 · 冷中性色与可辨识的控件
