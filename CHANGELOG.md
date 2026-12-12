@@ -1,5 +1,11 @@
 ## Unreleased
 
+- **badge:** an `accent` tone. The badge covered success / warning / danger /
+  info, so an application with an accent-coloured state (a selected kind, the
+  lane a node was reached through) had to re-describe the badge to get it.
+
+## Unreleased
+
 - **tabs:** the indicator travels with `translate` instead of `inset-inline-start`.
   Switching tabs often mounts a panel full of rows in the same frame; a
   transition on a layout property is then dropped and the underline snaps,
