@@ -20,7 +20,9 @@
      purpose: a fourth grey reads as noise in a dense table. */
   --color-text: light-dark(oklch(0.245 0.004 265), oklch(0.955 0.003 265));
   --color-muted: light-dark(oklch(0.52 0.007 265), oklch(0.735 0.007 265));
-  --color-faint: light-dark(oklch(0.62 0.007 265), oklch(0.64 0.007 265));
+  /* 4.5:1 on the surfaces it carries text on (table header, placeholders, meta).
+     At 0.62 it measured 3.14:1 on --color-subtle: legible-looking, not legible. */
+  --color-faint: light-dark(oklch(0.53 0.007 265), oklch(0.64 0.007 265));
   --color-icon: var(--color-faint);
   --color-inverse: light-dark(oklch(1 0 0), oklch(0.16 0.004 265));
 

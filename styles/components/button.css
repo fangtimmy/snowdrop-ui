@@ -197,8 +197,11 @@
       --_fg: var(--color-on-danger);
       --_line: transparent;
       --_bg: var(--color-danger);
-      --_hover: color-mix(in srgb, var(--color-danger) 88%, black);
-      --_active: color-mix(in srgb, var(--color-danger) 84%, black);
+      /* Mix toward the text colour, not toward black: in dark mode the danger
+         fill is light, so "88% + black" made hover darker than rest and the
+         interaction cue pointed the wrong way. */
+      --_hover: color-mix(in oklab, var(--color-danger) 88%, var(--color-text));
+      --_active: color-mix(in oklab, var(--color-danger) 84%, var(--color-text));
       --_engaged: var(--_hover);
       --_engaged-hover: var(--_hover);
       --_hover-line: transparent;
