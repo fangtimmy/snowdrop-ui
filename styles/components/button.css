@@ -180,6 +180,19 @@
       }
     }
 
+    /* A destructive action that should not shout: the colour carries the
+       meaning at rest, the fill only appears under the pointer. */
+    &[data-variant='ghost'][data-tone='danger'] {
+      --_fg: var(--color-danger);
+      --_hover: var(--color-danger-soft);
+      --_active: var(--color-danger-soft);
+
+      &:where([data-open], [aria-pressed='true'], [data-pressed]) { color: var(--color-danger); }
+      @media (hover: hover) {
+        &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) { color: var(--color-danger); }
+      }
+    }
+
     &[data-variant='danger'] {
       --_fg: var(--color-on-danger);
       --_line: transparent;
