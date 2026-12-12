@@ -46,6 +46,15 @@
     }
   }
 
+  /* A floating surface needs an edge where its shadow cannot be seen: on a
+     dark canvas the dialog sits ~0.045 L above the page, which does not read as
+     a separate layer. The color is set in its own rule because the shared
+     `:where()` block above ties at zero specificity with the SDK's popover
+     reset and loses. */
+  :is([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
+    border-color: color-mix(in srgb, var(--color-control-line) 60%, var(--color-overlay-line));
+  }
+
   :where([data-slot='dialog-title'], [data-slot='alert-dialog-title']) {
     margin: 0;
     font-size: var(--text-lg);
