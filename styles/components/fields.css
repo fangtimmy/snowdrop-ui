@@ -61,6 +61,15 @@
     &::placeholder { color: var(--color-faint); }
   }
 
+  /* A field in a toolbar strip: same surface, one step smaller, so it can sit
+     next to a 28px button without the row deciding which control is the
+     exception. Toolbars are the one place where 32px does not fit the rhythm. */
+  :where(.input, [data-slot='input'])[data-size='sm'] {
+    block-size: var(--control-sm);
+    padding-inline: 8px;
+    font-size: var(--text-sm);
+  }
+
   :where(.textarea, [data-slot='textarea']) {
     block-size: auto;
     min-block-size: 72px;
