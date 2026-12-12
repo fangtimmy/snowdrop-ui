@@ -4,6 +4,16 @@
 }
 
 @layer base {
+  /* Document baseline. The theme styles a full-viewport shell mounted inside
+     [data-ui], so the document itself must not inherit the browser's 8px body
+     margin — that margin shows up as a ledge around the app and adds 16px of
+     page scroll. Scrolling is opt-in per app, not a property of the theme. */
+  html,
+  body {
+    margin: 0;
+    block-size: 100%;
+  }
+
   @scope ([data-ui]) {
     :scope {
       font-family: var(--font-sans);
