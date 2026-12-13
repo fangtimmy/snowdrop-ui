@@ -38,7 +38,10 @@
     position: relative;
     display: flex;
     gap: 2px;
-    /* Keep the tab surface separate from the track and its sliding indicator. */
+    /* Keep the tab surface separate from the track and its sliding indicator,
+       at the top as well: a hover fill that reaches the strip's edge reads as
+       pressed against the header above it. */
+    padding-block: var(--space-1);
     padding-block-end: calc(var(--space-1) + 1px);
     border-block-end: 1px solid var(--color-line);
     /* Long label sets scroll instead of pushing the page wider on phones. */
@@ -51,7 +54,7 @@
     &[data-orientation='vertical'] {
       flex-direction: column;
       overflow: visible;
-      padding-block-end: 0;
+      padding-block: 0;
       padding-inline-end: var(--space-1);
       border-block-end: 0;
       border-inline-end: 1px solid var(--color-line);
