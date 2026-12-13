@@ -26,6 +26,21 @@
     &[data-open] > svg { rotate: 180deg; }
   }
 
+  /* An icon in a select is a flex item, not a span with a line box: as a block
+     span the glyph sits on the text baseline and reads two pixels high, and the
+     whole line-height travels with it as width between the icon and the label. */
+  [data-slot='select-value-icon'],
+  [data-slot='select-item-icon'] {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 15px;
+    block-size: 15px;
+    flex: none;
+    color: var(--color-muted);
+
+    & > svg { inline-size: 15px; block-size: 15px; flex: none; }
+  }
+
   [data-slot='select-value'] {
     flex: 1;
     min-inline-size: 0;

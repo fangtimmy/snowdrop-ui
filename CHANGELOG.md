@@ -1,5 +1,14 @@
 ## Unreleased
 
+- **select:** the leading icon of a select is centred in its row. The SDK renders
+  it as a plain `<span>` inside the trigger, so the glyph was laid out on the
+  text baseline inside a 19.6px line box: it sat visibly high and carried the
+  line height into the gap before the label. `select-value-icon` and
+  `select-item-icon` are now a 15px inline-grid, the same box as a field's own
+  leading icon and the trigger's chevron.
+
+## Unreleased
+
 - **icons:** a control decides its icon size, and the sizes step with it. The
   button drew 14px icons at `sm`, 16 elsewhere, and `icon-sm` inherited 16; this
   is one step per control height (sm 16, base 18, lg 20), so a 28px button no
