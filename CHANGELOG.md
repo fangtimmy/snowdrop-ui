@@ -1,5 +1,14 @@
 ## Unreleased
 
+- **icons:** a control decides its icon size, and the sizes step with it. The
+  button drew 14px icons at `sm`, 16 elsewhere, and `icon-sm` inherited 16; this
+  is one step per control height (sm 16, base 18, lg 20), so a 28px button no
+  longer carries a mark smaller than its own text. Tabs draw 16px (they were
+  14), and a select's chevron uses the field's 15px so it matches the leading
+  icon of a field. A caller's `size` prop still wins outside these components.
+
+## Unreleased
+
 - **badge:** an `accent` tone. The badge covered success / warning / danger /
   info, so an application with an accent-coloured state (a selected kind, the
   lane a node was reached through) had to re-describe the badge to get it.

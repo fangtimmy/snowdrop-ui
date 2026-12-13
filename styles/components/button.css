@@ -115,9 +115,13 @@
 
     &[data-block] { inline-size: 100%; }
 
+    /* An icon is sized by the control it lives in, not by the caller: the
+       glyph sets share a 24-unit box with padding inside it, so a drawn mark is
+       about a fifth smaller than its box. These are the box heights that read
+       level with the control's own text. */
     & > :where(svg) {
-      inline-size: 16px;
-      block-size: 16px;
+      inline-size: 18px;
+      block-size: 18px;
       flex: none;
     }
 
@@ -126,13 +130,15 @@
       --_padding: 8px;
       --_font: var(--text-xs);
 
-      & > :where(svg) { inline-size: 14px; block-size: 14px; }
+      & > :where(svg) { inline-size: 16px; block-size: 16px; }
     }
 
     &[data-size='lg'] {
       --_height: var(--control-lg);
       --_padding: 14px;
       --_font: var(--text-md);
+
+      & > :where(svg) { inline-size: 20px; block-size: 20px; }
     }
 
     &[data-size='icon'] {
@@ -147,6 +153,8 @@
       inline-size: var(--_height);
       padding: 0;
       flex: none;
+
+      & > :where(svg) { inline-size: 16px; block-size: 16px; }
     }
 
     &:is([data-variant='primary'], [data-variant='danger']) {
