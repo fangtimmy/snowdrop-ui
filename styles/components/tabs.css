@@ -87,7 +87,8 @@
       color: var(--color-text);
       transition-duration: var(--motion-press);
     }
-    & > svg { inline-size: 14px; block-size: 14px; }
+    /* Level with the tab's own label, and with a button's small icon. */
+    & > svg { inline-size: 16px; block-size: 16px; }
     &:is(:disabled, [data-disabled], [aria-disabled='true']) { opacity: var(--opacity-disabled); cursor: not-allowed; }
   }
 

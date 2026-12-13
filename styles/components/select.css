@@ -14,8 +14,9 @@
     font-weight: 400;
 
     & > svg {
-      inline-size: 14px;
-      block-size: 14px;
+      /* The field's own glyph size, the same as the leading icon in a field. */
+      inline-size: 15px;
+      block-size: 15px;
       flex: none;
       color: var(--color-icon);
       transition: rotate var(--motion-fast) var(--motion-ease);
