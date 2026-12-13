@@ -1,5 +1,33 @@
 ## Unreleased
 
+- **State fills are translucent ink.** `--color-subtle`, `--color-hover` and
+  `--color-pressed` were opaque greys, so a hovered or selected row painted over
+  the guide line it sits on and the line disappeared. They are `color-mix(...,
+  transparent)` now: the same rendered value over a surface (light 7/10/14%,
+  dark 5/8/12%), but whatever is underneath still shows through. One value also
+  lands correctly on the canvas and on the surface, so a control no longer has to
+  know which one it is on.
+
+- **Colour states first, press scale second.** A control's feedback is its
+  background and text colour; the `.97` shrink is a flourish that only belongs on
+  a target. Full-width rows (`[data-block]`, e.g. a sidebar entry) and fields
+  (`select-trigger`) keep the colour change and skip the scale — on them the
+  shrink reads as the layout moving. Tabs gain the press (`.98`) because they are
+  targets, not rows.
+
+## Unreleased
+
+- **icons:** a two-tone icon's second tone is its own colour at 45% alpha, not a
+  mix toward the canvas. On a card in dark mode the canvas is darker than the
+  card, so the mix produced a tone *below* the surface: every duotone glyph read
+  as a bright outline with a hole in it, and the glyphs lost their body exactly
+  where the background got lighter or darker than the canvas. Alpha composites
+  against whatever the icon is actually drawn on, so one value serves both
+  themes (measured on the topology legend: the same at 34%-toward-white in
+  light, and visibly filled at 45% over a 0.225 card in dark).
+
+## Unreleased
+
 - **select:** the leading icon of a select is centred in its row. The SDK renders
   it as a plain `<span>` inside the trigger, so the glyph was laid out on the
   text baseline inside a 19.6px line box: it sat visibly high and carried the

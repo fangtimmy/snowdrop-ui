@@ -25,6 +25,12 @@
       /* Safari inflates text in landscape unless the document opts out. */
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
+      /* Two-tone icons paint their second tone with `--kd-b`. It is the same
+         colour at 45% alpha, so the tone lands *between* the surface and the
+         stroke on either theme. Mixing it toward the canvas instead — the old
+         rule — put the second tone below the surface in dark mode, which turned
+         the light half of every glyph into a hole. */
+      --kd-b: color-mix(in srgb, currentColor 45%, transparent);
       /* Touch baseline. The browser's tap flash is blue on Android and grey on
          iOS; our own pressed states carry the feedback instead. */
       -webkit-tap-highlight-color: transparent;

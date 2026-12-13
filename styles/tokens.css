@@ -7,9 +7,24 @@
      chroma, so the accent reads as the only saturated thing on screen. */
   --color-canvas: light-dark(oklch(0.968 0.002 265), oklch(0.185 0.004 265));
   --color-surface: light-dark(oklch(1 0 0), oklch(0.225 0.005 265));
-  --color-subtle: light-dark(oklch(0.949 0.003 265), oklch(0.27 0.005 265));
-  --color-hover: light-dark(oklch(0.932 0.004 265), oklch(0.30 0.006 265));
-  --color-pressed: light-dark(oklch(0.905 0.005 265), oklch(0.335 0.006 265));
+  /* State fills are ink at alpha, not opaque grey plates. A hover, a press or a
+     selected row sits *on* structure — a guide line, a divider, a striped row —
+     and an opaque fill erases it; one alpha also lands correctly on both the
+     canvas and the surface, so a control does not need to know which it is on.
+     The percentages are the ones that reproduce the old rendered values over a
+     surface (light 7/10/14%, dark 5/8/12%). */
+  --color-subtle: light-dark(
+    color-mix(in srgb, oklch(0.245 0.004 265) 7%, transparent),
+    color-mix(in srgb, oklch(0.955 0.003 265) 5%, transparent)
+  );
+  --color-hover: light-dark(
+    color-mix(in srgb, oklch(0.245 0.004 265) 10%, transparent),
+    color-mix(in srgb, oklch(0.955 0.003 265) 8%, transparent)
+  );
+  --color-pressed: light-dark(
+    color-mix(in srgb, oklch(0.245 0.004 265) 14%, transparent),
+    color-mix(in srgb, oklch(0.955 0.003 265) 12%, transparent)
+  );
   --color-sunken: light-dark(oklch(0.955 0.003 265), oklch(0.16 0.004 265));
   --color-line: light-dark(oklch(0.906 0.004 265), oklch(0.30 0.005 265));
   --color-control-line: light-dark(oklch(0.865 0.005 265), oklch(0.36 0.006 265));
