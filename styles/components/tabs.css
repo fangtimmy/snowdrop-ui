@@ -73,7 +73,10 @@
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color var(--motion-fast), color var(--motion-fast);
+    transition:
+      background-color var(--motion-fast),
+      color var(--motion-fast),
+      scale var(--motion-fast) var(--motion-ease);
 
     &[data-selected] { color: var(--color-text); }
     @media (hover: hover) {
@@ -86,6 +89,8 @@
       background: var(--color-pressed);
       color: var(--color-text);
       transition-duration: var(--motion-press);
+      /* A tab is a target, not a row: it takes the press. */
+      @media (prefers-reduced-motion: no-preference) { scale: .98; }
     }
     /* Level with the tab's own label, and with a button's small icon. */
     & > svg { inline-size: 16px; block-size: 16px; }

@@ -5,9 +5,18 @@
 :root {
   --color-canvas: light-dark(oklch(0.985 0.002 265), oklch(0.175 0.004 265));
   --color-surface: light-dark(oklch(1 0 0), oklch(0.215 0.005 265));
-  --color-subtle: light-dark(oklch(0.965 0.002 265), oklch(0.255 0.005 265));
-  --color-hover: light-dark(oklch(0.945 0.003 265), oklch(0.285 0.006 265));
-  --color-pressed: light-dark(oklch(0.92 0.004 265), oklch(0.32 0.006 265));
+  --color-subtle: light-dark(
+    color-mix(in srgb, oklch(0.245 0.004 265) 4%, transparent),
+    color-mix(in srgb, oklch(0.955 0.003 265) 3%, transparent)
+  );
+  --color-hover: light-dark(
+    color-mix(in srgb, oklch(0.245 0.004 265) 7%, transparent),
+    color-mix(in srgb, oklch(0.955 0.003 265) 6%, transparent)
+  );
+  --color-pressed: light-dark(
+    color-mix(in srgb, oklch(0.245 0.004 265) 11%, transparent),
+    color-mix(in srgb, oklch(0.955 0.003 265) 10%, transparent)
+  );
   --color-sunken: light-dark(oklch(0.972 0.002 265), oklch(0.155 0.004 265));
 
   --color-frame: var(--color-line);

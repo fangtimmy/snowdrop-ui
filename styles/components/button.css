@@ -20,10 +20,16 @@
       box-shadow var(--motion-fast),
       scale var(--motion-fast) var(--motion-ease);
 
+    /* Colour is the state; scale is a flourish on top of it, and only where the
+       control is a target rather than a row. A full-width nav row or a field
+       that spans its form reads as the layout stretching, not as a press —
+       both keep the colour change and skip the shrink. */
     &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
       transition-duration: var(--motion-press);
       @media (prefers-reduced-motion: no-preference) {
-        &:where(:not([data-slot='pagination-link'])) { scale: .97; }
+        &:where(
+          :not([data-slot='pagination-link'], [data-slot='select-trigger'], [data-block])
+        ) { scale: .97; }
       }
     }
   }
