@@ -48,7 +48,10 @@ export default function Demo_overlays() {
             <div className="row">
               <Popover>
                 <span className="popover-anchor" id="view-options-anchor">
-                  <PopoverTrigger data-variant="primary">
+                  <PopoverTrigger data-variant="primary" onMouseDown={(event) => {
+                    // WebKit blurs the popup before click, which would immediately reopen it.
+                    if (event.button === 0 && event.currentTarget.ariaExpanded === 'true') event.preventDefault();
+                  }}>
                     <SlidersHorizontal aria-hidden="true" />
                     视图选项
                   </PopoverTrigger>
@@ -83,7 +86,9 @@ export default function Demo_overlays() {
 
 export const ViewOptions = () => (
   <Popover>
-    <PopoverTrigger data-variant="primary">视图选项</PopoverTrigger>
+    <PopoverTrigger data-variant="primary" onMouseDown={(event) => {
+      if (event.button === 0 && event.currentTarget.ariaExpanded === "true") event.preventDefault();
+    }}>视图选项</PopoverTrigger>
     <PopoverContent side="bottom" align="start">
       <PopoverTitle>视图选项</PopoverTitle>
       <PopoverDescription>当前按更新时间排序。</PopoverDescription>

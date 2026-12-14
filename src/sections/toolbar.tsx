@@ -52,7 +52,9 @@ export default function Demo_toolbar() {
                 <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
                 <Popover onOpenChange={(open) => { if (open) setToolbarFilterDraft(toolbarFilter); }}>
                   <span className="popover-anchor" id="filter-anchor">
-                    <PopoverTrigger data-variant="ghost" data-size="icon" aria-label="筛选">
+                    <PopoverTrigger data-variant="ghost" data-size="icon" aria-label="筛选" onMouseDown={(event) => {
+                      if (event.button === 0 && event.currentTarget.ariaExpanded === 'true') event.preventDefault();
+                    }}>
                       <SlidersHorizontal aria-hidden="true" />
                     </PopoverTrigger>
                   </span>
