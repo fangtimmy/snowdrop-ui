@@ -1,34 +1,25 @@
 # 主题与皮肤
 
-外观由两层决定：**皮肤**换掉整组默认值，**变量**微调单处颜色或阴影。两层都是样式表，没有运行时状态。
+默认跟随系统配色。在 `<html data-ui>` 上加 `data-theme="dark"` 或 `data-theme="light"` 可固定配色。移除 `data-theme` 即可恢复跟随系统。
 
 ## 皮肤
 
-默认外观是扁平的：层次只靠填充色区分，框架边线透明；输入状态边框、拖拽分隔线和浮层层次仍然保留。
-
-其他外观是只声明变量的皮肤文件，在基础样式之后导入：
+默认外观扁平，框架边线透明。要给面板加描边、给普通按钮加浅阴影，在主题之后导入 Soft 皮肤。主按钮仍用强调色。
 
 ```css
 @import 'snowdrop-ui/styles.css';
 @import 'snowdrop-ui/skins/soft.css';
 ```
 
-| 皮肤 | 外观 |
-| --- | --- |
-| 默认（扁平） | 透明框架、灰度填充、无日常阴影 |
-| `skins/soft.css` | 面板、工具栏和表格带描边；按钮与字段用表面色，阴影轻微 |
-
-皮肤不做运行时切换：换皮肤就是换一张样式表，浅色和深色仍由 `data-theme` 或系统配色控制。想自己造一套，用[皮肤工坊](https://fangtimmy.github.io/snowdrop-ui/skins)。
+皮肤只覆盖变量。也可以用[皮肤工坊](https://fangtimmy.github.io/snowdrop-ui/skins)生成自己的样式表。
 
 ## 自定义变量
 
-公开变量全部在 `snowdrop-ui/tokens.css`，在 `snowdrop-ui/styles.css` 之后覆盖：
+`styles.css` 已包含 `snowdrop-ui/tokens.css`。在主题和可选皮肤之后写 `:root`。`light-dark()` 的两个值依次用于浅色和深色。
 
 ```css
-@import 'snowdrop-ui/styles.css';
-
 :root {
-  --color-accent: oklch(0.58 0.16 150);
+  --color-accent: light-dark(oklch(0.5 0.13 150), oklch(0.76 0.14 150));
   --radius-control: 4px;
 }
 ```

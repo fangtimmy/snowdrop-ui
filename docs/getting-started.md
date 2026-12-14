@@ -1,6 +1,6 @@
 # 快速开始
 
-在 React 19 中导入样式，给根元素加 `data-ui`，即可使用 UI SDK 组件。
+以下以 Vite 的 React 19 + TypeScript 项目为例。
 
 ## 安装
 
@@ -8,39 +8,33 @@
 bun add snowdrop-ui @ui-sdk/react @ui-sdk/core
 ```
 
-UI SDK 和 React 19 是 peer 依赖，版本由你的应用锁定。当前验证的 SDK 版本是 `0.1.0-beta.25`。
+`react`、`react-dom` 和两个 SDK 包都是 peer 依赖。两个 SDK 包的验证版本均为 `0.1.0-beta.25`。
 
-## 导入
+## 导入样式
+
+用下面这行替换 `src/index.css` 的示例样式。确认 `src/main.tsx` 中有 `import './index.css'`。
 
 ```css
 @import 'snowdrop-ui/styles.css';
 ```
 
-不要同时导入 SDK 的默认主题 `@ui-sdk/core/web.css`——两套主题会为同一个选择器写值，先导入的那份被后导入的覆盖，结果取决于打包顺序。
+`styles.css` 已声明层顺序 `ui-sdk, tokens, base, components, compositions`。未分层的普通样式优先于层内的普通样式。不要同时加载 SDK 默认主题 `@ui-sdk/core/web.css`。
 
-`styles.css` 自己声明了层顺序；如果你逐文件导入，就在样式表最前面写同一套层：
+在 `index.html` 中给 `<html>` 加上 `data-ui`，让浮层也能用到组件样式。即使没有 `data-ui`，主题也会重置 `html` 和 `body` 的外边距与高度。
 
-```css
-@layer ui-sdk, tokens, base, components, compositions;
-```
-
-## 根元素
-
-样式只在 `data-ui` 范围内生效：
-
-```tsx
+```html
 <html data-ui lang="zh-CN">
 ```
 
 ## 第一个按钮
 
-在已加载样式的 React 19 应用中，新建 `SaveButton.tsx`。点击按钮后，文字会从“保存”变成“已保存”。
+用下面的代码替换 `src/App.tsx`。按钮默认高 32px，点击后显示“已保存”。
 
 ```tsx
 import { useState } from 'react';
 import { Button } from '@ui-sdk/react/button';
 
-export default function SaveButton() {
+export default function App() {
   const [saved, setSaved] = useState(false);
   return (
     <Button data-variant="primary" onClick={() => setSaved(true)}>
@@ -50,21 +44,13 @@ export default function SaveButton() {
 }
 ```
 
-[查看按钮的尺寸、状态和属性](https://fangtimmy.github.io/snowdrop-ui/components/buttons)
+[按钮尺寸与状态](https://fangtimmy.github.io/snowdrop-ui/components/buttons) · [主题与皮肤](theming.md)
 
-## 配色
-
-默认跟随系统。在根元素写 `data-theme` 可以固定：
-
-```tsx
-<html data-ui data-theme="dark">
-```
-
-覆盖变量和换皮肤都在 `snowdrop-ui/styles.css` 之后加载，不需要 React 包装，也不需要 Provider。
+需要[侧栏折叠动效](https://github.com/fangtimmy/snowdrop-ui/blob/main/docs/components.md#布局与分栏)时，从 `snowdrop-ui/resizable-sidebar` 导入 `createResizableSidebarMotion`。
 
 ## 安全区
 
-浮层和 Toast 会让开 `env(safe-area-inset-*)`。这要求 viewport meta 写 `viewport-fit=cover`，否则这些值恒为 `0`：
+全屏布局可在已有的 viewport 标签中加上 `viewport-fit=cover`。部分浮层和 Toast 会用 `env(safe-area-inset-*)` 调整尺寸或边距。
 
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -72,7 +58,7 @@ export default function SaveButton() {
 
 ## 浏览器下限
 
-样式需要 `@scope`、`light-dark()` 和 `:has()`：
+样式需要 `@scope`、`light-dark()` 和 `:has()`。
 
 | 浏览器 | 最低版本 |
 | --- | --- |
