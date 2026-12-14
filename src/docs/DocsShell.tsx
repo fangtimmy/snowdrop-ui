@@ -30,18 +30,27 @@ function Reload({ label }: { label: string }) {
   );
 }
 
+function focusReadingTarget(target: HTMLElement) {
+  // A heading or token row can start the next Tab sequence without becoming a tab stop.
+  if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+}
+
 /** A deep link may arrive before its lazy route or props table does. */
 function useScrollToAnchor() {
   const { pathname, hash, key, search } = useLocation();
-  const previous = useRef({ pathname, hash, search });
+  const previous = useRef({ pathname, hash, search, key });
   useLayoutEffect(() => {
     const last = previous.current;
-    previous.current = { pathname, hash, search };
+    previous.current = { pathname, hash, search, key };
     const previewOnly = last.pathname === pathname && last.hash === hash && last.search !== search;
-    const scroller = document.querySelector('.docs-scroll');
+    const scroller = document.getElementById('docs-content');
     if (!scroller) return;
     if (!hash) {
-      if (!previewOnly) scroller.scrollTop = 0;
+      if (!previewOnly) {
+        scroller.scrollTop = 0;
+        if (last.key !== key) focusReadingTarget(scroller);
+      }
       return;
     }
     let id: string;
@@ -57,7 +66,10 @@ function useScrollToAnchor() {
       if (!target || !scroller.contains(target)) return false;
       active = target;
       target.dataset.anchor = '';
-      if (!previewOnly) target.scrollIntoView({ block: 'start' });
+      if (!previewOnly) {
+        target.scrollIntoView({ block: 'start' });
+        if (last.key !== key) focusReadingTarget(target);
+      }
       return true;
     };
     const observer = new MutationObserver(() => {
@@ -188,7 +200,12 @@ function useNarrow() {
 /** The first tab stop on every page: past a sidebar that is twenty rows long. */
 function SkipLink() {
   return (
-    <a className="docs-skip" href="#docs-content">
+    <a className="docs-skip" href="#docs-content" onClick={(event) => {
+      const content = document.getElementById('docs-content');
+      if (!content) return;
+      event.preventDefault();
+      focusReadingTarget(content.querySelector<HTMLElement>('[data-anchor]') ?? content);
+    }}>
       跳到正文
     </a>
   );
@@ -214,7 +231,7 @@ function MainColumn({
   const current = PAGES.find((item) => item.path === pathname);
 
   return (
-    <div className="docs-main" id="docs-content" tabIndex={-1} inert={inert}>
+    <div className="docs-main" inert={inert}>
       <TopBar
         open={open}
         onOpen={onOpen}
@@ -222,7 +239,7 @@ function MainColumn({
         opener={opener}
         label={label}
       />
-      <div className="docs-scroll">
+      <div className="docs-scroll" id="docs-content" tabIndex={-1}>
         <Suspense fallback={<p className="docs-loading">载入中…</p>}>
           <LoadBoundary key={pathname} fallback={
             <main className="page">

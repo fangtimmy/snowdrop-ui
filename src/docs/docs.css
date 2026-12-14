@@ -247,8 +247,13 @@
     transform: translate(-50%, 0);
   }
 
-  .docs-main:focus {
+  .docs-scroll:focus,
+  .docs-scroll [data-anchor][tabindex="-1"]:focus {
     outline: none;
+  }
+
+  .prose :is(h2, h3)[data-anchor]:focus-visible {
+    color: var(--color-accent-text);
   }
 
   .docs :is(a, .table-scroll, .props-frame, .code-body):focus-visible {

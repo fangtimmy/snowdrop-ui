@@ -2086,6 +2086,34 @@ test('Markdown links open the same section on click and in a new tab', async () 
   }
 });
 
+test('skipping navigation keeps the shared anchor and starts Tab in the reading column', async () => {
+  const docs = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  try {
+    const skip = docs.locator('.docs-skip');
+    await docs.goto(server.url.href);
+    await skip.press('Enter');
+    expect(await docs.evaluate(() => document.activeElement?.id)).toBe('docs-content');
+    await docs.keyboard.press('Tab');
+    expect(await docs.locator('.docs-scroll :focus').count()).toBe(1);
+    expect(new URL(docs.url()).hash).toBe('');
+
+    await docs.goto(server.url.origin + '/reference?theme=dark#公开类');
+    const heading = docs.locator('#公开类[data-anchor]');
+    await assertVisible(heading);
+    const url = docs.url();
+    const historyLength = await docs.evaluate(() => history.length);
+    await skip.press('Enter');
+    expect(docs.url()).toBe(url);
+    expect(await docs.evaluate(() => history.length)).toBe(historyLength);
+    expect(await heading.evaluate((node) => node === document.activeElement)).toBe(true);
+    await docs.keyboard.press('Control+k');
+    await docs.locator('.docs-search input').press('Escape');
+    await waitFor(() => heading.evaluate((node) => node === document.activeElement), Boolean);
+  } finally {
+    await docs.close();
+  }
+});
+
 test('a shared reference link opens at its heading and keeps the preview on navigation', async () => {
   const docs = await browser.newPage({ viewport: { width: 1440, height: 800 } });
   try {
@@ -2320,6 +2348,7 @@ test('exact search results reveal the SDK part or token and preserve the preview
       await input.press('Enter');
       const target = docs.locator(`[id="${name}"][data-anchor]`);
       await assertVisible(target);
+      await waitFor(() => target.evaluate((node) => node === document.activeElement), Boolean);
       const top = (await target.boundingBox())!.y;
       expect(top).toBeGreaterThanOrEqual(44);
       expect(top).toBeLessThan(620);
