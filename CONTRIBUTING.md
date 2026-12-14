@@ -131,7 +131,7 @@ git tag vX.Y.Z && git push github vX.Y.Z
 
 每个组件示例对应一个 `src/sections/<id>.tsx` 文件。导出 `const meta = { id, group, order, title, note }` 和默认的 React 组件，示例状态留在组件内。Vite 从对象字面量和 SDK 导入中提取导航与属性表信息。侧栏、搜索、总览和单页共用这一份记录。
 
-普通页面在 `src/docs/nav.ts` 的 `PAGES` 中配置路径和页面组件。文档正文用 `.md?prose` 导入，开发和构建时自动渲染。
+普通页面在 `src/docs/nav.ts` 的 `PAGES` 中配置路径、分组和标题，在 `src/main.tsx` 的 `views` 中按 ID 注册页面组件。手册正文用 `.md?prose` 导入，`source` 填原 Markdown 文件名，站内链接可直接写成 `reference.md#token`。
 
 用 `PAGES_BASE=/snowdrop-ui/ bun run build:pages` 复现部署构建。每个已知路径都有自己的 `index.html` 和页面标题，直接访问和刷新都能返回 HTTP 200。静态入口、侧栏和搜索共用页面与示例清单。
 

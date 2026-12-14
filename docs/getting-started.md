@@ -44,7 +44,7 @@ export default function App() {
 }
 ```
 
-[按钮尺寸与状态](https://fangtimmy.github.io/snowdrop-ui/components/buttons) · [主题与皮肤](theming.md)
+[按钮尺寸与状态](https://fangtimmy.github.io/snowdrop-ui/components/buttons) · [Button 属性](https://fangtimmy.github.io/snowdrop-ui/components/buttons#Button) · [主题与皮肤](theming.md)
 
 需要[侧栏折叠动效](https://github.com/fangtimmy/snowdrop-ui/blob/main/docs/components.md#布局与分栏)时，从 `snowdrop-ui/resizable-sidebar` 导入 `createResizableSidebarMotion`。
 

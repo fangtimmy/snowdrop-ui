@@ -1,12 +1,10 @@
+import { parsePath } from 'react-router-dom';
+import { PAGES } from './nav';
+
 type Block = { html: string } | { code: string };
 export type Heading = { id: string; text: string };
 
-const routes = new Map([
-  ['getting-started.md', '/'],
-  ['theming.md', '/theming'],
-  ['accessibility.md', '/accessibility'],
-  ['reference.md', '/reference'],
-]);
+const site = 'https://fangtimmy.github.io/snowdrop-ui/';
 
 /** Raw HTML was skipped at build time. Filter links and images in an inert
  * template before inserting anything into the live document. */
@@ -16,11 +14,13 @@ export function prepareProse(html: string, search: string) {
   const root = template.content;
   for (const anchor of root.querySelectorAll<HTMLAnchorElement>('a[href]')) {
     const href = (anchor.getAttribute('href') ?? '').trim();
-    const site = 'https://fangtimmy.github.io/snowdrop-ui/';
-    const route = href.startsWith(site) ? '/' + href.slice(site.length) : routes.get(href);
+    const { pathname, hash = '', search: query } = parsePath(href);
+    const route = pathname?.startsWith(site)
+      ? '/' + pathname.slice(site.length).replace(/\/$/, '')
+      : PAGES.find((page) => 'source' in page && page.source === pathname)?.path;
     if (route) {
       anchor.dataset.route = route;
-      anchor.href = import.meta.env.BASE_URL + route.slice(1) + search;
+      anchor.href = import.meta.env.BASE_URL + route.slice(1) + (query ?? search) + hash;
     } else if (/^https?:/i.test(href)) {
       anchor.target = '_blank';
       anchor.rel = 'noopener noreferrer';

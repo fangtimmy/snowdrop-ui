@@ -10,15 +10,24 @@ import {
   Sidebar as SidebarIcon,
   Type as TypeIcon,
 } from 'kubai-icons-react/duotone';
-import { PAGES, page } from './nav';
-import { SECTION_GROUPS, sectionById } from '../sections';
+import { version } from '../../package.json';
+import { PAGES } from './nav';
+import { SECTIONS, SECTION_GROUPS } from '../sections';
 import { usePreviewSearch } from './theme';
 import './sidebar.css';
 
-/** Sections that are about the system rather than one control. They sit beside
- *  the component list, not inside it: 颜色与尺度 is read once, 按钮 is looked up. */
-const BASICS = ['foundations', 'typography'] as const;
-const TEMPLATES = 'templates';
+// Foundations and templates sit beside the collapsible list of controls.
+const componentsPage = PAGES.find((item) => item.id === 'components')!;
+const components = SECTION_GROUPS.filter(({ label }) => label !== '基础' && label !== '模板');
+const links = [
+  ...PAGES,
+  ...SECTIONS.filter(({ group }) => group === '基础' || group === '模板').map(({ group, id, title }) => ({
+    group,
+    path: componentsPage.path + '/' + id,
+    label: title,
+    icon: group === '模板' ? LayersIcon : id === 'typography' ? TypeIcon : PaletteIcon,
+  })),
+];
 
 /**
  * The sidebar.
@@ -31,7 +40,7 @@ const TEMPLATES = 'templates';
 export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
   const { pathname } = useLocation();
   const search = usePreviewSearch();
-  const componentsPage = page('components');
+  const [componentsOpen, setComponentsOpen] = useState(true);
 
   // Arriving on `/components/table` from a link, the row is a screen below the
   // fold. `block: 'nearest'` scrolls only when it has to, so the list does not
@@ -41,17 +50,21 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
     row?.scrollIntoView({ block: 'nearest' });
   }, [pathname]);
 
-  const start = PAGES.filter((item) => item.id === 'start' || item.id === 'accessibility');
-  const theme = PAGES.filter((item) => item.id === 'theming' || item.id === 'skins');
-  const reference = PAGES.filter((item) => item.id === 'reference');
-  // The component list opens on arrival: hiding the library behind a disclosure
-  // makes the sidebar look like it has four items.
-  const [componentsOpen, setComponentsOpen] = useState(true);
-  const components = SECTION_GROUPS.filter(
-    (group) => group.label !== '基础' && group.label !== '模板',
-  );
-  const basics = BASICS.map((id) => sectionById(id)).filter(Boolean);
-  const templates = sectionById(TEMPLATES);
+  function renderGroup(label: string) {
+    const items = links.filter((item) => item.group === label);
+    if (!items.length) return null;
+    return (
+      <>
+        <div className="nav-group">{label}</div>
+        {items.map((item) => (
+          <NavLink key={item.path} to={{ pathname: item.path, search }} end className="nav-item">
+            <item.icon size={16} />
+            <span>{item.label}</span>
+          </NavLink>
+        ))}
+      </>
+    );
+  }
 
   return (
     <aside className="side">
@@ -73,33 +86,9 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
       </div>
 
       <nav className="side-nav" aria-label="文档目录">
-        <div className="nav-group">开始</div>
-        {start.map((item) => (
-          <NavLink key={item.id} to={{ pathname: item.path, search }} end={item.path === '/'} className="nav-item">
-            <item.icon size={16} />
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
-
-        <div className="nav-group">主题</div>
-        {theme.map((item) => (
-          <NavLink key={item.id} to={{ pathname: item.path, search }} className="nav-item">
-            <item.icon size={16} />
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
-
-        <div className="nav-group">基础</div>
-        {basics.map((section) => (
-          <NavLink
-            key={section!.id}
-            to={{ pathname: `${componentsPage.path}/${section!.id}`, search }}
-            className="nav-item"
-          >
-            {section!.id === 'typography' ? <TypeIcon size={16} /> : <PaletteIcon size={16} />}
-            <span>{section!.title}</span>
-          </NavLink>
-        ))}
+        {renderGroup('开始')}
+        {renderGroup('主题')}
+        {renderGroup('基础')}
 
         <div className="nav-group">组件</div>
         <div className="nav-disclosure">
@@ -142,21 +131,8 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
           )}
         </div>
 
-        <div className="nav-group">模板</div>
-        {templates && (
-          <NavLink to={{ pathname: `${componentsPage.path}/${templates.id}`, search }} className="nav-item">
-            <LayersIcon size={16} />
-            <span>{templates.title}</span>
-          </NavLink>
-        )}
-
-        <div className="nav-group">参考</div>
-        {reference.map((item) => (
-          <NavLink key={item.id} to={{ pathname: item.path, search }} className="nav-item">
-            <item.icon size={16} />
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
+        {renderGroup('模板')}
+        {renderGroup('参考')}
       </nav>
 
       <div className="side-foot">
@@ -166,7 +142,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
         </a>
         <a className="side-link" href="https://www.npmjs.com/package/snowdrop-ui" target="_blank" rel="noreferrer">
           <LayoutIcon size={14} />
-          <span>npm 0.1.1</span>
+          <span>npm {version}</span>
         </a>
       </div>
     </aside>

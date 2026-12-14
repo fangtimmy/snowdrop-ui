@@ -54,10 +54,10 @@ export function Prose({ html }: { html: string }) {
   return (
     <article className="prose" ref={host} onClick={(event) => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const route = (event.target as Element).closest<HTMLAnchorElement>('a[data-route]')?.dataset.route;
-      if (!route) return;
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-route]');
+      if (!link) return;
       event.preventDefault();
-      navigate({ pathname: route, search });
+      navigate({ pathname: link.dataset.route, search: link.search, hash: link.hash });
     }}>
       {blocks.map((block, index) => 'code' in block
         ? <Code key={index} plain code={block.code} />

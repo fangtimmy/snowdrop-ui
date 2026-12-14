@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import '@fontsource-variable/geist';
@@ -9,8 +9,17 @@ import '../templates/templates.css';
 import './docs/docs.css';
 import { DocsShell } from './docs/DocsShell';
 import { PAGES } from './docs/nav';
-import { StartPage } from './pages/prose';
+import { AccessibilityPage, ReferencePage, StartPage, ThemingPage } from './pages/prose';
 import { ComponentRoute } from './pages/ComponentRoute';
+
+const views = {
+  start: StartPage,
+  accessibility: AccessibilityPage,
+  theming: ThemingPage,
+  skins: lazy(() => import('./pages/Skins')),
+  components: lazy(() => import('./App')),
+  reference: ReferencePage,
+};
 
 // Static hosts add a directory slash. Use the same URL as client navigation
 // before the router matches sidebar links and page metadata.
@@ -39,7 +48,7 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route element={<DocsShell />}>
-          {PAGES.map(({ path, Page }) => <Route key={path} path={path} element={<Page />} />)}
+          {PAGES.map(({ id, path }) => <Route key={path} path={path} Component={views[id]} />)}
           <Route path="components/:id" element={<ComponentRoute />} />
           <Route path="*" element={<StartPage />} />
         </Route>

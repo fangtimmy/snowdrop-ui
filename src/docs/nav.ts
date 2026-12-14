@@ -1,22 +1,14 @@
-import { lazy } from 'react';
 import { Accessibility, Blocks, Droplet, Moon, Pipette, Rocket } from 'kubai-icons-react/duotone';
-import { AccessibilityPage, ReferencePage, StartPage, ThemingPage } from '../pages/prose';
 
-/** Routes, search and page footers share the sidebar's reading order. */
+/** Markdown and the static build use the same catalog without loading page modules. */
 export const PAGES = [
-  { id: 'start', path: '/', label: '快速开始', icon: Rocket, Page: StartPage },
-  { id: 'accessibility', path: '/accessibility', label: '可访问性', icon: Accessibility, Page: AccessibilityPage },
-  { id: 'theming', path: '/theming', label: '主题与皮肤', icon: Moon, Page: ThemingPage },
-  { id: 'skins', path: '/skins', label: '皮肤工坊', icon: Pipette, Page: lazy(() => import('../pages/Skins')) },
-  { id: 'components', path: '/components', label: '组件总览', icon: Blocks, Page: lazy(() => import('../App')) },
-  { id: 'reference', path: '/reference', label: 'Token 参考', icon: Droplet, Page: ReferencePage },
-];
-
-export function page(id: string) {
-  const found = PAGES.find((item) => item.id === id);
-  if (!found) throw new Error(`unknown docs page: ${id}`);
-  return found;
-}
+  { id: 'start', path: '/', group: '开始', label: '快速开始', icon: Rocket, source: 'getting-started.md' },
+  { id: 'accessibility', path: '/accessibility', group: '开始', label: '可访问性', icon: Accessibility, source: 'accessibility.md' },
+  { id: 'theming', path: '/theming', group: '主题', label: '主题与皮肤', icon: Moon, source: 'theming.md' },
+  { id: 'skins', path: '/skins', group: '主题', label: '皮肤工坊', icon: Pipette },
+  { id: 'components', path: '/components', group: '组件', label: '组件总览', icon: Blocks },
+  { id: 'reference', path: '/reference', group: '参考', label: 'Token 参考', icon: Droplet, source: 'reference.md' },
+] as const;
 
 export function siblings(id: string) {
   const index = PAGES.findIndex((item) => item.id === id);

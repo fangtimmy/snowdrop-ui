@@ -2064,6 +2064,28 @@ test('empty state centers its message and action', async () => {
   expect(await empty.getByRole('button', { name: '新建项目' }).isVisible()).toBe(true);
 });
 
+test('Markdown links open the same section on click and in a new tab', async () => {
+  const docs = await browser.newPage();
+  try {
+    const search = '?skin=soft&theme=dark';
+    for (const [source, label, path, id] of [
+      ['/', 'Button 属性', '/components/buttons', 'Button'],
+      ['/theming', 'Token 参考', '/reference', 'token'],
+    ] as const) {
+      await docs.goto(server.url.origin + source + search);
+      const link = docs.locator('.prose').getByRole('link', { name: label, exact: true });
+      const destination = path + search + '#' + id;
+      expect(await link.getAttribute('href')).toBe(destination);
+      await link.click();
+      await assertVisible(docs.locator(`#${id}[data-anchor]`));
+      expect(docs.url()).toBe(server.url.origin + destination);
+      expect(await docs.locator('html').getAttribute('data-skin')).toBe('soft');
+    }
+  } finally {
+    await docs.close();
+  }
+});
+
 test('a shared reference link opens at its heading and keeps the preview on navigation', async () => {
   const docs = await browser.newPage({ viewport: { width: 1440, height: 800 } });
   try {
@@ -2153,6 +2175,12 @@ test('the docs sidebar marks the component you are reading', async () => {
   expect(await page.locator('.nav-view').count()).toBeGreaterThan(20);
   expect(await page.locator('.docs-nav').getByText('基础', { exact: true }).count()).toBe(1);
   await page.goto(`${server.url.origin}/components`);
+  await assertVisible(page.locator('.page > .section').first());
+  // Foundations and templates sit outside the disclosure but still need a link.
+  const sections = await page.locator('.page > .section').evaluateAll((nodes) => nodes.map((node) => `/components/${node.id}`));
+  const links = await page.locator('.side-nav a[href^="/components/"]').evaluateAll((nodes) =>
+    nodes.map((node) => (node as HTMLAnchorElement).pathname));
+  expect(links.sort()).toEqual(sections.sort());
 });
 
 test('the narrow layout is a drawer: it slides in, and a press outside closes it', async () => {

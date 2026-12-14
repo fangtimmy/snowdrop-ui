@@ -35,7 +35,7 @@
 | `--shadow-small`、`--shadow-overlay` | 分别控制日常浅阴影与浮层深度。 |
 | `--shadow-button-solid` | 着色按钮（主操作、危险操作）共用的底部内嵌细线，与普通按钮阴影独立。 |
 
-全部变量的当前值见 [Token 参考](reference.md)。
+全部变量的当前值见 [Token 参考](reference.md#token)。
 
 ## 尺寸与圆角
 
