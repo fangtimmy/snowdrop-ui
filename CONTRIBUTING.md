@@ -12,11 +12,16 @@ bun run build              # vite 构建手册，输出到 dist/
 bun run test               # 先构建，再跑 tests/browser.ts 和 tests/docs.ts
 ```
 
-浏览器测试用 Playwright 自带的 Chromium，第一次运行前需要 `bunx playwright install chromium`。要换浏览器可设 `CHROMIUM_PATH`：
+浏览器测试用 Playwright 自带的 Chromium，第一次运行前需要 `bunx playwright install chromium`。要换引擎用 `BROWSER`（`chromium` | `firefox` | `webkit`），给出可执行文件路径用 `CHROMIUM_PATH`：
 
 ```sh
+BROWSER=firefox bun test --timeout 60000 ./tests/browser.ts
 CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 ```
+
+`webkit` 下按下态无法测量：Playwright 自带的 WebKit 会对合成指针报告 `:active`，却不应用按下声明，读到的颜色和缩放仍是未按下时的值。真 Safari 27.3 应用这些声明（用 safaridriver 发真实按下量过：图标按钮 透明 → hover `rgba(31, 32, 34, 0.1)` → 按下 `rgba(31, 32, 34, 0.14)`，即 `--color-pressed`，同时 `scale: 0.97`），所以 `pressAndMeasure` 只在能表达按下态的引擎上测量，WebKit 跑其余的交互与可访问性检查。
+
+CI 的 `browsers` 矩阵跑 firefox 和 webkit；`visual` 只在有 Linux 基线时比较，基线由 `visual-baselines.yml` 生成（`workflow_dispatch`，下载 artifact 放进 `tests/visual.ts-snapshots/`，再提交）。
 
 `tests/docs.ts` 不需要浏览器，负责拦住文档与样式、包导出、SDK 版本之间的漂移；改了样式或皮肤后跑 `bun run docs`，并让 `docs/reference.md` 的 diff 只包含预期变化。
 
