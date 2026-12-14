@@ -659,6 +659,22 @@ CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 
 浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存、默认扁平外观与 `soft` 皮肤并存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。`tests/docs.ts` 不需要浏览器，负责拦住文档与样式、包导出、SDK 版本之间的漂移。跨浏览器与屏幕阅读器审计尚未完成。
 
+## 发布
+
+发布是打 tag，不是推分支：
+
+```sh
+# 1. 改 package.json 的 version 和 CHANGELOG.md，提交并推送
+# 2. 打同名 tag
+git tag v0.1.1 && git push github v0.1.1
+```
+
+`.github/workflows/release.yml` 会跑和 CI 同样的检查，校验 tag 与 `package.json` 的版本一致，然后 `npm publish --provenance --access public`。tag 写错会直接失败，而不是发出去一个版本号对不上的包 —— tag 一旦用在错误的提交上就不能复用。
+
+认证走 GitHub OIDC 的可信发布，仓库里不放 npm token。npm 页面会显示这个版本由哪个 commit、哪个工作流运行构建。它需要在包设置里配置一次：publisher 选 GitHub Actions，org `fangtimmy`，repository `snowdrop-ui`，workflow `release.yml`。
+
+`0.1.0` 是手工发的，没有 provenance；从下一个版本开始才有。
+
 ## 许可证
 
 [MIT](LICENSE)，版权归 Timmy Fang。可以商用、修改、闭源分发；保留版权声明即可。皮肤和变量覆盖属于你自己的作品，不必回馈到本仓库。
