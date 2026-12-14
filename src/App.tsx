@@ -385,7 +385,7 @@ export function App() {
       <aside className="rail">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true"><LayoutGrid size={16} /></span>
-          <span>Design System</span>
+          <span>Snowdrop UI</span>
           <span className="brand-tag">React</span>
         </div>
 
