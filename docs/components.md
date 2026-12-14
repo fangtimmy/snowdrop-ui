@@ -1,0 +1,531 @@
+# 组件用法
+
+外观由本包的样式提供，交互、真实状态和浮层定位来自 UI SDK。下面按用途列出标记写法、公开类名、`data-*` 取值和当前尺寸；token、公开类汇总和 `data-slot` 清单见 [样式参考](reference.md)。
+
+## 表单与输入
+
+原生字段使用公开类名；SDK 字段来自 `@ui-sdk/react/input`、`@ui-sdk/react/checkbox`、`@ui-sdk/react/switch`、`@ui-sdk/react/date-input`、`@ui-sdk/react/time-input`、`@ui-sdk/react/calendar`、`@ui-sdk/react/date-picker` 和 `@ui-sdk/react/slider`。
+
+```tsx
+<label className="field">
+  <span className="field-label">项目名称</span>
+  <input className="input" name="projectName" />
+  <span className="field-hint">显示在侧栏和页面标题上。</span>
+</label>
+
+<label className="choice">
+  <input className="checkbox" type="checkbox" />
+  <span>在列表中显示图标</span>
+</label>
+
+<label className="settings-row">
+  <span className="settings-copy">
+    <span className="field-label">桌面通知</span>
+    <span className="field-hint">只在被提及时提醒。</span>
+  </span>
+  <input className="switch" type="checkbox" role="switch" />
+</label>
+```
+
+公开类：`.field`、`.field-label`、`.field-hint`、`.field-error`、`.field-row`、`.input`、`.textarea`、`.input-group`、`.input-addon`、`.input-action`、`.choice`、`.choice-stack`、`.choice-hint`、`.checkbox`、`.radio`、`.switch`。
+
+- 输入框、组合输入、日期时间字段和选择器触发器默认高 32px；紧凑位置写 `data-size="sm"`，高 28px。
+- `.textarea` 最小高度 72px，`block-size` 随内容增长；`.input-addon` 放固定前后缀，`.field-row` 把标签和状态并排放。
+- 原生字段用 `aria-invalid="true"` 标记错误，也接受 `data-invalid`；`readonly` 或 `data-readonly` 使用下沉底色。
+- 字段值用 `--text-md`，线索文字用 `--text-xs`；字段内动作按钮 20px，图标 13px。
+- 编辑、错误和禁用分别来自 `:focus`、`aria-invalid`、`:disabled`，SDK 的校验错误色优先。
+
+SDK 的 `Input`、`Textarea`、`InputGroup`、`InputClear`、`DateInput`、`TimeInput`、`Checkbox`、`Switch` 无需添加同名类或 React 包装。`InputClear` 自动控制显隐、清空并归还焦点。
+
+```tsx
+import { Input, InputClear, InputGroup } from '@ui-sdk/react/input';
+import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
+
+<InputGroup>
+  <Input aria-label="查找项目" />
+  <InputClear aria-label="清除"><X aria-hidden="true" /></InputClear>
+</InputGroup>
+
+<label className="choice">
+  <Checkbox><CheckboxIndicator /></Checkbox>
+  <span>显示日程</span>
+</label>
+```
+
+- 空的 `CheckboxIndicator` 绘制勾号或半选短线，也可传入自己的图标；`Switch` 内直接放 `SwitchThumb`。
+- 复选框和单选框 16px，开关 32 × 18px，开关滑块 14px。
+- 日期和时间可用 `FieldLabel` 命名；分段、键盘步进和表单值由 SDK 管理。
+
+日期选择用 `DatePicker`、`DatePickerInput`、`DatePickerTrigger`、`DatePickerContent`；内联日历用 `Calendar`。组件保留 SDK 的网格、方向键、min/max 和表单 ISO 值。中文月历的日期格只显示数字（如 `1`、`12`），月份标题和星期名仍用 `zh-CN`。空的 `CalendarGrid` 会使用 SDK 的本地化文案；要与示例一致，可显式渲染日格内容，不覆盖 SDK 的完整日期标签：
+
+```tsx
+<CalendarGrid>
+  <CalendarWeekdays>{(index) => <CalendarWeekday index={index} />}</CalendarWeekdays>
+  <CalendarWeeks>{({ date }) => <CalendarDay value={date}>{Number(date.slice(-2))}</CalendarDay>}</CalendarWeeks>
+</CalendarGrid>
+```
+
+日历日期格 30px 见方，翻页按钮 26px。这些部件分别从 `@ui-sdk/react/calendar` 或 `@ui-sdk/react/date-picker` 导入。
+
+```tsx
+<Slider defaultValue={42} min={0} max={100} aria-label="音量">
+  <SliderControl>
+    <SliderTrack><SliderIndicator /></SliderTrack>
+    <SliderThumb index={0} aria-label="音量" />
+  </SliderControl>
+</Slider>
+```
+
+滑块轨道 5px，把手 8 × 16px，控件区高 24px；区间用两个 `SliderThumb`，`SliderValue` 自动用短横线连接。隐藏的原生范围输入负责键盘、步长和表单提交。
+
+## 按钮与标签
+
+按钮和触发器来自 `@ui-sdk/react/button`、`@ui-sdk/react/toggle`，分段控制来自 `@ui-sdk/react/segmented-control`；标签是 `.badge` 类名，不引入 SDK 模块。
+
+```tsx
+import { Button } from '@ui-sdk/react/button';
+
+<Button>取消</Button>
+<Button data-variant="primary">保存</Button>
+<Button data-variant="ghost" data-size="sm">更多</Button>
+<Button data-variant="danger">删除</Button>
+<Button data-size="icon" data-variant="ghost" aria-label="新建项目">
+  <PlusIcon aria-hidden="true" />
+</Button>
+```
+
+- `data-variant`：默认 `secondary`，另有 `primary`、`ghost`、`danger`、`text`（无表面、无固定高度，用于正文里的动作）。
+- `data-size`：默认 32px，另有 `sm`（28px）、`lg`（36px）、`icon`、`icon-sm`。
+- `data-block`：占满可用宽度。
+- 文本和图标按钮按下时整体缩到 `.97`；减少动效时只改变颜色。
+- 禁用和异步处理中来自 SDK：`:disabled`、`data-pending`、`aria-busy`。没有 `variant="loading"`。
+
+同一套外观也用于 `dialog-trigger`、`dialog-close`、`alert-dialog-trigger`、`alert-dialog-close`、`popover-trigger`、`popover-close`、`menu-trigger`、`tooltip-trigger`、`toggle`、`toast-action`、`toast-close` 和日历翻页按钮。
+
+```tsx
+<span className="badge">草稿</span>
+<span className="badge" data-tone="success">已完成</span>
+<span className="badge" data-variant="outline" data-shape="pill">稳定</span>
+```
+
+- `data-variant`：默认 `secondary`，另有 `outline`、`ghost`、`solid`。
+- `data-tone`：`accent`、`success`、`warning`、`danger`、`info`。
+- `data-shape="pill"`：胶囊形状。变体、色调和形状可独立组合。
+- `.badge-dot` 是 6px 的圆点；标签最小高度 20px。
+
+分段控制直接用 `SegmentedControl`、`SegmentedControlItem`、`SegmentedControlIndicator`；条目高 24px，`data-block` 撑满宽度，滑块变量由 SDK 写入。
+
+## 浮层与菜单
+
+Popover、Tooltip、Menu、Select、Combobox、Command、Dialog 和 AlertDialog 来自同名的 `@ui-sdk/react/*` 模块；浮层表面、选项行和分隔线由 `components/overlay.css` 统一。
+
+```tsx
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
+
+<Popover>
+  <span className="popover-anchor" id="view-options">
+    <PopoverTrigger data-variant="primary">视图选项</PopoverTrigger>
+  </span>
+  <PopoverContent anchor="#view-options" side="bottom" align="start">
+    <PopoverTitle>视图选项</PopoverTitle>
+    <PopoverDescription>调整列表密度。</PopoverDescription>
+    <PopoverClose data-variant="primary">完成</PopoverClose>
+  </PopoverContent>
+</Popover>
+```
+
+`.popover-anchor` 把定位和按压缩放分开：用 `anchor="#id"` 指向这个外层元素，触发按钮按下缩到 `.97` 时面板和 `--anchor-width` 都不移动。Popover、Menu 和 Select 都可以这样组合。Popover 最小宽度 240px，最宽 320px。
+
+Tooltip 直接用 `Tooltip`、`TooltipTrigger`、`TooltipContent`，最宽 `20rem`。
+
+```tsx
+import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShortcut, MenuTrigger } from '@ui-sdk/react/menu';
+
+<Menu>
+  <MenuTrigger data-size="sm">更多</MenuTrigger>
+  <MenuContent align="end">
+    <MenuItem value="edit" onSelect={edit}>
+      编辑
+      <MenuShortcut>⌘E</MenuShortcut>
+    </MenuItem>
+    <MenuSeparator />
+    <MenuCheckboxItem value="done" checked={showDone} onCheckedChange={setShowDone}>
+      显示已完成
+    </MenuCheckboxItem>
+    <MenuItem value="delete" destructive>删除</MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+菜单内容最小宽度 184px，最大高度 320px，内边距 4px；条目最小高度 28px，键盘高亮用 `data-highlighted`。复选和单选项默认保持菜单打开（`closeOnSelect={false}`），`MenuItemIndicator` 放在文字后面，勾会靠右对齐。`data-destructive` 使用危险色。
+
+```tsx
+<Select name="owner" value={owner} onValueChange={setOwner}>
+  <SelectLabel>负责人</SelectLabel>
+  <SelectTrigger>
+    <SelectValue placeholder="选择成员" />
+    <ChevronDown aria-hidden="true" />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value="lin">林知<SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator></SelectItem>
+    <SelectItem value="chen">陈默<SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator></SelectItem>
+  </SelectContent>
+</Select>
+```
+
+选择器触发器复用按钮皮肤，宽 168px 起；展开时内部箭头旋转 180°。面板最小宽度跟随 `--anchor-width`，选项最小高度 28px，禁用项降低透明度。灰底标记 SDK 当前高亮，右侧勾号标记已选。选择值通过隐藏的 `textarea` 参与表单提交。
+
+```tsx
+<Combobox name="assignee" defaultValue="lin" itemToLabel={labelOf}>
+  <ComboboxLabel>负责人</ComboboxLabel>
+  <div className="input-group">
+    <Search aria-hidden="true" />
+    <ComboboxInput className="input" placeholder="搜索成员…" />
+    <ComboboxTrigger className="input-action" aria-label="显示成员">
+      <ChevronDown aria-hidden="true" />
+    </ComboboxTrigger>
+  </div>
+  <ComboboxContent>
+    <ComboboxEmpty>没有匹配的成员。</ComboboxEmpty>
+    <ComboboxList>
+      <ComboboxItem value="lin" label="林知">
+        <ComboboxItemText />
+        <ComboboxItemIndicator><Check aria-hidden="true" /></ComboboxItemIndicator>
+      </ComboboxItem>
+    </ComboboxList>
+  </ComboboxContent>
+</Combobox>
+```
+
+单选复用 `.input-group` 的 32px 外框；多选把 `ComboboxInput` 放进 `ComboboxChips`，输入位高 22px，每个值渲染成 20px 的 chip，并用 `ComboboxChipRemove` 提供移除按钮。面板宽 220px 起，列表最高 240px，选项行最小高度 28px。输入即筛选；选中后，值是列表里的选项，不是临时输入的文本。表单提交的是选项值，查询文本不会提交。
+
+```tsx
+<Command onAction={run}>
+  <div className="command-search">
+    <Search aria-hidden="true" />
+    <CommandInput aria-label="搜索命令" placeholder="搜索命令…" />
+  </div>
+  <CommandEmpty>没有匹配的命令。</CommandEmpty>
+  <CommandList>
+    <CommandGroup>
+      <CommandGroupLabel>项目</CommandGroupLabel>
+      <CommandItem value="new-project" shortcut="mod+n">
+        <CommandItemIcon><Plus aria-hidden="true" /></CommandItemIcon>
+        <span>新建项目</span>
+        <CommandShortcut />
+      </CommandItem>
+    </CommandGroup>
+  </CommandList>
+</Command>
+```
+
+常驻的搜索框加动作列表；放进对话框就是命令面板。`.command-search` 是 40px 的搜索行，列表最高 260px 后内部滚动，条目最小高度 32px。`CommandShortcut` 会按平台格式化快捷键，匹配到的文字用强调色标出；没有结果时 `CommandEmpty` 显示说明，有结果时不占高度。
+
+```tsx
+<Dialog>
+  <DialogTrigger data-variant="danger">删除项目</DialogTrigger>
+  <DialogBackdrop />
+  <DialogContent>
+    <DialogTitle>删除项目？</DialogTitle>
+    <DialogDescription>此操作无法撤销。</DialogDescription>
+    <DialogClose data-variant="danger">确认删除</DialogClose>
+  </DialogContent>
+</Dialog>
+```
+
+对话框垂直居中，最宽 420px，内边距 20px；需要明确回答时用 `AlertDialog`。点击遮罩不会关闭，Esc 关闭并把焦点还给触发按钮。`AlertDialogClose` 的 `action` 会在关闭前运行，返回 Promise 时按钮保持处理中状态。
+
+```tsx
+<AlertDialog>
+  <AlertDialogTrigger data-variant="danger">删除工作区</AlertDialogTrigger>
+  <AlertDialogBackdrop />
+  <AlertDialogContent>
+    <AlertDialogTitle>删除工作区？</AlertDialogTitle>
+    <AlertDialogDescription>所有项目、成员和集成会永久删除。</AlertDialogDescription>
+    <AlertDialogClose data-variant="ghost">取消</AlertDialogClose>
+    <AlertDialogClose data-variant="danger" value="confirm">确认删除</AlertDialogClose>
+  </AlertDialogContent>
+</AlertDialog>
+```
+
+## 数据展示
+
+头像和进度来自 `@ui-sdk/react/avatar`、`@ui-sdk/react/progress`；表格是原生 `<table>` 加 `.table-frame`、`.table` 类名，不引入 SDK 模块。
+
+```tsx
+<Avatar data-size="lg">
+  <AvatarImage src={portrait} alt="林知" />
+  <AvatarFallback>林</AvatarFallback>
+</Avatar>
+
+<Progress value={64} max={100}>
+  <ProgressLabel>上传设计资源</ProgressLabel>
+  <ProgressValue />
+  <ProgressTrack><ProgressIndicator /></ProgressTrack>
+</Progress>
+```
+
+头像默认 28px，`data-size` 支持 `sm`（22px）和 `lg`（36px）；`.avatar-group` 让同组头像叠放，并用画布色描边隔开。进度轨道 6px，`data-complete` 时自动换成成功色。
+
+```tsx
+<div className="table-frame">
+  <table className="table" data-sticky>
+    <caption className="visually-hidden">项目列表</caption>
+    <thead>
+      <tr>
+        <th scope="col" className="table-check">…</th>
+        <th scope="col">项目</th>
+        <th scope="col" className="table-num">预算</th>
+        <th scope="col" className="table-actions">…</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td className="table-check"><input className="checkbox" type="checkbox" aria-label="选择设计系统" /></td>
+        <td>设计系统</td>
+        <td className="table-num">48,000</td>
+        <td className="table-actions">…</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+- 表头 32px，行高默认 38px；`data-density="compact"` 收紧到 30px。
+- `data-sticky` 让表头吸附在 `.table-frame` 的滚动区域顶部；需要给容器高度或放在页面滚动位置才会出现滚动。
+- 勾选行内的 `.checkbox` 会自动高亮整行（`:has()`）；没有复选框时也可以用 `data-selected="true"` 标记当前行。
+- `.table-check`、`.table-num`、`.table-actions` 分别处理选择列、数字列和行操作列；数字列右对齐并使用等宽数字。
+- 表头没有自定义排序行为；需要排序时把按钮放进 `<th>`，行为仍由调用方提供。
+
+## 导航与分页
+
+标签页、分页、折叠和独立展开区域来自 `@ui-sdk/react/tabs`、`@ui-sdk/react/pagination`、`@ui-sdk/react/accordion`、`@ui-sdk/react/collapsible`。
+
+```tsx
+<Tabs defaultValue="overview" aria-label="项目信息">
+  <TabsList>
+    <TabsIndicator />
+    <TabsTab value="overview">概览</TabsTab>
+    <TabsTab value="members">成员</TabsTab>
+  </TabsList>
+  <TabsPanel value="overview">…</TabsPanel>
+</Tabs>
+```
+
+标签页高 32px，底部指示条 2px；长标签集在窄屏横向滚动，隐藏滚动条但保留触摸滑动。方向键、`data-selected` 和面板切换由 SDK 管理。
+
+```tsx
+<Pagination aria-label="项目分页" pageCount={12} page={page} onPageChange={setPage}>
+  <PaginationList>
+    {({ items }) => (
+      <>
+        <PaginationItem>
+          <PaginationPrevious aria-label="上一页"><ChevronLeft /></PaginationPrevious>
+        </PaginationItem>
+        {items.map((item, index) =>
+          typeof item === 'number' ? (
+            <PaginationItem key={item}><PaginationLink page={item} /></PaginationItem>
+          ) : (
+            <PaginationItem key={`gap-${index}`}><PaginationEllipsis /></PaginationItem>
+          ),
+        )}
+        <PaginationItem>
+          <PaginationNext aria-label="下一页"><ChevronRight /></PaginationNext>
+        </PaginationItem>
+      </>
+    )}
+  </PaginationList>
+</Pagination>
+```
+
+页面链接和上/下一步都是 28px 方形，当前页使用 `--color-accent-soft` 与强调色文字。两端的步骤保持可聚焦，只加 `data-disabled` 和 `.45` 透明度；页数、`siblings` 和 `boundaries` 由 SDK 计算。
+
+```tsx
+<Accordion defaultValue={['basics']} collapsible>
+  <AccordionItem value="basics">
+    <AccordionHeader>
+      <AccordionTrigger>基础说明<ChevronDown /></AccordionTrigger>
+    </AccordionHeader>
+    <AccordionPanel>…</AccordionPanel>
+  </AccordionItem>
+</Accordion>
+```
+
+折叠条目高 38px，标题是真实按钮；展开时箭头旋转 180°。默认单项展开，`collapsible` 允许再次收起。
+
+独立的展开区域直接用 `Collapsible`（从 `@ui-sdk/react/collapsible` 导入），与 Accordion 共用标题行和 SDK 实测高度动效：
+
+```tsx
+<Collapsible>
+  <CollapsibleTrigger>显示高级选项<ChevronDown aria-hidden="true" /></CollapsibleTrigger>
+  <CollapsiblePanel>…</CollapsiblePanel>
+</Collapsible>
+```
+
+默认用向下的箭头；侧栏里可加 `data-disclosure-icon="side"`，收起时朝向行尾，展开时朝下。
+
+## 反馈
+
+Toast 来自 `@ui-sdk/react/toast`；提示条和空状态是 `compositions/` 里的类名，不引入 SDK 模块。
+
+```tsx
+import {
+  Toast,
+  ToastAction,
+  ToastClose,
+  ToastDescription,
+  ToastRegion,
+  ToastTitle,
+  createToaster,
+} from '@ui-sdk/react/toast';
+
+const [toaster] = useState(() => createToaster());
+useEffect(() => () => toaster.dismiss(), [toaster]);
+
+<ToastRegion toaster={toaster} side="bottom" align="end" aria-label="通知">
+  {() => (
+    <Toast>
+      <div className="toast-copy">
+        <ToastTitle />
+        <ToastDescription />
+      </div>
+      <ToastAction data-variant="ghost" data-size="sm" />
+      <ToastClose data-variant="ghost" data-size="icon-sm" aria-label="关闭通知">…</ToastClose>
+    </Toast>
+  )}
+</ToastRegion>;
+
+toaster.success('设置已保存', {
+  description: '工作区设置已同步给 3 位成员。',
+  action: { label: '撤销', onAction: undo },
+});
+```
+
+- 区域在应用根部放一次；`side` / `align` 决定贴边位置，宽度最多 360px。
+- 类型通过 `data-type` 暴露为左侧 6px 圆点（`success`、`info`、`warning`、`error`、`loading`），标题和说明保持中性文字色。
+- 堆叠、悬停或聚焦暂停、Escape、划动关闭和屏幕阅读器播报都由 SDK 负责；默认最多同时显示 3 条。
+
+```tsx
+<div className="notice" data-tone="warning" role="status">
+  <TriangleAlert className="notice-icon" aria-hidden="true" />
+  <div className="notice-body">
+    <p className="notice-title">存储空间接近上限</p>
+    <p className="notice-description">已使用 92%，建议清理历史版本。</p>
+  </div>
+  <Button data-size="sm" data-variant="ghost">清理</Button>
+</div>
+```
+
+`data-tone` 支持 `info`、`success`、`warning`、`danger`；不写时为中性。图标和背景取同一色调，正文仍用正文色。需要即时消失的反馈用 Toast；提示条留在页面里，适合需要停留或带下一步操作的说明。
+
+```tsx
+<div className="empty-state">
+  <span className="empty-state-icon"><LayoutGrid aria-hidden="true" /></span>
+  <p className="empty-state-title">还没有项目</p>
+  <p className="empty-state-description">新建项目后，成员、文件和部署会出现在这里。</p>
+  <div className="empty-state-actions">
+    <Button data-size="sm" data-variant="primary">新建项目</Button>
+  </div>
+</div>
+```
+
+空状态图标框 36px，说明文字最宽 38ch；居中的内容给出原因和下一步操作。
+
+## 布局与分栏
+
+可拖拽分栏来自 `@ui-sdk/react/resizable`，分栏动效来自 `snowdrop-ui/resizable-sidebar`；面板、设置行和工具栏是本包 `compositions/` 的类名。
+
+```tsx
+<div className="panel">
+  <div className="panel-head">
+    <div>
+      <h3 className="panel-title">通知</h3>
+      <p className="panel-description">选择哪些事件会提醒你。</p>
+    </div>
+    <div className="panel-actions">…</div>
+  </div>
+  <div className="panel-body">
+    <div className="settings-list">
+      <label className="settings-row">
+        <span className="settings-copy">
+          <span className="field-label">桌面通知</span>
+          <span className="field-hint">只在被提及时提醒。</span>
+        </span>
+        <input className="switch" type="checkbox" role="switch" />
+      </label>
+    </div>
+  </div>
+  <div className="panel-footer">
+    <Button data-size="sm" data-variant="primary">保存</Button>
+  </div>
+</div>
+```
+
+`.panel` 把标题、内容和底部操作分成三段，适合项目概览、设置表单和详情摘要。`.settings-list` 在相邻行之间加分隔线；`.settings-row` 单独使用时没有分隔线，可直接放进 `.panel-body`。
+
+```tsx
+import { useRef, useState } from 'react';
+import { Resizable, ResizableHandle, ResizablePanel } from '@ui-sdk/react/resizable';
+import { createResizableSidebarMotion } from 'snowdrop-ui/resizable-sidebar';
+
+function Workspace() {
+  const sidebar = useRef<HTMLDivElement>(null);
+  const [motion] = useState(() => createResizableSidebarMotion(() => sidebar.current));
+  return (
+    <Resizable onLayoutChange={motion}>
+      <ResizablePanel ref={sidebar} className="resizable-sidebar"
+        defaultSize="264px" minSize="200px" maxSize="360px" collapsible>
+        <aside className="resizable-sidebar-content">导航</aside>
+      </ResizablePanel>
+      <ResizableHandle aria-label="调整导航宽度" />
+      <ResizablePanel>工作区</ResizablePanel>
+    </Resizable>
+  );
+}
+```
+
+大小限制、拖拽阈值、方向键、Enter 折叠/恢复和 Escape 取消都由 SDK 管理；分隔线视觉上只有 1px，保留 SDK 的指针和触屏命中区。动效是可选的：宽度随指针即时变化，只在进入或退出 0 宽度时过渡，动画期间裁切内容。使用不带 `defaultSize` 的主区吸收剩余空间；`onLayoutCommit` 可用于保存偏好。右侧栏在面板上加 `data-resizable-sidebar-edge="end"`，使内容固定在行尾并从靠近分隔线的一侧裁切。窄屏何时换成抽屉由应用决定。
+
+- `.toolbar-region` + `.toolbar` + `.toolbar-group`：把图标按钮、分段控制和浮层放在一起。`toolbar-group` 内的控件不会被换行拆开，把 `.toolbar-separator` 放在相邻组的边缘，让竖线随组一起换行。外层 `.toolbar-region` 在自身不超过 380px 时隐藏分隔线，即使视口很宽也生效。`data-block` 撑满可用宽度，`.toolbar-spacer` 把后面的主操作推到右侧。分隔线高 18px。
+
+## 模板与组合
+
+模板不引入新的 SDK 模块：`templates/workbench.tsx` 和 `templates/settings.tsx` 只是把前面各章的按钮、输入、表格和分页排成页面外壳，布局类名是 `.tpl-*`。
+
+- `templates/workbench.tsx`：工作台 / 项目列表，包含侧栏、页头、指标、筛选、表格和分页。
+- `templates/settings.tsx`：设置 / 通知，包含设置导航、提醒列表、工作区字段和保存状态。
+- `templates/templates.css`：两套模板共享的 `.tpl-*` 布局，不改变设计系统组件的外观。
+
+`templates/` 里有这两套页面骨架。模板把页面外壳固定为 184px 侧栏加主区；主区独立滚动，顶栏吸顶。容器窄于 700px 时隐藏侧栏，接自己的抽屉或移动导航。预览容器需要固定高度（工作台 620px、设置 720px）；独立页面给 `.tpl` 的父容器 `block-size: 100dvh`。
+
+复制三个文件到项目中，保留 `.tpl-*` 和设计系统类名，替换示例数据、`href` 与提交逻辑即可。
+
+组合类名的固定结构：
+
+- `.toolbar-region` + `.toolbar` + `.toolbar-group`：图标按钮、分段控制和浮层共用一行。
+- `.panel` + `.panel-head` + `.panel-body` + `.panel-footer`：三段式容器，头部放标题和操作，底栏放保存或确认。
+- `.settings-list` + `.settings-row` + `.settings-copy`：设置行的标签在左、控件在右，列表模式自动加分隔线。
+- `.notice` + `.notice-icon` + `.notice-body`：页面内的持久提示，用 `data-tone` 选择语义色。
+- `.empty-state` + `.empty-state-icon`/`-title`/`-description`/`-actions`：居中的空状态，给出原因和下一步。
+- `.command-search`：命令面板的 40px 搜索行，和 SDK 的 `CommandInput` 搭配。
+- `.input-group`：图标、输入框和清除按钮共用一层边界。
+- `.avatar-group`：同组头像叠放，保留回退和边界。
+
+## 状态矩阵
+
+状态属性由下面各章对应的 SDK 模块产生；`样式` 表示主题层自己生成的外观。
+
+| 部件分类 | disabled | pending(aria-busy) | invalid(aria-invalid) | readonly | 键盘高亮 | 深色主题 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 表单字段 | SDK | — | SDK | SDK | — | 样式 |
+| 复选、单选与开关 | SDK | — | — | SDK | — | 样式 |
+| 按钮与触发器 | SDK | SDK | — | — | — | 样式 |
+| 分段控制 | SDK | — | — | — | — | 样式 |
+| 菜单、选择与命令 | SDK | SDK | — | — | SDK | 样式 |
+| 浮层与对话框 | — | — | — | — | — | 样式 |
+| 标签页与分页 | SDK | — | — | — | — | 样式 |
+| 折叠 | SDK | — | — | — | — | 样式 |
+| 滑块 | SDK | — | — | — | — | 样式 |
+| 表格、头像与进度 | — | — | — | — | — | 样式 |
+| 通知、提示条与空状态 | — | — | — | — | — | 样式 |
+| 布局、工具栏与模板 | — | — | — | — | — | 样式 |
