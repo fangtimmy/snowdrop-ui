@@ -1220,13 +1220,42 @@ test('reduced motion keeps press and drag feedback without decorative movement',
   }
 });
 
-// KNOWN PALETTE DEFECT — reported, not papered over. In light mode
-// --color-faint resolves to oklch(0.62 0.007 265): 3.32:1 on canvas, 3.65:1 on
-// surface and 3.17:1 on the table-header fill, all below 4.5:1 for 11-13px text.
-// --color-muted on --color-subtle is 4.2:1, --color-accent text on canvas 4.36:1,
-// and the tinted badge tones 4.11-4.42:1. In dark mode --color-faint on
-// --color-subtle falls to 4.09-4.43:1. These audits stay red until
-// styles/tokens.css and styles/components/badge.css change; do not relax them.
+test('badge labels and progress values stay legible outside the white demo frame', async () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    const context = await browser.newContext({ colorScheme });
+    try {
+      const target = await context.newPage();
+      await target.goto(`http://localhost:${server!.port}/`);
+      await target.locator('.prose').waitFor();
+      await target.evaluate(() => {
+        const probe = document.createElement('div');
+        probe.id = 'contrast-probe';
+        document.body.prepend(probe);
+        for (const background of ['canvas', 'surface', 'hover', 'subtle', 'accent-soft']) {
+          const row = document.createElement('div');
+          row.style.backgroundColor = `var(--color-${background})`;
+          for (const tone of ['', 'accent', 'success', 'warning', 'danger', 'info']) {
+            const badge = document.createElement('span');
+            badge.className = 'badge';
+            if (tone) badge.dataset.tone = tone;
+            badge.textContent = tone || '状态';
+            row.append(badge);
+          }
+          probe.append(row);
+        }
+        const value = document.createElement('span');
+        value.dataset.slot = 'progress-value';
+        value.textContent = '65%';
+        probe.append(value);
+      });
+      const result = await new AxeBuilder({ page: target }).include('#contrast-probe').withRules(['color-contrast']).analyze();
+      expect(result.violations.flatMap((issue) => issue.nodes.map((node) => node.target))).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
 test('no serious automated accessibility violations in either theme', async () => {
   for (const colorScheme of ['light', 'dark'] as const) {
     const context = await browser.newContext({ colorScheme });
@@ -1256,8 +1285,6 @@ const overlays: Array<[string, (target: Page) => Promise<void>]> = [
   ['alert dialog', (target) => target.getByRole('button', { name: '删除工作区' }).click()],
 ];
 
-// The same known palette defect makes every audit of the full page red, so each
-// overlay below is expected to fail until the text tokens clear 4.5:1 (report).
 for (const colorScheme of ['light', 'dark'] as const) {
   for (const [name, open] of overlays) {
     test(`open ${name} has no serious axe violations (${colorScheme})`, async () => {

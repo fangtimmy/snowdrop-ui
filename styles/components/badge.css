@@ -12,7 +12,8 @@
     border: 1px solid var(--color-line);
     border-radius: var(--radius-control);
     background: var(--_tint);
-    color: var(--_tone);
+    /* Small labels also need contrast when their tint stacks on a row fill. */
+    color: light-dark(color-mix(in oklab, var(--_tone) 70%, var(--color-text)), var(--_tone));
     font-size: var(--text-xs);
     font-weight: 500;
     line-height: 1.2;
