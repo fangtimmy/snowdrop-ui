@@ -1,5 +1,39 @@
 ## Unreleased
 
+- **Text contrast: every level now clears 4.5:1 on the ground it is actually drawn
+  on, and the rule is written down instead of implied.** `--color-faint` was
+  `oklch(0.62 …)` — 3.4:1 on the canvas, 3.1:1 on a table header — and it was the
+  colour of every table header, every segmented track's unchecked label and every
+  caption. An axe run over the handbook reported `color-contrast` on 198 nodes in
+  light mode. `--color-subtle` (7% ink over the canvas: a header fill, a segmented
+  track, a badge) is the darkest ground a text level appears on, and AA there caps
+  the lightness at 0.52, which leaves no room for a lighter tier *on subtle*. So
+  the levels are now split by ground, not by taste: `--color-muted` L 0.49 clears
+  subtle (5.12:1) and every lighter surface, `--color-faint` L 0.55 clears the
+  canvas (4.54:1) and the surface (4.78:1) but **not** subtle (4.13:1) — and the
+  places that draw faint-on-subtle (table headers, the handbook rail, template
+  status lines, hint text, command shortcuts) moved to `muted`. `--color-icon`
+  stopped aliasing `faint`: a glyph needs 3:1, not 4.5, so icons keep the lighter
+  step and the chrome does not get heavier.
+- **`--color-accent` L 0.56 → 0.55.** As text on the canvas the brand blue measured
+  4.49:1 against a 4.5 threshold. One hundredth of L is under a perceivable
+  difference; the hue and chroma that make it the blue are untouched.
+- **Tone tokens darkened to survive their own tint.** A badge is the tone as text
+  on the same tone at 12–14% alpha; success/warning/info measured 4.07–4.33:1
+  there. Success L 0.52 → 0.49, warning 0.55 → 0.51, danger 0.55 → 0.53, info
+  0.55 → 0.51; all four now clear 4.5:1 on their tint over the canvas (4.56–4.73).
+- **A compact table row is 30px again, not 31.** `td` inherited the UA's 1px block
+  padding, which sat on top of the row's fixed `block-size`, so the 28px row action
+  made a 30px row measure 31. Cells now set `padding-block: 0`; `vertical-align:
+  middle` keeps the text where it was.
+- **The browser suite asserts the decision, not a copied number.** It had drifted
+  72 assertions behind the stylesheets (pre-OKLCH palette, the old 26/30/36 ladder)
+  and could not run at all on a Mac — it hard-coded `/opt/google/chrome/chrome` as
+  the only browser. Heights now compare to `--control-*`, radii to `--radius-*`,
+  colours resolve a token through a probe element, and every `[data-size]` must be
+  a rung of the ladder. 94 tests, 533 expectations, green on Playwright's own
+  Chromium: `bun run test`.
+
 - **`@ui-sdk/core` and `@ui-sdk/react` move to `0.1.0-beta.25`.** The pinned
   devDependencies were `0.1.0-beta.16`; the one consumer already runs
   `0.1.0-beta.25` against these same stylesheets, so the theme is now verified on

@@ -66,7 +66,8 @@
 
   [data-slot='command-shortcut'] {
     margin-inline-start: auto;
-    color: var(--color-faint);
+    /* a shortcut sits on the item's hover/selected fill, not the canvas */
+    color: var(--color-muted);
     font-size: var(--text-2xs);
     white-space: nowrap;
   }

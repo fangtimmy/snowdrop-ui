@@ -52,7 +52,7 @@
 .tpl-nav-label {
   margin: 0 0 4px;
   padding-inline: 8px;
-  color: var(--color-faint);
+  color: var(--color-muted);
   font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: .04em;
@@ -76,7 +76,9 @@
     color var(--motion-fast);
 }
 
-.tpl :where(.tpl-nav-item, .tpl-back)[data-placeholder] { color: var(--color-faint); }
+/* A placeholder row is still text on a rail, not a disabled control: it has no
+   `disabled` attribute, so axe reads it, and faint is under 4.5:1 there. */
+.tpl :where(.tpl-nav-item, .tpl-back)[data-placeholder] { color: var(--color-muted); }
 
 .tpl-nav [aria-current='page'] {
   background: var(--color-surface);
@@ -121,7 +123,7 @@
 
 .tpl-user-copy { display: grid; min-inline-size: 0; }
 .tpl-user-name { font-size: var(--text-sm); font-weight: 500; }
-.tpl-user-meta { color: var(--color-faint); font-size: var(--text-2xs); }
+.tpl-user-meta { color: var(--color-muted); font-size: var(--text-2xs); }
 
 .tpl-main {
   display: flex;
@@ -149,12 +151,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--color-faint);
+  color: var(--color-muted);
   font-size: var(--text-xs);
 }
 
 .tpl-crumb strong { color: var(--color-text); font-weight: 500; }
-.tpl-version { color: var(--color-faint); font-size: var(--text-2xs); }
+.tpl-version { color: var(--color-muted); font-size: var(--text-2xs); }
 .tpl-topbar-actions { display: flex; gap: 4px; }
 
 .tpl-content {
@@ -174,7 +176,7 @@
 
 .tpl-eyebrow {
   margin: 0 0 4px;
-  color: var(--color-faint);
+  color: var(--color-muted);
   font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: .06em;
@@ -226,7 +228,7 @@
 }
 
 .tpl-metric small {
-  color: var(--color-faint);
+  color: var(--color-muted);
   font-size: var(--text-2xs);
 }
 
@@ -268,7 +270,7 @@
 .tpl-project-copy { display: grid; gap: 1px; }
 
 .tpl-project-copy > span:last-child {
-  color: var(--color-faint);
+  color: var(--color-muted);
   font-size: var(--text-2xs);
 }
 
@@ -289,7 +291,7 @@
 .tpl-progress [data-slot='progress'] { flex: 1; }
 
 .tpl-progress > span {
-  color: var(--color-faint);
+  color: var(--color-muted);
   font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
 }
@@ -321,7 +323,7 @@
 
 .tpl-status {
   margin-inline-end: auto;
-  color: var(--color-faint);
+  color: var(--color-muted);
   font-size: var(--text-xs);
 }
 

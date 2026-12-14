@@ -18,6 +18,10 @@
     & :where(th, td) {
       box-sizing: border-box;
       padding-inline: 12px;
+      /* Not the UA's 1px: a cell's block padding adds to a compact row's fixed
+         block-size, so a 28px row action made a 30px row measure 31. The
+         vertical alignment is middle, so the text sits where it did. */
+      padding-block: 0;
       text-align: start;
       vertical-align: middle;
     }
@@ -27,7 +31,8 @@
       block-size: 32px;
       border-block-end: 1px solid var(--color-line);
       background: var(--color-subtle);
-      color: var(--color-faint);
+      /* muted, not faint: this ground is --color-subtle, where faint is 4.13:1 */
+      color: var(--color-muted);
       font-size: var(--text-xs);
       font-weight: 500;
       white-space: nowrap;

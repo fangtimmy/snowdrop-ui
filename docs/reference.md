@@ -27,9 +27,9 @@
 | `--color-control-line-hover` | `color-mix(in srgb, var(--color-control-line) 66%, var(--color-icon))` | — |
 | `--color-divider` | `oklch(0.945 0.003 265)` | `oklch(0.26 0.005 265)` |
 | `--color-text` | `oklch(0.245 0.004 265)` | `oklch(0.955 0.003 265)` |
-| `--color-muted` | `oklch(0.52 0.007 265)` | `oklch(0.735 0.007 265)` |
-| `--color-faint` | `oklch(0.62 0.007 265)` | `oklch(0.64 0.007 265)` |
-| `--color-icon` | `var(--color-faint)` | — |
+| `--color-muted` | `oklch(0.49 0.007 265)` | `oklch(0.735 0.007 265)` |
+| `--color-faint` | `oklch(0.55 0.007 265)` | `oklch(0.68 0.007 265)` |
+| `--color-icon` | `oklch(0.60 0.007 265)` | `oklch(0.64 0.007 265)` |
 | `--color-inverse` | `oklch(1 0 0)` | `oklch(0.16 0.004 265)` |
 | `--color-frame` | `transparent` | — |
 | `--color-overlay-line` | `transparent` | — |
@@ -46,7 +46,7 @@
 | `--color-field-line-hover` | `var(--color-control-line-hover)` | — |
 | `--color-switch-track` | `oklch(0.88 0.005 265)` | `oklch(0.42 0.006 265)` |
 | `--color-switch-track-hover` | `oklch(0.84 0.006 265)` | `oklch(0.47 0.007 265)` |
-| `--color-accent` | `oklch(0.56 0.185 262)` | `oklch(0.74 0.14 262)` |
+| `--color-accent` | `oklch(0.55 0.185 262)` | `oklch(0.74 0.14 262)` |
 | `--color-accent-text` | `var(--color-accent)` | — |
 | `--color-on-accent` | `oklch(1 0 0)` | `oklch(0.17 0.02 262)` |
 | `--color-accent-hover` | `color-mix(in srgb, var(--color-accent) 88%, var(--color-text))` | — |
@@ -54,11 +54,11 @@
 | `--color-accent-soft` | `color-mix(in srgb, var(--color-accent) 10%, transparent)` | — |
 | `--color-accent-line` | `color-mix(in srgb, var(--color-accent) 38%, transparent)` | — |
 | `--color-focus-line` | `color-mix(in srgb, var(--color-accent) 62%, transparent)` | — |
-| `--color-success` | `oklch(0.52 0.12 158)` | `oklch(0.74 0.13 158)` |
-| `--color-warning` | `oklch(0.55 0.12 75)` | `oklch(0.80 0.12 78)` |
-| `--color-danger` | `oklch(0.55 0.18 27)` | `oklch(0.72 0.15 27)` |
+| `--color-success` | `oklch(0.49 0.12 158)` | `oklch(0.74 0.13 158)` |
+| `--color-warning` | `oklch(0.51 0.12 75)` | `oklch(0.80 0.12 78)` |
+| `--color-danger` | `oklch(0.53 0.18 27)` | `oklch(0.72 0.15 27)` |
 | `--color-on-danger` | `oklch(1 0 0)` | `oklch(0.18 0.03 27)` |
-| `--color-info` | `oklch(0.55 0.13 255)` | `oklch(0.75 0.11 255)` |
+| `--color-info` | `oklch(0.51 0.13 255)` | `oklch(0.75 0.11 255)` |
 | `--color-success-soft` | `color-mix(in srgb, var(--color-success) 11%, transparent)` | — |
 | `--color-warning-soft` | `color-mix(in srgb, var(--color-warning) 12%, transparent)` | — |
 | `--color-danger-soft` | `color-mix(in srgb, var(--color-danger) 10%, transparent)` | — |
