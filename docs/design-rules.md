@@ -33,8 +33,8 @@
 | `--radius-xs` | 4px | 图标按钮、日历翻页、小色块 |
 | `--radius-control` | 6px | 按钮、输入框、菜单行、标签、滑块外框 |
 | `--radius-panel` | 8px | 工具栏、表格、折叠容器、分段控制外框 |
-| `--radius-overlay` | 10px | Menu、Select、Popover、日期面板、Toast、日历 |
-| `--radius-dialog` | 12px | Dialog、AlertDialog |
+| `--radius-overlay` | 12px | Menu、Select、Popover、日期面板、Toast、日历 |
+| `--radius-dialog` | 14px | Dialog、AlertDialog |
 | `--radius-pill` | 999px | 头像、开关、进度、胶囊标签 |
 
 嵌套圆角遵循 `外层圆角 − 内边距`：
@@ -48,11 +48,11 @@
 
 | 用途 | 高度 |
 | --- | --- |
-| 控件 `xs` / `sm` / `md` / `lg` | 22 / 26 / 30 / 36px |
+| 控件 `xs` / `sm` / `md` / `lg` | 24 / 28 / 32 / 36px |
 | 分段控制条目 | 24px |
 | 菜单、选择器、命令面板条目 | 28px |
 | 表头 | 32px |
-| 标签页 | 30px（与标准按钮共用 `--control-md`） |
+| 标签页 | 32px（与标准按钮共用 `--control-md`） |
 | 表格行、折叠标题 | 38px（紧凑表格 30px） |
 
 控件高度用 `--control-*`。只出现一次的行高直接写在组件里，不为每个值造 token。
