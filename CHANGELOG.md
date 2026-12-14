@@ -1,14 +1,12 @@
 # 变更记录
 
-## 0.1.1 · 文档与测试
+## 0.1.1
 
-- README 收回成门面：安装、接入、皮肤、变量、尺寸表链接、可访问性、浏览器要求。组件用法移到 `docs/components.md`，随包的只有 README 和变更记录，`docs/` 在 GitHub 上读。`tests/docs.ts` 增加一条守卫：README 里出现的每一处 `<NN>px` 必须能在 `styles/` 里找到，写死在文档里的尺寸不会再悄悄过期。
-- 新增 `CONTRIBUTING.md`：样式分层、`data-slot` 约定、tokens 和私有变量的边界、测试与发布流程。
-- 新增视觉回归：Playwright 自己的 runner 对 `dist/` 的按钮区、表格区、四个浮层和窄屏工具栏截图，只接受在 linux 上生成的基线，跨平台差异不混进仓库。
-- 浏览器测试支持 `BROWSER=chromium|firefox|webkit`。契约从「三个引擎都能量出同一个数字」改成「三个引擎都要么量出同一个数字、要么被证明量不出来」：颜色按引擎的序列化方式断言，按下态只在能表达它的引擎上测量（Playwright 的 WebKit 构建报告 `:active` 却不应用按下声明，真 Safari 27.3 经 safaridriver 实测是正确的）。
-- 手册页可以分享主题：`?skin=soft&theme=dark#buttons`，初始化时读取，切换时用 `history.replaceState` 写回，不新增任何控件。
-- 修掉两个真问题：`.tpl-main` 滚动容器没有 tab stop（Firefox 上 axe 报 `scrollable-region-focusable`）；`docs.ts` 和浏览器测试里写死的等待换成了 `waitFor`，Firefox 的取整坐标也让拖拽手柄失效过。
-- 发布改成 tag 触发：`v0.1.1` 必须等于 `package.json` 的版本，过同一套检查后由 npm 带 provenance 发布。
+没有样式、token 或导出变化，升级无需修改代码。
+
+- README 重写成安装与接入指南：只留下完成接入需要知道的东西。组件用法、公开类名和 `data-*` 取值移到 `docs/components.md`，它不随 npm 包发布，在 GitHub 上读。
+- 新增 `CONTRIBUTING.md`：样式分层、`data-slot` 约定、token 与私有变量的边界、测试和发版流程。
+- 手册页可以分享外观：`?skin=soft&theme=dark#buttons` 会恢复同样的皮肤、主题和章节。
 
 ## 0.1.0 · 首次公开发布
 

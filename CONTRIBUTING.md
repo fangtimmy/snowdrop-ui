@@ -121,4 +121,7 @@ git tag vX.Y.Z && git push github vX.Y.Z
 
 认证走 GitHub OIDC 的可信发布，仓库里不放 npm token；npm 页面会显示这个版本由哪个 commit、哪个工作流运行构建。它需要在包设置里配置一次：publisher 选 GitHub Actions，org `fangtimmy`，repository `snowdrop-ui`，workflow `release.yml`。
 
-`0.1.0` 是手工发的，没有 provenance；从下一个版本开始才有。
+两个会让发布看起来失败、实际不是的地方：
+
+- **`404 Not Found - PUT`**：可信发布的 token 交换要 npm 11.5.1 起，Node 22 自带的 npm 10 只会给 tarball 签 provenance，然后匿名上传，registry 对无凭证的写返回 404 而不是 401。workflow 里已经把 npm 升到 11.5.1+，别删那一步。
+- **发完立刻 404 的 tarball**：日志里的 `Your package is being processed` 是正常的，metadata 先出现，tarball 可能晚几分钟才可取。先等，别急着重发或者 `unpublish`。
