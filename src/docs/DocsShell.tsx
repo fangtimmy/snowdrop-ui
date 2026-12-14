@@ -36,6 +36,23 @@ function focusReadingTarget(target: HTMLElement) {
   target.focus({ preventScroll: true });
 }
 
+function revealAnchor(scroller: HTMLElement, target: HTMLElement, focus: boolean) {
+  const before = scroller.scrollTop;
+  target.scrollIntoView({ block: 'start' });
+  if (!focus) return;
+  focusReadingTarget(target);
+  if (scroller.scrollTop === before) return;
+
+  // WebKit can restore the old offset after the search dialog closes. Check
+  // after paint and leave a subsequent navigation or manual scroll alone.
+  const check = () => {
+    if (document.activeElement === target && target.hasAttribute('data-anchor') && scroller.scrollTop === before) {
+      target.scrollIntoView({ block: 'start' });
+    }
+  };
+  requestAnimationFrame(() => requestAnimationFrame(check));
+}
+
 /** A deep link may arrive before its lazy route or props table does. */
 function useScrollToAnchor() {
   const { pathname, hash, key, search } = useLocation();
@@ -66,10 +83,7 @@ function useScrollToAnchor() {
       if (!target || !scroller.contains(target)) return false;
       active = target;
       target.dataset.anchor = '';
-      if (!previewOnly) {
-        target.scrollIntoView({ block: 'start' });
-        if (last.key !== key) focusReadingTarget(target);
-      }
+      if (!previewOnly) revealAnchor(scroller, target, last.key !== key);
       return true;
     };
     const observer = new MutationObserver(() => {

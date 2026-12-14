@@ -2334,6 +2334,35 @@ test('a missing route or search chunk leaves the current handbook usable', async
   }
 });
 
+test('a second search in the same table stays at the focused result after the dialog closes', async () => {
+  const docs = await browser.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: 'reduce' });
+  try {
+    await docs.goto(`${server.url.origin}/?skin=soft&theme=dark`);
+    await assertVisible(docs.locator('.docs-bar'));
+    for (const name of ['AlertDialog', 'AlertDialogBackdrop']) {
+      await docs.keyboard.press('Control+k');
+      const input = docs.locator('.docs-search-field input');
+      await input.fill(name);
+      const highlighted = docs.locator('.docs-search [data-highlighted] .docs-search-name');
+      await waitFor(() => highlighted.textContent(), (value) => value === name);
+      await input.press('Enter');
+      const target = docs.locator(`#${name}[data-anchor]`);
+      await assertVisible(target);
+      await assertHidden(docs.locator('.docs-search'));
+      // WebKit may restore the old offset after the first correct paint.
+      const result = await target.evaluate(async (el) => {
+        await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+        return { focused: document.activeElement === el, top: el.getBoundingClientRect().top };
+      });
+      expect(result.focused).toBe(true);
+      expect(result.top).toBeGreaterThanOrEqual(44);
+      expect(result.top).toBeLessThan(900);
+    }
+  } finally {
+    await docs.close();
+  }
+});
+
 test('exact search results reveal the SDK part or token and preserve the preview', async () => {
   const docs = await browser.newPage({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' });
   try {
