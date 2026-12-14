@@ -1,5 +1,25 @@
 ## Unreleased
 
+- **`@ui-sdk/core` and `@ui-sdk/react` move to `0.1.0-beta.25`.** The pinned
+  devDependencies were `0.1.0-beta.16`; the one consumer already runs
+  `0.1.0-beta.25` against these same stylesheets, so the theme is now verified on
+  the version that is actually installed. Nothing the theme reads moved: all 148
+  `data-slot` parts targeted by `styles/` still exist in beta.25 — 131 declared by
+  a core primitive's slot schema, 15 by a renderer part module, one
+  (`token-input-host`) written by the token input's own view code — and
+  `data-orientation` still reports `horizontal` and `vertical`. Six of the 15 part
+  slots (`combobox-empty`, `combobox-item-text`, `combobox-item-indicator`,
+  `combobox-trigger`, `select-item-indicator`, `tabs-indicator`) left the primitive
+  schemas for parts in beta.25; the attributes they write are unchanged, which the
+  handbook's rendered DOM confirms. The peer range stays
+  `>=0.1.0-beta.16 <0.2.0`: no rule here depends on a beta.17–beta.25 addition, and
+  a theme that only needs “some beta” should not force an upgrade.
+  `design-system/resizable-sidebar` keeps its structural `SidebarMotionDetails` for
+  the reason it was introduced: beta.25 added `handle-reset` to
+  `ResizableLayoutChangeReason`, so a `.d.ts` that imported the real type would
+  still clash with the second copy of core that a `file:` install leaves beside the
+  app's own.
+
 - **A tint is its own colour at alpha, never that colour mixed into a surface.**
   Badge tints were `color-mix(tone, var(--color-surface))`, so the same badge
   rendered four different fills depending on what it was drawn on: a light plate
