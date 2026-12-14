@@ -43,7 +43,7 @@ a { color: inherit; }
   padding: 1px 6px;
   border: 1px solid var(--color-line);
   border-radius: 4px;
-  color: var(--color-faint);
+  color: var(--color-muted);
   font-size: var(--text-2xs);
   font-weight: 500;
 }
@@ -60,7 +60,7 @@ nav { display: grid; gap: 22px; padding-inline: 2px; }
 .nav-label {
   margin: 0 0 4px;
   padding-inline: 8px;
-  color: var(--color-faint);
+  color: var(--color-muted);
   font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: .04em;
@@ -92,7 +92,7 @@ nav a:active {
 }
 
 .rail-footer { margin-block-start: auto; display: grid; gap: 10px; }
-.rail-meta { margin: 0; padding-inline: 8px; color: var(--color-faint); font-size: var(--text-2xs); }
+.rail-meta { margin: 0; padding-inline: 8px; color: var(--color-muted); font-size: var(--text-2xs); }
 
 .page {
   min-inline-size: 0;
@@ -148,7 +148,7 @@ nav a:active {
   block-size: 32px;
   padding-inline: 12px;
   border-block-end: 1px solid var(--color-line);
-  color: var(--color-faint);
+  color: var(--color-muted);
   font-size: var(--text-xs);
   font-weight: 500;
 }
@@ -188,7 +188,9 @@ nav a:active {
 }
 .snippet-copy { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; }
 
-.hint { color: var(--color-faint); font-size: var(--text-xs); }
+/* muted: a hint sits inside a subtle-filled row or panel footer as often as on
+   the canvas, and faint cannot clear 4.5:1 there. */
+.hint { color: var(--color-muted); font-size: var(--text-xs); }
 kbd {
   padding: 1px 4px;
   border: 1px solid var(--color-line);
@@ -297,7 +299,7 @@ kbd {
   border-radius: var(--radius-control);
 }
 .swatch-label { font-size: var(--text-xs); font-weight: 500; }
-.swatch code { color: var(--color-faint); font-size: var(--text-2xs); }
+.swatch code { color: var(--color-muted); font-size: var(--text-2xs); }
 
 .scale-row {
   display: grid;
@@ -315,9 +317,9 @@ kbd {
   padding: 12px;
   background: var(--color-surface);
 }
-.scale-row span { color: var(--color-faint); font-size: var(--text-xs); }
+.scale-row span { color: var(--color-muted); font-size: var(--text-xs); }
 .scale-row b { font-size: var(--text-md); font-weight: 600; }
-.scale-row code { color: var(--color-faint); font-size: var(--text-2xs); }
+.scale-row code { color: var(--color-muted); font-size: var(--text-2xs); }
 
 .type-samples {
   border: 1px solid var(--color-frame);
@@ -334,8 +336,8 @@ kbd {
   border-block-start: 1px solid var(--color-divider);
 }
 .type-row:first-child { border-block-start: 0; }
-.type-name { color: var(--color-faint); font-size: var(--text-2xs); }
-.type-row code { color: var(--color-faint); font-size: var(--text-2xs); }
+.type-name { color: var(--color-muted); font-size: var(--text-2xs); }
+.type-row code { color: var(--color-muted); font-size: var(--text-2xs); }
 
 @media (width <= 860px) {
   .handbook { grid-template-columns: 1fr; }
