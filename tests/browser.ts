@@ -1689,6 +1689,21 @@ test('resizable sidebar follows the pointer and keeps its content width during c
   const start = Math.round(box.x + box.width / 2);
   const y = Math.round(box.y + box.height / 2);
   const origin = start - initial;
+  // The collapse runs 180ms and the drag below outlasts it, so the animation is
+  // collected while it happens instead of read afterwards, when it has finished
+  // and `getAnimations()` is empty.
+  await panel.evaluate((node) => {
+    const durations: Array<number | string | undefined> = [];
+    (window as unknown as { __durations: typeof durations }).__durations = durations;
+    const tick = () => {
+      for (const animation of node.getAnimations()) {
+        const duration = animation.effect?.getTiming().duration;
+        durations.push(typeof duration === 'number' ? duration : undefined);
+      }
+      if (durations.length < 6) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
   await page.mouse.move(start, y);
   await page.mouse.down();
   try {
@@ -1702,7 +1717,7 @@ test('resizable sidebar follows the pointer and keeps its content width during c
     await assertAttribute(panel, 'data-collapsed', '');
     expect(await panel.getAttribute('inert')).toBe('');
     expect(Math.abs(parseFloat(await computed(content, 'width')) - minimum)).toBeLessThan(1);
-    const motion = await panel.evaluate((node) => node.getAnimations().map((item) => item.effect?.getTiming().duration));
+    const motion = await page.evaluate(() => (window as unknown as { __durations: Array<number | undefined> }).__durations);
     expect(motion).toContain(180);
 
     // Reverse before that animation finishes, then keep dragging past the minimum.

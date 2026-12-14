@@ -132,7 +132,9 @@ async function openHandbook({ theme, skin, viewport = WIDE }: Handbook): Promise
   await page.addInitScript((value) => localStorage.setItem('snowdrop-ui:theme', value), theme);
   // The gallery is `/components`; the other routes are prose and the builder.
   await page.goto(`http://localhost:${server!.port}/components${skin ? `?skin=${skin}` : ''}`);
-  await page.waitForSelector('[data-slot="button"]');
+  // Scoped to the gallery: at the narrow viewport the shell's own collapse
+  // button is hidden, and a hidden first match would wait forever.
+  await page.waitForSelector('#buttons [data-slot="button"]');
   if (skin) await waitForSkinStylesheet(page, skin);
   // The fonts are @fontsource-variable and therefore local, so this resolves
   // without a network round trip — but it does have to resolve, otherwise the
