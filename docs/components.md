@@ -2,6 +2,8 @@
 
 外观由本包的样式提供，交互、真实状态和浮层定位来自 UI SDK。下面按用途列出标记写法、公开类名、`data-*` 取值和当前尺寸；token、公开类汇总和 `data-slot` 清单见 [样式参考](reference.md)。
 
+这里的代码展示局部结构。需要完整可运行的示例时，打开[组件总览](https://fangtimmy.github.io/snowdrop-ui/components)。按 ⌘K 或 Ctrl+K 搜索部件名（如 `SwitchThumb`）或变量名（如 `--control-sm`），回车跳到对应定义。
+
 ## 表单与输入
 
 原生字段使用公开类名；SDK 字段来自 `@ui-sdk/react/input`、`@ui-sdk/react/checkbox`、`@ui-sdk/react/switch`、`@ui-sdk/react/date-input`、`@ui-sdk/react/time-input`、`@ui-sdk/react/calendar`、`@ui-sdk/react/date-picker` 和 `@ui-sdk/react/slider`。
@@ -43,7 +45,7 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 
 <InputGroup>
   <Input aria-label="查找项目" />
-  <InputClear aria-label="清除"><X aria-hidden="true" /></InputClear>
+  <InputClear aria-label="清除"><span aria-hidden="true">×</span></InputClear>
 </InputGroup>
 
 <label className="choice">
@@ -55,6 +57,8 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 - 空的 `CheckboxIndicator` 绘制勾号或半选短线，也可传入自己的图标；`Switch` 内直接放 `SwitchThumb`。
 - 复选框和单选框 16px，开关 32 × 18px，开关滑块 14px。
 - 日期和时间可用 `FieldLabel` 命名；分段、键盘步进和表单值由 SDK 管理。
+
+[行内标记输入](https://fangtimmy.github.io/snowdrop-ui/components/token-input)来自 `@ui-sdk/react/token-input`。用 `TokenInputEditor` 接收文字，在 `renderToken` 里用 `TokenInputToken` 呈现文件名或提及对象。把光标放在标记后按 Backspace 可整项删除，按 ⌘Z 或 Ctrl+Z 撤销。`TokenInputTokenRemove` 提供 24px 的点击区域，长文件名会在编辑框内换行。
 
 日期选择用 `DatePicker`、`DatePickerInput`、`DatePickerTrigger`、`DatePickerContent`；内联日历用 `Calendar`。组件保留 SDK 的网格、方向键、min/max 和表单 ISO 值。中文月历的日期格只显示数字（如 `1`、`12`），月份标题和星期名仍用 `zh-CN`。空的 `CalendarGrid` 会使用 SDK 的本地化文案；要与示例一致，可显式渲染日格内容，不覆盖 SDK 的完整日期标签：
 
@@ -120,11 +124,15 @@ import { Button } from '@ui-sdk/react/button';
 Popover、Tooltip、Menu、Select、Combobox、Command、Dialog 和 AlertDialog 来自同名的 `@ui-sdk/react/*` 模块；浮层表面、选项行和分隔线由 `components/overlay.css` 统一。
 
 ```tsx
-import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
+import {
+  Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger,
+} from '@ui-sdk/react/popover';
 
 <Popover>
   <span className="popover-anchor" id="view-options">
-    <PopoverTrigger data-variant="primary">视图选项</PopoverTrigger>
+    <PopoverTrigger data-variant="primary" onMouseDown={(event) => {
+      if (event.button === 0 && event.currentTarget.ariaExpanded === 'true') event.preventDefault();
+    }}>视图选项</PopoverTrigger>
   </span>
   <PopoverContent anchor="#view-options" side="bottom" align="start">
     <PopoverTitle>视图选项</PopoverTitle>

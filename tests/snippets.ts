@@ -25,8 +25,8 @@ function readSnippets() {
     }
     visit(file);
   }
-  for (const name of ['getting-started', 'accessibility']) {
-    const path = join(import.meta.dir, '../docs/', name + '.md');
+  for (const name of ['README.md', 'docs/getting-started.md', 'docs/accessibility.md']) {
+    const path = join(import.meta.dir, '..', name);
     const markdown = readFileSync(path, 'utf8');
     for (const match of markdown.matchAll(/^```tsx\n([\s\S]*?)^```/gm)) {
       snippets.set(`${path}.${match.index}.tsx`, match[1]!);
@@ -37,7 +37,7 @@ function readSnippets() {
 
 test('copied examples compile as standalone TSX using only app dependencies', () => {
   const snippets = readSnippets();
-  expect(snippets.size).toBeGreaterThanOrEqual(30);
+  expect(snippets.size).toBeGreaterThanOrEqual(31);
 
   // Each copy is its own module, with no imports or globals supplied by the handbook.
   const options: ts.CompilerOptions = {
