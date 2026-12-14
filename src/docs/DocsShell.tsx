@@ -188,8 +188,10 @@ function TopBar({
         )}
       </span>
       <nav className="docs-crumbs" aria-label="位置">
-        <span>Snowdrop UI</span>
-        <span aria-hidden="true">/</span>
+        <span className="docs-crumb-root">Snowdrop UI</span>
+        <span className="docs-crumb-slash" aria-hidden="true">
+          /
+        </span>
         <span className="docs-crumb-current">
           {component ? `组件 / ${component.title}` : (current?.label ?? '手册')}
         </span>
@@ -228,6 +230,15 @@ function useNarrow() {
   return narrow;
 }
 
+/** The first tab stop on every page: past a sidebar that is twenty rows long. */
+function SkipLink() {
+  return (
+    <a className="docs-skip" href="#docs-content">
+      跳到正文
+    </a>
+  );
+}
+
 /** The reading column: the bar, the page, and the table of contents. Shared by
  *  both shells so the drawer and the dock cannot drift apart. */
 function MainColumn({
@@ -247,7 +258,7 @@ function MainColumn({
   const current = PAGES.find((item) => item.path === pathname);
 
   return (
-    <div className="docs-main">
+    <div className="docs-main" id="docs-content" tabIndex={-1}>
       <TopBar
         open={open}
         onOpen={onOpen}
@@ -317,6 +328,7 @@ export function DocsShell() {
   if (narrow) {
     return (
       <div className="docs docs-drawer" data-drawer={drawer ? 'open' : undefined}>
+        <SkipLink />
         <div
           className="docs-scrim"
           aria-hidden="true"
@@ -338,11 +350,8 @@ export function DocsShell() {
   }
 
   return (
-    <Resizable
-      className="docs"
-      data-nav={dock.open ? 'expanded' : 'collapsed'}
-      {...dock.groupProps}
-    >
+    <Resizable className="docs" data-nav={dock.open ? 'expanded' : 'collapsed'} {...dock.groupProps}>
+      <SkipLink />
       <ResizablePanel
         id={dock.panelId}
         ref={dock.panel}

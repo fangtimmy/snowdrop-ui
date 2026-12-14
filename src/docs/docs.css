@@ -10,6 +10,10 @@
     background: var(--color-canvas);
   }
 
+  .docs {
+    position: relative;
+  }
+
   .docs-main {
     position: relative;
     display: flex;
@@ -86,8 +90,11 @@
 
   .docs-crumbs {
     display: flex;
+    min-inline-size: 0;
     align-items: center;
     gap: 6px;
+    overflow: hidden;
+    white-space: nowrap;
     /* Muted, not faint: the crumb is 11px text on the canvas, and faint only
        clears 4.5:1 at the sizes it is used for elsewhere. */
     color: var(--color-muted);
@@ -95,6 +102,9 @@
   }
 
   .docs-crumb-current {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: var(--color-text);
     font-weight: 500;
   }
@@ -189,6 +199,41 @@
 
   .grow {
     flex: 1;
+  }
+
+  /* On a phone the crumb gives up the library name before the page name: the
+     reader knows which site they are on, not which component they opened. */
+  @media (width <= 640px) {
+    .docs-crumb-root,
+    .docs-crumb-slash {
+      display: none;
+    }
+  }
+
+  /* Visible on the first Tab and nowhere else: a reader on a keyboard should be
+     able to skip a twenty-row sidebar, and sighted readers should never see it. */
+  .docs-skip {
+    position: absolute;
+    inset-block-start: 6px;
+    inset-inline-start: 50%;
+    z-index: 60;
+    padding: 6px 12px;
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-overlay);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+    text-decoration: none;
+    transform: translate(-50%, -160%);
+    transition: transform var(--motion-fast) var(--motion-ease);
+  }
+
+  .docs-skip:focus-visible {
+    transform: translate(-50%, 0);
+  }
+
+  .docs-main:focus {
+    outline: none;
   }
 
   /* The open button's slot is always laid out, even when the button is not: a

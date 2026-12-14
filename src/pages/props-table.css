@@ -151,13 +151,17 @@
   }
 
   @media (width <= 900px) {
-    /* Below this the fixed columns are narrower than the signatures: let the
-       table size itself and scroll instead. */
+    /* Below this the fixed columns are narrower than the signatures: give the
+       table a floor and let it scroll inside its frame. */
     .props-frame table {
       table-layout: auto;
+      min-inline-size: 640px;
     }
 
-    .props-frame col {
+    .props-frame col,
+    .props-frame col:nth-child(1),
+    .props-frame col:nth-child(2),
+    .props-frame col:nth-child(3) {
       inline-size: auto;
     }
   }
