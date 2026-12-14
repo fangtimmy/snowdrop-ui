@@ -1,7 +1,7 @@
 /**
  * Guards the documentation against drift. None of these tests need a browser: they
- * compare the generated reference with the stylesheets and check that every path,
- * package entry and token the docs mention still exists.
+ * compare the generated reference with the stylesheets, check that every path,
+ * package entry, token and pixel value the docs mention still exists.
  */
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -102,4 +102,45 @@ test('every theme token mentioned in the docs exists', () => {
     }
   }
   expect(unknown).toEqual([]);
+});
+
+test('every pixel value in the docs exists in the stylesheets', () => {
+  const stylesheets: string[] = [];
+  const walk = (directory: string) => {
+    for (const name of readdirSync(directory)) {
+      const path = join(directory, name);
+      if (name.endsWith('.css')) stylesheets.push(readFileSync(path, 'utf8'));
+      else if (!name.includes('.')) walk(path);
+    }
+  };
+  walk(join(root, 'styles'));
+
+  const values = new Set<number>();
+  for (const css of stylesheets) {
+    for (const match of css.matchAll(/(\d+(?:\.\d+)?)px/g)) values.add(Number(match[1]));
+  }
+  // A size may also arrive through a token: rem values resolve against the 16px root.
+  for (const css of stylesheets) {
+    for (const match of css.matchAll(/^\s*--[a-z0-9-]+\s*:\s*(\d+(?:\.\d+)?)rem\s*;/gm)) {
+      values.add(Number(match[1]) * 16);
+    }
+  }
+
+  // Values that are conditions or template geometry, not stylesheet sizes: the
+  // handbook's narrow and desktop viewports (320 / 1200), the template preview
+  // heights (620 / 720), and templates/templates.css rail width and breakpoint
+  // (184 / 700), which does not ship and is not part of styles/.
+  const whitelist = new Set([184, 320, 620, 700, 720, 1200]);
+
+  const unknown: string[] = [];
+  for (const file of ['README.md', 'docs/components.md', 'CONTRIBUTING.md']) {
+    // Fenced examples carry sample data and element sizes, not design decisions.
+    const markdown = read(file).replace(/```[\s\S]*?```/g, '');
+    for (const match of markdown.matchAll(/(\d+(?:\.\d+)?)px/g)) {
+      const value = Number(match[1]);
+      if (values.has(value) || whitelist.has(value)) continue;
+      unknown.push(`${file} → ${match[0]}`);
+    }
+  }
+  expect([...new Set(unknown)]).toEqual([]);
 });

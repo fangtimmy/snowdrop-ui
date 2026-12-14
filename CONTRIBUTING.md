@@ -1,0 +1,119 @@
+# 参与开发
+
+面向要改样式、加皮肤或发版的贡献者。组件用法见 [docs/components.md](docs/components.md)，生成的 token 与公开接口见 [docs/reference.md](docs/reference.md)。
+
+## 本地命令
+
+```sh
+bun install
+bun run typecheck          # tsc --noEmit
+bun run docs               # 从 styles/ 重新生成 docs/reference.md
+bun run build              # vite 构建手册，输出到 dist/
+bun run test               # 先构建，再跑 tests/browser.ts 和 tests/docs.ts
+```
+
+浏览器测试用 Playwright 自带的 Chromium，第一次运行前需要 `bunx playwright install chromium`。要换浏览器可设 `CHROMIUM_PATH`：
+
+```sh
+CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
+```
+
+`tests/docs.ts` 不需要浏览器，负责拦住文档与样式、包导出、SDK 版本之间的漂移；改了样式或皮肤后跑 `bun run docs`，并让 `docs/reference.md` 的 diff 只包含预期变化。
+
+## 样式分层与文件约定
+
+`styles/index.css` 声明五层，顺序固定：
+
+```css
+@layer ui-sdk, tokens, base, components, compositions;
+```
+
+| 层 | 文件 | 内容 |
+| --- | --- | --- |
+| `ui-sdk` | `styles/base.css` | 兼容 SDK 原始层级的兜底规则 |
+| `tokens` | `styles/tokens.css` | 颜色、字号、间距、圆角、控件高度、动效、阴影、层级 |
+| `base` | `styles/base.css` | `[data-ui]` 根范围、基础重置、隐藏规则 |
+| `components` | `styles/components/*.css` | 每个 SDK 部件一份样式 |
+| `compositions` | `styles/compositions/*.css` | toolbar、panel、notice、empty-state、segmented 等固定结构 |
+
+- 只匹配 SDK 公开的 `data-slot`、状态属性和 CSS 变量，不写 SDK 内部类名，不复制 SDK 的 DOM 结构。
+- 不导入 `@ui-sdk/core/web.css`；组件文件都在 `@scope ([data-ui])` 内，任何新规则也要放进这个范围。
+- 组件内部的 `--_*` 变量是私有实现，不要提升为公开 token；公开变量只加在 `tokens.css`。
+- 不画焦点环：不新增 `box-shadow` 光晕或外扩 `outline`，焦点可见性由 SDK 和浏览器负责；需要描边时沿用已有的 1px 内描边。
+- 颜色只通过 token 表达，不在组件里写十六进制或 `oklch()` 字面值；`prefers-reduced-motion`、`hover: hover`、`forced-colors` 的处理与同级文件保持一致。
+- 触屏沿用 `base.css` 的基线：透明系统点击高亮、可点元素 `touch-action: manipulation`、`:hover` 只在支持 hover 的指针下生效；浮层和 Toast 让开 `env(safe-area-inset-*)`。
+- 粗指针下不放大控件或输入字号：尺寸由档位决定，触摸目标大小由应用负责。
+- 同一决定出现两次以上再升 token，只出现一次的尺寸直接写在组件里。
+
+## 加一个皮肤
+
+1. 在 `styles/skins/` 新建一个文件，例如 `contrast.css`。
+2. 只写 `:root { --变量: 值; }`，不改几何、层级、状态或任何组件选择器，也不写媒体查询。
+3. 确认 `snowdrop-ui/skins/*` 的通配导出覆盖新文件；不需要改 `package.json`。
+4. 在 `src/main.tsx` 的 `skins` 映射里加上它，才能用 `?skin=名字` 预览；跑 `bun run test` 检查浅色、深色和 axe。
+
+皮肤和默认外观的变量清单由 `bun run docs` 写进 `docs/reference.md`。
+
+## 加一个部件样式
+
+1. 先读 SDK 的 `.d.ts` 和文档，确认它公开的 `data-slot`、状态属性与变量。
+2. 判断形状：control、overlay 还是 row。已有形状复用 `components/overlay.css` 或按钮皮肤，不复制表面规则。
+3. 在 `styles/components/` 新建同名文件，并在 `styles/index.css` 的 `components` 层里按合适顺序导入。
+4. 只样式化 SDK 真实状态；不自己维护打开、选中或错误状态。
+5. 在 `docs/components.md` 加示例，在 `tests/browser.ts` 加至少一条真实交互测试；浮层和对话框要加入 axe 打开态检查。
+6. 检查浅色、深色、窄屏、减少动效和 `forced-colors`，跑 `bun run docs`。
+
+## 什么算破坏性变更
+
+以下改动会改变调用方代码，需要按破坏性变更处理，写进 CHANGELOG 并提升 minor 或 major：
+
+- 删除或重命名公开变量、公开类名、`data-*` 取值或皮肤文件。
+- 删除或改变 `snowdrop-ui/*` 的导出路径，或改变 `styles/index.css` 的层名与层顺序。
+- 提高 peer 依赖下限，或停止支持 README 写明的浏览器下限。
+- 改变组件的公开尺寸档位、圆角档位或默认状态语义，导致现有页面布局或视觉层级移位。
+- 移除或收窄已有的 `@scope` 范围，使原先生效的样式不再生效。
+
+只新增变量、皮肤、可选 `data-size` 档位或修复外观不一致，按补丁或次版本处理。
+
+## 目录
+
+```text
+styles/
+  index.css            层顺序与全部样式
+  tokens.css           默认扁平外观的 token
+  base.css             根范围、隐藏规则、基础重置
+  flat.css             兼容别名；不声明规则
+  skins/               只含变量覆盖的可选外观
+  components/          每个 SDK 部件一份样式
+  compositions/        toolbar、panel、notice、empty-state、segmented 等结构
+motion/
+  resizable-sidebar    可选的分栏裁切动效
+scripts/
+  docs.ts              从样式生成 docs/reference.md
+src/                   手册（不随包发布）
+templates/             可复制的页面骨架（不随包发布）
+tests/                 browser.ts 视觉与交互，docs.ts 文档契约
+docs/
+  components.md        组件用法
+  reference.md         生成的样式参考
+  design-rules.md      设计规则
+  history/             重建计划与工作日志
+CONTRIBUTING.md        本文件
+LICENSE                MIT
+```
+
+## 发版流程
+
+发布是打 tag，不是推分支：
+
+```sh
+# 1. 改 package.json 的 version 和 CHANGELOG.md，提交并推送
+# 2. 打同名 tag
+git tag vX.Y.Z && git push github vX.Y.Z
+```
+
+`.github/workflows/release.yml` 会跑和 CI 同样的检查，并校验 tag 与 `package.json` 的版本一致，然后 `npm publish --provenance --access public`。tag 写错会直接失败，而不是发出去一个版本号对不上的包；tag 一旦用在错误的提交上就不能复用。
+
+认证走 GitHub OIDC 的可信发布，仓库里不放 npm token；npm 页面会显示这个版本由哪个 commit、哪个工作流运行构建。它需要在包设置里配置一次：publisher 选 GitHub Actions，org `fangtimmy`，repository `snowdrop-ui`，workflow `release.yml`。
+
+`0.1.0` 是手工发的，没有 provenance；从下一个版本开始才有。
