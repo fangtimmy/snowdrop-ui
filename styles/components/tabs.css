@@ -108,7 +108,8 @@
   [data-slot='tabs-indicator'] {
     position: absolute;
     inset-block-end: 0;
-    inset-inline-start: 0;
+    /* The SDK measures --active-tab-left from the physical left in both directions. */
+    left: 0;
     inline-size: var(--active-tab-width);
     block-size: 2px;
     border-radius: 2px;

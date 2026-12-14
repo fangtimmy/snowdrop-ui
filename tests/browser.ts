@@ -2419,3 +2419,42 @@ test('token-input edits text and removes the file as one unit at 320px', async (
     await demo.close();
   }
 });
+
+for (const dir of ['ltr', 'rtl'] as const) {
+  test(`pagination and calendar chevrons point toward their steps (${dir})`, async () => {
+    const target = await browser.newPage({ reducedMotion: 'reduce' });
+    try {
+      await target.goto(page.url());
+      await target.evaluate((dir) => { document.documentElement.dir = dir; }, dir);
+      for (const slot of ['pagination', 'calendar']) {
+        const control = target.locator(`[data-slot="${slot}"]`).first();
+        for (const step of ['previous', 'next']) {
+          const tip = await control.locator(`[data-slot="${slot}-${step}"] svg path`).evaluate((path: SVGPathElement) => {
+            const x = (length: number) => path.getPointAtLength(length).matrixTransform(path.getScreenCTM()!).x;
+            return Math.sign(x(path.getTotalLength() / 2) - x(0));
+          });
+          expect(tip).toBe((step === 'next' ? 1 : -1) * (dir === 'rtl' ? -1 : 1));
+        }
+      }
+    } finally {
+      await target.close();
+    }
+  });
+
+  test(`tabs indicator lines up with the selected tab (${dir})`, async () => {
+    const target = await browser.newPage({ reducedMotion: 'reduce' });
+    try {
+      await target.goto(page.url());
+      await target.locator('#tabs').evaluate((el, dir) => el.setAttribute('dir', dir), dir);
+      const tab = target.locator('#tabs [data-slot="tabs-tab"]').nth(1);
+      await tab.click();
+      await assertAttribute(tab, 'aria-selected', 'true');
+      const selected = (await tab.boundingBox())!;
+      const indicator = (await target.locator('#tabs [data-slot="tabs-indicator"]').boundingBox())!;
+      expect(indicator.x).toBeCloseTo(selected.x, 0);
+      expect(indicator.width).toBeCloseTo(selected.width, 0);
+    } finally {
+      await target.close();
+    }
+  });
+}

@@ -34,6 +34,15 @@
     }
   }
 
+  /* Keep :dir() in the scope so the build preserves direction instead of guessing it from language. */
+  @scope (:where(
+    [data-slot='calendar-previous'], [data-slot='calendar-next'],
+    [data-slot='pagination-previous'], [data-slot='pagination-next'],
+    [data-slot='pagination-first'], [data-slot='pagination-last']
+  ):dir(rtl)) {
+    :scope > svg { scale: -1 1; }
+  }
+
   /* One skin for buttons and the SDK parts that render as buttons. */
   :where(
     [data-slot='button'],
