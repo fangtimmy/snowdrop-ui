@@ -134,7 +134,7 @@ const themes: Array<{ value: Theme; label: string }> = [
 
 function useTheme() {
   const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem('design-system:theme');
+    const saved = localStorage.getItem('snowdrop-ui:theme');
     return saved === 'light' || saved === 'dark' ? saved : 'system';
   });
 
@@ -142,7 +142,7 @@ function useTheme() {
     const root = document.documentElement;
     if (theme === 'system') delete root.dataset.theme;
     else root.dataset.theme = theme;
-    localStorage.setItem('design-system:theme', theme);
+    localStorage.setItem('snowdrop-ui:theme', theme);
   }, [theme]);
 
   return [theme, setTheme] as const;
@@ -966,7 +966,7 @@ export function App() {
                 <span className="field-label">项目地址</span>
                 <span className="input-group">
                   <span className="input-addon">app.example.com/</span>
-                  <input className="input" defaultValue="design-system" aria-label="项目路径" />
+                  <input className="input" defaultValue="snowdrop-ui" aria-label="项目路径" />
                   <span className="input-addon">.json</span>
                 </span>
                 <span className="field-hint">前后缀只说明格式，不进入输入值。</span>

@@ -8,7 +8,7 @@
 
 | 文件 | 覆盖的变量 |
 | --- | --- |
-| `design-system/skins/soft.css` | `--color-canvas`、`--color-surface`、`--color-subtle`、`--color-hover`、`--color-pressed`、`--color-sunken`、`--color-frame`、`--color-button-fill`、`--color-button-fill-hover`、`--color-button-line`、`--color-button-line-hover`、`--color-field-fill`、`--color-field-fill-hover`、`--color-field-line`、`--color-field-line-hover`、`--color-switch-track`、`--color-switch-track-hover`、`--shadow-small` |
+| `snowdrop-ui/skins/soft.css` | `--color-canvas`、`--color-surface`、`--color-subtle`、`--color-hover`、`--color-pressed`、`--color-sunken`、`--color-frame`、`--color-button-fill`、`--color-button-fill-hover`、`--color-button-line`、`--color-button-line-hover`、`--color-field-fill`、`--color-field-fill-hover`、`--color-field-line`、`--color-field-line-hover`、`--color-switch-track`、`--color-switch-track-hover`、`--shadow-small` |
 
 ## Token
 

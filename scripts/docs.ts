@@ -150,7 +150,7 @@ export function buildReference() {
   );
   for (const skin of skinFiles()) {
     const covered = [...readTokens(skin.css).keys()].map((name) => `\`${name}\``).join('、');
-    lines.push(`| \`design-system/skins/${skin.name}\` | ${covered} |`);
+    lines.push(`| \`snowdrop-ui/skins/${skin.name}\` | ${covered} |`);
   }
 
   lines.push(

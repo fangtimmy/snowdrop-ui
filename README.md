@@ -1,6 +1,6 @@
-# Design System
+# Snowdrop UI
 
-UI SDK 的主题层：交互、真实状态和浮层定位来自 [UI SDK](https://ui-sdk.dev)，颜色、密度、描边、动效和视觉变体在这里定义。默认外观是扁平的，其他外观以皮肤（skins）形式提供。
+雪滴花是雪还没化就先开花的那一种。这里是 UI SDK 的主题层：交互、真实状态和浮层定位来自 [UI SDK](https://ui-sdk.dev)，颜色、密度、描边、动效和视觉变体在这里定义。默认外观是扁平的，其他外观以皮肤（skins）形式提供。
 
 - **只面向 React 19**，不提供 Vue、Solid 或纯 HTML 入口。
 - 不导入 `@ui-sdk/core/web.css`。生产样式只匹配 SDK 公开的 `data-slot`、状态属性和 CSS 变量。
@@ -11,23 +11,31 @@ UI SDK 的主题层：交互、真实状态和浮层定位来自 [UI SDK](https:
 
 | 文件 | 内容 |
 | --- | --- |
-| [README](README.md) | 接入方式、皮肤、各部件用法 |
-| [样式参考](docs/reference.md) | 全部 token、公开类、`data-*` 取值和已样式化的部件（由样式生成） |
-| [设计规则](docs/design-rules.md) | 圆角、尺寸、字号、状态和适配清单 |
+| [样式参考](https://github.com/fangtimmy/snowdrop-ui/blob/main/docs/reference.md) | 全部 token、公开类、`data-*` 取值和已样式化的部件（由样式生成） |
+| [设计规则](https://github.com/fangtimmy/snowdrop-ui/blob/main/docs/design-rules.md) | 圆角、尺寸、字号、状态和适配清单 |
 | [变更记录](CHANGELOG.md) | 每个版本的新增、行为变化和破坏性变更 |
-| [历史](docs/history/) | 重建计划与工作日志；记录当时的决定，不代表当前接口 |
+| [历史](https://github.com/fangtimmy/snowdrop-ui/tree/main/docs/history) | 重建计划与工作日志；记录当时的决定，不代表当前接口 |
 
-能生成的东西不手写：`docs/reference.md` 从 `styles/` 生成，`tests/docs.ts` 校验它、文档里的相对链接、`design-system/*` 导出路径、SDK 版本号和 token 名称都还成立。改了样式或皮肤后跑 `bun run docs`。
+`docs/` 和 `templates/` 不随 npm 包发布，所以上面两行指到 GitHub；包内只有 `styles/`、`motion/`、README 和 CHANGELOG。
+
+能生成的东西不手写：`docs/reference.md` 从 `styles/` 生成，`tests/docs.ts` 校验它、文档里的相对链接、`snowdrop-ui/*` 导出路径、SDK 版本号和 token 名称都还成立。改了样式或皮肤后跑 `bun run docs`。
 
 ## 安装
 
-本包不发布到 npm（`private: true`），在同仓或相邻目录里用路径引用：
-
 ```sh
-bun add design-system@file:../design-system @ui-sdk/react @ui-sdk/core
+bun add snowdrop-ui @ui-sdk/react @ui-sdk/core
 ```
 
-`file:` 依赖在安装时复制到应用的 `node_modules`，改完样式需要在应用里重跑一次 `bun install`；也可以用 `bun link` 换成链接，改样式即时生效。版本号只用来标记“主题—SDK”的兼容组合。
+UI SDK 是 peer 依赖：交互、无障碍和浮层定位都在它那里，本包只提供样式和一小段分栏动效，因此 SDK 的版本由应用自己锁定。当前验证版本是 `0.1.0-beta.25`。
+
+本包是纯样式加一个 ESM 模块，没有构建产物：装好即可导入 `snowdrop-ui/styles.css`，不需要 PostCSS 插件或配置。npm 包的 `files` 只含 `styles/`、`motion/`、README 和 CHANGELOG。
+
+在本仓库里同时改样式和应用时，用路径依赖或链接，避免每次改完都要重新发布：
+
+```sh
+bun add snowdrop-ui@file:../snowdrop-ui   # 复制进 node_modules，改完样式要重跑一次
+bun link snowdrop-ui                      # 链接，改样式即时生效
+```
 
 样式需要 `@scope`、`light-dark()` 和 `:has()`。目标为较新的 Chrome、Safari 和 Firefox。
 
@@ -36,7 +44,7 @@ bun add design-system@file:../design-system @ui-sdk/react @ui-sdk/core
 不要把 SDK 的默认主题 `@ui-sdk/core/web.css` 加进生产样式。直接导入本包，`styles/index.css` 已声明层顺序：
 
 ```css
-@import 'design-system/styles.css';
+@import 'snowdrop-ui/styles.css';
 ```
 
 如果只挑单个文件导入，需要在最前面自己声明同一套层：
@@ -50,7 +58,7 @@ bun add design-system@file:../design-system @ui-sdk/react @ui-sdk/core
 <html data-ui lang="zh-CN">
 ```
 
-配色默认跟随系统；设定根元素的 `data-theme="light"` 或 `data-theme="dark"` 可固定浅色或深色。要改变外观，在 `design-system/styles.css` 之后加载自己的变量覆盖或一个皮肤文件，不需要 React 包装或样式属性。公开变量见 `design-system/tokens.css`，具体规则见 [设计规则](docs/design-rules.md)。
+配色默认跟随系统；设定根元素的 `data-theme="light"` 或 `data-theme="dark"` 可固定浅色或深色。要改变外观，在 `snowdrop-ui/styles.css` 之后加载自己的变量覆盖或一个皮肤文件，不需要 React 包装或样式属性。公开变量见 `snowdrop-ui/tokens.css`，具体规则见 [设计规则](docs/design-rules.md)。
 
 ### 自定义外观
 
@@ -72,8 +80,8 @@ bun add design-system@file:../design-system @ui-sdk/react @ui-sdk/core
 其他外观是独立的皮肤文件，只声明变量，在基础样式之后导入：
 
 ```css
-@import 'design-system/styles.css';
-@import 'design-system/skins/soft.css';
+@import 'snowdrop-ui/styles.css';
+@import 'snowdrop-ui/skins/soft.css';
 ```
 
 | 皮肤 | 外观 |
@@ -81,11 +89,11 @@ bun add design-system@file:../design-system @ui-sdk/react @ui-sdk/core
 | 默认（扁平） | 透明框架、灰度填充、无日常阴影 |
 | `skins/soft.css` | 面板、工具栏和表格带描边；按钮与字段用表面色，阴影轻微 |
 
-皮肤只改 `:root` 上的自定义属性，不改几何、层级或任何组件规则，因此互换皮肤不会移动布局，也不会让组件失去状态反馈。新增皮肤只需在 `styles/skins/` 下放一个同样只含变量覆盖的文件，`design-system/skins/*` 已按通配导出，不需要改 `package.json`。
+皮肤只改 `:root` 上的自定义属性，不改几何、层级或任何组件规则，因此互换皮肤不会移动布局，也不会让组件失去状态反馈。新增皮肤只需在 `styles/skins/` 下放一个同样只含变量覆盖的文件，`snowdrop-ui/skins/*` 已按通配导出，不需要改 `package.json`。
 
 皮肤不做运行时切换：换皮肤就是换一张样式表。浅/深色仍由 `data-theme` 或系统配色控制。
 
-`design-system/flat.css` 保留为兼容别名：扁平外观已是默认，导入它不再改变任何东西。手册用 `?skin=soft` 预览柔和皮肤。
+`snowdrop-ui/flat.css` 保留为兼容别名：扁平外观已是默认，导入它不再改变任何东西。手册用 `?skin=soft` 预览柔和皮肤。
 
 ## 触摸
 
@@ -462,7 +470,7 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 ```tsx
 import { useRef, useState } from 'react';
 import { Resizable, ResizableHandle, ResizablePanel } from '@ui-sdk/react/resizable';
-import { createResizableSidebarMotion } from 'design-system/resizable-sidebar';
+import { createResizableSidebarMotion } from 'snowdrop-ui/resizable-sidebar';
 
 function Workspace() {
   const sidebar = useRef<HTMLDivElement>(null);
@@ -638,6 +646,7 @@ docs/
   reference.md        生成的样式参考
   design-rules.md     设计规则
   history/            重建计划与工作日志
+LICENSE               MIT
 ```
 
 ## 验证
@@ -649,3 +658,7 @@ CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 ```
 
 浏览器测试覆盖浅深主题、320px 与工具栏换行、按压与悬停、真实表单提交、浮层关闭与焦点返回、菜单/选择器/组合框键盘操作、命令执行、分页、折叠、滑块、头像回退、进度值、减少动效、模板筛选与保存、默认扁平外观与 `soft` 皮肤并存，以及浅深主题下 axe 的 WCAG A/AA 检查。axe 会分别检查页面初始状态和菜单、选择器、组合框、Popover、对话框、AlertDialog、通知和日期面板打开后的状态。`tests/docs.ts` 不需要浏览器，负责拦住文档与样式、包导出、SDK 版本之间的漂移。跨浏览器与屏幕阅读器审计尚未完成。
+
+## 许可证
+
+[MIT](LICENSE)，版权归 Timmy Fang。可以商用、修改、闭源分发；保留版权声明即可。皮肤和变量覆盖属于你自己的作品，不必回馈到本仓库。

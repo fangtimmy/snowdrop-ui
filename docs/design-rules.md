@@ -22,7 +22,7 @@
 | 不新增选择器、不写 `@layer`、不写媒体查询 | 否则皮肤就从“变量预设”变成第二套主题 |
 | 默认外观（扁平）的值直接写在 `tokens.css` | 皮肤只覆盖自己关心的变量，其余继承 |
 
-`tests/browser.ts` 会断言每个皮肤文件只包含 `:root` 变量声明；新增皮肤不需要改 `package.json`，`design-system/skins/*` 已经按通配导出。
+`tests/browser.ts` 会断言每个皮肤文件只包含 `:root` 变量声明；新增皮肤不需要改 `package.json`，`snowdrop-ui/skins/*` 已经按通配导出。
 
 ## 2. 圆角
 

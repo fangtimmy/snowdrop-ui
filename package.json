@@ -1,8 +1,24 @@
 {
-  "name": "design-system",
-  "version": "2.0.0",
-  "private": true,
+  "name": "snowdrop-ui",
+  "version": "0.1.0",
   "description": "A flat-by-default theme layer for UI SDK on React 19, with swappable skins.",
+  "license": "MIT",
+  "author": "Timmy Fang (https://github.com/fangtimmy)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fangtimmy/snowdrop-ui.git"
+  },
+  "homepage": "https://github.com/fangtimmy/snowdrop-ui#readme",
+  "bugs": "https://github.com/fangtimmy/snowdrop-ui/issues",
+  "keywords": [
+    "design-system",
+    "theme",
+    "tokens",
+    "css",
+    "skins",
+    "ui-sdk",
+    "react"
+  ],
   "type": "module",
   "files": ["styles", "motion", "README.md", "CHANGELOG.md"],
   "sideEffects": ["**/*.css"],

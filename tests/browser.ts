@@ -933,12 +933,20 @@ test('SDK choices use native geometry, indicators, and press feedback', async ()
     await page.mouse.up();
   }
   await assertAttribute(toggle, 'aria-checked', 'true');
-  // The SDK thumb is the same 1px-inset thumb: assert the inset, not its start.
+  // The SDK thumb rests 1px inside the track at either end. Measure the rendered gap
+  // instead of rebuilding it from `clientWidth` and `inset-inline-start`: the start is a
+  // percentage of the padding box while `clientWidth` is the border box, so that
+  // arithmetic was off by the two border pixels and only passed when the thumb happened
+  // to be caught mid-transition. A rect difference holds at rest and under the press
+  // animation, where the width and the start shrink together.
   await waitFor(() => computed(thumb, 'width'), (width) => width === '14px');
-  const sdkTrack = await toggle.evaluate((el) => el.clientWidth);
-  const sdkThumbStart = Number.parseFloat(await computed(thumb, 'inset-inline-start'));
-  const sdkThumbEnd = sdkTrack - Number.parseFloat(await computed(thumb, 'width')) - sdkThumbStart;
-  expect(sdkThumbEnd).toBe(1);
+  const sdkThumbInset = await toggle.evaluate((el) => {
+    const thumb = el.querySelector('[data-slot="switch-thumb"]')!;
+    const track = el.getBoundingClientRect();
+    const box = thumb.getBoundingClientRect();
+    return track.right - box.right - 1; // the 1px track border is part of the box, not the inset
+  });
+  expect(Math.abs(sdkThumbInset - 1)).toBeLessThan(0.5);
 });
 
 test('a native form collects the settings and resets', async () => {

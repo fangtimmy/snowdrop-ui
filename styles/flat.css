@@ -1,4 +1,4 @@
 /* Deprecated alias. The flat appearance is the default theme now, so importing this
-   file has no effect. It stays here only so existing `design-system/flat.css` imports
+   file has no effect. It stays here only so existing `snowdrop-ui/flat.css` imports
    keep resolving; remove the import and nothing changes.
-   Other appearances live in `design-system/skins/*.css`, e.g. `skins/soft.css`. */
+   Other appearances live in `snowdrop-ui/skins/*.css`, e.g. `skins/soft.css`. */

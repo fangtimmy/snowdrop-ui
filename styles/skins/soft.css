@@ -1,5 +1,5 @@
 /* Soft skin: bordered frames, surface-colored controls and a lifted neutral ramp.
-   Import after design-system/styles.css. A skin only declares custom properties on
+   Import after snowdrop-ui/styles.css. A skin only declares custom properties on
    :root, so geometry, layering and every component rule stay in the base theme.
    Neutral hue stays at 265 so the skin matches the base temperature. */
 :root {
