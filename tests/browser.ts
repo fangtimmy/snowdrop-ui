@@ -2018,6 +2018,113 @@ test('empty state centers its message and action', async () => {
   expect(await empty.getByRole('button', { name: '新建项目' }).isVisible()).toBe(true);
 });
 
+test('the docs sidebar marks the component you are reading', async () => {
+  await page.goto(`http://localhost:${server!.port}/components/choices`);
+
+  const row = page.locator('.nav-view[aria-current="page"]');
+  await waitFor(() => row.count(), (count) => count === 1);
+  expect((await row.textContent())?.trim()).toBe('选择控件');
+  // The group that holds it is open on arrival: twenty components behind a
+  // collapsed disclosure make the site look like it has four pages.
+  expect(await page.locator('.nav-view').count()).toBeGreaterThan(20);
+  expect(await page.locator('.docs-nav').getByText('基础', { exact: true }).count()).toBe(1);
+  await page.goto(`http://localhost:${server!.port}/components`);
+});
+
+test('the narrow layout is a drawer: it slides in, and a press outside closes it', async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const title = page.locator('.docs-crumb-current');
+  const resting = (await title.boundingBox())!.x;
+
+  await page.locator('#docs-open').click();
+  // The panel moves rather than appears: an off-screen transform, not a display
+  // toggle, is what makes the slide possible.
+  const moving = await waitFor(
+    () => page.locator('.docs-nav').evaluate((el) => getComputedStyle(el).transform),
+    (value) => value !== 'none',
+  );
+  expect(moving).toContain('matrix');
+  await waitFor(
+    () => page.locator('.docs-nav').evaluate((el) => getComputedStyle(el).transform),
+    (value) => value === 'none',
+  );
+
+  // The title keeps its place whether the drawer is open or not: the bar reserves
+  // the button's slot instead of giving it back to the title.
+  expect((await title.boundingBox())!.x).toBe(resting);
+  expect(await page.locator('.docs-scrim').evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+
+  // A press on the scrim is a press outside the panel.
+  await page.mouse.click(370, 400);
+  await waitFor(
+    () => page.locator('.docs-nav').evaluate((el) => getComputedStyle(el).transform),
+    (value) => value !== 'none',
+  );
+  expect(await page.locator('.docs').getAttribute('data-drawer')).toBeNull();
+
+  // Escape closes it too.
+  await page.locator('#docs-open').click();
+  await waitFor(() => page.locator('.docs').getAttribute('data-drawer'), (value) => value === 'open');
+  await page.keyboard.press('Escape');
+  await waitFor(() => page.locator('.docs').getAttribute('data-drawer'), (value) => value === null);
+
+  await page.setViewportSize({ width: 1200, height: 900 });
+});
+
+test('the palette opens with the keyboard, filters, and navigates', async () => {
+  await page.keyboard.press('Meta+k');
+  const palette = page.locator('.docs-search');
+  await assertVisible(palette);
+  // The caret starts in the field: the field is the whole interaction.
+  expect(
+    await page.evaluate(() => document.activeElement?.getAttribute('aria-label')),
+  ).toBe('搜索页面和组件');
+
+  // Filtering hides rows instead of removing them, so the count has to be of the
+  // rows that are still there: `count()` alone never moves.
+  const items = palette.locator('[data-slot="command-item"]:not([hidden])');
+  const total = await items.count();
+  expect(total).toBeGreaterThan(20);
+  await page.keyboard.type('按钮');
+  await waitFor(() => items.count(), (count) => count < total);
+  expect(await items.first().textContent()).toContain('按钮');
+
+  await page.keyboard.press('Enter');
+  await waitFor(() => page.evaluate(() => location.pathname), (value) => value === '/components/buttons');
+  await waitFor(() => page.locator('.docs-search').count(), (count) => count === 0);
+
+  await page.keyboard.press('Meta+k');
+  await assertVisible(page.locator('.docs-search'));
+  await page.keyboard.press('Escape');
+  await waitFor(() => page.locator('.docs-search').count(), (count) => count === 0);
+  await page.goto(`http://localhost:${server!.port}/components`);
+});
+
+test('a reference table stays inside its column instead of widening the page', async () => {
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto(`http://localhost:${server!.port}/reference`);
+  await page.waitForSelector('.table-scroll');
+
+  const frames = await page.locator('.table-scroll').evaluateAll((nodes) =>
+    nodes.map((node) => ({
+      overflows: node.scrollWidth > node.clientWidth + 1,
+      tabindex: node.getAttribute('tabindex'),
+      role: node.getAttribute('role'),
+    })),
+  );
+  expect(frames.length).toBeGreaterThan(0);
+  // A frame is a keyboard stop only when it actually hides something: every table
+  // gaining a tab stop would be worse than not being able to reach the columns.
+  for (const frame of frames) {
+    if (frame.overflows) expect(frame.tabindex).toBe('0');
+    else expect(frame.tabindex).toBeNull();
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBe(0);
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto(`http://localhost:${server!.port}/components`);
+});
+
 test('built CSS does not import the SDK default theme', () => {
   const assets = join(outDir, 'assets');
   const sheets = readdirSync(assets)

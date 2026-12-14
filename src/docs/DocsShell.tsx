@@ -7,6 +7,7 @@ import { Sidebar as SidebarIcon } from 'kubai-icons-react/duotone';
 import { PAGES, page, siblings } from './nav';
 import { sectionById } from '../sections';
 import { Sidebar } from './Sidebar';
+import { SearchPalette, SearchTrigger, useSearchShortcut } from './Search';
 import { themes, useTheme, type Theme } from './theme';
 import { NAV_MAX, NAV_MIN, useNavDock } from './useDock';
 import './docs.css';
@@ -150,11 +151,13 @@ function PageFoot({ id }: { id: string }) {
 
 function TopBar({
   onOpen,
+  onOpenSearch,
   open,
   opener,
   label,
 }: {
   onOpen: () => void;
+  onOpenSearch: () => void;
   open: boolean;
   opener: React.RefObject<HTMLButtonElement | null>;
   label: string;
@@ -192,6 +195,7 @@ function TopBar({
         </span>
       </nav>
       <span className="grow" />
+      <SearchTrigger onOpen={onOpenSearch} />
       <SegmentedControl
         data-size="sm"
         value={theme}
@@ -229,11 +233,13 @@ function useNarrow() {
 function MainColumn({
   open,
   onOpen,
+  onOpenSearch,
   opener,
   label,
 }: {
   open: boolean;
   onOpen: () => void;
+  onOpenSearch: () => void;
   opener: React.RefObject<HTMLButtonElement | null>;
   label: string;
 }) {
@@ -242,7 +248,13 @@ function MainColumn({
 
   return (
     <div className="docs-main">
-      <TopBar open={open} onOpen={onOpen} opener={opener} label={label} />
+      <TopBar
+        open={open}
+        onOpen={onOpen}
+        onOpenSearch={onOpenSearch}
+        opener={opener}
+        label={label}
+      />
       <div className="docs-scroll">
         <Suspense fallback={<p className="docs-loading">载入中…</p>}>
           <Outlet />
@@ -258,10 +270,13 @@ export function DocsShell() {
   const dock = useNavDock();
   const narrow = useNarrow();
   const [drawer, setDrawer] = useState(false);
+  const [searching, setSearching] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const panel = dock.panel;
   const { pathname } = useLocation();
   useScrollToAnchor();
+  const openSearch = useCallback(() => setSearching(true), []);
+  useSearchShortcut(openSearch);
 
   const closeDrawer = useCallback((restoreFocus = false) => {
     setDrawer(false);
@@ -313,9 +328,11 @@ export function DocsShell() {
         <MainColumn
           open={drawer}
           onOpen={() => setDrawer(true)}
+          onOpenSearch={openSearch}
           opener={opener}
           label="打开导航"
         />
+        <SearchPalette open={searching} onOpenChange={setSearching} />
       </div>
     );
   }
@@ -344,10 +361,12 @@ export function DocsShell() {
         <MainColumn
           open={dock.open}
           onOpen={() => dock.setOpen(true)}
+          onOpenSearch={openSearch}
           opener={opener}
           label="展开导航"
         />
       </ResizablePanel>
+      <SearchPalette open={searching} onOpenChange={setSearching} />
     </Resizable>
   );
 }
