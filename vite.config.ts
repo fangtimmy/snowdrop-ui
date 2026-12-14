@@ -24,9 +24,16 @@ export default defineConfig({
     react(),
   ],
   build: {
-    // Demos share many tiny imports with the shell. Ship its static graph once.
     rolldownOptions: {
-      output: { codeSplitting: { groups: [{ name: 'shell', tags: ['$initial'] }] } },
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'shell', tags: ['$initial'], priority: 1 },
+            // Avoid a request per shared glyph without bundling unrelated demos.
+            { name: 'icons', test: /node_modules\/lucide-react\//, minShareCount: 2 },
+          ],
+        },
+      },
     },
   },
 });
