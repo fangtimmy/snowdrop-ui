@@ -118,14 +118,20 @@ async function pressAndMeasure(target: Page, locator: Locator, measure: () => Pr
 }
 
 async function assertPressColor(locator: Locator, color: string, scale?: string) {
+  // The resting fill is read with the pointer parked away from the control: the press is
+  // compared against the fill it replaced, and a pointer left behind by an earlier step
+  // would hand back a hover fill instead.
+  await page.mouse.move(4, 4);
+  await waitFor(() => locator.evaluate((el) => el.matches(':hover')), (hovered) => !hovered);
+  const rest = await computed(locator, 'background-color');
   return pressAndMeasure(page, locator, async () => {
     if (browserName === 'webkit') {
       // WebKit serialises a colour that went through a transition in its interpolation
       // space (`color(srgb …)`) and keeps that spelling, so the token string never
-      // matches by name. The press is still checked: it must differ from the hover fill
-      // it replaced. Chromium and Firefox report the authored value and get the exact
+      // matches by name. The press is still checked: the fill has to differ from the
+      // resting one. Chromium and Firefox report the authored value and get the exact
       // token comparison.
-      expect(await computed(locator, 'background-color')).not.toBe(await tokenColor(page, '--color-hover'));
+      expect(await computed(locator, 'background-color')).not.toBe(rest);
     } else {
       await assertStyle(locator, 'background-color', color);
     }
