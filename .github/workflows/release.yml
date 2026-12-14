@@ -1,0 +1,74 @@
+name: Release
+
+# Publishing is a tag, not a branch. `v0.1.1` has to equal `package.json` version, the
+# same checks as CI have to pass, and then the tarball goes up with a provenance
+# statement: npm links the npm page to the commit and the workflow run that built it,
+# which is the closest thing to "this is the code in this repository" that a registry
+# can offer.
+#
+# Auth is OIDC (trusted publishing), not a token in the repository: npm accepts the
+# upload only from this workflow file in this repository. Configure it once at
+# https://www.npmjs.com/package/snowdrop-ui/access — publisher: GitHub Actions,
+# org `fangtimmy`, repository `snowdrop-ui`, workflow filename `release.yml`.
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      # npm, not bun, does the publish: provenance is npm's OIDC exchange.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      # A tag that disagrees with the package version would publish one version and
+      # label it another, and the tag cannot be reused afterwards.
+      - name: The tag matches the package version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(node -p "require('./package.json').version")"
+          if [ "$tag" != "$version" ]; then
+            echo "tag v$tag does not match package.json $version" >&2
+            exit 1
+          fi
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Docs stay generated, not edited
+        run: |
+          bun run docs
+          git diff --exit-code docs/reference.md
+
+      - name: Build
+        run: bun run build
+
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: bun run test
+
+      - name: Publish with provenance
+        run: npm publish --provenance --access public
