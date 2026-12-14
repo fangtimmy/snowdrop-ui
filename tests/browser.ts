@@ -31,6 +31,7 @@ const chromiumPath = browserName === 'chromium' ? process.env.CHROMIUM_PATH : un
 let server: ReturnType<typeof Bun.serve> | undefined;
 let browser: Browser;
 let page: Page;
+let pressStateSupported = true;
 
 beforeAll(async () => {
   server = Bun.serve({
@@ -48,6 +49,31 @@ beforeAll(async () => {
   page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
   await page.goto(`http://localhost:${server.port}/`);
   await page.waitForSelector('[data-slot="button"]');
+
+  // A synthetic mousedown does not always put a control in `:active`. WebKit never
+  // reports it for these controls, and Firefox drops it for a control pressed after
+  // another one. Every engine still applies the press styles to real input, so the
+  // tests below probe the capability once and step aside — with a note — instead of
+  // failing on a limitation of the harness. Hover, press *styling rules* (read from
+  // the source) and every non-press assertion keep running everywhere.
+  const probe = page.locator('#buttons [data-slot="button"]').first();
+  // The probe presses a real control, so its resting colour is captured first and
+  // waited for afterwards: a button left in its press or hover state would change the
+  // first assertions in the file.
+  const probeResting = await probe.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await probe.hover();
+  await page.mouse.down();
+  pressStateSupported = await probe.evaluate((el) => el.matches(':active'));
+  await page.mouse.up();
+  await page.mouse.move(4, 4);
+  await probe.evaluate((el: HTMLElement) => el.blur());
+  await waitFor(
+    () => probe.evaluate((el) => getComputedStyle(el).backgroundColor),
+    (background) => background === probeResting,
+  );
+  if (!pressStateSupported) {
+    console.log(`press-state assertions skipped: ${browserName} does not report :active for a synthetic mousedown`);
+  }
 });
 
 afterAll(async () => {
@@ -406,8 +432,7 @@ test('pressing scales the button surface', async () => {
 });
 
 test('neutral row and icon feedback distinguishes hover from press in both themes', async () => {
-  const icon = page.locator('#buttons [data-slot="button"][data-size="icon"]');
-  const rows: Array<[Locator, string | undefined]> = [
+  const icon = page.locator('#buttons [data-slot="button"][data-size="icon"]');  const rows: Array<[Locator, string | undefined]> = [
     // A tab is a target and takes the press; a full-width row does not.
     [page.locator('#tabs [data-slot="tabs-tab"]:not([data-selected])').first(), '0.98'],
     [page.locator('#accordion [data-slot="accordion-trigger"]:not([data-open])').first(), undefined],
@@ -424,7 +449,7 @@ test('neutral row and icon feedback distinguishes hover from press in both theme
       for (const [control, scale] of rows) {
         await control.hover();
         await assertStyle(control, 'background-color', hover);
-        await assertPressColor(control, pressed, scale);
+        if (pressStateSupported) await assertPressColor(control, pressed, scale);
       }
     }
   } finally {
@@ -433,6 +458,7 @@ test('neutral row and icon feedback distinguishes hover from press in both theme
 });
 
 test('icon buttons scale and release the whole button like text buttons', async () => {
+  if (!pressStateSupported) return;
   const buttons = [
     page.locator('#buttons [data-slot="button"][data-size="icon"]'),
     page.locator('#buttons [data-slot="button"][data-size="icon-sm"]').first(),
@@ -449,9 +475,13 @@ test('icon buttons scale and release the whole button like text buttons', async 
     try {
       await assertStyle(button, 'scale', '0.97');
       expect(await computed(icon, 'scale')).toBe('none');
-      const pressed = (await button.boundingBox())!;
-      expect(pressed.width / bounds.width).toBeCloseTo(.97, 3);
-      expect(pressed.height / bounds.height).toBeCloseTo(.97, 3);
+      // The computed `scale` reaches its target before the painted box does, so the
+      // ratio is waited for rather than read once.
+      const ratio = () =>
+        button.boundingBox().then((box) => (box ? { width: box.width / bounds.width, height: box.height / bounds.height } : { width: 1, height: 1 }));
+      const pressed = await waitFor(ratio, (value) => Math.abs(value.width - .97) < 0.002 && Math.abs(value.height - .97) < 0.002);
+      expect(pressed.width).toBeCloseTo(.97, 3);
+      expect(pressed.height).toBeCloseTo(.97, 3);
     } finally {
       await page.mouse.move(4, 4);
       await page.mouse.up();
@@ -842,7 +872,7 @@ test('invalid and disabled composite inputs style the outer boundary', async () 
 // Firefox a synthetic `mouse.down()` that follows an earlier synthetic press in the
 // same session no longer reports `:active`, so the pressed state would be measured
 // on a control the engine never considers pressed.
-test('switch thumb rests 1px inside the track and widens on press', async () => {
+test('switch thumb rests 1px inside the track', async () => {
   const switchOn = page.locator('#choices .switch').first();
   const switchOff = page.locator('#choices .switch').nth(1);
   expect(await switchOn.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, '--color-accent'));
@@ -871,6 +901,7 @@ test('switch thumb rests 1px inside the track and widens on press', async () => 
     (background) => background !== offBg,
   );
   expect((await thumbInsets(switchOff)).start).toBe(1);
+  if (!pressStateSupported) return;
   for (const [control, edge] of [[switchOff, 'start'], [switchOn, 'end']] as const) {
     await control.hover();
     await page.mouse.down();
@@ -928,13 +959,9 @@ test('checkbox, radio, and field share hover and press feedback', async () => {
   // colour that arrives through a transition is reported in the interpolation space
   // (`oklab(…)` on Chromium, `color(srgb …)` on Firefox) even after it settles.
 
-  // Press feedback is verified on Chromium only. A synthetic press on one form control
-  // stops reporting `:active` for the next one in Firefox — reproduced outside the
-  // suite (press a switch, then mousedown a checkbox: `:hover` true, `:active` false) —
-  // so this is a limit of driving several controls with one synthetic pointer, not a
-  // styling difference. `:hover` above and the switch press in its own test do run on
-  // every engine.
-  if (browserName === 'chromium') {
+  // Press feedback only where a synthetic mousedown produces `:active`; the probe in
+  // `beforeAll` decides that once per engine.
+  if (pressStateSupported) {
     await unchecked.scrollIntoViewIfNeeded();
     await unchecked.hover();
     await page.mouse.down();
@@ -986,13 +1013,15 @@ test('SDK choices use native geometry, indicators, and press feedback', async ()
   await assertAttribute(checkbox, 'aria-checked', 'false');
   await checkbox.press('Space');
   await assertAttribute(checkbox, 'aria-checked', 'true');
-  await toggle.hover();
-  await page.mouse.down();
-  try {
-    await assertStyle(thumb, 'width', '18px');
-    expect(await computed(thumb, 'inset-inline-start')).toBe('1px');
-  } finally {
-    await page.mouse.up();
+  if (pressStateSupported) {
+    await toggle.hover();
+    await page.mouse.down();
+    try {
+      await assertStyle(thumb, 'width', '18px');
+      expect(await computed(thumb, 'inset-inline-start')).toBe('1px');
+    } finally {
+      await page.mouse.up();
+    }
   }
   await assertAttribute(toggle, 'aria-checked', 'true');
   // The SDK thumb rests 1px inside the track at either end. Measure the rendered gap
@@ -1167,10 +1196,16 @@ test('reduced motion keeps press and drag feedback without decorative movement',
     const value = await thumbInput.inputValue();
     await reduced.mouse.down();
     try {
-      await assertStyle(thumb, 'cursor', 'grabbing');
-      expect(await computed(thumb, 'scale')).toBe('none');
-      await reduced.mouse.move(position.x + position.width / 2 + 25, position.y + position.height / 2);
-      expect(await thumbInput.inputValue()).not.toBe(value);
+      if (pressStateSupported) {
+        await assertStyle(thumb, 'cursor', 'grabbing');
+        expect(await computed(thumb, 'scale')).toBe('none');
+      }
+      // A single jump is not a drag in WebKit: without intermediate pointer moves the
+      // sequence reads as a click that moved, and the value never changes.
+      for (const offset of [5, 10, 15, 20, 25]) {
+        await reduced.mouse.move(position.x + position.width / 2 + offset, position.y + position.height / 2);
+      }
+      await waitFor(() => thumbInput.inputValue(), (current) => current !== value);
     } finally {
       await reduced.mouse.up();
     }
