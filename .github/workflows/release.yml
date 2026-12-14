@@ -71,4 +71,10 @@ jobs:
         run: bun run test
 
       - name: Publish with provenance
-        run: npm publish --provenance --access public
+        run: |
+          # Trusted publishing is the OIDC token exchange, and it arrived in npm 11.5.1. Older
+          # CLIs still sign the provenance statement but upload with no credential at all, so
+          # the failure looks like `404 Not Found - PUT` instead of an auth error.
+          npm install --global npm@^11.5.1
+          npm --version
+          npm publish --provenance --access public
