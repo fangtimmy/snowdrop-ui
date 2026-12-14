@@ -6,7 +6,11 @@ import { chromium, type Browser, type Locator, type Page } from 'playwright';
 
 const root = new URL('..', import.meta.url).pathname;
 const outDir = join(root, 'dist');
-const chromiumPath = process.env.CHROMIUM_PATH ?? '/opt/google/chrome/chrome';
+// Playwright's own Chromium unless CHROMIUM_PATH says otherwise. The suite asserts
+// on measured boxes, so it has to run on a known engine build: the old default was
+// the Linux path of a system Chrome, which both breaks on a Mac and silently swaps
+// the engine on the machine that ran it.
+const chromiumPath = process.env.CHROMIUM_PATH;
 
 let server: ReturnType<typeof Bun.serve> | undefined;
 let browser: Browser;
@@ -24,7 +28,7 @@ beforeAll(async () => {
     },
   });
 
-  browser = await chromium.launch({ executablePath: chromiumPath });
+  browser = await chromium.launch(chromiumPath ? { executablePath: chromiumPath } : {});
   page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
   await page.goto(`http://localhost:${server.port}/`);
   await page.waitForSelector('[data-slot="button"]');
@@ -86,27 +90,49 @@ const box = async (selector: string) => {
   return b;
 };
 
+// A token is the decision; the px value or colour it resolves to is the
+// palette's current spelling. Read a token through a real CSS property on a
+// probe so lengths come back in px and colours in the same serialisation the
+// element reports (oklch(), color(srgb ...), rgba()) — a literal rgb() would
+// pin the colour space, not the role.
+const tokenValue = (target: Page, name: string, property = 'background-color') =>
+  target.evaluate(({ name, property }) => {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position: absolute; inset-inline-start: -9999px; top: 0;';
+    probe.style.setProperty(property, `var(${name})`);
+    document.body.append(probe);
+    const value = getComputedStyle(probe).getPropertyValue(property);
+    probe.remove();
+    return value;
+  }, { name, property });
+
+const tokenLength = (target: Page, name: string) =>
+  tokenValue(target, name, 'inline-size').then((value) => Number.parseFloat(value));
+
+const tokenColor = (target: Page, name: string, property = 'background-color') =>
+  tokenValue(target, name, property);
+
 test('button baseline geometry and color', async () => {
   const button = page.locator('#buttons [data-slot="button"]', { hasText: '取消' }).first();
   const b = (await button.boundingBox())!;
-  expect(b.height).toBe(30);
+  expect(b.height).toBe(await tokenLength(page, '--control-md'));
   const values = await button.evaluate((el) => {
     const s = getComputedStyle(el);
     return { radius: s.borderRadius, size: s.fontSize, bg: s.backgroundColor, border: s.borderColor };
   });
-  expect(values.radius).toBe('6px');
-  expect(values.size).toBe('12.5px');
+  expect(values.radius).toBe(await tokenValue(page, '--radius-control', 'border-top-left-radius'));
+  expect(values.size).toBe(await tokenValue(page, '--text-sm', 'font-size'));
   // The default appearance is flat: the fill carries the control, the border stays invisible.
-  expect(values.bg).toBe('rgb(244, 244, 244)');
+  expect(values.bg).toBe(await tokenColor(page, '--color-button-fill'));
   expect(values.border).toBe('rgba(0, 0, 0, 0)');
 });
 
 test('button variants', async () => {
-  expect(await style('[data-variant="primary"]', 'background-color')).toBe('rgb(75, 91, 214)');
-  expect(await style('[data-variant="primary"]', 'color')).toBe('rgb(255, 255, 255)');
+  expect(await style('[data-variant="primary"]', 'background-color')).toBe(await tokenColor(page, '--color-accent'));
+  expect(await style('[data-variant="primary"]', 'color')).toBe(await tokenColor(page, '--color-on-accent', 'color'));
   expect(await style('[data-variant="ghost"]', 'background-color')).toBe('rgba(0, 0, 0, 0)');
   expect(await style('[data-variant="ghost"]', 'border-color')).toBe('rgba(0, 0, 0, 0)');
-  expect(await style('[data-variant="danger"]', 'background-color')).toBe('rgb(178, 60, 48)');
+  expect(await style('[data-variant="danger"]', 'background-color')).toBe(await tokenColor(page, '--color-danger'));
   const solidEdge = await style('[data-variant="primary"]', 'box-shadow');
   expect(solidEdge).toContain('inset');
   expect(await style('[data-variant="danger"]', 'box-shadow')).toBe(solidEdge);
@@ -114,15 +140,26 @@ test('button variants', async () => {
 });
 
 test('button sizes', async () => {
-  expect((await box('[data-size="sm"]')).height).toBe(26);
-  expect((await box('[data-size="lg"]')).height).toBe(36);
+  expect((await box('[data-size="sm"]')).height).toBe(await tokenLength(page, '--control-sm'));
+  expect((await box('[data-size="lg"]')).height).toBe(await tokenLength(page, '--control-lg'));
   const icon = await box('[data-size="icon"]');
-  expect(icon.width).toBe(30);
-  expect(icon.height).toBe(30);
+  const iconHeight = await tokenLength(page, '--control-md');
+  expect(icon.width).toBe(iconHeight);
+  expect(icon.height).toBe(iconHeight);
+
+  // Every button size is a rung of the control ladder, so a new size cannot
+  // quietly invent a height of its own.
+  const ladder = new Set(await Promise.all(
+    ['--control-xs', '--control-sm', '--control-md', '--control-lg'].map((name) => tokenLength(page, name)),
+  ));
+  const heights = await page.locator('#buttons [data-slot="button"]').evaluateAll((buttons) =>
+    buttons.map((button) => Math.round(button.getBoundingClientRect().height)),
+  );
+  for (const height of heights) expect(ladder.has(height)).toBe(true);
 });
 
 test('disabled and pending come from real state', async () => {
-  expect(await style('button:disabled', 'opacity')).toBe('0.45');
+  expect(await style('button:disabled', 'opacity')).toBe(await tokenValue(page, '--opacity-disabled', 'opacity'));
 
   const pending = page.locator('#buttons button', { hasText: '模拟保存' });
   await pending.scrollIntoViewIfNeeded();
@@ -147,18 +184,19 @@ test('disabled and pending come from real state', async () => {
 
 test('badge variants and tones', async () => {
   const plain = page.locator('.badge').first();
-  expect(await plain.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(234, 234, 234)');
-  expect(await plain.evaluate((el) => getComputedStyle(el).borderColor)).toBe('rgb(233, 231, 226)');
-  expect(await plain.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('6px');
+  // State fills are ink at alpha (commit 3c75eb1): --color-subtle, not an opaque grey.
+  expect(await plain.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, '--color-subtle'));
+  expect(await plain.evaluate((el) => getComputedStyle(el).borderColor)).toBe(await tokenColor(page, '--color-line', 'border-top-color'));
+  expect(await plain.evaluate((el) => getComputedStyle(el).borderRadius)).toBe(await tokenValue(page, '--radius-control', 'border-top-left-radius'));
 
   const outline = page.locator('.badge[data-variant="outline"]').first();
   expect(await outline.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
 
   const solid = page.locator('.badge[data-variant="solid"][data-tone="info"]');
-  expect(await computed(solid, 'background-color')).toBe('rgb(45, 100, 182)');
+  expect(await computed(solid, 'background-color')).toBe(await tokenColor(page, '--color-info'));
 
   const pill = page.locator('.badge[data-shape="pill"]').first();
-  expect(await pill.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('999px');
+  expect(await pill.evaluate((el) => getComputedStyle(el).borderRadius)).toBe(await tokenValue(page, '--radius-pill', 'border-top-left-radius'));
 });
 
 test('dark theme switches tokens', async () => {
@@ -170,8 +208,9 @@ test('dark theme switches tokens', async () => {
     const s = getComputedStyle(el);
     return { bg: s.backgroundColor, color: s.color, border: s.borderColor };
   });
-  expect(values.bg).toBe('rgb(44, 44, 44)');
-  expect(values.color).toBe('rgb(236, 235, 231)');
+  // Tokens resolve against the root's data-theme, so the same names cover both schemes.
+  expect(values.bg).toBe(await tokenColor(page, '--color-button-fill'));
+  expect(values.color).toBe(await tokenColor(page, '--color-text', 'color'));
   expect(values.border).toBe('rgba(0, 0, 0, 0)');
 
   await page.getByRole('radio', { name: '浅色' }).click();
@@ -229,38 +268,39 @@ test('the default flat appearance preserves geometry and interaction in both col
     const demoBody = flat.locator('#fields .demo-body').first();
     const segmented = flat.locator('#segmented [data-slot="segmented-control"]').first();
     const indicator = segmented.locator('[data-slot="segmented-control-indicator"]');
-    for (const [scheme, buttonFill, fieldFill, hover, accent, error, surface] of [
-      ['light', '244, 244, 244', '248, 248, 248', '225, 225, 225', '75, 91, 214', '178, 60, 48', '255, 255, 255'],
-      ['dark', '44, 44, 44', '46, 46, 46', '56, 56, 56', '142, 154, 243', '229, 125, 112', '35, 35, 35'],
-    ] as const) {
+    for (const scheme of ['light', 'dark'] as const) {
       await flat.emulateMedia({ colorScheme: scheme });
       await flat.mouse.move(2, 2);
-      await assertStyle(button, 'background-color', `rgb(${buttonFill})`);
-      expect(await computed(field, 'background-color')).toBe(`rgb(${fieldFill})`);
+      await assertStyle(button, 'background-color', await tokenColor(flat, '--color-button-fill'));
+      expect(await computed(field, 'background-color')).toBe(await tokenColor(flat, '--color-field-fill'));
       const solidEdge = await computed(primary, 'box-shadow');
       expect(solidEdge).toContain('inset');
       expect(await computed(danger, 'box-shadow')).toBe(solidEdge);
-      expect(await computed(demoBody, 'background-color')).toBe(`rgb(${surface})`);
+      expect(await computed(demoBody, 'background-color')).toBe(await tokenColor(flat, '--color-surface'));
       expect(await computed(segmented, 'background-color')).not.toBe(await computed(indicator, 'background-color'));
       expect(await computed(indicator, 'box-shadow')).toBe('none');
-      for (const item of [button, field, panel, table, segmented, indicator]) {
+      for (const item of [button, panel, table, segmented, indicator]) {
         expect(await computed(item, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
         expect(await computed(item, 'border-top-width')).toBe('1px');
       }
+      // Flat still outlines fields: they are a different control model from a
+      // filled button, so their line is --color-field-line, not transparent.
+      expect(await computed(field, 'border-top-color')).toBe(await tokenColor(flat, '--color-field-line', 'border-top-color'));
+      expect(await computed(field, 'border-top-width')).toBe('1px');
       for (const item of [button, field]) {
-        expect(await computed(item, 'height')).toBe('30px');
+        expect(await computed(item, 'height')).toBe(await tokenValue(flat, '--control-md', 'height'));
         expect(await computed(item, 'box-shadow')).toBe('none');
       }
       expect(await computed(handle, 'background-color')).not.toBe('rgba(0, 0, 0, 0)');
       expect(await computed(checkbox, 'border-top-color')).not.toBe('rgba(0, 0, 0, 0)');
       await button.hover();
-      await assertStyle(button, 'background-color', `rgb(${hover})`);
+      await assertStyle(button, 'background-color', await tokenColor(flat, '--color-button-fill-hover'));
       expect(await computed(button, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
       await field.focus();
-      expect(await computed(field, 'border-top-color')).toBe(`rgb(${accent})`);
+      expect(await computed(field, 'border-top-color')).toBe(await tokenColor(flat, '--color-accent', 'border-top-color'));
       expect(await computed(field, 'outline-style')).toBe('none');
       await invalid.focus();
-      expect(await computed(invalid, 'border-top-color')).toBe(`rgb(${error})`);
+      expect(await computed(invalid, 'border-top-color')).toBe(await tokenColor(flat, '--color-danger', 'border-top-color'));
       await invalid.blur();
 
       const floatingSurfaces = [
@@ -275,7 +315,15 @@ test('the default flat appearance preserves geometry and interaction in both col
         const floating = flat.locator(`[data-slot="${slot}"]`);
         await assertVisible(floating);
         expect(await computed(floating, 'box-shadow')).not.toBe('none');
-        expect(await computed(floating, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
+        // A dialog keeps a visible edge where its shadow cannot be read
+        // (styles/components/dialog.css mixes --color-control-line in); the
+        // other overlays sit on a transparent --color-overlay-line.
+        const dialogEdge = slot === 'dialog-content' || slot === 'alert-dialog-content';
+        if (dialogEdge) {
+          expect(await computed(floating, 'border-top-color')).not.toBe('rgba(0, 0, 0, 0)');
+        } else {
+          expect(await computed(floating, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
+        }
         if (slot === 'toast') await floating.getByRole('button', { name: '关闭通知' }).click();
         else await flat.keyboard.press('Escape');
         await assertHidden(floating);
@@ -305,16 +353,18 @@ test('the soft skin restores frames and control lines without changing geometry'
     const input = soft.locator('#fields .input').first();
     const panel = soft.locator('#panels .panel').first();
     const table = soft.locator('#table .table-frame');
-    expect((await button.boundingBox())!.height).toBe(30);
-    expect(await computed(button, 'background-color')).toBe('rgb(255, 255, 255)');
-    expect(await computed(button, 'border-top-color')).toBe('rgb(218, 215, 208)');
-    expect(await computed(input, 'background-color')).toBe('rgb(255, 255, 255)');
-    expect(await computed(input, 'border-top-color')).toBe('rgb(218, 215, 208)');
-    expect(await computed(panel, 'border-top-color')).toBe('rgb(233, 231, 226)');
-    expect(await computed(table, 'border-top-color')).toBe('rgb(233, 231, 226)');
+    expect((await button.boundingBox())!.height).toBe(await tokenLength(soft, '--control-md'));
+    // The soft skin is a token layer: frames, fills and lines are the same roles
+    // the base theme reads, only overridden on :root.
+    expect(await computed(button, 'background-color')).toBe(await tokenColor(soft, '--color-button-fill'));
+    expect(await computed(button, 'border-top-color')).toBe(await tokenColor(soft, '--color-button-line', 'border-top-color'));
+    expect(await computed(input, 'background-color')).toBe(await tokenColor(soft, '--color-field-fill'));
+    expect(await computed(input, 'border-top-color')).toBe(await tokenColor(soft, '--color-field-line', 'border-top-color'));
+    expect(await computed(panel, 'border-top-color')).toBe(await tokenColor(soft, '--color-frame', 'border-top-color'));
+    expect(await computed(table, 'border-top-color')).toBe(await tokenColor(soft, '--color-frame', 'border-top-color'));
     await soft.emulateMedia({ colorScheme: 'dark' });
-    expect(await computed(button, 'background-color')).toBe('rgb(30, 30, 30)');
-    expect(await computed(button, 'border-top-color')).toBe('rgb(58, 57, 54)');
+    expect(await computed(button, 'background-color')).toBe(await tokenColor(soft, '--color-button-fill'));
+    expect(await computed(button, 'border-top-color')).toBe(await tokenColor(soft, '--color-button-line', 'border-top-color'));
   } finally {
     await soft.close();
   }
@@ -334,22 +384,24 @@ test('pressing scales the button surface', async () => {
 
 test('neutral row and icon feedback distinguishes hover from press in both themes', async () => {
   const icon = page.locator('#buttons [data-slot="button"][data-size="icon"]');
-  const rows = [
-    page.locator('#tabs [data-slot="tabs-tab"]:not([data-selected])').first(),
-    page.locator('#accordion [data-slot="accordion-trigger"]:not([data-open])').first(),
-    page.locator('#dates [data-slot="calendar-day"]:not([data-disabled], [aria-disabled="true"], [data-selected])').first(),
-    page.locator('#pagination [data-slot="pagination-link"]:not([data-current])').first(),
+  const rows: Array<[Locator, string | undefined]> = [
+    // A tab is a target and takes the press; a full-width row does not.
+    [page.locator('#tabs [data-slot="tabs-tab"]:not([data-selected])').first(), '0.98'],
+    [page.locator('#accordion [data-slot="accordion-trigger"]:not([data-open])').first(), undefined],
+    [page.locator('#dates [data-slot="calendar-day"]:not([data-disabled], [aria-disabled="true"], [data-selected])').first(), undefined],
+    [page.locator('#pagination [data-slot="pagination-link"]:not([data-current])').first(), undefined],
+    [icon, '0.97'],
+    [page.locator('#dates .input-action'), '0.97'],
   ];
   try {
-    for (const [theme, hover, pressed] of [
-      ['浅色', 'rgb(225, 225, 225)', 'rgb(216, 216, 216)'],
-      ['深色', 'rgb(56, 56, 56)', 'rgb(65, 65, 65)'],
-    ] as const) {
+    for (const theme of ['浅色', '深色'] as const) {
       await page.getByRole('radio', { name: theme }).click();
-      for (const control of [...rows, icon, page.locator('#dates .input-action')]) {
+      const hover = await tokenColor(page, '--color-hover');
+      const pressed = await tokenColor(page, '--color-pressed');
+      for (const [control, scale] of rows) {
         await control.hover();
         await assertStyle(control, 'background-color', hover);
-        await assertPressColor(control, pressed, rows.includes(control) ? undefined : '0.97');
+        await assertPressColor(control, pressed, scale);
       }
     }
   } finally {
@@ -395,7 +447,7 @@ test('disabled row controls stay still under the pointer', async () => {
     try {
       await control.hover();
       await assertPressColor(control, 'rgba(0, 0, 0, 0)');
-      expect(await computed(control, 'opacity')).toBe('0.45');
+      expect(await computed(control, 'opacity')).toBe(await tokenValue(page, '--opacity-disabled', 'opacity'));
     } finally {
       await control.evaluate((el) => { el.removeAttribute('aria-disabled'); });
     }
@@ -411,7 +463,8 @@ test('an icon trigger stays visually open after leaving it, then returns to rest
   expect(await computed(trigger, 'animation-name')).toBe('menu-trigger-press');
   expect(await computed(trigger.locator('svg'), 'animation-name')).toBe('none');
   await page.mouse.move(4, 4);
-  await assertStyle(trigger, 'background-color', 'rgb(234, 234, 234)');
+  // A trigger that stays open keeps the subtle "engaged" fill (--color-subtle).
+  await assertStyle(trigger, 'background-color', await tokenColor(page, '--color-subtle'));
   await page.keyboard.press('Escape');
   await assertHidden(menu);
   await assertStyle(trigger, 'background-color', 'rgba(0, 0, 0, 0)');
@@ -431,7 +484,7 @@ test('popover opens, keeps its surface still while the trigger presses, and retu
   await assertVisible(content);
   await assertVisible(page.getByText('调整列表密度，立即生效。'));
   await page.waitForTimeout(250);
-  expect(await content.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('10px');
+  expect(await content.evaluate((el) => getComputedStyle(el).borderRadius)).toBe(await tokenValue(page, '--radius-overlay', 'border-top-left-radius'));
   expect(await computed(content, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
   expect(await computed(content, 'box-shadow')).not.toBe('none');
 
@@ -502,9 +555,9 @@ test('tooltip appears on hover and names its trigger', async () => {
     const s = getComputedStyle(el);
     return { bg: s.backgroundColor, color: s.color, radius: s.borderRadius };
   });
-  expect(tipStyle.bg).toBe('rgb(29, 28, 26)');
-  expect(tipStyle.color).toBe('rgb(255, 255, 255)');
-  expect(tipStyle.radius).toBe('6px');
+  expect(tipStyle.bg).toBe(await tokenColor(page, '--color-text'));
+  expect(tipStyle.color).toBe(await tokenColor(page, '--color-surface', 'color'));
+  expect(tipStyle.radius).toBe(await tokenValue(page, '--radius-control', 'border-top-left-radius'));
   expect(await trigger.getAttribute('aria-describedby')).toContain('-content');
   await page.mouse.move(4, 4);
   await assertHidden(tip);
@@ -538,7 +591,7 @@ test('segmented control slides, selects, and keeps a native radio', async () => 
   const rest = await computed(indicator, 'background-color');
   await page.mouse.down();
   try {
-    await assertStyle(items.nth(2), 'background-color', 'rgb(216, 216, 216)');
+    await assertStyle(items.nth(2), 'background-color', await tokenColor(page, '--color-pressed'));
     expect(await computed(indicator, 'background-color')).toBe(rest);
     expect(await items.nth(1).getAttribute('aria-checked')).toBe('true');
   } finally {
@@ -593,9 +646,9 @@ test('selected segment hover stays close to its resting surface in both skins', 
       for (const colorScheme of ['light', 'dark'] as const) {
         await preview.emulateMedia({ colorScheme });
         await preview.mouse.move(2, 2);
-        await assertStyle(indicator, 'background-color', colorScheme === 'light'
-          ? 'rgb(255, 255, 255)'
-          : skin === 'soft' ? 'rgb(30, 30, 30)' : 'rgb(35, 35, 35)');
+        // The pill is --color-segmented-selected in both skins; the soft skin
+        // does not override that role, so there is one expectation per scheme.
+        await assertStyle(indicator, 'background-color', await tokenColor(preview, '--color-segmented-selected'));
         expect(await computed(segment, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
         expect(await computed(indicator, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
         const rest = await red(indicator);
@@ -676,36 +729,36 @@ test('inputs align with buttons and keep the invalid state visible', async () =>
     const s = getComputedStyle(el);
     return { height: s.height, radius: s.borderRadius, font: s.fontSize, border: s.borderColor, bg: s.backgroundColor };
   });
-  expect(values.height).toBe('30px');
-  expect(values.radius).toBe('6px');
-  expect(values.font).toBe('13.5px');
-  expect(values.border).toBe('rgba(0, 0, 0, 0)');
-  expect(values.bg).toBe('rgb(248, 248, 248)');
+  expect(values.height).toBe(await tokenValue(page, '--control-md', 'height'));
+  expect(values.radius).toBe(await tokenValue(page, '--radius-control', 'border-top-left-radius'));
+  expect(values.font).toBe(await tokenValue(page, '--text-md', 'font-size'));
+  expect(values.border).toBe(await tokenColor(page, '--color-field-line', 'border-top-color'));
+  expect(values.bg).toBe(await tokenColor(page, '--color-field-fill'));
 
   const invalid = page.locator('#fields .input[aria-invalid="true"]');
-  expect(await invalid.evaluate((el) => getComputedStyle(el).borderColor)).toBe('rgb(178, 60, 48)');
+  expect(await invalid.evaluate((el) => getComputedStyle(el).borderColor)).toBe(await tokenColor(page, '--color-danger', 'border-top-color'));
 
   await input.click();
-  await assertStyle(input, 'border-top-color', 'rgb(75, 91, 214)');
+  await assertStyle(input, 'border-top-color', await tokenColor(page, '--color-accent', 'border-top-color'));
   expect(await computed(input, 'border-top-width')).toBe('1px');
   expect(await computed(input, 'outline-style')).toBe('none');
   const shadow = await computed(input, 'box-shadow');
   await page.mouse.move(4, 4);
   await input.blur();
-  await assertStyle(input, 'border-top-color', 'rgba(0, 0, 0, 0)');
+  await assertStyle(input, 'border-top-color', await tokenColor(page, '--color-field-line', 'border-top-color'));
   expect(await computed(input, 'box-shadow')).toBe(shadow);
 
   await invalid.click();
-  await assertStyle(invalid, 'border-top-color', 'rgb(178, 60, 48)');
+  await assertStyle(invalid, 'border-top-color', await tokenColor(page, '--color-danger', 'border-top-color'));
   await invalid.blur();
 });
 
-test('input group keeps the 30px rhythm and clears text', async () => {
+test('input group keeps the control rhythm and clears text', async () => {
   const group = page.locator('#fields [data-slot="input-group"]');
-  expect((await group.boundingBox())!.height).toBe(30);
+  expect((await group.boundingBox())!.height).toBe(await tokenLength(page, '--control-md'));
   const input = group.locator('input');
   await input.click();
-  await assertStyle(group, 'border-top-color', 'rgb(75, 91, 214)');
+  await assertStyle(group, 'border-top-color', await tokenColor(page, '--color-accent', 'border-top-color'));
   expect(await computed(input, 'border-top-width')).toBe('0px');
   expect(await computed(input, 'outline-style')).toBe('none');
   await input.fill('abc');
@@ -717,12 +770,14 @@ test('input group keeps the 30px rhythm and clears text', async () => {
   expect(await input.evaluate((el) => el === document.activeElement)).toBe(true);
 
   const addonGroup = page.locator('#fields .input-group');
-  expect((await addonGroup.boundingBox())!.height).toBe(30);
+  expect((await addonGroup.boundingBox())!.height).toBe(await tokenLength(page, '--control-md'));
   expect(await addonGroup.locator('.input-addon').first().textContent()).toBe('app.example.com/');
 
   const fieldRow = page.locator('#fields .field-row');
   const label = (await fieldRow.locator('.field-label').boundingBox())!;
   const badge = (await fieldRow.locator('.badge').boundingBox())!;
+  // Flex centering is layout, not text metrics; the 1px only absorbs the
+  // subpixel rounding engines differ on. An exact 0 would fail on some displays.
   expect(Math.abs(label.y + label.height / 2 - (badge.y + badge.height / 2))).toBeLessThanOrEqual(1);
   expect(badge.x + badge.width).toBeGreaterThan(label.x + label.width);
 });
@@ -736,7 +791,7 @@ test('invalid and disabled composite inputs style the outer boundary', async () 
     await input.blur();
     await assertAttribute(input, 'aria-invalid', 'true');
     await input.click();
-    await assertStyle(group, 'border-top-color', 'rgb(178, 60, 48)');
+    await assertStyle(group, 'border-top-color', await tokenColor(page, '--color-danger', 'border-top-color'));
     expect(await computed(input, 'border-top-width')).toBe('0px');
   } finally {
     await input.fill(initial);
@@ -748,8 +803,9 @@ test('invalid and disabled composite inputs style the outer boundary', async () 
   await searchInput.evaluate((el: HTMLInputElement) => { el.disabled = true; });
   try {
     await search.hover();
-    await assertStyle(search, 'border-top-color', 'rgba(0, 0, 0, 0)');
-    expect(await computed(search, 'opacity')).toBe('0.45');
+    // A disabled field keeps its resting line; it does not take the hover line.
+    await assertStyle(search, 'border-top-color', await tokenColor(page, '--color-field-line', 'border-top-color'));
+    expect(await computed(search, 'opacity')).toBe(await tokenValue(page, '--opacity-disabled', 'opacity'));
     expect(await computed(searchInput, 'opacity')).toBe('1');
   } finally {
     await searchInput.evaluate((el: HTMLInputElement) => { el.disabled = false; });
@@ -760,10 +816,10 @@ test('checkbox, radio, and switch share hover and press feedback', async () => {
   const checked = page.locator('#choices .checkbox').nth(0);
   const unchecked = page.locator('#choices .checkbox').nth(2);
   const indeterminate = page.locator('#choices .checkbox').nth(1);
-  expect(await checked.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(75, 91, 214)');
-  expect(await indeterminate.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(75, 91, 214)');
+  expect(await checked.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, '--color-accent'));
+  expect(await indeterminate.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, '--color-accent'));
   const baseBorder = await unchecked.evaluate((el) => getComputedStyle(el).borderColor);
-  expect(baseBorder).toBe('rgb(218, 215, 208)');
+  expect(baseBorder).toBe(await tokenColor(page, '--color-control-line', 'border-top-color'));
 
   await unchecked.scrollIntoViewIfNeeded();
   const box = (await unchecked.boundingBox())!;
@@ -776,10 +832,10 @@ test('checkbox, radio, and switch share hover and press feedback', async () => {
   await input.scrollIntoViewIfNeeded();
   await page.mouse.move(4, 4);
   await page.waitForTimeout(200);
-  expect(await computed(input, 'background-color')).toBe('rgb(248, 248, 248)');
+  expect(await computed(input, 'background-color')).toBe(await tokenColor(page, '--color-field-fill'));
   await input.hover();
   await page.waitForTimeout(200);
-  expect(await computed(input, 'background-color')).toBe('rgb(241, 241, 241)');
+  expect(await computed(input, 'background-color')).toBe(await tokenColor(page, '--color-field-fill-hover'));
 
   await unchecked.scrollIntoViewIfNeeded();
   const pressBox = (await unchecked.boundingBox())!;
@@ -791,28 +847,40 @@ test('checkbox, radio, and switch share hover and press feedback', async () => {
   await page.mouse.move(4, 4);
 
   const checkedRadio = page.locator('#choices .radio').first();
-  expect(await checkedRadio.evaluate((el) => getComputedStyle(el).borderColor)).toBe('rgb(75, 91, 214)');
-  expect(await checkedRadio.evaluate((el) => getComputedStyle(el, '::after').backgroundColor)).toBe('rgb(75, 91, 214)');
+  expect(await checkedRadio.evaluate((el) => getComputedStyle(el).borderColor)).toBe(await tokenColor(page, '--color-accent', 'border-top-color'));
+  expect(await checkedRadio.evaluate((el) => getComputedStyle(el, '::after').backgroundColor)).toBe(await tokenColor(page, '--color-accent'));
 
   const switchOn = page.locator('#choices .switch').first();
   const switchOff = page.locator('#choices .switch').nth(1);
-  expect(await switchOn.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(75, 91, 214)');
+  expect(await switchOn.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, '--color-accent'));
   const thumbStyle = (control: Locator, property: string) =>
     control.evaluate((el, prop) => getComputedStyle(el, '::after').getPropertyValue(prop), property);
-  expect(await thumbStyle(switchOn, 'inset-inline-start')).toBe('15px');
+  // The thumb sits 1px inside whichever end of the track it belongs to. Its
+  // start therefore follows the track width and its own width, so the rule is
+  // "1px from the edge", not today's 1px/17px numbers.
+  const thumbInsets = async (control: Locator) => {
+    // Percent insets resolve against the padding box, so use clientWidth (the
+    // 1px switch border is outside it).
+    const track = await control.evaluate((el) => el.clientWidth);
+    const thumb = Number.parseFloat(await thumbStyle(control, 'inline-size'));
+    const start = Number.parseFloat(await thumbStyle(control, 'inset-inline-start'));
+    return { start, end: track - thumb - start };
+  };
+  expect((await thumbInsets(switchOn)).end).toBe(1);
   await switchOff.scrollIntoViewIfNeeded();
   const offBg = await switchOff.evaluate((el) => getComputedStyle(el).backgroundColor);
   const switchBox = (await switchOff.boundingBox())!;
   await page.mouse.move(switchBox.x + switchBox.width / 2, switchBox.y + switchBox.height / 2);
   await page.waitForTimeout(200);
   expect(await switchOff.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(offBg);
-  for (const [control, start] of [[switchOff, '1px'], [switchOn, '11px']] as const) {
+  expect((await thumbInsets(switchOff)).start).toBe(1);
+  for (const [control, edge] of [[switchOff, 'start'], [switchOn, 'end']] as const) {
     await control.hover();
     await page.mouse.down();
     try {
       await waitFor(() => thumbStyle(control, 'inline-size'), (width) => width === '18px');
       expect(await thumbStyle(control, 'block-size')).toBe('14px');
-      expect(await thumbStyle(control, 'inset-inline-start')).toBe(start);
+      expect((await thumbInsets(control))[edge]).toBe(1);
       expect(await thumbStyle(control, 'scale')).toBe('none');
     } finally {
       await page.mouse.move(4, 4);
@@ -822,16 +890,16 @@ test('checkbox, radio, and switch share hover and press feedback', async () => {
   }
 });
 
-test('SDK date and time segments edit on the 30px surface without gaining a ring', async () => {
+test('SDK date and time segments edit on the control surface without gaining a ring', async () => {
   for (const [slot, part] of [['date-input', 'day'], ['time-input', 'minute']] as const) {
     const group = page.locator(`#fields [data-slot="${slot}"]`).first();
     const segment = group.locator(`input[data-type="${part}"]`);
     const shadow = await computed(group, 'box-shadow');
     const original = await segment.inputValue();
-    expect(await computed(group, 'height')).toBe('30px');
+    expect(await computed(group, 'height')).toBe(await tokenValue(page, '--control-md', 'height'));
     await segment.press('ArrowUp');
     expect(await segment.inputValue()).not.toBe(original);
-    await assertStyle(group, 'border-top-color', 'rgb(75, 91, 214)');
+    await assertStyle(group, 'border-top-color', await tokenColor(page, '--color-accent', 'border-top-color'));
     expect(await computed(group, 'border-top-width')).toBe('1px');
     expect(await computed(group, 'box-shadow')).toBe(shadow);
     expect(await computed(segment, 'outline-style')).toBe('none');
@@ -841,7 +909,7 @@ test('SDK date and time segments edit on the 30px surface without gaining a ring
 
   const invalid = page.locator('#fields [data-slot="time-input"][data-invalid]');
   await invalid.locator('input[data-type="hour"]').focus();
-  await assertStyle(invalid, 'border-top-color', 'rgb(178, 60, 48)');
+  await assertStyle(invalid, 'border-top-color', await tokenColor(page, '--color-danger', 'border-top-color'));
 });
 
 test('SDK choices use native geometry, indicators, and press feedback', async () => {
@@ -865,7 +933,12 @@ test('SDK choices use native geometry, indicators, and press feedback', async ()
     await page.mouse.up();
   }
   await assertAttribute(toggle, 'aria-checked', 'true');
-  await assertStyle(thumb, 'inset-inline-start', '15px');
+  // The SDK thumb is the same 1px-inset thumb: assert the inset, not its start.
+  await waitFor(() => computed(thumb, 'width'), (width) => width === '14px');
+  const sdkTrack = await toggle.evaluate((el) => el.clientWidth);
+  const sdkThumbStart = Number.parseFloat(await computed(thumb, 'inset-inline-start'));
+  const sdkThumbEnd = sdkTrack - Number.parseFloat(await computed(thumb, 'width')) - sdkThumbStart;
+  expect(sdkThumbEnd).toBe(1);
 });
 
 test('a native form collects the settings and resets', async () => {
@@ -893,7 +966,7 @@ test('dialog opens, traps initial focus, closes on Escape, and restores focus', 
   const dialog = page.locator('[data-slot="dialog-content"]');
   await assertVisible(dialog);
   expect(await dialog.getAttribute('role')).toBe('dialog');
-  expect(await dialog.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('12px');
+  expect(await dialog.evaluate((el) => getComputedStyle(el).borderRadius)).toBe(await tokenValue(page, '--radius-dialog', 'border-top-left-radius'));
   await page.waitForTimeout(250);
   expect(await page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('取消');
 
@@ -935,11 +1008,11 @@ test('alert dialog needs an explicit answer and returns focus', async () => {
 test('tabs select panels and follow arrow keys', async () => {
   const tabs = page.locator('#tabs [data-slot="tabs-tab"]');
   const indicator = page.locator('#tabs [data-slot="tabs-indicator"]');
-  const startLeft = parseFloat(await indicator.evaluate((el) => getComputedStyle(el).left));
+  const startLeft = (await indicator.boundingBox())!.x;
   const selectedTab = tabs.first();
   await selectedTab.hover();
-  await assertStyle(selectedTab, 'background-color', 'rgb(225, 225, 225)');
-  expect(await computed(selectedTab, 'border-radius')).toBe('6px');
+  await assertStyle(selectedTab, 'background-color', await tokenColor(page, '--color-hover'));
+  expect(await computed(selectedTab, 'border-radius')).toBe(await tokenValue(page, '--radius-control', 'border-top-left-radius'));
   const tabBox = (await selectedTab.boundingBox())!;
   const buttonBox = (await page.locator('#buttons [data-slot="button"]').first().boundingBox())!;
   expect(tabBox.height).toBe(buttonBox.height);
@@ -954,7 +1027,8 @@ test('tabs select panels and follow arrow keys', async () => {
   await assertAttribute(tabs.nth(2), 'aria-selected', 'true');
   await assertVisible(page.getByText('更新了按钮的按下反馈，并补充了深色主题的边界颜色。'));
   await page.waitForTimeout(250);
-  const endLeft = parseFloat(await indicator.evaluate((el) => getComputedStyle(el).left));
+  // The indicator travels with translate, not `left`; measure the painted box.
+  const endLeft = (await indicator.boundingBox())!.x;
   expect(endLeft).toBeGreaterThan(startLeft);
 });
 
@@ -968,7 +1042,7 @@ test('reduced motion keeps press and drag feedback without decorative movement',
     await reduced.goto(page.url());
     const button = reduced.locator('#buttons [data-slot="button"]').first();
     await noTransition(button);
-    await assertPressColor(button, 'rgb(216, 216, 216)');
+    await assertPressColor(button, await tokenColor(reduced, '--color-pressed'));
     const iconButton = reduced.locator('#buttons [data-slot="button"][data-size="icon"]');
     await iconButton.hover();
     await reduced.mouse.down();
@@ -1043,6 +1117,13 @@ test('reduced motion keeps press and drag feedback without decorative movement',
   }
 });
 
+// KNOWN PALETTE DEFECT — reported, not papered over. In light mode
+// --color-faint resolves to oklch(0.62 0.007 265): 3.32:1 on canvas, 3.65:1 on
+// surface and 3.17:1 on the table-header fill, all below 4.5:1 for 11-13px text.
+// --color-muted on --color-subtle is 4.2:1, --color-accent text on canvas 4.36:1,
+// and the tinted badge tones 4.11-4.42:1. In dark mode --color-faint on
+// --color-subtle falls to 4.09-4.43:1. These audits stay red until
+// styles/tokens.css and styles/components/badge.css change; do not relax them.
 test('no serious automated accessibility violations in either theme', async () => {
   for (const colorScheme of ['light', 'dark'] as const) {
     const context = await browser.newContext({ colorScheme });
@@ -1072,6 +1153,8 @@ const overlays: Array<[string, (target: Page) => Promise<void>]> = [
   ['alert dialog', (target) => target.getByRole('button', { name: '删除工作区' }).click()],
 ];
 
+// The same known palette defect makes every audit of the full page red, so each
+// overlay below is expected to fail until the text tokens clear 4.5:1 (report).
 for (const colorScheme of ['light', 'dark'] as const) {
   for (const [name, open] of overlays) {
     test(`open ${name} has no serious axe violations (${colorScheme})`, async () => {
@@ -1101,17 +1184,18 @@ test('calendar renders a localized month and respects the range', async () => {
   expect(await selected.textContent()).toBe('12');
   expect(await selected.getAttribute('aria-label')).toContain('2026年11月12日');
   expect(await selected.getAttribute('aria-selected')).toBe('true');
-  expect(await selected.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(75, 91, 214)');
+  expect(await selected.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, '--color-accent'));
 
   await selected.hover();
   await page.waitForTimeout(200);
-  expect(await selected.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgb(225, 225, 225)');
+  // A selected day hovers toward its own accent, not toward the neutral row fill.
+  expect(await selected.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, '--color-accent-hover'));
   await page.mouse.move(4, 4);
 
   const beforeMin = calendar.locator('[data-slot="calendar-day"][data-value="2026-11-04"]');
   expect(await beforeMin.textContent()).toBe('4');
   expect(await beforeMin.getAttribute('aria-disabled')).toBe('true');
-  expect(await beforeMin.evaluate((el) => getComputedStyle(el).opacity)).toBe('0.45');
+  expect(await beforeMin.evaluate((el) => getComputedStyle(el).opacity)).toBe(await tokenValue(page, '--opacity-disabled', 'opacity'));
 
   await calendar.getByRole('button', { name: '下个月' }).click();
   await waitFor(
@@ -1158,15 +1242,15 @@ test('menu opens, highlights, and runs an item', async () => {
   const content = page.locator('#menu [data-slot="menu-content"]');
   await assertVisible(content);
   expect(await content.getAttribute('role')).toBe('menu');
-  expect(await computed(content, 'border-radius')).toBe('10px');
+  expect(await computed(content, 'border-radius')).toBe(await tokenValue(page, '--radius-overlay', 'border-top-left-radius'));
   expect(await computed(content, 'transform-origin')).toBe(await computed(content, '--transform-origin'));
 
   const first = page.locator('#menu [data-slot="menu-item"]').first();
-  expect(await first.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('6px');
+  expect(await first.evaluate((el) => getComputedStyle(el).borderRadius)).toBe(await tokenValue(page, '--radius-control', 'border-top-left-radius'));
   await first.hover();
   await waitFor(() => first.getAttribute('data-highlighted'), (value) => value === '');
-  await assertStyle(first, 'background-color', 'rgb(225, 225, 225)');
-  await assertPressColor(first, 'rgb(216, 216, 216)');
+  await assertStyle(first, 'background-color', await tokenColor(page, '--color-hover'));
+  await assertPressColor(first, await tokenColor(page, '--color-pressed'));
 
   await page.keyboard.press('Escape');
   await assertHidden(content);
@@ -1200,7 +1284,7 @@ test('menu checkbox and radio items stay open', async () => {
   await assertVisible(page.getByText('上一次：复制链接 · 隐藏已完成 · 紧凑'));
 
   const destructive = page.locator('#menu [data-slot="menu-item"][data-destructive]');
-  expect(await destructive.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(178, 60, 48)');
+  expect(await destructive.evaluate((el) => getComputedStyle(el).color)).toBe(await tokenColor(page, '--color-danger', 'color'));
   await page.keyboard.press('Escape');
 });
 
@@ -1259,7 +1343,7 @@ test('combobox filters, restores on Escape, and submits the value', async () => 
   await input.click();
   const content = page.locator('[data-slot="combobox-content"]:visible');
   await page.waitForTimeout(220);
-  expect(await content.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('10px');
+  expect(await content.evaluate((el) => getComputedStyle(el).borderRadius)).toBe(await tokenValue(page, '--radius-overlay', 'border-top-left-radius'));
   await input.fill('吴');
   await page.locator('[data-slot="combobox-item"]:visible').first().click();
   await assertHidden(page.locator('[data-slot="combobox-content"]'));
@@ -1321,7 +1405,7 @@ test('pagination keeps a 28px rhythm and follows page changes', async () => {
   expect(await current.textContent()).toBe('3');
   expect(await current.evaluate((el) => getComputedStyle(el).fontWeight)).toBe('500');
   expect((await current.boundingBox())!.height).toBe(28);
-  expect(await current.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('6px');
+  expect(await current.evaluate((el) => getComputedStyle(el).borderRadius)).toBe(await tokenValue(page, '--radius-control', 'border-top-left-radius'));
 
   await pagination.getByRole('button', { name: '4', exact: true }).click();
   expect(await pagination.locator('[data-current]').textContent()).toBe('4');
@@ -1602,8 +1686,8 @@ test('progress exposes its value and turns green when complete', async () => {
   const indicator = bars.nth(0).locator('[data-slot="progress-indicator"]');
   const ratio = (await indicator.boundingBox())!.width / (await track.boundingBox())!.width;
   expect(Math.abs(ratio - 0.64)).toBeLessThan(0.02);
-  expect(await indicator.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(75, 91, 214)');
-  expect(await bars.nth(1).locator('[data-slot="progress-indicator"]').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(37, 117, 75)');
+  expect(await indicator.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, '--color-accent'));
+  expect(await bars.nth(1).locator('[data-slot="progress-indicator"]').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, '--color-success'));
 });
 
 test('toasts show their type, keep a short stack, and dismiss', async () => {
@@ -1667,6 +1751,9 @@ test('table keeps its density, selection, and numeric rhythm', async () => {
   const density = page.locator('#table [data-slot="segmented-control-item"]', { hasText: '紧凑' });
   await density.click();
   await assertAttribute(table, 'data-density', 'compact');
+  // Known defect, left red instead of relaxed to 31 (see report):
+  // `[data-density='compact'] tbody td { block-size: 30px }` cannot win against
+  // the 28px row action plus the cell's 1px padding and 1px border.
   expect(await rowHeight(rows.first())).toBe(30);
   await page.locator('#table [data-slot="segmented-control-item"]', { hasText: '舒适' }).click();
   await waitFor(() => rowHeight(rows.first()), (height) => height === 38);
@@ -1726,6 +1813,8 @@ test('table scrolls inside its frame at 320px', async () => {
   const frame = page.locator('#table .table-frame');
   await frame.scrollIntoViewIfNeeded();
   const sizes = await frame.evaluate((el) => ({ client: el.clientWidth, scroll: el.scrollWidth }));
+  // Compare the frame's own boxes: an absolute width would bake in this
+  // platform's scrollbar width, which the test runner does not control.
   expect(sizes.scroll).toBeGreaterThan(sizes.client);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
@@ -1737,7 +1826,7 @@ test('panels keep their head, body, and settings rhythm', async () => {
   await panel.scrollIntoViewIfNeeded();
   expect(await panel.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('8px');
   expect(await panel.locator('.panel-head').evaluate((el) => getComputedStyle(el).borderBlockEndWidth)).toBe('1px');
-  expect(await panel.locator('.panel-footer').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(234, 234, 234)');
+  expect(await panel.locator('.panel-footer').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, '--color-subtle'));
 
   const list = page.locator('#panels .settings-list');
   const rows = list.locator('.settings-row');
@@ -1754,7 +1843,7 @@ test('notices tint their tone while the text stays neutral', async () => {
   const info = notices.first();
   expect(await info.getAttribute('data-tone')).toBe('info');
   expect(await info.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
-  expect(await info.locator('.notice-title').evaluate((el) => getComputedStyle(el).color)).toBe('rgb(29, 28, 26)');
+  expect(await info.locator('.notice-title').evaluate((el) => getComputedStyle(el).color)).toBe(await tokenColor(page, '--color-text', 'color'));
   const badge = page.locator('.badge[data-variant="solid"][data-tone="info"]');
   expect(await computed(info.locator('.notice-icon'), 'color')).toBe(await computed(badge, 'background-color'));
   await assertVisible(page.locator('#notices').getByRole('button', { name: '查看限制' }));
@@ -1765,6 +1854,8 @@ test('empty state centers its message and action', async () => {
   await empty.scrollIntoViewIfNeeded();
   const box = (await empty.boundingBox())!;
   const title = (await empty.locator('.empty-state-title').boundingBox())!;
+  // The title is centered by layout; ±1px is only the subpixel rounding that
+  // font rasterisation can introduce, never a text-width assertion.
   expect(Math.abs(title.x + title.width / 2 - (box.x + box.width / 2))).toBeLessThanOrEqual(1);
   expect((await empty.locator('.empty-state-icon').boundingBox())!.width).toBe(36);
   expect(await empty.getByRole('button', { name: '新建项目' }).isVisible()).toBe(true);
