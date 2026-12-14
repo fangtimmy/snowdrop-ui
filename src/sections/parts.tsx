@@ -1,7 +1,6 @@
 import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Button } from '@ui-sdk/react/button';
 import { Resizable, ResizableHandle, ResizablePanel, createResizableController } from '@ui-sdk/react/resizable';
-import { createToaster } from '@ui-sdk/react/toast';
 import { createResizableSidebarMotion } from '../../motion/resizable-sidebar.js';
 import { Code } from '../docs/Code';
 
@@ -27,10 +26,6 @@ export function setAction(next: string) {
   actionValue = next;
   for (const listener of actionListeners) listener();
 }
-
-/** A toast region owns one toaster; every section shares this one, so a toast
- *  raised inside a demo still appears in the gallery's region. */
-export const toaster = createToaster();
 
 export function Section({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
   return (

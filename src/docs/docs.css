@@ -4,14 +4,11 @@
      reference table moves under them. */
 
   .docs {
+    position: relative;
     display: flex;
     block-size: 100dvh;
     overflow: hidden;
     background: var(--color-canvas);
-  }
-
-  .docs {
-    position: relative;
   }
 
   .docs-main {
@@ -24,7 +21,7 @@
   }
 
   /* "On this page": a third column that does not scroll with the page and is not
-     rendered below 1280px, where there is no room for it. */
+     visible below 1280px, where there is no room for it. */
   .docs-toc {
     position: absolute;
     inset-block: 48px 0;
@@ -37,6 +34,10 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
+  }
+
+  @media (width < 1280px) {
+    .docs-toc { display: none; }
   }
 
   .docs-toc-label {
@@ -86,6 +87,10 @@
     padding-inline: 12px;
     border-block-end: 1px solid var(--color-line);
     background: var(--color-canvas);
+  }
+
+  .docs-bar [data-slot='segmented-control'] {
+    padding-block: 1px;
   }
 
   .docs-crumbs {
@@ -169,7 +174,7 @@
 
   .docs-foot-link:active {
     background: var(--color-pressed);
-    scale: 0.99;
+    scale: 0.97;
   }
 
   .docs-foot-label {
@@ -234,6 +239,11 @@
 
   .docs-main:focus {
     outline: none;
+  }
+
+  .docs :is(a, .table-scroll, .props-frame, .code-body):focus-visible {
+    outline: 1px solid var(--color-focus-line);
+    outline-offset: -1px;
   }
 
   /* The open button's slot is always laid out, even when the button is not: a

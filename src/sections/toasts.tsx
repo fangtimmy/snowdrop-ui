@@ -1,5 +1,7 @@
 import { Button } from '@ui-sdk/react/button';
+import { X } from 'lucide-react';
 import {
+  createToaster,
   Toast,
   ToastAction,
   ToastClose,
@@ -7,7 +9,9 @@ import {
   ToastRegion,
   ToastTitle,
 } from '@ui-sdk/react/toast';
-import { setAction, toaster, Demo, Snippet } from './parts';
+import { setAction, Demo, Snippet } from './parts';
+
+const toaster = createToaster();
 
 function notify(kind: 'success' | 'info' | 'warning' | 'error') {
   const copy: Record<
@@ -56,7 +60,20 @@ export default function Demo_toasts() {
             </div>
           </Demo>
           <Snippet code={'<ToastRegion toaster={toaster} side="bottom" align="end" aria-label="通知">\n  {() => (\n    <Toast>\n      <div className="toast-copy">\n        <ToastTitle />\n        <ToastDescription />\n      </div>\n      <ToastAction data-variant="ghost" data-size="sm" />\n      <ToastClose data-variant="ghost" data-size="icon-sm" aria-label="关闭通知">…</ToastClose>\n    </Toast>\n  )}\n</ToastRegion>\n\n// 保存完成后\ntoaster.success("设置已保存", {\n  description: "工作区设置已同步给 3 位成员。",\n  action: { label: "撤销", onAction: undo },\n});'} />
-        
+      <ToastRegion toaster={toaster} side="bottom" align="end" aria-label="通知">
+        {() => (
+          <Toast>
+            <div className="toast-copy">
+              <ToastTitle />
+              <ToastDescription />
+            </div>
+            <ToastAction data-variant="ghost" data-size="sm" />
+            <ToastClose data-variant="ghost" data-size="icon-sm" aria-label="关闭通知">
+              <X aria-hidden="true" />
+            </ToastClose>
+          </Toast>
+        )}
+      </ToastRegion>
     </>
   );
 }

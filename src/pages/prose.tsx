@@ -1,23 +1,22 @@
+import { lazy } from 'react';
 import { Prose } from '../docs/Prose';
-import gettingStarted from '../../docs/getting-started.md?raw';
-import theming from '../../docs/theming.md?raw';
-import accessibility from '../../docs/accessibility.md?raw';
-import reference from '../../docs/reference.md?raw';
-
-/** The prose pages are the Markdown files in `docs/`, rendered as they are. */
+import gettingStarted from '../../docs/getting-started.md?prose';
+import theming from '../../docs/theming.md?prose';
+import accessibility from '../../docs/accessibility.md?prose';
 
 export function StartPage() {
-  return <Prose source={gettingStarted} />;
+  return <Prose html={gettingStarted} />;
 }
 
 export function ThemingPage() {
-  return <Prose source={theming} />;
+  return <Prose html={theming} />;
 }
 
 export function AccessibilityPage() {
-  return <Prose source={accessibility} />;
+  return <Prose html={accessibility} />;
 }
 
-export function ReferencePage() {
-  return <Prose source={reference} />;
-}
+export const ReferencePage = lazy(async () => {
+  const { default: html } = await import('../../docs/reference.md?prose');
+  return { default: () => <Prose html={html} /> };
+});

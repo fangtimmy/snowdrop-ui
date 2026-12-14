@@ -73,6 +73,14 @@
     :where(kbd, code, pre) { font-family: var(--font-mono); }
     :where(input, textarea, [contenteditable]) { caret-color: var(--color-accent); }
     :where(:focus) { outline: none; }
+    :where(a[href]:focus-visible) {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+    :where(button, .checkbox, .radio, .switch, [data-slot='checkbox'], [data-slot='radio'], [data-slot='switch']):focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
     ::selection { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
     :where(.visually-hidden) {
       position: absolute;

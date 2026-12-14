@@ -7,7 +7,7 @@ type Lang = 'tsx' | 'css';
 
 export function Code({ code, lang = 'tsx', plain = false }: { code: string; lang?: Lang; plain?: boolean }) {
   const [html, setHtml] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [feedback, setFeedback] = useState('');
   const [scrollable, setScrollable] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const body = useRef<HTMLDivElement>(null);
@@ -43,9 +43,18 @@ export function Code({ code, lang = 'tsx', plain = false }: { code: string; lang
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   async function copy() {
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
-    timer.current = window.setTimeout(() => setCopied(false), 1600);
+    try {
+      await navigator.clipboard.writeText(code);
+      setFeedback('已复制');
+    } catch {
+      // Clipboard access can be denied in embedded docs or on plain HTTP.
+      const source = body.current?.querySelector('code');
+      if (!source) return;
+      window.getSelection()?.selectAllChildren(source);
+      setFeedback('已选中代码，请手动复制');
+    }
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setFeedback(''), 2000);
   }
 
   return (
@@ -71,12 +80,13 @@ export function Code({ code, lang = 'tsx', plain = false }: { code: string; lang
         className="code-copy"
         data-variant="ghost"
         data-size="icon-sm"
-        aria-label={copied ? '已复制' : '复制代码'}
-        title={copied ? '已复制' : '复制代码'}
+        aria-label={feedback || '复制代码'}
+        title={feedback || '复制代码'}
         onClick={copy}
       >
-        {copied ? <CheckIcon size={14} aria-hidden="true" /> : <CopyIcon size={14} aria-hidden="true" />}
+        {feedback === '已复制' ? <CheckIcon size={14} aria-hidden="true" /> : <CopyIcon size={14} aria-hidden="true" />}
       </Button>
+      <span role="status" className="visually-hidden">{feedback}</span>
     </div>
   );
 }

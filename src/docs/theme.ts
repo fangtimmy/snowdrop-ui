@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export type Theme = 'light' | 'dark' | 'system';
 
@@ -8,49 +9,55 @@ export const themes: Array<{ value: Theme; label: string }> = [
   { value: 'system', label: '系统' },
 ];
 
-function isTheme(value: string | null): value is Theme {
-  return value === 'light' || value === 'dark' || value === 'system';
+function savedTheme(): Theme {
+  try {
+    const saved = localStorage.getItem('snowdrop-ui:theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // A denied storage permission still leaves the URL and system preference.
+  }
+  return 'system';
 }
 
-// A handbook link can carry the skin (?skin=soft, loaded by main.tsx) and the
-// colour scheme (?theme=dark) next to a page path. The theme is read from the
-// link first so that opening it shows the sender's view; writing it back with
-// replaceState keeps the address shareable without adding history entries, and
-// leaves the skin and the path untouched.
-function linkedTheme(): Theme | null {
-  const value = new URLSearchParams(location.search).get('theme');
-  return isTheme(value) ? value : null;
+function applyTheme(theme: Theme) {
+  const { dataset } = document.documentElement;
+  if (theme === 'system') delete dataset.theme;
+  else dataset.theme = theme;
 }
 
-function replaceThemeInUrl(theme: Theme) {
-  const url = new URL(location.href);
-  url.searchParams.set('theme', theme);
-  history.replaceState(history.state, '', url);
+/** Carry only the preview settings across pages, including new tabs. */
+export function usePreviewSearch() {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  for (const name of new Set(params.keys())) {
+    if (name !== 'theme' && name !== 'skin') params.delete(name);
+  }
+  return params.size ? '?' + params.toString() : '';
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const linked = linkedTheme();
-    if (linked) return linked;
-    const saved = localStorage.getItem('snowdrop-ui:theme');
-    return saved === 'light' || saved === 'dark' ? saved : 'system';
-  });
-  const written = useRef(theme);
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  const [fallback] = useState(savedTheme);
+  const params = new URLSearchParams(search);
+  const linked = params.get('theme');
+  const theme = themes.find((item) => item.value === linked)?.value ?? fallback;
 
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'system') delete root.dataset.theme;
-    else root.dataset.theme = theme;
-    localStorage.setItem('snowdrop-ui:theme', theme);
+  useLayoutEffect(() => {
+    applyTheme(theme);
+    try {
+      localStorage.setItem('snowdrop-ui:theme', theme);
+    } catch {
+      // The preview remains usable without storage.
+    }
   }, [theme]);
 
-  useEffect(() => {
-    // Only a switch writes the URL: the initial value is already there (or is
-    // just the local preference, which should not be pasted into the address).
-    if (written.current === theme) return;
-    written.current = theme;
-    replaceThemeInUrl(theme);
-  }, [theme]);
+  function setTheme(next: Theme) {
+    // Router transitions can finish several frames after the press.
+    applyTheme(next);
+    params.set('theme', next);
+    navigate({ pathname, search: params.toString(), hash }, { replace: true });
+  }
 
   return [theme, setTheme] as const;
 }

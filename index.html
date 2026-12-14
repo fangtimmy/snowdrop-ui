@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Snowdrop UI · 主题层文档</title>
+    <!-- Vite may load a shared chunk's app styles before the theme. -->
+    <style>@layer ui-sdk, tokens, base, components, compositions, app;</style>
   </head>
   <body>
     <div id="root"></div>

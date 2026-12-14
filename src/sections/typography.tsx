@@ -12,17 +12,14 @@ export const meta = {
 
 export default function Demo_typography() {
   return (
-    <>
-          <div className="type-samples">
-            {typeScale.map(([name, token, sample]) => (
-              <div className="type-row" key={token}>
-                <span className="type-name">{name}</span>
-                <span style={{ fontSize: `var(${token})` }}>{sample}</span>
-                <code>{token}</code>
-              </div>
-            ))}
-          </div>
-        
-    </>
+    <div className="type-samples">
+      {typeScale.map(([name, token, sample]) => (
+        <div className="type-row" key={sample}>
+          <span className="type-name">{name}</span>
+          <span style={{ fontSize: `var(${token})` }}>{sample}</span>
+          <code>{token}</code>
+        </div>
+      ))}
+    </div>
   );
 }

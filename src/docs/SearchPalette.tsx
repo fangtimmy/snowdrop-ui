@@ -21,6 +21,7 @@ import {
 import { Search as SearchIcon } from 'kubai-icons-react/duotone';
 import { PAGES } from './nav';
 import { SECTION_GROUPS } from '../sections';
+import { usePreviewSearch } from './theme';
 import { useModifier } from './Search';
 
 type Entry = { value: string; label: string; path: string; group: string };
@@ -61,6 +62,7 @@ function entries(): Entry[] {
  */
 export default function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const navigate = useNavigate();
+  const search = usePreviewSearch();
   const modifier = useModifier();
   const host = useRef<HTMLDivElement>(null);
   const all = useMemo(entries, []);
@@ -112,7 +114,7 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
           onAction={(value: string) => {
             const entry = byValue.get(value);
             if (!entry) return;
-            navigate(entry.path);
+            navigate({ pathname: entry.path, search });
             onOpenChange(false);
           }}
         >

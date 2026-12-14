@@ -126,6 +126,12 @@ git tag vX.Y.Z && git push github vX.Y.Z
 - **`404 Not Found - PUT`**：可信发布的 token 交换要 npm 11.5.1 起，Node 22 自带的 npm 10 只会给 tarball 签 provenance，然后匿名上传，registry 对无凭证的写返回 404 而不是 401。workflow 里已经把 npm 升到 11.5.1+，别删那一步。
 - **发完立刻 404 的 tarball**：日志里的 `Your package is being processed` 是正常的，metadata 先出现，tarball 可能晚几分钟才可取。先等，别急着重发或者 `unpublish`。
 
+## 文档站
+
+每个组件示例对应一个 `src/sections/<id>.tsx` 文件。导出 `const meta = { id, group, order, title, note }` 和默认的 React 组件，示例状态留在组件内。Vite 从对象字面量和 SDK 导入中提取导航与属性表信息。侧栏、搜索、总览和单页共用这一份记录。
+
+普通页面在 `src/docs/nav.ts` 的 `PAGES` 中配置路径和页面组件。文档正文用 `.md?prose` 导入，开发和构建时自动渲染。
+
 ## 属性表是生成的
 
 `bun run props` 用 TypeScript 编译器读 `node_modules/@ui-sdk/**/*.d.ts`，把每个组件的属性写成

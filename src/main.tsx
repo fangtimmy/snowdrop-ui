@@ -8,11 +8,10 @@ import './handbook.css';
 import '../templates/templates.css';
 import './docs/docs.css';
 import { DocsShell } from './docs/DocsShell';
-import { AccessibilityPage, ReferencePage, StartPage, ThemingPage } from './pages/prose';
+import { PAGES } from './docs/nav';
+import { StartPage } from './pages/prose';
 
-const Gallery = lazy(() => import('./App'));
 const ComponentPage = lazy(() => import('./pages/ComponentPage'));
-const SkinsPage = lazy(() => import('./pages/Skins'));
 
 // Handbook only: a skin is a separate stylesheet, so the preview loads the same file
 // an application would import. Nothing about skins is runtime state.
@@ -29,13 +28,8 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route element={<DocsShell />}>
-          <Route index element={<StartPage />} />
-          <Route path="theming" element={<ThemingPage />} />
-          <Route path="skins" element={<SkinsPage />} />
-          <Route path="accessibility" element={<AccessibilityPage />} />
-          <Route path="components" element={<Gallery />} />
+          {PAGES.map(({ path, Page }) => <Route key={path} path={path} element={<Page />} />)}
           <Route path="components/:id" element={<ComponentPage />} />
-          <Route path="reference" element={<ReferencePage />} />
           <Route path="*" element={<StartPage />} />
         </Route>
       </Routes>

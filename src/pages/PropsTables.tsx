@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useTableScroll } from '../docs/useTableScroll';
 import './props-table.css';
 
 type Prop = {
@@ -34,6 +35,8 @@ function ordered(props: Prop[]) {
 
 export function PropsTables({ sdk }: { sdk: Array<{ module: string; names: string[] }> }) {
   const [specs, setSpecs] = useState<Record<string, Spec>>({});
+  const host = useRef<HTMLElement>(null);
+  useTableScroll(host, specs);
 
   useEffect(() => {
     let live = true;
@@ -60,7 +63,7 @@ export function PropsTables({ sdk }: { sdk: Array<{ module: string; names: strin
   if (tables.length === 0) return null;
 
   return (
-    <section className="props" aria-labelledby="props-title">
+    <section ref={host} className="props" aria-labelledby="props-title">
       <h2 id="props-title">属性</h2>
       <p className="props-lede">
         从 SDK 的类型声明里读出来的：名字、类型、默认值取自声明本身，说明是声明里的原文。
@@ -117,7 +120,7 @@ export function PropsTables({ sdk }: { sdk: Array<{ module: string; names: strin
               need to name the generic types it passed over. */}
           {component.props.length === 0 && component.unresolved.length > 0 && (
             <p className="props-note">
-              属性由类型参数决定（<code>{component.unresolved.slice(0, 2).join('</code>、<code>')}</code>），见 SDK 声明。
+              属性由类型参数决定（<code>{component.unresolved.slice(0, 2).join('、')}</code>），见 SDK 声明。
             </p>
           )}
         </div>

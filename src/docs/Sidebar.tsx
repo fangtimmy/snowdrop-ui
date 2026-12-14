@@ -12,6 +12,7 @@ import {
 } from 'kubai-icons-react/duotone';
 import { PAGES, page } from './nav';
 import { SECTION_GROUPS, sectionById } from '../sections';
+import { usePreviewSearch } from './theme';
 import './sidebar.css';
 
 /** Sections that are about the system rather than one control. They sit beside
@@ -29,13 +30,14 @@ const TEMPLATES = 'templates';
  */
 export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
   const { pathname } = useLocation();
+  const search = usePreviewSearch();
   const componentsPage = page('components');
 
   // Arriving on `/components/table` from a link, the row is a screen below the
   // fold. `block: 'nearest'` scrolls only when it has to, so the list does not
   // jump under a reader who is already looking at it.
   useEffect(() => {
-    const row = document.querySelector('.side-nav .nav-view[aria-current]');
+    const row = document.querySelector('.side-nav [aria-current="page"]');
     row?.scrollIntoView({ block: 'nearest' });
   }, [pathname]);
 
@@ -73,7 +75,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
       <nav className="side-nav" aria-label="文档目录">
         <div className="nav-group">开始</div>
         {start.map((item) => (
-          <NavLink key={item.id} to={item.path} end={item.path === '/'} className="nav-item">
+          <NavLink key={item.id} to={{ pathname: item.path, search }} end={item.path === '/'} className="nav-item">
             <item.icon size={16} />
             <span>{item.label}</span>
           </NavLink>
@@ -81,7 +83,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
 
         <div className="nav-group">主题</div>
         {theme.map((item) => (
-          <NavLink key={item.id} to={item.path} className="nav-item">
+          <NavLink key={item.id} to={{ pathname: item.path, search }} className="nav-item">
             <item.icon size={16} />
             <span>{item.label}</span>
           </NavLink>
@@ -91,7 +93,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
         {basics.map((section) => (
           <NavLink
             key={section!.id}
-            to={`${componentsPage.path}/${section!.id}`}
+            to={{ pathname: `${componentsPage.path}/${section!.id}`, search }}
             className="nav-item"
           >
             {section!.id === 'typography' ? <TypeIcon size={16} /> : <PaletteIcon size={16} />}
@@ -105,7 +107,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
               caret that is a fake button inside the link is one element doing two
               jobs, and the keyboard can only reach one of them. */}
           <div className="nav-row">
-            <NavLink to={componentsPage.path} end className="nav-item nav-item-group">
+            <NavLink to={{ pathname: componentsPage.path, search }} end className="nav-item nav-item-group">
               <componentsPage.icon size={16} />
               <span>{componentsPage.label}</span>
             </NavLink>
@@ -128,7 +130,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
                   {group.sections.map((section) => (
                     <NavLink
                       key={section.id}
-                      to={`${componentsPage.path}/${section.id}`}
+                      to={{ pathname: `${componentsPage.path}/${section.id}`, search }}
                       className="nav-view"
                     >
                       {section.title}
@@ -142,7 +144,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
 
         <div className="nav-group">模板</div>
         {templates && (
-          <NavLink to={`${componentsPage.path}/${templates.id}`} className="nav-item">
+          <NavLink to={{ pathname: `${componentsPage.path}/${templates.id}`, search }} className="nav-item">
             <LayersIcon size={16} />
             <span>{templates.title}</span>
           </NavLink>
@@ -150,7 +152,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
 
         <div className="nav-group">参考</div>
         {reference.map((item) => (
-          <NavLink key={item.id} to={item.path} className="nav-item">
+          <NavLink key={item.id} to={{ pathname: item.path, search }} className="nav-item">
             <item.icon size={16} />
             <span>{item.label}</span>
           </NavLink>

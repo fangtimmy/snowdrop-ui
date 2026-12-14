@@ -129,9 +129,6 @@ function usePanelDock({ key, index, min, max, initial, initiallyOpen }: DockOpti
         animate(layout, details);
         if (details.reason === 'resize') return;
         const next = (layout[index] ?? 0) !== 0;
-        if (!next && panel.current?.contains(document.activeElement)) {
-          document.getElementById(`${key}-toggle`)?.focus({ preventScroll: true });
-        }
         setOpenState(next);
         write(openKey, String(next));
       },
@@ -155,27 +152,14 @@ function usePanelDock({ key, index, min, max, initial, initiallyOpen }: DockOpti
 export const NAV_MIN = 200;
 export const NAV_MAX = 360;
 
-const NARROW = 860;
-
+// The mobile drawer has independent state. Its mount must leave the saved dock alone.
 export function useNavDock() {
-  // A preference saved on a wide window must not open a drawer over a phone
-  // page, so below the breakpoint the stored answer is dropped, not read.
-  if (window.innerWidth <= NARROW) {
-    try {
-      localStorage.removeItem('snowdrop.docs.docs.open');
-    } catch {
-      /* storage is optional */
-    }
-  }
   return usePanelDock({
     key: 'docs',
     index: 0,
     min: NAV_MIN,
     max: NAV_MAX,
     initial: 232,
-    // Below the sidebar breakpoint there is no room for a docked panel next to
-    // the page: it starts collapsed and the bar's button floats it over the
-    // content instead.
-    initiallyOpen: window.innerWidth > NARROW,
+    initiallyOpen: true,
   });
 }

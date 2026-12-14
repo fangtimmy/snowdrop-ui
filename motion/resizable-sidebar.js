@@ -11,16 +11,19 @@ export function createResizableSidebarMotion(getPanel) {
     if (target === undefined) return;
     const closing = target === 0;
     const crossing = closing !== panel.hasAttribute('data-collapsed');
-    // If a user resizes again into the open range mid-animation, track the pointer immediately.
-    const from = crossing ? panel.getBoundingClientRect().width : 0;
-    const space = crossing ? peers.reduce((sum, el) => sum + el.getBoundingClientRect().width, 0) : 0;
+    // flex-basis uses layout pixels. A bounding rect would apply any ancestor
+    // transform twice. Sample before cancelling a motion that is being reversed.
+    const view = panel.ownerDocument.defaultView;
+    if (!view) return;
+    const width = (el) => parseFloat(view.getComputedStyle(el).width);
+    const from = crossing ? width(panel) : 0;
+    const space = crossing ? peers.reduce((sum, el) => sum + width(el), 0) : 0;
     const active = running;
     if (active && (!crossing && closing && active.panel === panel && active.closing)) return;
     active?.stop();
     if (!crossing || reason === 'resize' || !space) return;
 
-    const view = panel.ownerDocument.defaultView;
-    if (!view || view.matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.animate) return;
+    if (view.matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.animate) return;
     const style = view.getComputedStyle(panel);
     const duration = style.getPropertyValue('--motion-base').trim();
     const milliseconds = parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000);
@@ -30,12 +33,19 @@ export function createResizableSidebarMotion(getPanel) {
     const to = target / 100 * space;
     if (Math.abs(from - to) < 0.5) return;
     const contentWidth = closing ? (active?.panel === panel ? active.contentWidth : from) : to;
+    let animation;
+    try {
+      animation = panel.animate([{ flexBasis: `${from}px` }, { flexBasis: `${to}px` }], {
+        duration: milliseconds,
+        easing: style.getPropertyValue('--motion-ease').trim() || 'ease-out',
+      });
+    } catch {
+      // Invalid custom easing can throw synchronously. Let the SDK finish
+      // the layout without pinning any transitional styles.
+      return;
+    }
     panel.style.setProperty('--resizable-sidebar-content-width', `${contentWidth}px`);
     panel.setAttribute('data-resizing-transition', '');
-    const animation = panel.animate([{ flexBasis: `${from}px` }, { flexBasis: `${to}px` }], {
-      duration: milliseconds,
-      easing: style.getPropertyValue('--motion-ease').trim() || 'ease-out',
-    });
     const motion = {
       panel, closing, contentWidth,
       stop() {

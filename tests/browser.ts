@@ -1774,6 +1774,36 @@ test('resizable sidebar follows the pointer and keeps its content width during c
   await atWidth(initial);
 });
 
+test('sidebar motion uses layout pixels and an invalid easing leaves no pinned styles', async () => {
+  const demo = await browser.newPage({ reducedMotion: 'no-preference' });
+  try {
+    await demo.goto(`http://localhost:${server!.port}/components/resizable`);
+    const panel = demo.locator('#demo-navigation');
+    const sizes = await panel.evaluate((node) => {
+      const container = node.parentElement!;
+      container.style.transform = 'scale(.8)';
+      node.style.setProperty('--motion-base', '10s');
+      const before = node.getBoundingClientRect().width;
+      container.querySelector('button')!.click();
+      const animation = node.getAnimations()[0]!;
+      animation.pause();
+      animation.currentTime = 0;
+      const first = node.getBoundingClientRect().width;
+      animation.finish();
+      return { before, first };
+    });
+    expect(sizes.first).toBeCloseTo(sizes.before, 0);
+    await assertAttribute(panel, 'inert', '');
+    await panel.evaluate((node) => node.style.setProperty('--motion-ease', 'invalid'));
+    await demo.getByRole('button', { name: '打开导航', exact: true }).click();
+    await assertVisible(panel.locator('.resizable-sidebar-content'));
+    expect(await panel.getAttribute('data-resizing-transition')).toBeNull();
+    expect(await panel.evaluate((node) => node.style.getPropertyValue('--resizable-sidebar-content-width'))).toBe('');
+  } finally {
+    await demo.close();
+  }
+});
+
 test('resizable sidebar skips the fold animation with reduced motion', async () => {
   const reduced = await browser.newPage({ colorScheme: 'dark', reducedMotion: 'reduce' });
   try {
@@ -2018,6 +2048,56 @@ test('empty state centers its message and action', async () => {
   expect(await empty.getByRole('button', { name: '新建项目' }).isVisible()).toBe(true);
 });
 
+test('a shared reference link opens at its heading and keeps the preview on navigation', async () => {
+  const docs = await browser.newPage({ viewport: { width: 1440, height: 800 } });
+  try {
+    await docs.goto(`http://localhost:${server!.port}/reference?skin=soft&theme=dark#公开类`);
+    const current = docs.locator('.docs-toc-link[aria-current]');
+    await waitFor(() => current.textContent(), (text) => text === '公开类');
+    const scroll = docs.locator('.docs-scroll');
+    expect(await scroll.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await docs.locator('.docs-toc-link', { hasText: 'Token' }).click();
+    await docs.waitForURL('**/reference?skin=soft&theme=dark#token');
+    await docs.locator('.prose a[data-route="/theming"]').click();
+    await docs.waitForURL('**/theming?skin=soft&theme=dark');
+    await docs.locator('.prose a[data-route="/skins"]').click();
+    await docs.waitForURL('**/skins?skin=soft&theme=dark');
+    await docs.getByText('保留日常浅阴影').click();
+    await waitFor(() => computed(docs.locator('.skin-card'), 'box-shadow'), (value) => value !== 'none');
+    await assertVisible(docs.locator('.skins-output .code-highlighted'));
+    expect(await docs.locator('.skins-output code').last().textContent()).not.toContain('--shadow-small-raised');
+  } finally {
+    await docs.close();
+  }
+});
+
+test('the drawer keeps keyboard focus and component footers fit small screens', async () => {
+  const docs = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  try {
+    await docs.goto(`http://localhost:${server!.port}/components/buttons`);
+    const focus = () => docs.evaluate(() => document.activeElement?.id);
+    await docs.locator('#docs-open').press('Enter');
+    await waitFor(focus, (id) => id === 'docs-toggle');
+    await docs.keyboard.press('Shift+Tab');
+    expect(await docs.locator('.side-foot a').last().evaluate((el) => el === document.activeElement)).toBe(true);
+    await docs.keyboard.press('Tab');
+    expect(await focus()).toBe('docs-toggle');
+    await docs.keyboard.press('Escape');
+    await waitFor(focus, (id) => id === 'docs-open');
+    await assertAttribute(docs.locator('.props-frame').first(), 'tabindex', '0');
+    for (const width of [390, 320]) {
+      await docs.setViewportSize({ width, height: 844 });
+      const overflow = await docs.locator('.docs-scroll').evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(overflow).toBe(0);
+    }
+    const sizes = await docs.locator('.docs-bar :is(#docs-open, .docs-search-trigger, [data-slot="segmented-control"])')
+      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)));
+    expect(sizes).toEqual([28, 28, 28]);
+  } finally {
+    await docs.close();
+  }
+});
+
 test('the docs sidebar marks the component you are reading', async () => {
   await page.goto(`http://localhost:${server!.port}/components/choices`);
 
@@ -2036,14 +2116,18 @@ test('the narrow layout is a drawer: it slides in, and a press outside closes it
   const title = page.locator('.docs-crumb-current');
   const resting = (await title.boundingBox())!.x;
 
+  // On a busy gallery the transition may finish before click() returns.
+  // Record its start in the page instead of trying to catch a 180ms window.
+  const drawer = page.locator('.docs-drawer .docs-nav');
+  await drawer.evaluate((node) => {
+    node.addEventListener('transitionrun', (event) => {
+      if (event.target === node && (event as TransitionEvent).propertyName === 'transform') {
+        node.dataset.slideStarted = 'true';
+      }
+    });
+  });
   await page.locator('#docs-open').click();
-  // The panel moves rather than appears: an off-screen transform, not a display
-  // toggle, is what makes the slide possible.
-  const moving = await waitFor(
-    () => page.locator('.docs-nav').evaluate((el) => getComputedStyle(el).transform),
-    (value) => value !== 'none',
-  );
-  expect(moving).toContain('matrix');
+  await assertAttribute(drawer, 'data-slide-started', 'true');
   await waitFor(
     () => page.locator('.docs-nav').evaluate((el) => getComputedStyle(el).transform),
     (value) => value === 'none',

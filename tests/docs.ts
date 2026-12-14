@@ -13,6 +13,7 @@ const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const packageJson = JSON.parse(read('package.json')) as {
   name: string;
   exports: Record<string, string | Record<string, string>>;
+  dependencies?: Record<string, string>;
   devDependencies: Record<string, string>;
 };
 // The package name is read, not repeated: a rename must not leave the docs asserting the old one.
@@ -30,6 +31,12 @@ function markdownFiles() {
   }
   return files;
 }
+
+test('the published theme has no runtime dependency on the docs site', () => {
+  for (const name of ['@pierre/highlights', '@pierre/words', 'kubai-icons-react', 'react-router-dom']) {
+    expect(packageJson.dependencies?.[name]).toBeUndefined();
+  }
+});
 
 test('the style reference matches the stylesheets', () => {
   expect(read('docs/reference.md')).toBe(buildReference());

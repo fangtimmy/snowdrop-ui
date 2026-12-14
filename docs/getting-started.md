@@ -1,6 +1,6 @@
-# 开始
+# 快速开始
 
-一个 React 19 应用接上 Snowdrop UI 需要做三件事：装包、导入一张样式表、给根元素加 `data-ui`。
+在 React 19 中导入样式，给根元素加 `data-ui`，即可使用 UI SDK 组件。
 
 ## 安装
 
@@ -31,6 +31,26 @@ UI SDK 和 React 19 是 peer 依赖，版本由你的应用锁定。当前验证
 ```tsx
 <html data-ui lang="zh-CN">
 ```
+
+## 第一个按钮
+
+在已加载样式的 React 19 应用中，新建 `SaveButton.tsx`。点击按钮后，文字会从“保存”变成“已保存”。
+
+```tsx
+import { useState } from 'react';
+import { Button } from '@ui-sdk/react/button';
+
+export default function SaveButton() {
+  const [saved, setSaved] = useState(false);
+  return (
+    <Button data-variant="primary" onClick={() => setSaved(true)}>
+      {saved ? '已保存' : '保存'}
+    </Button>
+  );
+}
+```
+
+[查看按钮的尺寸、状态和属性](https://fangtimmy.github.io/snowdrop-ui/components/buttons)
 
 ## 配色
 

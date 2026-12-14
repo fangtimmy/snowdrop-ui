@@ -1,8 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
-import { Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTitle } from '@ui-sdk/react/toast';
-import { X } from 'lucide-react';
-import { Section, toaster } from '../sections/parts';
+import { Section } from '../sections/parts';
 import { sectionById, sectionSiblings } from '../sections';
+import { usePreviewSearch } from '../docs/theme';
 import { PropsTables } from './PropsTables';
 import './component-page.css';
 
@@ -16,12 +15,13 @@ import './component-page.css';
 export default function ComponentPage() {
   const { id = '' } = useParams();
   const section = sectionById(id);
+  const search = usePreviewSearch();
 
   if (!section) {
     return (
       <main className="page">
         <p className="component-missing">
-          没有这个组件。<Link to="/components">回到组件列表</Link>
+          没有这个组件。<Link to={{ pathname: '/components', search }}>回到组件列表</Link>
         </p>
       </main>
     );
@@ -30,55 +30,38 @@ export default function ComponentPage() {
   const { previous, next } = sectionSiblings(section.id);
 
   return (
-    <>
-      <main className="page component-page">
-        <p className="component-group">{section.group}</p>
-        <Section id={section.id} title={section.title} note={section.note}>
-          <section.Demo />
-        </Section>
+    <main className="page component-page">
+      <p className="component-group">{section.group}</p>
+      <Section id={section.id} title={section.title} note={section.note}>
+        <section.Demo />
+      </Section>
 
-        <PropsTables sdk={section.sdk} />
+      <PropsTables sdk={section.sdk} />
 
-        <p className="component-source">
-          <a href={`https://github.com/fangtimmy/snowdrop-ui/blob/main/${section.file}`}>
-            这一页的示例来自 <code>{section.file}</code>
-          </a>
-        </p>
+      <p className="component-source">
+        <a href={`https://github.com/fangtimmy/snowdrop-ui/blob/main/${section.file}`}>
+          示例源码 <code>{section.file}</code>
+        </a>
+      </p>
 
-        <nav className="component-siblings" aria-label="同一组的组件">
-          {previous ? (
-            <Link className="docs-foot-link" to={`/components/${previous.id}`}>
-              <span className="docs-foot-label">上一个</span>
-              <span className="docs-foot-title">{previous.title}</span>
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next ? (
-            <Link className="docs-foot-link" data-dir="next" to={`/components/${next.id}`}>
-              <span className="docs-foot-label">下一个</span>
-              <span className="docs-foot-title">{next.title}</span>
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      </main>
-
-      <ToastRegion toaster={toaster} side="bottom" align="end" aria-label="通知">
-        {() => (
-          <Toast>
-            <div className="toast-copy">
-              <ToastTitle />
-              <ToastDescription />
-            </div>
-            <ToastAction data-variant="ghost" data-size="sm" />
-            <ToastClose data-variant="ghost" data-size="icon-sm" aria-label="关闭通知">
-              <X aria-hidden="true" />
-            </ToastClose>
-          </Toast>
+      <nav className="component-siblings" aria-label="相邻组件">
+        {previous ? (
+          <Link className="docs-foot-link" to={{ pathname: `/components/${previous.id}`, search }}>
+            <span className="docs-foot-label">上一个</span>
+            <span className="docs-foot-title">{previous.title}</span>
+          </Link>
+        ) : (
+          <span />
         )}
-      </ToastRegion>
-    </>
+        {next ? (
+          <Link className="docs-foot-link" data-dir="next" to={{ pathname: `/components/${next.id}`, search }}>
+            <span className="docs-foot-label">下一个</span>
+            <span className="docs-foot-title">{next.title}</span>
+          </Link>
+        ) : (
+          <span />
+        )}
+      </nav>
+    </main>
   );
 }
