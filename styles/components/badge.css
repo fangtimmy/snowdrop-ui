@@ -19,12 +19,18 @@
     white-space: nowrap;
   }
 
-  /* Opaque tints keep badge contrast stable on selected rows and other tinted surfaces. */
-  :where(.badge)[data-tone='accent'] { --_tone: var(--color-accent); --_tint: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface)); }
-  :where(.badge)[data-tone='success'] { --_tone: var(--color-success); --_tint: color-mix(in srgb, var(--color-success) 11%, var(--color-surface)); }
-  :where(.badge)[data-tone='warning'] { --_tone: var(--color-warning); --_tint: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface)); }
-  :where(.badge)[data-tone='danger'] { --_tone: var(--color-danger); --_tint: color-mix(in srgb, var(--color-danger) 10%, var(--color-surface)); }
-  :where(.badge)[data-tone='info'] { --_tone: var(--color-info); --_tint: color-mix(in srgb, var(--color-info) 10%, var(--color-surface)); }
+  /* Tints are the tone at alpha, not tone mixed into the surface.
+     The same badge is drawn on the canvas, on a surface, on a hovered row and
+     on a selected row; an opaque mix turns those four grounds into four
+     different banner colours, so one badge reads as a different badge when the
+     row under it is selected. Alpha composes with whatever is behind it, the
+     same way every state fill does (--color-subtle and friends), which also
+     means a badge needs no knowledge of its container. */
+  :where(.badge)[data-tone='accent'] { --_tone: var(--color-accent); --_tint: color-mix(in srgb, var(--color-accent) 12%, transparent); }
+  :where(.badge)[data-tone='success'] { --_tone: var(--color-success); --_tint: color-mix(in srgb, var(--color-success) 13%, transparent); }
+  :where(.badge)[data-tone='warning'] { --_tone: var(--color-warning); --_tint: color-mix(in srgb, var(--color-warning) 14%, transparent); }
+  :where(.badge)[data-tone='danger'] { --_tone: var(--color-danger); --_tint: color-mix(in srgb, var(--color-danger) 12%, transparent); }
+  :where(.badge)[data-tone='info'] { --_tone: var(--color-info); --_tint: color-mix(in srgb, var(--color-info) 12%, transparent); }
 
   :where(.badge)[data-tone] { border-color: transparent; }
 

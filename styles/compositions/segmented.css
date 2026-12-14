@@ -81,7 +81,7 @@
     block-size: var(--segmented-control-indicator-height);
     border: 1px solid var(--color-segmented-line);
     border-radius: var(--radius-control);
-    background: var(--color-surface);
+    background: var(--color-segmented-selected);
     box-shadow: var(--shadow-small);
     transition:
       inset-inline-start var(--motion-base) var(--motion-ease),
@@ -89,6 +89,21 @@
       inline-size var(--motion-base) var(--motion-ease),
       block-size var(--motion-base) var(--motion-ease),
       background var(--motion-fast);
+  }
+
+  /* Horizontal: the pill is centred in the track instead of trusting the
+     measured vertical offset. The primitive reads item offsets from
+     offsetTop/offsetLeft, which are whole CSS pixels, so under a non-integer
+     page zoom (a 90% browser zoom is enough) the 2px pad rounds away and the
+     pill is drawn a pixel high — the one position the operator then sees is
+     the initial paint, because a later click re-measures at rest. Padding here
+     is symmetric, so the padding-box centre is exactly the centre of the 24px
+     row of items, and the vertical axis needs no measurement at all. A vertical
+     control stacks rows, so it keeps the offset that follows the selection. */
+  [data-slot='segmented-control']:not([data-orientation='vertical'])
+    [data-slot='segmented-control-indicator'] {
+    inset-block-start: 50%;
+    translate: 0 -50%;
   }
 
   /* The indicator only reacts while interacting with the already checked item. */

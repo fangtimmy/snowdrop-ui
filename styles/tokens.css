@@ -45,7 +45,14 @@
   --color-frame: transparent;
   --color-overlay-line: transparent;
   --color-segmented-line: transparent;
-  --color-segmented-selected-hover: color-mix(in srgb, var(--color-surface) 80%, var(--color-hover));
+  /* The pill that marks the chosen segment. It is a step *above* the track in
+     both schemes, so it cannot be --color-surface: the dark track is 5% ink
+     over the canvas, which renders within one value of the surface (#1d1e1f
+     against #1c1c1e), so the pill and the track painted the same colour and
+     only its shadow showed. 0.34 is a step above that on the palette's own
+     ladder (`--color-switch-track` is 0.42) and lands at #37383b. */
+  --color-segmented-selected: light-dark(oklch(1 0 0), oklch(0.34 0.006 265));
+  --color-segmented-selected-hover: color-mix(in srgb, var(--color-segmented-selected) 80%, var(--color-hover));
   --color-button-fill: light-dark(oklch(0.945 0.003 265), oklch(0.255 0.005 265));
   --color-button-fill-hover: light-dark(oklch(0.918 0.004 265), oklch(0.29 0.006 265));
   --color-button-line: transparent;

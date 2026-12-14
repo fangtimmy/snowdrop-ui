@@ -58,7 +58,7 @@ bun add design-system@file:../design-system @ui-sdk/react @ui-sdk/core
 | --- | --- |
 | `--color-frame` | 面板、工具栏、表格、命令面板、内联日历等的外框。不影响分隔线、浮层外框或明确要求描边的变体。 |
 | `--color-overlay-line` | 菜单、选择器、Popover、对话框、Toast 等的外框。默认透明，靠阴影区分层级；如需描边，可单独设置。 |
-| `--color-segmented-line`、`--color-segmented-selected-hover` | 分段控件的边线和已选块的悬停底色。默认不显示边线，已选块只轻微变色，不使用整档悬停灰。 |
+| `--color-segmented-line`、`--color-segmented-selected`、`--color-segmented-selected-hover` | 分段控件的边线、已选块底色和已选块的悬停底色。默认不显示边线，已选块只轻微变色，不使用整档悬停灰；底色必须在两种外观下都比轨道亮一档，不能直接用 `--color-surface`。 |
 | `--color-button-fill`、`--color-button-line` | 普通按钮及沿用普通按钮样式的触发器；悬停可独立覆盖 `--color-button-fill-hover`、`--color-button-line-hover`。主按钮、危险和幽灵变体保留原有语义。 |
 | `--color-field-fill`、`--color-field-line` | 原生及 SDK 文本字段、组合输入和分段日期时间；对应的 `-hover` 变量只改悬停。编辑和错误仍可给原有 1px 边框着色。 |
 | `--color-switch-track`、`--color-switch-track-hover` | 未开启开关的轨道，与复选框、单选框和输入边线独立；开启状态仍用强调色。 |
