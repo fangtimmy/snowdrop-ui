@@ -125,3 +125,16 @@ git tag vX.Y.Z && git push github vX.Y.Z
 
 - **`404 Not Found - PUT`**：可信发布的 token 交换要 npm 11.5.1 起，Node 22 自带的 npm 10 只会给 tarball 签 provenance，然后匿名上传，registry 对无凭证的写返回 404 而不是 401。workflow 里已经把 npm 升到 11.5.1+，别删那一步。
 - **发完立刻 404 的 tarball**：日志里的 `Your package is being processed` 是正常的，metadata 先出现，tarball 可能晚几分钟才可取。先等，别急着重发或者 `unpublish`。
+
+## 属性表是生成的
+
+`bun run props` 用 TypeScript 编译器读 `node_modules/@ui-sdk/**/*.d.ts`，把每个组件的属性写成
+`src/generated/props/<module>.json`：名字、类型、可选性、`@defaultValue` 和说明都来自声明本身。
+
+- 只收录"有说明的"属性。组件同时接受原生元素的属性，那些在 `d.ts` 里没有注释——一张 `div` 的
+  属性表会有 280 行，所以它们在页面上是一句话，不是一张表。
+- 组件页显示哪些部件的表，由那个 section 文件**导入了什么**决定，不是手写的清单：demo 用上新部件，
+  表就跟着出现。
+- 生成结果要提交。CI 会 `bun run props` 再 `git diff --exit-code`，所以改 SDK 版本后记得重新生成。
+
+`bun run docs` 生成 `docs/reference.md`，同一个道理：读 `styles/`，不手抄。

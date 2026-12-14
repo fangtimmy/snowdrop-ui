@@ -1,0 +1,173 @@
+@layer app {
+  /* The reference half of a component page: what the component takes. Tables,
+     because this is looked up rather than read. */
+
+  .props {
+    margin-block-start: 40px;
+  }
+
+  .props h2 {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .props-lede {
+    max-inline-size: 68ch;
+    margin: 6px 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-md);
+  }
+
+  .props-block {
+    margin-block-start: 20px;
+  }
+
+  .props-name {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    margin: 0 0 8px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .props-name code {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .props-native {
+    color: var(--color-faint);
+    font-size: var(--text-2xs);
+    font-weight: 400;
+  }
+
+  /* The table keeps the demo frame's outlines, so a page of demos and a page of
+     reference read as the same material. */
+  .props-frame {
+    overflow-x: auto;
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+  }
+
+  .props-frame table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-xs);
+    text-align: start;
+    table-layout: fixed;
+  }
+
+  /* Fixed widths so a long generic signature gets room instead of squeezing the
+     description into a column of one-word lines. */
+  .props-frame col:nth-child(1) {
+    inline-size: 20%;
+  }
+
+  .props-frame col:nth-child(2) {
+    inline-size: 32%;
+  }
+
+  .props-frame col:nth-child(3) {
+    inline-size: 9%;
+  }
+
+  .props-frame th {
+    padding: 8px 12px;
+    border-block-end: 1px solid var(--color-line);
+    background: var(--color-subtle);
+    color: var(--color-muted);
+    font-size: var(--text-2xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: start;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .props-frame td {
+    padding: 8px 12px;
+    border-block-end: 1px solid var(--color-line);
+    color: var(--color-muted);
+    line-height: 1.5;
+    vertical-align: top;
+  }
+
+  .props-frame tr:last-child td {
+    border-block-end: 0;
+  }
+
+  .props-frame td:first-child {
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .props-frame code {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--color-text);
+  }
+
+  /* A type signature can be a whole sentence; let it break instead of pushing the
+     table sideways. */
+  .props-type {
+    display: inline-block;
+    overflow-wrap: anywhere;
+    color: var(--color-muted) !important;
+    line-height: 1.45;
+  }
+
+  .props-required,
+  .props-tag {
+    margin-inline-start: 6px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--color-subtle);
+    color: var(--color-muted);
+    font-size: var(--text-2xs);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    vertical-align: 1px;
+  }
+
+  .props-none {
+    color: var(--color-faint);
+  }
+
+  .props-empty,
+  .props-note {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+
+  .props-note {
+    margin-block-start: 6px;
+    color: var(--color-faint);
+  }
+
+  @media (width <= 900px) {
+    /* Below this the fixed columns are narrower than the signatures: let the
+       table size itself and scroll instead. */
+    .props-frame table {
+      table-layout: auto;
+    }
+
+    .props-frame col {
+      inline-size: auto;
+    }
+  }
+
+  @media (width <= 640px) {
+    /* Four columns do not fit a phone: the table keeps its shape and scrolls,
+       because a stacked one loses the row a reader is comparing. */
+    .props-frame td,
+    .props-frame th {
+      padding: 8px 10px;
+    }
+  }
+}

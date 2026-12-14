@@ -1,0 +1,22 @@
+{
+  "Avatar": {
+    "props": [
+      {
+        "name": "onLoadingStatusChange",
+        "type": "(status: AvatarLoadingStatus, details: ChangeDetails<AvatarLoadingStatusChangeReason>) => void",
+        "optional": true,
+        "summary": "Runs when the image's loading status changes: `\"loading\"` when it gets a source, `\"loaded\"`, `\"error\"`, and `\"idle\"` when it leaves the page. `details.reason` says why, and `details.event` is the image's `load` or `error` event, or undefined when the status was known at once, like for a cached image."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      }
+    ],
+    "unresolved": [
+      "OptionsOf<AvatarPrimitive>",
+      "BaseSlotProps"
+    ]
+  }
+}

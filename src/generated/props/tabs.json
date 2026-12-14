@@ -1,0 +1,148 @@
+{
+  "Tabs": {
+    "props": [
+      {
+        "name": "value",
+        "type": "T | null",
+        "optional": true,
+        "summary": "The selected tab's value. Pass it to control the tabs. `null` selects nothing."
+      },
+      {
+        "name": "defaultValue",
+        "type": "T | null",
+        "optional": true,
+        "summary": "The tab selected at first, when uncontrolled. Defaults to the first enabled tab, which never calls `onValueChange`."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: T | null, details: ChangeDetails<TabsValueChangeReason>) => void",
+        "optional": true,
+        "summary": "Runs when the selection wants to change. `details.reason` says why, and `details.cancel()` stops it."
+      },
+      {
+        "name": "orientation",
+        "type": "TabsOrientation",
+        "optional": true,
+        "summary": "Which arrow keys move between tabs: left and right, or up and down.",
+        "default": "\"horizontal\""
+      },
+      {
+        "name": "activation",
+        "type": "\"automatic\" | \"manual\"",
+        "optional": true,
+        "summary": "`\"automatic\"` selects a tab as soon as arrow keys focus it. `\"manual\"` waits for Enter or Space.",
+        "default": "\"automatic\""
+      },
+      {
+        "name": "loop",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether arrow keys wrap from the last tab to the first.",
+        "default": "true"
+      },
+      {
+        "name": "hiddenUntilFound",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps hidden panels in the page as `hidden=\"until-found\"`, so the browser's find in page can match their text and select their tab. Implies `keepMounted`.",
+        "default": "false"
+      },
+      {
+        "name": "controller",
+        "type": "TabsController<T>",
+        "optional": true,
+        "summary": "Selects tabs from anywhere. Create one with `createTabsController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      }
+    ],
+    "unresolved": [
+      "PrimitiveOptions",
+      "BaseSlotProps",
+      "TabsOrientation",
+      "ReturnType",
+      "TabsController"
+    ]
+  },
+  "TabsTabIcon": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: TabsTabIconState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: TabsTabIconState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<TabsTabIconState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: TabsTabIconState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "mirror",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Flips the icon horizontally in right-to-left text, for icons that point a way, like arrows and chevrons. Icons that picture a thing, like a clock or a check, stay as they are.",
+        "default": "false"
+      }
+    ],
+    "unresolved": [
+      "RenderProp"
+    ]
+  },
+  "TabsIndicator": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: TabsIndicatorState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: TabsIndicatorState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<TabsIndicatorState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: TabsIndicatorState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "followHover",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether it follows the tab under the pointer, and goes back to the selected one when the pointer leaves the list."
+      }
+    ],
+    "unresolved": [
+      "RenderProp"
+    ]
+  }
+}

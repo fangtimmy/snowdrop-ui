@@ -43,6 +43,14 @@ jobs:
           bun run docs
           git diff --exit-code docs/reference.md
 
+      # The props tables are read out of the SDK's declarations. Regenerating in CI
+      # is how a pinned SDK bump that changes a prop name reaches the site instead
+      # of leaving a table that quietly describes the previous release.
+      - name: Props stay generated, not edited
+        run: |
+          bun run props
+          git diff --exit-code src/generated/props
+
       - name: Build
         run: bun run build
 

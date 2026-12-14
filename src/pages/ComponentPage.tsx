@@ -3,6 +3,7 @@ import { Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTit
 import { X } from 'lucide-react';
 import { Section, toaster } from '../sections/parts';
 import { sectionById, sectionSiblings } from '../sections';
+import { PropsTables } from './PropsTables';
 import './component-page.css';
 
 /**
@@ -35,6 +36,8 @@ export function ComponentPage() {
         <Section id={section.id} title={section.title} note={section.note}>
           <section.Demo />
         </Section>
+
+        <PropsTables sdk={section.sdk} />
 
         <nav className="component-siblings" aria-label="同一组的组件">
           {previous ? (

@@ -1,0 +1,124 @@
+{
+  "AlertDialog": {
+    "props": [
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the dialog is open. Pass it to control the dialog."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the dialog starts open, when uncontrolled. Focus moves into it once it's on the page.",
+        "default": "false"
+      },
+      {
+        "name": "onOpenChangeComplete",
+        "type": "(open: boolean) => void",
+        "optional": true,
+        "summary": "Runs once the dialog has finished opening or closing, after any animation."
+      },
+      {
+        "name": "dismissible",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether Escape, an outside press and Android's back gesture can close the dialog. Close parts, triggers and the controller always can. Pass `false` while a form has unsaved changes, and ask in `onDismissAttempt`.",
+        "default": "true"
+      },
+      {
+        "name": "onDismissAttempt",
+        "type": "(details: DialogDismissAttemptDetails) => void",
+        "optional": true,
+        "summary": "Runs when a dismissal was refused, because `dismissible` is false, an outside press doesn't close it, or a Close part's action is running. Ask \"Discard changes?\" here."
+      },
+      {
+        "name": "persistentElements",
+        "type": "(Element | string)[] | (() => Element[])",
+        "optional": true,
+        "summary": "Elements that stay usable while the dialog makes the page inert, like a chat launcher or a password manager's button. Elements, CSS selectors, or a function that returns elements, read when the dialog opens. Presses on them never close it."
+      },
+      {
+        "name": "pendingAnnouncement",
+        "type": "string",
+        "optional": true,
+        "summary": "What screen readers hear once a Close part's action has been running for a second, so a slow action doesn't pass in silence. Set it in the page's language. An empty string says nothing.",
+        "default": "\"Loading\""
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean, details: DialogOpenChangeDetails<AlertDialogOpenChangeReason>) => void",
+        "optional": true,
+        "summary": "Runs when the alert dialog wants to open or close. `details.reason` says why, `details.cancel()` stops it, and `details.returnValue` is the `value` of the Close part that closed it."
+      },
+      {
+        "name": "onPayloadChange",
+        "type": "(payload: unknown, details: ChangeDetails<AlertDialogPayloadChangeReason>) => void",
+        "optional": true,
+        "summary": "Runs when a trigger or a controller with another payload opens the alert dialog, before `onOpenChange`, or a controller's `open({ payload })` gives the open one another payload. `details.cancel()` keeps the previous payload."
+      },
+      {
+        "name": "controller",
+        "type": "AlertDialogController<any, any>",
+        "optional": true,
+        "summary": "Opens, closes and inspects the alert dialog from anywhere. Create one with `createAlertDialogController()` or `createConfirm()`."
+      }
+    ],
+    "unresolved": [
+      "ReturnType",
+      "AlertDialogController",
+      "React.ReactNode"
+    ]
+  },
+  "AlertDialogTrigger": {
+    "native": "button",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: DialogTriggerState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: DialogTriggerState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<DialogTriggerState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: DialogTriggerState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ],
+    "unresolved": [
+      "RenderProp",
+      "TriggerProps",
+      "MenuController",
+      "ReturnType",
+      "DialogController",
+      "Pick",
+      "Pick<AlertDialogTriggerProps, \"controller\">"
+    ]
+  }
+}

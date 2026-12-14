@@ -144,3 +144,32 @@ test('every pixel value in the docs exists in the stylesheets', () => {
   }
   expect([...new Set(unknown)]).toEqual([]);
 });
+
+test('every demonstrated SDK component has a props table', () => {
+  const dir = join(root, 'src/generated/props');
+  const files = readdirSync(dir).filter((name) => name.endsWith('.json'));
+  expect(files.length).toBeGreaterThan(20);
+
+  // Every module a demo imports must have been read: a section that starts using
+  // a new SDK module without regenerating would otherwise show no table at all,
+  // which looks like the component has no props.
+  const sectionsDir = join(root, 'src/sections');
+  const modules = new Set<string>();
+  for (const name of readdirSync(sectionsDir).filter((entry) => entry.endsWith('.tsx'))) {
+    const text = readFileSync(join(sectionsDir, name), 'utf8');
+    for (const match of text.matchAll(/import\s*\{[^}]+\}\s*from\s*'@ui-sdk\/react\/([\w-]+)'/g)) {
+      modules.add(match[1]!);
+    }
+  }
+  const generated = new Set(files.map((name) => name.replace(/\.json$/, '')));
+  const missing = [...modules].filter((module) => !generated.has(module));
+  expect(missing).toEqual([]);
+
+  // A sample row, so the file is checked for content and not only for existing:
+  // `Button.disabled` documents `false`, which is only right if the table is read
+  // out of the declarations.
+  const button = JSON.parse(readFileSync(join(dir, 'button.json'), 'utf8'));
+  const disabled = button.Button.props.find((prop: { name: string }) => prop.name === 'disabled');
+  expect(disabled.default).toBe('false');
+  expect(disabled.summary.length).toBeGreaterThan(10);
+});

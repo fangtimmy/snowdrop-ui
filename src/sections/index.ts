@@ -19,12 +19,35 @@ export type SectionMeta = {
 type Module = { meta: SectionMeta; default: ComponentType };
 
 const modules = import.meta.glob<Module>('./*.tsx', { eager: true });
+const sources = import.meta.glob<string>('./*.tsx', { query: '?raw', import: 'default', eager: true });
 
-export const SECTIONS: Array<SectionMeta & { Demo: ComponentType }> = Object.values(modules)
+/**
+ * Which SDK components a section demonstrates, read from its own imports.
+ *
+ * The props table on a component page is scoped by this: a page documents the
+ * parts it shows, not all thirty of a module's. Read rather than declared, so a
+ * demo that starts using a part gets its table without anyone remembering to.
+ */
+function sdkImports(path: string) {
+  const text = sources[path] ?? '';
+  const found: Array<{ module: string; names: string[] }> = [];
+  for (const match of text.matchAll(/import\s*\{([^}]+)\}\s*from\s*'@ui-sdk\/react\/([\w-]+)'/g)) {
+    const names = match[1]!
+      .split(',')
+      .map((part) => part.trim().split(/\s+as\s+/)[0]!.trim())
+      .filter((name) => /^[A-Z]/.test(name));
+    if (names.length > 0) found.push({ module: match[2]!, names });
+  }
+  return found;
+}
+
+export const SECTIONS: Array<SectionMeta & { Demo: ComponentType; sdk: ReturnType<typeof sdkImports> }> = Object.entries(
+  modules,
+)
   // `parts.tsx` is the shared kit, not a section.
-  .filter((module) => module.meta)
-  .sort((a, b) => a.meta.order - b.meta.order)
-  .map((module) => ({ ...module.meta, Demo: module.default }));
+  .filter(([, module]) => module.meta)
+  .sort(([, a], [, b]) => a.meta.order - b.meta.order)
+  .map(([path, module]) => ({ ...module.meta, Demo: module.default, sdk: sdkImports(path) }));
 
 export const SECTION_GROUPS: Array<{ label: string; sections: typeof SECTIONS }> = [];
 for (const section of SECTIONS) {

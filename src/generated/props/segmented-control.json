@@ -1,0 +1,155 @@
+{
+  "SegmentedControl": {
+    "native": "div",
+    "props": [
+      {
+        "name": "value",
+        "type": "T | null",
+        "optional": true,
+        "summary": "The checked item's value. Pass it to control the segmented control. `null` checks nothing."
+      },
+      {
+        "name": "defaultValue",
+        "type": "T | null",
+        "optional": true,
+        "summary": "The item checked at first, when uncontrolled. A form reset returns to it."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: T | null, details: ChangeDetails<SegmentedControlValueChangeReason>) => void",
+        "optional": true,
+        "summary": "Runs when a user or a form reset wants to change the value. `details.reason` says why, and `details.cancel()` stops it."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Disables every item: they can't be focused or changed, and the value isn't submitted."
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps the items focusable and the value submitted, but stops changes."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Blocks form submission until an item is checked, with the browser's own message."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "summary": "The name the value submits under. Without one, the segmented control submits nothing."
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "summary": "The id of a form to belong to, when the segmented control isn't inside that form."
+      },
+      {
+        "name": "loop",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether arrow keys wrap from the last item to the first.",
+        "default": "true"
+      },
+      {
+        "name": "orientation",
+        "type": "SegmentedControlOrientation",
+        "optional": true,
+        "summary": "Which way the items run, for styling and for screen readers. Arrow keys on both axes move between items either way, as in any radio group.",
+        "default": "\"horizontal\""
+      },
+      {
+        "name": "controller",
+        "type": "SegmentedControlController<T>",
+        "optional": true,
+        "summary": "Checks items from anywhere. Create one with `createSegmentedControlController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: SegmentedControlState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: SegmentedControlState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<SegmentedControlState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: SegmentedControlState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ],
+    "unresolved": [
+      "SegmentedControlOrientation",
+      "ReturnType",
+      "SegmentedControlController",
+      "RenderProp"
+    ]
+  },
+  "SegmentedControlItem": {
+    "native": "button",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: SegmentedControlItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: SegmentedControlItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<SegmentedControlItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: SegmentedControlItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": false,
+        "summary": "What the value becomes when this item is checked."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Skips the item, like a disabled native radio: arrow keys pass it and it can't be focused or checked."
+      }
+    ],
+    "unresolved": [
+      "RenderProp"
+    ]
+  }
+}

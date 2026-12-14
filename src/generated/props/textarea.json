@@ -1,0 +1,85 @@
+{
+  "Textarea": {
+    "native": "textarea",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "summary": "The value, for a controlled field."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "optional": true,
+        "summary": "The value it starts with. A form reset returns here."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string, details: ChangeDetails<InputValueChangeReason>) => void",
+        "optional": true,
+        "summary": "Called when the user changes the value: typing (`\"input-change\"`), a Clear part (`\"clear-press\"`), a form reset (`\"reset\"`) or a controller (`\"imperative\"`). `details.cancel()` keeps the value as it was."
+      },
+      {
+        "name": "controller",
+        "type": "InputController",
+        "optional": true,
+        "summary": "Reads and writes the field from anywhere. Create one with `createInputController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "autoResize",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Grows and shrinks with the text. Bound it with CSS `min-height` and `max-height`; past the maximum, it scrolls.",
+        "default": "false"
+      },
+      {
+        "name": "onSubmit",
+        "type": "(value: string, details: TextareaSubmitDetails) => void",
+        "optional": true,
+        "summary": "Runs on the submit shortcut, unless an input method is composing. Without it, the shortcut submits the form the textarea is in. With neither, the key is left alone, so Enter adds a line."
+      },
+      {
+        "name": "submitShortcut",
+        "type": "\"enter\" | \"mod+enter\"",
+        "optional": true,
+        "summary": "Which keys submit: `\"enter\"`, with Shift+Enter for a new line, or `\"mod+enter\"`, with Enter for a new line. Without it, Enter always starts a new line."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: TextareaState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: TextareaState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<TextareaState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: TextareaState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ],
+    "unresolved": [
+      "ReturnType",
+      "InputController",
+      "RenderProp"
+    ]
+  }
+}

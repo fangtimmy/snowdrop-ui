@@ -1,0 +1,78 @@
+{
+  "Accordion": {
+    "props": [
+      {
+        "name": "value",
+        "type": "T[]",
+        "optional": true,
+        "summary": "The open items' values. Pass it to control the accordion."
+      },
+      {
+        "name": "defaultValue",
+        "type": "T[]",
+        "optional": true,
+        "summary": "The items open at first, when uncontrolled.",
+        "default": "[]"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: T[], details: ChangeDetails<AccordionValueChangeReason>) => void",
+        "optional": true,
+        "summary": "Runs when items want to open or close. `details.reason` says why, and `details.cancel()` stops it."
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether several items can be open at once. Otherwise opening one closes the others.",
+        "default": "false"
+      },
+      {
+        "name": "collapsible",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the open item can close when only one may be open. With `false`, one item always stays open and its trigger reports it can't be pressed.",
+        "default": "true"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Stops every item from opening or closing. Triggers stay focusable.",
+        "default": "false"
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether closed panels stay in the page, hidden.",
+        "default": "false"
+      },
+      {
+        "name": "hiddenUntilFound",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps closed panels in the page as `hidden=\"until-found\"`, so the browser's find in page can match their text and open them.",
+        "default": "false"
+      },
+      {
+        "name": "controller",
+        "type": "AccordionController<T>",
+        "optional": true,
+        "summary": "Opens and closes items from anywhere. Create one with `createAccordionController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      }
+    ],
+    "unresolved": [
+      "PrimitiveOptions",
+      "BaseSlotProps",
+      "ReturnType",
+      "AccordionController"
+    ]
+  }
+}

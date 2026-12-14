@@ -1,0 +1,237 @@
+{
+  "Slider": {
+    "native": "div",
+    "props": [
+      {
+        "name": "value",
+        "type": "Value",
+        "optional": true,
+        "summary": "The value: a number for one thumb, or an array with one number per thumb, like `[20, 80]` for a range. Pass it to control the slider."
+      },
+      {
+        "name": "defaultValue",
+        "type": "Value",
+        "optional": true,
+        "summary": "The value at first, when uncontrolled. A form reset returns to it.",
+        "default": "min"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: Value, details: SliderValueChangeDetails) => void",
+        "optional": true,
+        "summary": "Runs while the value changes: on every step of a drag or a key. `details.thumb` says which thumb moved, and `details.cancel()` stops it."
+      },
+      {
+        "name": "onValueCommit",
+        "type": "(value: Value, details: SliderValueCommitDetails) => void",
+        "optional": true,
+        "summary": "Runs once an interaction that changed the value ends: the pointer lifts, the key comes up, or a screen reader adjusts it. For saving."
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "optional": true,
+        "summary": "The lowest value.",
+        "default": "0"
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "optional": true,
+        "summary": "The highest value. When the steps from `min` don't land on it, the highest step below it is the end.",
+        "default": "100"
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "optional": true,
+        "summary": "How far one step moves, from `min`.",
+        "default": "1"
+      },
+      {
+        "name": "largeStep",
+        "type": "number",
+        "optional": true,
+        "summary": "How far Page Up, Page Down and Shift with an arrow key move.",
+        "default": "10 steps"
+      },
+      {
+        "name": "minStepsBetweenThumbs",
+        "type": "number",
+        "optional": true,
+        "summary": "How many steps apart neighbouring thumbs stay. Thumbs never pass each other.",
+        "default": "0"
+      },
+      {
+        "name": "orientation",
+        "type": "\"horizontal\" | \"vertical\"",
+        "optional": true,
+        "summary": "The slider's axis. Vertical sliders grow upward.",
+        "default": "\"horizontal\""
+      },
+      {
+        "name": "thumbAlignment",
+        "type": "\"center\" | \"edge\"",
+        "optional": true,
+        "summary": "Where a thumb sits on its value. `center` centers it there, so at the ends half of it hangs past the track. `edge` keeps it inside: at `min` its start edge meets the track's start, at `max` its end edge meets the track's end, and its center moves evenly between.",
+        "default": "\"center\""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Disables it like a native control: thumbs can't be focused or moved, and nothing is submitted."
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps it focusable and submitted, but stops drags, keys and screen reader adjustments from changing it."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Marks it required, with `data-required`. A slider always has a value, so it never blocks a form."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "summary": "The name it submits under: the number, or a range as `\"start/end\"`. Without one, it submits nothing."
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "summary": "The id of a form to belong to, when it isn't inside that form."
+      },
+      {
+        "name": "format",
+        "type": "NumberFormat",
+        "optional": true,
+        "summary": "How values read, for screen readers and `SliderValue`: `Intl.NumberFormat` options, like `{ style: \"currency\", currency: \"EUR\" }`, or a function of the value."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "optional": true,
+        "summary": "The locale values are formatted in. Defaults to the page's `lang`, or the browser's language without one, once the page is interactive. Server markup uses English until then, so it never disagrees with the client."
+      },
+      {
+        "name": "controller",
+        "type": "SliderController<Value>",
+        "optional": true,
+        "summary": "Moves the slider from anywhere. Create one with `createSliderController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: State) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: State) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<State>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: State) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ],
+    "unresolved": [
+      "Value",
+      "NumberFormat",
+      "ReturnType",
+      "SliderController",
+      "RenderProp"
+    ]
+  },
+  "SliderThumb": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: State) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: State) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<State>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: State) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "index",
+        "type": "number",
+        "optional": true,
+        "summary": "Which value the thumb shows, from 0. Give each thumb of a range its own.",
+        "default": "0"
+      }
+    ],
+    "unresolved": [
+      "RenderProp"
+    ]
+  },
+  "SliderValue": {
+    "native": "output",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: SliderValueState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: SliderValueState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<SliderValueState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: SliderValueState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ],
+    "unresolved": [
+      "RenderProp"
+    ]
+  }
+}

@@ -1,0 +1,400 @@
+{
+  "Command": {
+    "native": "div",
+    "props": [
+      {
+        "name": "value",
+        "type": "string | null",
+        "optional": true,
+        "summary": "The highlighted command's value. Pass it to control the highlight. `null` highlights nothing."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "optional": true,
+        "summary": "The command highlighted at first, when uncontrolled. Without it, the first command is, with `autoHighlight`."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string | null, details: CommandValueChangeDetails) => void",
+        "optional": true,
+        "summary": "Runs when the highlight moves: arrow keys, the pointer, typing, a page change or a controller. `details.index` says where the command is, for virtualized lists."
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "optional": true,
+        "summary": "The search text, which filters the commands. Pass it to control it."
+      },
+      {
+        "name": "defaultQuery",
+        "type": "string",
+        "optional": true,
+        "summary": "The search text at first, when uncontrolled."
+      },
+      {
+        "name": "onQueryChange",
+        "type": "(query: string, details: TextChangeDetails<CommandQueryChangeReason>) => void",
+        "optional": true,
+        "summary": "Runs when the search text wants to change: typing, opening a page, going back, or a controller."
+      },
+      {
+        "name": "pages",
+        "type": "string[]",
+        "optional": true,
+        "summary": "The stack of open pages, from the first page opened to the current one. Pass it to control it."
+      },
+      {
+        "name": "defaultPages",
+        "type": "string[]",
+        "optional": true,
+        "summary": "The pages open at first, when uncontrolled.",
+        "default": "[]"
+      },
+      {
+        "name": "onPagesChange",
+        "type": "(pages: string[], details: ChangeDetails<CommandPagesChangeReason>) => void",
+        "optional": true,
+        "summary": "Runs when a page opens or Backspace or Escape goes back."
+      },
+      {
+        "name": "onAction",
+        "type": "(value: string, details: CommandActionDetails) => unknown",
+        "optional": true,
+        "summary": "Runs when a command runs, with its value: Enter, a click, or its shortcut. Return a Promise to mark the command pending until it settles: it gets `data-pending`, `aria-busy` and `aria-disabled`, and running it again waits. A rejection puts the reason in its `error` state until the next run."
+      },
+      {
+        "name": "pendingAnnouncement",
+        "type": "string",
+        "optional": true,
+        "summary": "What screen readers hear once a command has been pending for a second, so a slow action doesn't pass in silence. Set it in the page's language. An empty string says nothing.",
+        "default": "\"Loading\""
+      },
+      {
+        "name": "items",
+        "type": "CommandData",
+        "optional": true,
+        "summary": "The commands as data. Renders them for you, ranked as the user types, with pages for commands that have `items`."
+      },
+      {
+        "name": "emptyItems",
+        "type": "CommandData",
+        "optional": true,
+        "summary": "Commands shown instead of `items` on the first page while the search is empty, like recent or suggested ones. Groups work, like `{ type: \"group\", label: \"Suggestions\", items }`. Needs `items`."
+      },
+      {
+        "name": "filter",
+        "type": "SearchFilter<string>",
+        "optional": true,
+        "summary": "How typing narrows the list: `\"fuzzy\"` keeps commands with the text's letters in order, best matches first; `\"contains\"` and `\"startsWith\"` match the text itself. A function returns a score (0 hides) or a boolean. `false` keeps every command, for results a server already filtered. Composed commands keep their order, and data commands are ranked by score.",
+        "default": "\"fuzzy\""
+      },
+      {
+        "name": "autoHighlight",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the first command is highlighted while nothing else is, and the best match as the user types, so Enter runs it.",
+        "default": "true"
+      },
+      {
+        "name": "loop",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether arrow keys wrap from the last command to the first.",
+        "default": "true"
+      },
+      {
+        "name": "status",
+        "type": "AsyncOptionsStatus",
+        "optional": true,
+        "summary": "Whether results are loading or failed, for the empty and status parts. Sets `aria-busy` on the list while loading.",
+        "default": "\"idle\""
+      },
+      {
+        "name": "onLoadMore",
+        "type": "() => void",
+        "optional": true,
+        "summary": "Runs when the highlight or scrolling reaches the last command, so the next page can load, like `createAsyncOptions`'s `loadMore`. Not again for the same commands, unless the last load failed."
+      },
+      {
+        "name": "announcement",
+        "type": "(change: ListAnnouncement) => string | null | undefined",
+        "optional": true,
+        "summary": "What screen readers hear after typing pauses, when no `CommandStatus` is rendered. Return null for nothing.",
+        "default": "\"3 results\", \"No results\" or \"Loading\""
+      },
+      {
+        "name": "controller",
+        "type": "CommandController",
+        "optional": true,
+        "summary": "Reads and drives the list from anywhere. Create one with `createCommandController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: CommandState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CommandState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CommandState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CommandState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ],
+    "unresolved": [
+      "ListData",
+      "CommandData",
+      "SearchFilter",
+      "AsyncOptionsStatus",
+      "ReturnType",
+      "CommandController",
+      "RenderProp"
+    ]
+  },
+  "CommandList": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CommandListState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CommandListState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CommandListState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CommandListState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ],
+    "unresolved": [
+      "RenderProp"
+    ]
+  },
+  "CommandItem": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CommandItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CommandItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CommandItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CommandItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "summary": "Passed to `onAction` and `onValueChange`, and identifies the command. Without it, one is generated."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true,
+        "summary": "The text the search matches, when the content isn't plain text. Not the accessible name: use `aria-label` for that."
+      },
+      {
+        "name": "keywords",
+        "type": "string[]",
+        "optional": true,
+        "summary": "More words the search matches."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps the command from running. Arrow keys and the pointer skip it. Sets `data-disabled` and `aria-disabled`."
+      },
+      {
+        "name": "shortcut",
+        "type": "string",
+        "optional": true,
+        "summary": "A keyboard shortcut that runs the command while it's in the page, like `\"mod+p\"`. Sets `aria-keyshortcuts`, and a `CommandShortcut` inside shows it."
+      },
+      {
+        "name": "page",
+        "type": "string",
+        "optional": true,
+        "summary": "The page choosing this command opens, by the `value` of a `CommandPage`."
+      },
+      {
+        "name": "index",
+        "type": "number",
+        "optional": true,
+        "summary": "The command's position among all visible commands, for virtualized lists that render only some. Sets `aria-posinset` and `aria-setsize`."
+      },
+      {
+        "name": "onSelect",
+        "type": "(event: Event, details: ActionDetails) => unknown",
+        "optional": true,
+        "summary": "Runs when the command runs, before `onAction`, with the click or key press that ran it, or a new `select` Event for a shortcut or a controller's `run()`. Call `event.preventDefault()` to skip `onAction` and the page. Return a Promise to mark the command pending until it settles, like `onAction`. `details.source` says how it was chosen, like `\"agent\"`."
+      }
+    ],
+    "unresolved": [
+      "RenderProp"
+    ]
+  },
+  "CommandItemText": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CommandItemTextState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CommandItemTextState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CommandItemTextState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CommandItemTextState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ],
+    "unresolved": [
+      "RenderProp"
+    ]
+  },
+  "CommandShortcut": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CommandShortcutState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CommandShortcutState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CommandShortcutState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CommandShortcutState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "shortcut",
+        "type": "string",
+        "optional": true,
+        "summary": "The keys to show, like `\"mod+p\"`. Inside a command, its `shortcut`."
+      }
+    ],
+    "unresolved": [
+      "RenderProp"
+    ]
+  },
+  "CommandPage": {
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "summary": "The page's name, which a command's `page` opens. Leave it out for the first page."
+      }
+    ],
+    "unresolved": [
+      "React.ReactNode"
+    ]
+  },
+  "CommandEmpty": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CommandEmptyState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CommandEmptyState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CommandEmptyState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CommandEmptyState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ],
+    "unresolved": [
+      "RenderProp"
+    ]
+  }
+}

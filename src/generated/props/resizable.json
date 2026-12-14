@@ -1,0 +1,81 @@
+{
+  "Resizable": {
+    "props": [
+      {
+        "name": "layout",
+        "type": "number[]",
+        "optional": true,
+        "summary": "Each panel's size in percent, in panel order, like `[25, 75]`. Pass it to control the group."
+      },
+      {
+        "name": "defaultLayout",
+        "type": "number[]",
+        "optional": true,
+        "summary": "The layout at first, when uncontrolled. Panels' own `defaultSize` is what a server renders, so prefer that with server rendering."
+      },
+      {
+        "name": "onLayoutChange",
+        "type": "(layout: number[], details: ResizableLayoutChangeDetails) => void",
+        "optional": true,
+        "summary": "Runs while the layout changes: on every frame of a drag and every key. `details.cancel()` keeps the layout."
+      },
+      {
+        "name": "onLayoutCommit",
+        "type": "(layout: number[], details: ResizableLayoutCommitDetails) => void",
+        "optional": true,
+        "summary": "Runs once an interaction that changed the layout ends: the pointer lifts, the key comes up, or a panel collapses. For saving."
+      },
+      {
+        "name": "orientation",
+        "type": "\"horizontal\" | \"vertical\"",
+        "optional": true,
+        "summary": "The direction panels are laid out in. Horizontal panels sit side by side, vertical ones stack.",
+        "default": "\"horizontal\""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Stops every handle: no drags, no keys, and handles leave the tab order."
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "optional": true,
+        "summary": "How far an arrow key moves a handle, in percent.",
+        "default": "1"
+      },
+      {
+        "name": "largeStep",
+        "type": "number",
+        "optional": true,
+        "summary": "How far Shift with an arrow key moves a handle, in percent.",
+        "default": "10"
+      },
+      {
+        "name": "autoSaveId",
+        "type": "string",
+        "optional": true,
+        "summary": "Saves the layout when an interaction completes and restores it on the next visit, under this key. Give panels an `id` so it survives changes elsewhere on the page."
+      },
+      {
+        "name": "controller",
+        "type": "ResizableController",
+        "optional": true,
+        "summary": "Resizes the group from anywhere. Create one with `createResizableController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      }
+    ],
+    "unresolved": [
+      "OptionsOf<ResizablePrimitive>",
+      "BaseSlotProps",
+      "ReturnType",
+      "ResizableController"
+    ]
+  }
+}

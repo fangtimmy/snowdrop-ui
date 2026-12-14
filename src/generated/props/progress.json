@@ -1,0 +1,89 @@
+{
+  "Progress": {
+    "props": [
+      {
+        "name": "min",
+        "type": "number",
+        "optional": true,
+        "summary": "The lowest value.",
+        "default": "0"
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "optional": true,
+        "summary": "The highest value.",
+        "default": "100"
+      },
+      {
+        "name": "format",
+        "type": "NumberFormat",
+        "optional": true,
+        "summary": "How the value reads, for screen readers and the Value part: `Intl.NumberFormat` options, or a function of the value. A percent style shows where the value sits between `min` and `max`; any other style shows the value itself, like `{ style: \"unit\", unit: \"gigabyte\" }`.",
+        "default": "{ style: \"percent\" }"
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "optional": true,
+        "summary": "The locale the value is formatted in. Defaults to the page's `lang`, or the browser's language without one, once the page is interactive. Server markup uses English until then, so it never disagrees with the client."
+      },
+      {
+        "name": "getValueLabel",
+        "type": "(value: Value, details: GaugeLabelDetails<Value>) => string",
+        "optional": true,
+        "summary": "The text screen readers announce for the value, when the formatted value says too little, like \"3 of 12 files\". It receives the value, null while a progress bar is indeterminate, and details: the `formatted` value, its `percent`, `min` and `max`."
+      },
+      {
+        "name": "value",
+        "type": "number | null",
+        "optional": true,
+        "summary": "How far the task has come, between `min` and `max`. Null means it's under way but how far is unknown, and the bar is indeterminate.",
+        "default": "null"
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      }
+    ],
+    "unresolved": [
+      "OptionsOf<ProgressPrimitive>",
+      "BaseSlotProps",
+      "NumberFormat"
+    ]
+  },
+  "ProgressValue": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ProgressValueState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ProgressValueState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ProgressValueState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ProgressValueState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ],
+    "unresolved": [
+      "RenderProp"
+    ]
+  }
+}

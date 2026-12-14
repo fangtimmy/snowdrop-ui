@@ -1,0 +1,211 @@
+{
+  "TimeInput": {
+    "native": "div",
+    "props": [
+      {
+        "name": "value",
+        "type": "string | null",
+        "optional": true,
+        "summary": "The value: a time like `\"14:30\"`, or `\"14:30:15\"` with seconds, or `null`. Pass it to control the input."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "optional": true,
+        "summary": "The value it starts with, when uncontrolled, and goes back to when its form resets."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string | null, details: ChangeDetails<TimeInputValueChangeReason>) => void",
+        "optional": true,
+        "summary": "Runs when the value wants to change: once every segment holds something, and again with `null` when one is emptied. `details.cancel()` keeps the value."
+      },
+      {
+        "name": "granularity",
+        "type": "TimeInputGranularity",
+        "optional": true,
+        "summary": "The smallest unit it shows.",
+        "default": "\"minute\""
+      },
+      {
+        "name": "hourCycle",
+        "type": "HourCycle",
+        "optional": true,
+        "summary": "A 12 or 24 hour clock. Defaults to the locale's."
+      },
+      {
+        "name": "min",
+        "type": "string",
+        "optional": true,
+        "summary": "The earliest time, like `\"09:00\"`. A time before it is invalid."
+      },
+      {
+        "name": "max",
+        "type": "string",
+        "optional": true,
+        "summary": "The latest time, like `\"17:30\"`. A time after it is invalid."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "optional": true,
+        "summary": "The language whose separators and clock it shows. Defaults to the page's."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether it can't be used."
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the value can be seen but not changed."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether a time must be entered before its form submits."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "summary": "The name the value submits under."
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "summary": "The id of the form it belongs to, when it isn't inside it."
+      },
+      {
+        "name": "controller",
+        "type": "TimeInputController",
+        "optional": true,
+        "summary": "Drives it from anywhere. Create one with `createTimeInputController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: DateInputState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: DateInputState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<DateInputState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: DateInputState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ],
+    "unresolved": [
+      "TimeInputGranularity",
+      "HourCycle",
+      "ReturnType",
+      "TimeInputController",
+      "RenderProp"
+    ]
+  },
+  "TimeInputSegment": {
+    "native": "input",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: DateInputSegmentState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: DateInputSegmentState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<DateInputSegmentState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "summary": "Tells segments apart: the type, or `\"literal-<n>\"` for the text between them."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "optional": false,
+        "summary": "What it shows: the number, padded, or AM and PM in the locale. Empty while it holds nothing."
+      },
+      {
+        "name": "value",
+        "type": "number | null",
+        "optional": false,
+        "summary": "The number it holds, or `null` while empty. AM is 0 and PM is 1."
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "optional": false,
+        "summary": "The smallest number it takes."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "optional": false,
+        "summary": "The largest number it takes, like the days in the month."
+      },
+      {
+        "name": "empty",
+        "type": "boolean",
+        "optional": false,
+        "summary": "Whether it holds nothing yet."
+      },
+      {
+        "name": "editable",
+        "type": "boolean",
+        "optional": false,
+        "summary": "Whether it's a segment you type in, rather than the text between segments."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": false,
+        "summary": "Its name in the locale, like \"month\", which names it to assistive technology."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "optional": true,
+        "summary": "The text between segments, which it shows unless it has children. Segments you type in take none."
+      }
+    ],
+    "unresolved": [
+      "RenderProp",
+      "DateInputSegmentType",
+      "React.ReactNode"
+    ]
+  }
+}
