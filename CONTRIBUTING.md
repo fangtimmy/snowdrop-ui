@@ -56,7 +56,7 @@ CI 的 `browsers` 矩阵跑 firefox 和 webkit；`visual` 只在有 Linux 基线
 1. 在 `styles/skins/` 新建一个文件，例如 `contrast.css`。
 2. 只写 `:root { --变量: 值; }`，不改几何、层级、状态或任何组件选择器，也不写媒体查询。
 3. 确认 `snowdrop-ui/skins/*` 的通配导出覆盖新文件；不需要改 `package.json`。
-4. 在 `src/main.tsx` 的 `skins` 映射里加上它，才能用 `?skin=名字` 预览；跑 `bun run test` 检查浅色、深色和 axe。
+4. 在 `src/main.tsx` 里按名称加载皮肤样式，才能用 `?skin=名字` 预览；跑 `bun run test` 检查浅色、深色和 axe。
 
 皮肤和默认外观的变量清单由 `bun run docs` 写进 `docs/reference.md`。
 

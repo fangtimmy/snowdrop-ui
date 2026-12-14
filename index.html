@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Snowdrop UI · 主题层文档</title>
+    <script>
+      // Set the canvas before the first paint, even on a slow module download.
+      (() => {
+        let theme = new URLSearchParams(location.search).get('theme');
+        if (!['light', 'dark', 'system'].includes(theme)) {
+          try { theme = localStorage.getItem('snowdrop-ui:theme'); } catch {}
+        }
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <!-- Vite may load a shared chunk's app styles before the theme. -->
     <style>@layer ui-sdk, tokens, base, components, compositions, app;</style>
   </head>

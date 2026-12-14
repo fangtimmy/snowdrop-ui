@@ -20,13 +20,17 @@ if (url.pathname !== import.meta.env.BASE_URL && url.pathname.endsWith('/')) {
   history.replaceState(history.state, '', url);
 }
 
-// Handbook only: a skin is a separate stylesheet, so the preview loads the same file
-// an application would import. Nothing about skins is runtime state.
+// The workshop describes the stylesheet that actually loaded. A stale skin
+// URL or missing CSS must leave the default handbook usable.
 const skin = url.searchParams.get('skin') ?? import.meta.env.VITE_HANDBOOK_SKIN;
-const skins: Record<string, () => Promise<unknown>> = {
-  soft: () => import('../styles/skins/soft.css'),
-};
-await skins[skin ?? '']?.();
+if (skin === 'soft') {
+  try {
+    await import('../styles/skins/soft.css');
+    document.documentElement.dataset.skin = skin;
+  } catch {
+    // The default skin is part of the main stylesheet.
+  }
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -9,14 +9,9 @@ export const themes: Array<{ value: Theme; label: string }> = [
   { value: 'system', label: '系统' },
 ];
 
-function savedTheme(): Theme {
-  try {
-    const saved = localStorage.getItem('snowdrop-ui:theme');
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    // A denied storage permission still leaves the URL and system preference.
-  }
-  return 'system';
+function initialTheme(): Theme {
+  const theme = document.documentElement.dataset.theme;
+  return theme === 'light' || theme === 'dark' ? theme : 'system';
 }
 
 function applyTheme(theme: Theme) {
@@ -41,7 +36,7 @@ export function usePreviewSearch() {
 export function useTheme() {
   const { pathname, search, hash } = useLocation();
   const navigate = useNavigate();
-  const [fallback] = useState(savedTheme);
+  const [fallback] = useState(initialTheme);
   const params = new URLSearchParams(search);
   const linked = params.get('theme');
   const theme = themes.find((item) => item.value === linked)?.value ?? fallback;

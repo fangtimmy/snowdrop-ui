@@ -11,7 +11,7 @@ import {
 import { Code } from '../docs/Code';
 import './skins.css';
 
-const softSkin = (new URLSearchParams(location.search).get('skin') ?? import.meta.env.VITE_HANDBOOK_SKIN) === 'soft';
+const softSkin = document.documentElement.dataset.skin === 'soft';
 
 const ACCENTS: Array<{ label: string; hue: number; chroma: number }> = [
   { label: '雪蓝', hue: 262, chroma: 0.185 },

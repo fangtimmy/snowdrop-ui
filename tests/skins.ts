@@ -23,6 +23,36 @@ afterAll(async () => {
   server?.stop(true);
 });
 
+test('the document uses the requested or saved theme before React mounts', async () => {
+  const page = await browser.newPage({ colorScheme: 'light' });
+  try {
+    await page.addInitScript(() => localStorage.setItem('snowdrop-ui:theme', 'dark'));
+    await page.route('**/*.js', (route) => route.abort());
+    for (const [query, expected] of [['', 'dark'], ['?theme=light', 'light'], ['?theme=system', null]] as const) {
+      await page.goto(`http://localhost:${server.port}/${query}`);
+      expect(await page.locator('html').getAttribute('data-theme')).toBe(expected);
+      expect(await page.locator('#root').innerHTML()).toBe('');
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test('an unsupported or unavailable skin keeps the default workshop usable', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.route('**/soft-*.css', (route) => route.abort());
+    for (const skin of ['soft', '__proto__']) {
+      await page.goto(`http://localhost:${server.port}/skins?skin=${skin}&theme=dark`);
+      expect(await page.locator('.skins-preview-head .skin-hint').textContent()).toBe('基于默认皮肤');
+      expect(await page.locator('.skins-output-note').innerText()).not.toContain('soft.css');
+      expect(await page.locator('html').getAttribute('data-theme')).toBe('dark');
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 async function previewStyles(page: Page) {
   const preview = page.locator('[data-skin-preview]');
   const save = preview.getByRole('button', { name: '保存' });
