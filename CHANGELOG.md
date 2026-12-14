@@ -1,4 +1,14 @@
-## Unreleased
+# 变更记录
+
+## 0.1.0 · 首次公开发布
+
+- 包名 `design-system` → `snowdrop-ui`，全部导入路径同步改为 `snowdrop-ui/*`。`tests/docs.ts` 不再重复写字面量，改为从 `package.json` 读包名，下次改名不会再让文档断言一个不存在的路径。
+- 移除 `private: true`，发布到 npm，许可证 MIT，仓库转 public。
+- 版本号从内部的 `2.0.0` 重置为 `0.1.0`：此前的版本号只标记内部迭代，公开的语义化版本从这里开始。
+- README 的文档链接改指 GitHub：`docs/` 与 `templates/` 不随包发布，相对链接在 npm 页面上是死链。
+- 本版本包含的全部改动见下面的逐条记录（英文原始条目）以及「冷中性色与可辨识的控件」一节（同一批改动的中文摘要）。
+
+---
 
 - **Text contrast: every level now clears 4.5:1 on the ground it is actually drawn
   on, and the rule is written down instead of implied.** `--color-faint` was
@@ -48,7 +58,7 @@
   handbook's rendered DOM confirms. The peer range stays
   `>=0.1.0-beta.16 <0.2.0`: no rule here depends on a beta.17–beta.25 addition, and
   a theme that only needs “some beta” should not force an upgrade.
-  `design-system/resizable-sidebar` keeps its structural `SidebarMotionDetails` for
+  `snowdrop-ui/resizable-sidebar` keeps its structural `SidebarMotionDetails` for
   the reason it was introduced: beta.25 added `handle-reset` to
   `ResizableLayoutChangeReason`, so a `.d.ts` that imported the real type would
   still clash with the second copy of core that a `file:` install leaves beside the
@@ -89,7 +99,7 @@
   padding, border or zoom because the padding is symmetric. Vertical controls
   stack rows and keep the measured offset.
 
-## Unreleased
+---
 
 - **State fills are translucent ink.** `--color-subtle`, `--color-hover` and
   `--color-pressed` were opaque greys, so a hovered or selected row painted over
@@ -106,7 +116,7 @@
   shrink reads as the layout moving. Tabs gain the press (`.98`) because they are
   targets, not rows.
 
-## Unreleased
+---
 
 - **icons:** a two-tone icon's second tone is its own colour at 45% alpha, not a
   mix toward the canvas. On a card in dark mode the canvas is darker than the
@@ -117,7 +127,7 @@
   themes (measured on the topology legend: the same at 34%-toward-white in
   light, and visibly filled at 45% over a 0.225 card in dark).
 
-## Unreleased
+---
 
 - **select:** the leading icon of a select is centred in its row. The SDK renders
   it as a plain `<span>` inside the trigger, so the glyph was laid out on the
@@ -126,7 +136,7 @@
   `select-item-icon` are now a 15px inline-grid, the same box as a field's own
   leading icon and the trigger's chevron.
 
-## Unreleased
+---
 
 - **icons:** a control decides its icon size, and the sizes step with it. The
   button drew 14px icons at `sm`, 16 elsewhere, and `icon-sm` inherited 16; this
@@ -135,13 +145,13 @@
   14), and a select's chevron uses the field's 15px so it matches the leading
   icon of a field. A caller's `size` prop still wins outside these components.
 
-## Unreleased
+---
 
 - **badge:** an `accent` tone. The badge covered success / warning / danger /
   info, so an application with an accent-coloured state (a selected kind, the
   lane a node was reached through) had to re-describe the badge to get it.
 
-## Unreleased
+---
 
 - **tabs:** the indicator travels with `translate` instead of `inset-inline-start`.
   Switching tabs often mounts a panel full of rows in the same frame; a
@@ -150,25 +160,27 @@
   properties are registered with `@property`, so engines that treat an
   unregistered custom property as discrete can interpolate them too.
 
-## Unreleased
+---
 
 - **fields:** a select trigger is a field, so it wears the field chrome — one
   border, one fill, one height, the same as an input next to it. It also gains
   the `data-size="sm"` step inputs already had. A form that mixes a filled
   borderless select with a bordered input is a form with two visual grammars.
 
-## Unreleased
+---
 
-# 变更记录
+## 公开发布前的内部迭代记录
 
-## 未发布 · 冷中性色与可辨识的控件
+下面这些版本号来自包还没对外发布时的内部迭代，和公开的语义化版本没有对应关系。
+
+### 未发布 · 冷中性色与可辨识的控件
 
 - 盒模型统一为 `border-box`（`[data-ui]` 内 `*`）。组件写 `block-size` + `border` 时，说的是操作者看到的那个盒子，不是内容区。分段控件的选中指示块就是受害者：它声明 24px 高，因为 1px 边框实际画成 26px，越过轨道圆角垂到控件外。需要内容盒的地方（复选框的勾、日期段）本来就显式声明 `content-box`，不受影响。
 - 分段控件指示块同时显式声明 `border-box`：它的几何来自它所覆盖的那一项。
 - 输入框新增 `data-size="sm"`（28px、`--text-sm`、8px 内边距）：工具栏一行里字段和 28px 按钮同高，不必再让应用自己写一份「`.filter`」样式。默认仍是 32px。
 
 - `base.css` 增加文档基线：`html/body` 的 margin 归零、高度撑满。主题给的是「视口内的应用外壳」，浏览器默认的 8px body 外边距会变成整页一圈缝隙，并额外制造 16px 页面滚动。是否滚动由应用决定，不由主题决定。
-- `design-system/resizable-sidebar` 的类型不再引用具体 `@ui-sdk/core` 版本：它只读布局比例和 `reason`，改成结构化类型后，消费方升级 SDK 不会再出现两份 core 类型不兼容的编译错误。
+- `snowdrop-ui/resizable-sidebar` 的类型不再引用具体 `@ui-sdk/core` 版本：它只读布局比例和 `reason`，改成结构化类型后，消费方升级 SDK 不会再出现两份 core 类型不兼容的编译错误。
 
 - 中性色改为略偏冷（hue 265，chroma ≤ 0.007），强调色从靛紫移到正蓝，成功/警告/错误同步降噪：一屏只留一处饱和。
 - 默认按钮底色与画布拉开约 2.5% 亮度，禁用态不再消失；字段统一为「描边填充」，按钮统一为「纯填充」，一个控件只用一种边界模型。
@@ -185,18 +197,18 @@
 - Dialog 加了一道 60% 的 `--color-control-line` 描边：暗色画布上浮层只比页面亮 0.045 L，阴影在暗背景里看不见，薄边才是分层依据。颜色单独成一条 `:is()` 规则，因为共享的 `:where()` 块和 SDK 的 popover 重置同为零特异性，会被后者压掉。
 - 补齐触摸细节：`text-size-adjust` 阻止 Safari 横屏放大；标签页、分段项和日历日期也禁用长按菜单与文字选择；Dialog 的宽高、四边 Toast 和浮层宽度都扣除安全区；Dialog 高度支持 `--viewport-height`，供应用在键盘弹出时传入视觉视口高度；标签页可横向滚动，不再把窄屏页面撑宽。
 
-## 2.0.0 · 扁平默认与皮肤
+### 2.0.0 · 扁平默认与皮肤
 
 **破坏性变更**：默认外观改为扁平。对照组件的默认背景、边线、阴影和中性色阶都与之前不同；不需要旧外观的项目可以不再导入任何额外样式。
 
 - 默认外观就是原来的扁平样式：透明框架、灰度填充、控件保留 1px 不可见边框、无日常阴影。
-- 原来的带描边外观移为 `design-system/skins/soft.css`，只在 `:root` 上覆盖变量。
-- 皮肤只允许声明自定义属性，不改几何、层级或组件规则；`design-system/skins/*` 按通配导出，新增皮肤不用改 `package.json`。
-- `design-system/flat.css` 保留为兼容别名，导入不再改变任何东西，可以删除。
+- 原来的带描边外观移为 `snowdrop-ui/skins/soft.css`，只在 `:root` 上覆盖变量。
+- 皮肤只允许声明自定义属性，不改几何、层级或组件规则；`snowdrop-ui/skins/*` 按通配导出，新增皮肤不用改 `package.json`。
+- `snowdrop-ui/flat.css` 保留为兼容别名，导入不再改变任何东西，可以删除。
 - 手册用 `?skin=soft` 预览皮肤，替换原来的 `?appearance=` 参数。
 - 包改为 `private: true`，定位为主题层；`files` 不再包含模板与设计文档，`templates/` 仍可在仓库内复制使用。
 - 新增 `docs/reference.md`：token、公开类、`data-*` 取值和已样式化部件全部由 `bun run docs` 从样式生成，不再手写。
-- 新增 `tests/docs.ts`：校验参考与样式一致、文档相对链接可打开、`design-system/*` 导出路径存在、README 的 SDK 版本等于锁定的版本、文档提到的 token 都存在。
+- 新增 `tests/docs.ts`：校验参考与样式一致、文档相对链接可打开、`snowdrop-ui/*` 导出路径存在、README 的 SDK 版本等于锁定的版本、文档提到的 token 都存在。
 - 重建计划与工作日志移入 `docs/history/`，开头标明是历史记录；README 增加文档地图，不再写死测试数量。
 
 ### 交互反馈
@@ -214,7 +226,7 @@
 - 手册的中文月历日格仅显示数字，保留完整日期供读屏使用。
 - 浮层从 SDK 锚点出入，Accordion 和 Collapsible 共用标题箭头与实测高度动效。减少动效时去掉装饰性过渡；工具栏随容器宽度收起分隔线。
 
-## 1.0.0 · 页面模板
+### 1.0.0 · 页面模板
 
 - 新增 `templates/workbench.tsx`：完整工作台骨架，包含侧栏、页头、指标、状态筛选、搜索、项目表格、进度和分页；筛选与搜索共用一套空状态。
 - 新增 `templates/settings.tsx`：设置页骨架，包含设置导航、通知开关、工作区字段、保存/重置和保存状态。
@@ -223,7 +235,7 @@
 - 手册新增“页面模板”章节与两个固定高度的实时预览；模板文件随包发布，附接入说明。
 - 验证增至 52 项浏览器测试，新增工作台筛选/搜索/分页、设置保存/重置、窄容器侧栏收起；axe 覆盖模板渲染。
 
-## 0.9.0 · 检索、命令与分页
+### 0.9.0 · 检索、命令与分页
 
 - 新增 Combobox 样式：单选复用 `.input-group` 的 30px 外框，多选使用 `ComboboxChips` 和 20px chip；面板沿用浮层表面，选项 28px，选中标记靠右。
 - 新增 Command 样式：`.command-search` 为 40px 搜索行，列表最高 260px，条目 32px；图标、分组标题和快捷键各就各位，空结果不占高度。
@@ -232,7 +244,7 @@
 - 手册新增“组合框”“命令”“分页”三节，并补上多选 chip、命令空态和 320px 下的分页换行。
 - 验证增至 49 项浏览器测试，新增筛选/回退/表单值、chip 增删、命令执行与空态、分页当前页与尺寸；axe 增加 Combobox 打开态。
 
-## 0.8.0 · 业务面板与反馈
+### 0.8.0 · 业务面板与反馈
 
 - 新增 `.panel`：`.panel-head` / `.panel-body` / `.panel-footer` 三段式容器，头部承载标题、说明和操作，底栏使用 `--color-subtle` 与顶部分隔线。
 - 新增 `.settings-list` / `.settings-row` / `.settings-copy`：设置行标签在左、控件在右，列表模式自动加行分隔线；替代原来只存在于手册的 `.switch-row`。
@@ -241,7 +253,7 @@
 - 手册的“设置卡片”改用 `.panel`，删除手册内的重复样式；新增“面板与设置”“提示条”“空状态”三节。
 - 验证增至 45 项浏览器测试，新增面板分段、设置行对齐与分隔线、提示条色调、空状态居中。
 
-## 0.7.0 · 统一细节
+### 0.7.0 · 统一细节
 
 - 圆角收敛为 `4 / 6 / 8 / 10 / 12 + pill`：控件 6px、面板 8px、浮层 10px、对话框 12px；嵌套圆角按“外层 − 内边距”推导，分段控制和菜单条目随之统一。
 - 新增 `--color-control-line-hover`：输入框、复选、单选、开关使用同一条悬停边界；强调色悬停/按下收敛为 `--color-accent-hover` / `--color-accent-active`。
@@ -251,7 +263,7 @@
 - disabled 统一为 `.45`；整组禁用时不再让子项叠加透明度（分段控制、滑块、输入组）。
 - 新增 [设计规则](docs/design-rules.md) 与组件适配清单；验证 42 项浏览器测试保持通过。
 
-## 0.6.0 · 表格、反馈与确认
+### 0.6.0 · 表格、反馈与确认
 
 ### 表格
 
@@ -268,7 +280,7 @@
 - 工具栏与表单演示补充可观察的操作反馈；侧栏导航在条目变多后改为内部滚动，底部主题控制不再被挤出视口。
 - 验证增至 42 项浏览器测试，新增 Toast 类型/堆叠/操作/关闭，AlertDialog 的遮罩、Esc 与焦点返回，以及打开状态下的 axe 检查。
 
-## 0.5.1 · 工具栏换行与审计补齐
+### 0.5.1 · 工具栏换行与审计补齐
 
 - 工具栏新增 `.toolbar-group`：一组控件不会被换行拆开，分隔线只出现在组之间；窄于 380px 时隐藏分隔线，320px 下不再留下悬空的竖线。
 - 工具栏新增 `data-block` 与 `.toolbar-spacer` 用法示例：撑满宽度，并把主操作推到右侧。
@@ -276,7 +288,7 @@
 - axe 检查扩展到菜单、选择器、Popover、对话框和日期面板的打开状态；浅深主题均无 serious/critical 违规。
 - 验证增至 37 项浏览器测试。
 
-## 0.5.0 · 折叠、滑块与数据展示
+### 0.5.0 · 折叠、滑块与数据展示
 
 - 新增 Accordion：38px 标题、单项展开、箭头旋转、悬停底色。
 - 新增 Slider：4px 轨道、16px 滑块、按压缩放，支持单值与区间。
@@ -284,7 +296,7 @@
 - 新增 Progress：6px 轨道，完成时自动使用成功色。
 - 手册新增对应章节与导航；验证增至 35 项浏览器测试。
 
-## 0.4.0 · 菜单与选择器
+### 0.4.0 · 菜单与选择器
 
 - 新增 Menu 样式：28px 条目、右侧快捷键、复选/单选指示、分组标题、分隔线、危险操作与子菜单入口。
 - 新增 Select 样式：触发器复用按钮皮肤，箭头随展开旋转；面板最小宽度跟随触发器，选项与禁用项沿用菜单节奏。
@@ -292,7 +304,7 @@
 - 手册新增菜单与选择器章节；工具栏的“更多操作”改为真实菜单。
 - 验证：31 项浏览器测试，包含菜单键盘高亮、复选/单选保持打开、选择器键盘操作与表单值。
 
-## 0.3.0 · React 重建
+### 0.3.0 · React 重建
 
 从零重写为 React 19 的样式层，旧的 HTML/Vue 兼容实现留在 Git 历史中。
 

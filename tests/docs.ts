@@ -11,9 +11,13 @@ import { buildReference } from '../scripts/docs';
 const root = new URL('..', import.meta.url).pathname;
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const packageJson = JSON.parse(read('package.json')) as {
+  name: string;
   exports: Record<string, string | Record<string, string>>;
   devDependencies: Record<string, string>;
 };
+// The package name is read, not repeated: a rename must not leave the docs asserting the old one.
+const packageName = packageJson.name;
+const specifierPattern = new RegExp(`\`(${packageName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\/[^\`\\s]+)?)\``, 'g');
 
 function markdownFiles() {
   const files = ['README.md', 'CHANGELOG.md', 'templates/README.md'];
@@ -47,7 +51,7 @@ test('every relative documentation link resolves', () => {
 
 test('every documented package entry resolves through package.json exports', () => {
   const resolveExport = (specifier: string) => {
-    const subpath = `.${specifier.slice('design-system'.length)}` || '.';
+    const subpath = `.${specifier.slice(packageName.length)}` || '.';
     for (const [key, target] of Object.entries(packageJson.exports)) {
       const targetPath = typeof target === 'string' ? target : target.default;
       if (!targetPath) continue;
@@ -61,11 +65,11 @@ test('every documented package entry resolves through package.json exports', () 
 
   const missing: string[] = [];
   for (const file of markdownFiles()) {
-    for (const match of read(file).matchAll(/`(design-system(?:\/[^`\s]+)?)`/g)) {
+    for (const match of read(file).matchAll(specifierPattern)) {
       const specifier = match[1]!;
       // A documented pattern has to be backed by a wildcard export, not by one file.
       if (specifier.includes('*')) {
-        const folder = `.${specifier.slice('design-system'.length, specifier.indexOf('*'))}`;
+        const folder = `.${specifier.slice(packageName.length, specifier.indexOf('*'))}`;
         const covered = Object.keys(packageJson.exports).some((key) => key.includes('*') && key.startsWith(folder));
         if (!covered) missing.push(`${file} → ${specifier}`);
         continue;

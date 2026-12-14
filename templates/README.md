@@ -1,6 +1,6 @@
 # 页面模板
 
-两套可直接复制的页面骨架，使用 `design-system` 的样式和 UI SDK 组件。
+两套可直接复制的页面骨架，使用 `snowdrop-ui` 的样式和 UI SDK 组件。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -13,7 +13,7 @@
 在应用入口导入设计系统样式，再把 `templates.css` 放在应用样式之后：
 
 ```tsx
-import 'design-system/styles.css';
+import 'snowdrop-ui/styles.css';
 import './templates.css';
 
 import { WorkbenchTemplate } from './templates/workbench';
