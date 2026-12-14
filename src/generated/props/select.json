@@ -22,13 +22,13 @@
       },
       {
         "name": "onOpenChange",
-        "type": "(open: boolean, details: ChangeDetails<SelectOpenChangeReason>) => void",
+        "type": "((open: boolean, details: ChangeDetails<SelectOpenChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the list wants to open or close. `details.reason` says why, and `details.cancel()` stops it."
       },
       {
         "name": "onOpenChangeComplete",
-        "type": "(open: boolean) => void",
+        "type": "((open: boolean) => void)",
         "optional": true,
         "summary": "Runs once the list has finished opening or closing, after any animation."
       },
@@ -58,7 +58,7 @@
       },
       {
         "name": "onQueryChange",
-        "type": "(query: string, details: TextChangeDetails<SelectQueryChangeReason>) => void",
+        "type": "((query: string, details: TextChangeDetails<SelectQueryChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the search field's text wants to change: typing, or closing the list, which empties it."
       },
@@ -78,13 +78,13 @@
       },
       {
         "name": "onLoadMore",
-        "type": "() => void",
+        "type": "(() => void)",
         "optional": true,
         "summary": "Runs when the highlight or scrolling reaches the last item, so the next page can load, like `createAsyncOptions`'s `loadMore`. Not again for the same items, unless the last load failed."
       },
       {
         "name": "announcement",
-        "type": "(change: ListAnnouncement) => string | null | undefined",
+        "type": "((change: ListAnnouncement) => string | null | undefined)",
         "optional": true,
         "summary": "What screen readers hear after typing pauses in the search field, when no `SelectStatus` is rendered. Return null for nothing.",
         "default": "\"3 results\", \"No results\" or \"Loading\""
@@ -97,25 +97,25 @@
       },
       {
         "name": "itemToValue",
-        "type": "(value: T) => string",
+        "type": "((value: T) => string)",
         "optional": true,
         "summary": "The string an item's value submits as and is identified by, for object values. Strings pass through, and objects use their `value` or `id`."
       },
       {
         "name": "itemToLabel",
-        "type": "(value: T) => string",
+        "type": "((value: T) => string)",
         "optional": true,
         "summary": "The text a value shows in the trigger, for values whose item isn't rendered, like async results."
       },
       {
         "name": "isItemEqualToValue",
-        "type": "(itemValue: T, value: T) => boolean",
+        "type": "((itemValue: T, value: T) => boolean)",
         "optional": true,
         "summary": "Whether an item's value is the selected value, for object values that aren't the same object."
       },
       {
         "name": "onHighlight",
-        "type": "(value: T | null, details: ListHighlightDetails) => void",
+        "type": "((value: T | null, details: ListHighlightDetails) => void)",
         "optional": true,
         "summary": "Runs when the highlight moves, with the item's index among the visible items, so a virtualized list can scroll to it."
       },
@@ -135,7 +135,7 @@
       },
       {
         "name": "modal",
-        "type": "Extract<Modal, boolean | \"pointer\">",
+        "type": "boolean | \"pointer\"",
         "optional": true,
         "summary": "`\"pointer\"`: an outside press only closes the list. `true`: also locks scroll and makes the rest of the page inert. `false`: outside presses reach what they hit.",
         "default": "\"pointer\", or true while it presents as a sheet"
@@ -207,187 +207,63 @@
         "type": "boolean",
         "optional": true,
         "summary": "Logs every state change with its reason to the console, in development builds."
-      }
-    ],
-    "unresolved": [
-      "(SelectMultipleOptions<T, Multiple> | SelectSingleOptions<T, Multiple> | SelectEitherOptions<T, Multiple>)"
-    ]
-  },
-  "SelectLabel": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: State) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
       },
       {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: State) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<State>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: State) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "SelectTrigger": {
-    "native": "button",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: SelectTriggerState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: SelectTriggerState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<SelectTriggerState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: SelectTriggerState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "disabled",
+        "name": "multiple",
         "type": "boolean",
         "optional": true,
-        "summary": "Stops the trigger from opening the list. A native button can't be focused or pressed.",
+        "summary": "Whether several items can be selected. The value is then a list, and the list stays open as items toggle. Whether several items can be selected.",
         "default": "false"
       },
       {
-        "name": "controller",
-        "type": "SelectController<any, any>",
+        "name": "value",
+        "type": "T | T[] | ItemsOf<T> | null",
         "optional": true,
-        "summary": "Connects a trigger outside the select to the select with this controller."
+        "summary": "The selected values. Pass it to control the select. The selected value. Pass it to control the select. `null` selects nothing. The selected value, or values with `multiple`. Pass it to control the select."
+      },
+      {
+        "name": "defaultValue",
+        "type": "T | T[] | ItemsOf<T> | null",
+        "optional": true,
+        "summary": "The values selected at first, when uncontrolled. A form reset returns to them. The value selected at first, when uncontrolled. A form reset returns to it. The value or values selected at first, when uncontrolled. A form reset returns to it."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: T | T[] | null, details: ChangeDetails<SelectValueChangeReason>) => void",
+        "optional": true,
+        "summary": "Runs when a user, a form reset or a controller wants to change the value. `details.reason` says why, and `details.cancel()` stops it."
       }
-    ],
-    "unresolved": []
-  },
-  "SelectValue": {
-    "native": "span",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: SelectValueState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: SelectValueState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<SelectValueState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: SelectValueState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "placeholder",
-        "type": "string",
-        "optional": true,
-        "summary": "What shows while nothing is selected. Overrides the select's `placeholder`."
-      },
-      {
-        "name": "maxLabels",
-        "type": "number",
-        "optional": true,
-        "summary": "With `multiple`, how many labels show before the rest are counted, as in \"Apple, Banana and 2 more\", joined the way the page's language joins lists, or in English with the default `getMoreLabel`."
-      },
-      {
-        "name": "getMoreLabel",
-        "type": "(count: number) => string",
-        "optional": true,
-        "summary": "The words for the labels past `maxLabels`.",
-        "default": "(count) => `${count} more`"
-      }
-    ],
-    "unresolved": []
+    ]
   },
   "SelectContent": {
     "native": "div",
     "props": [
       {
-        "name": "className",
-        "type": "string | ((state: SelectContentState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: SelectContentState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<SelectContentState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: SelectContentState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
         "name": "side",
-        "type": "PositionProps[\"side\"]",
+        "type": "Side",
         "optional": true,
-        "summary": "Which side of the trigger the list opens on.",
+        "summary": "Which side of the anchor the popup opens on. Flips to the other side when there isn't room. Which side of the trigger the list opens on.",
         "default": "\"bottom\""
       },
       {
         "name": "align",
-        "type": "PositionProps[\"align\"]",
+        "type": "Align",
         "optional": true,
-        "summary": "How the list lines up with the trigger along that side.",
+        "summary": "How the popup lines up with the anchor along that side. `start` and `end` follow the reading direction. How the list lines up with the trigger along that side.",
         "default": "\"start\""
       },
       {
         "name": "sideOffset",
         "type": "number",
         "optional": true,
-        "summary": "Gap between the trigger and the list, in pixels.",
+        "summary": "Gap between the anchor and the popup, in pixels. Gap between the trigger and the list, in pixels.",
         "default": "4"
       },
       {
         "name": "alignOffset",
         "type": "number",
         "optional": true,
-        "summary": "Shift along the trigger, in pixels.",
+        "summary": "Shift along the anchor, in pixels. Shift along the trigger, in pixels.",
         "default": "0"
       },
       {
@@ -406,7 +282,7 @@
       },
       {
         "name": "anchor",
-        "type": "Anchor | string | null",
+        "type": "string | Anchor | null",
         "optional": true,
         "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
       },
@@ -432,7 +308,7 @@
       },
       {
         "name": "finalFocus",
-        "type": "SelectFinalFocus",
+        "type": "PopupFocusTarget",
         "optional": true,
         "summary": "Where focus goes when the list closes while focus is inside it.",
         "default": "\"trigger\""
@@ -443,13 +319,7 @@
         "optional": true,
         "summary": "Whether the list stays in the page, hidden, while closed. Its content keeps its state between opens.",
         "default": "false"
-      }
-    ],
-    "unresolved": []
-  },
-  "SelectList": {
-    "native": "div",
-    "props": [
+      },
       {
         "name": "className",
         "type": "string | ((state: SelectContentState) => string | undefined)",
@@ -474,126 +344,11 @@
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
-  },
-  "SelectInput": {
-    "native": "input",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: SelectInputState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: SelectInputState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<SelectInputState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: SelectInputState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "SelectEmpty": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: SelectEmptyState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: SelectEmptyState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<SelectEmptyState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: SelectEmptyState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "SelectStatus": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: SelectStatusState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: SelectStatusState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<SelectStatusState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: SelectStatusState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
+    ]
   },
   "SelectItem": {
     "native": "div",
     "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: SelectItemState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: SelectItemState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<SelectItemState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: SelectItemState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
       {
         "name": "label",
         "type": "string",
@@ -617,73 +372,43 @@
         "type": "T",
         "optional": false,
         "summary": "What the value becomes when the item is chosen. A string, or any value with `itemToValue`."
-      }
-    ],
-    "unresolved": []
-  },
-  "SelectItemText": {
-    "native": "span",
-    "props": [
+      },
       {
         "name": "className",
-        "type": "string | ((state: SelectItemTextState) => string | undefined)",
+        "type": "string | ((state: SelectItemState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: SelectItemTextState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: SelectItemState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<SelectItemTextState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
-        "type": "React.ReactNode | ((state: SelectItemTextState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: SelectItemState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "SelectSelectAll": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: SelectSelectAllState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: SelectSelectAllState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<SelectSelectAllState>",
+        "type": "RenderProp<SelectItemState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: SelectSelectAllState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
+    ]
   },
   "SelectItemIndicator": {
     "native": "span",
     "props": [
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the indicator stays in the page while its item isn't selected, so it can be styled or animated in both states.",
+        "default": "false"
+      },
       {
         "name": "className",
         "type": "string | ((state: SelectItemIndicatorState) => string | undefined)",
@@ -707,143 +432,155 @@
         "type": "React.ReactNode | ((state: SelectItemIndicatorState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "keepMounted",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether the indicator stays in the page while its item isn't selected, so it can be styled or animated in both states.",
-        "default": "false"
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "SelectItemIcon": {
-    "native": "span",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: SelectItemIconState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: SelectItemIconState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<SelectItemIconState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: SelectItemIconState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "mirror",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Flips the icon horizontally in right-to-left text, for icons that point a way, like arrows and chevrons. Icons that picture a thing, like a clock or a check, stay as they are.",
-        "default": "false"
-      }
-    ],
-    "unresolved": []
-  },
-  "SelectValueIcon": {
-    "native": "span",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: State) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: State) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<State>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      }
-    ],
-    "unresolved": []
-  },
-  "SelectClear": {
-    "native": "button",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: SelectClearState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: SelectClearState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<SelectClearState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: SelectClearState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "keepMounted",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether the clear button stays in the page while nothing is selected.",
-        "default": "false"
-      }
-    ],
-    "unresolved": []
-  },
-  "SelectArrow": {
+  "SelectLabel": {
     "native": "div",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: SelectArrowState) => string | undefined)",
+        "type": "string | ((state: {}) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: SelectArrowState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<SelectArrowState>",
+        "type": "RenderProp<{}>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: SelectArrowState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
+    ]
+  },
+  "SelectSeparator": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "SelectTrigger": {
+    "native": "button",
+    "props": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Stops the trigger from opening the list. A native button can't be focused or pressed.",
+        "default": "false"
+      },
+      {
+        "name": "controller",
+        "type": "SelectController<any, any>",
+        "optional": true,
+        "summary": "Connects a trigger outside the select to the select with this controller."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: SelectTriggerState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: SelectTriggerState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: SelectTriggerState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<SelectTriggerState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "SelectValue": {
+    "native": "span",
+    "props": [
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "summary": "What shows while nothing is selected. Overrides the select's `placeholder`."
+      },
+      {
+        "name": "maxLabels",
+        "type": "number",
+        "optional": true,
+        "summary": "With `multiple`, how many labels show before the rest are counted, as in \"Apple, Banana and 2 more\", joined the way the page's language joins lists, or in English with the default `getMoreLabel`."
+      },
+      {
+        "name": "getMoreLabel",
+        "type": "((count: number) => string)",
+        "optional": true,
+        "summary": "The words for the labels past `maxLabels`.",
+        "default": "(count) => `${count} more`"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: SelectValueState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: SelectValueState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: SelectValueState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<SelectValueState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
   }
 }

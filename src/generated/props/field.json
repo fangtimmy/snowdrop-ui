@@ -50,38 +50,7 @@
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
-  },
-  "FieldLabel": {
-    "native": "label",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: FieldState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: FieldState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<FieldState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: FieldState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
+    ]
   },
   "FieldDescription": {
     "native": "p",
@@ -110,47 +79,10 @@
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "FieldError": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: FieldErrorState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: FieldErrorState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<FieldErrorState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: FieldErrorState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "match",
-        "type": "boolean | ValidityKey",
-        "optional": true,
-        "summary": "When this error shows. `true` shows it always and `false` never. A validity flag, like `\"valueMissing\"`, shows it only for that problem of the browser's own validation. Without it, any problem shows it."
-      }
-    ],
-    "unresolved": []
-  },
-  "FieldControl": {
-    "native": "input",
+  "FieldLabel": {
+    "native": "label",
     "props": [
       {
         "name": "className",
@@ -176,109 +108,6 @@
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
-  },
-  "FieldSet": {
-    "native": "fieldset",
-    "props": [
-      {
-        "name": "disabled",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Disables every control inside it, except those in its legend, and leaves them out of the form."
-      },
-      {
-        "name": "debug",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Logs every state change with its reason to the console, in development builds."
-      },
-      {
-        "name": "className",
-        "type": "string | ((state: FieldSetState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: FieldSetState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<FieldSetState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: FieldSetState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "FieldLegend": {
-    "native": "legend",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: FieldSetState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: FieldSetState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<FieldSetState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: FieldSetState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "FieldGroup": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: State) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: State) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<State>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: State) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
+    ]
   }
 }

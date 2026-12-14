@@ -16,7 +16,7 @@
       },
       {
         "name": "onValueChange",
-        "type": "(value: T | null, details: ChangeDetails<SegmentedControlValueChangeReason>) => void",
+        "type": "((value: T | null, details: ChangeDetails<SegmentedControlValueChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when a user or a form reset wants to change the value. `details.reason` says why, and `details.cancel()` stops it."
       },
@@ -66,7 +66,7 @@
       },
       {
         "name": "controller",
-        "type": "SegmentedControlController<T>",
+        "type": "{ getValue: () => T | null; setValue: (value: T | null, details?: SegmentedControlChangeOptions) => boolean; focus: () => void; }",
         "optional": true,
         "summary": "Checks items from anywhere. Create one with `createSegmentedControlController()`."
       },
@@ -89,23 +89,69 @@
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<SegmentedControlState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
         "type": "React.ReactNode | ((state: SegmentedControlState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<SegmentedControlState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
+  },
+  "SegmentedControlIndicator": {
+    "native": "span",
+    "props": [
+      {
+        "name": "followHover",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether it follows the item under the pointer, and goes back to the checked one when the pointer leaves the control."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: SegmentedControlIndicatorState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: SegmentedControlIndicatorState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: SegmentedControlIndicatorState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<SegmentedControlIndicatorState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
   },
   "SegmentedControlItem": {
     "native": "button",
     "props": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Skips the item, like a disabled native radio: arrow keys pass it and it can't be focused or checked."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": false,
+        "summary": "What the value becomes when this item is checked."
+      },
       {
         "name": "className",
         "type": "string | ((state: SegmentedControlItemState) => string | undefined)",
@@ -119,30 +165,17 @@
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<SegmentedControlItemState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
         "type": "React.ReactNode | ((state: SegmentedControlItemState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       },
       {
-        "name": "value",
-        "type": "string",
-        "optional": false,
-        "summary": "What the value becomes when this item is checked."
-      },
-      {
-        "name": "disabled",
-        "type": "boolean",
+        "name": "render",
+        "type": "RenderProp<SegmentedControlItemState>",
         "optional": true,
-        "summary": "Skips the item, like a disabled native radio: arrow keys pass it and it can't be focused or checked."
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
   }
 }

@@ -13,12 +13,24 @@
     letter-spacing: -0.01em;
   }
 
-  .props-lede {
-    max-inline-size: 68ch;
-    margin: 6px 0 0;
+  .props-common summary {
+    inline-size: fit-content;
+    margin-block: 4px;
+    padding-block: 5px;
     color: var(--color-muted);
-    font-size: var(--text-md);
+    font-size: var(--text-xs);
+    cursor: pointer;
   }
+
+  .props-common summary:focus-visible {
+    outline: 1px solid var(--color-focus-line);
+    outline-offset: -1px;
+  }
+
+  .props-name a { text-decoration: none; }
+  .props-name a:focus-visible,
+  .props-name a:hover { text-decoration: underline; }
+  .props-block:target .props-name { color: var(--color-accent-text); }
 
   .props-block {
     margin-block-start: 20px;
@@ -28,6 +40,8 @@
     display: flex;
     gap: 10px;
     align-items: baseline;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
     margin: 0 0 8px;
     font-size: var(--text-sm);
     font-weight: 600;
@@ -94,6 +108,7 @@
     color: var(--color-muted);
     line-height: 1.5;
     vertical-align: top;
+    overflow-wrap: anywhere;
   }
 
   .props-frame tr:last-child td {
@@ -137,16 +152,10 @@
     color: var(--color-faint);
   }
 
-  .props-empty,
   .props-note {
-    margin: 0;
-    color: var(--color-muted);
+    margin: 6px 0 0;
     font-size: var(--text-xs);
     line-height: 1.6;
-  }
-
-  .props-note {
-    margin-block-start: 6px;
     color: var(--color-faint);
   }
 

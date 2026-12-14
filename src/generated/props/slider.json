@@ -17,13 +17,13 @@
       },
       {
         "name": "onValueChange",
-        "type": "(value: Value, details: SliderValueChangeDetails) => void",
+        "type": "((value: Value, details: SliderValueChangeDetails) => void)",
         "optional": true,
         "summary": "Runs while the value changes: on every step of a drag or a key. `details.thumb` says which thumb moved, and `details.cancel()` stops it."
       },
       {
         "name": "onValueCommit",
-        "type": "(value: Value, details: SliderValueCommitDetails) => void",
+        "type": "((value: Value, details: SliderValueCommitDetails) => void)",
         "optional": true,
         "summary": "Runs once an interaction that changed the value ends: the pointer lifts, the key comes up, or a screen reader adjusts it. For saving."
       },
@@ -120,7 +120,7 @@
       },
       {
         "name": "controller",
-        "type": "SliderController<Value>",
+        "type": "{ getValue: () => Value; setValue(value: Value, options?: SliderChangeOptions): boolean; focus: (thumb?: number) => void; }",
         "optional": true,
         "summary": "Moves the slider from anywhere. Create one with `createSliderController()`."
       },
@@ -132,67 +132,152 @@
       },
       {
         "name": "className",
-        "type": "string | ((state: State) => string | undefined)",
+        "type": "string | ((state: SliderState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: State) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: SliderState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<State>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
-        "type": "React.ReactNode | ((state: State) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: SliderState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<SliderState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "SliderThumb": {
+  "SliderControl": {
     "native": "div",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: State) => string | undefined)",
+        "type": "string | ((state: SliderState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: State) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: SliderState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<State>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
-        "type": "React.ReactNode | ((state: State) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: SliderState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       },
+      {
+        "name": "render",
+        "type": "RenderProp<SliderState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "SliderIndicator": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: SliderState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: SliderState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: SliderState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<SliderState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "SliderThumb": {
+    "native": "div",
+    "props": [
       {
         "name": "index",
         "type": "number",
         "optional": true,
         "summary": "Which value the thumb shows, from 0. Give each thumb of a range its own.",
         "default": "0"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: SliderThumbState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: SliderThumbState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: SliderThumbState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<SliderThumbState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
+  },
+  "SliderTrack": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: SliderState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: SliderState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: SliderState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<SliderState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
   },
   "SliderValue": {
     "native": "output",
@@ -221,7 +306,6 @@
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
+    ]
   }
 }

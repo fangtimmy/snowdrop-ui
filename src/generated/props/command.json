@@ -16,7 +16,7 @@
       },
       {
         "name": "onValueChange",
-        "type": "(value: string | null, details: CommandValueChangeDetails) => void",
+        "type": "((value: string | null, details: CommandValueChangeDetails) => void)",
         "optional": true,
         "summary": "Runs when the highlight moves: arrow keys, the pointer, typing, a page change or a controller. `details.index` says where the command is, for virtualized lists."
       },
@@ -34,7 +34,7 @@
       },
       {
         "name": "onQueryChange",
-        "type": "(query: string, details: TextChangeDetails<CommandQueryChangeReason>) => void",
+        "type": "((query: string, details: TextChangeDetails<CommandQueryChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the search text wants to change: typing, opening a page, going back, or a controller."
       },
@@ -53,13 +53,13 @@
       },
       {
         "name": "onPagesChange",
-        "type": "(pages: string[], details: ChangeDetails<CommandPagesChangeReason>) => void",
+        "type": "((pages: string[], details: ChangeDetails<CommandPagesChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when a page opens or Backspace or Escape goes back."
       },
       {
         "name": "onAction",
-        "type": "(value: string, details: CommandActionDetails) => unknown",
+        "type": "((value: string, details: CommandActionDetails) => unknown)",
         "optional": true,
         "summary": "Runs when a command runs, with its value: Enter, a click, or its shortcut. Return a Promise to mark the command pending until it settles: it gets `data-pending`, `aria-busy` and `aria-disabled`, and running it again waits. A rejection puts the reason in its `error` state until the next run."
       },
@@ -112,13 +112,13 @@
       },
       {
         "name": "onLoadMore",
-        "type": "() => void",
+        "type": "(() => void)",
         "optional": true,
         "summary": "Runs when the highlight or scrolling reaches the last command, so the next page can load, like `createAsyncOptions`'s `loadMore`. Not again for the same commands, unless the last load failed."
       },
       {
         "name": "announcement",
-        "type": "(change: ListAnnouncement) => string | null | undefined",
+        "type": "((change: ListAnnouncement) => string | null | undefined)",
         "optional": true,
         "summary": "What screen readers hear after typing pauses, when no `CommandStatus` is rendered. Return null for nothing.",
         "default": "\"3 results\", \"No results\" or \"Loading\""
@@ -148,77 +148,138 @@
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<CommandState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
         "type": "React.ReactNode | ((state: CommandState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CommandState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "CommandList": {
+  "CommandEmpty": {
     "native": "div",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: CommandListState) => string | undefined)",
+        "type": "string | ((state: ListEmptyState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: CommandListState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: ListEmptyState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<CommandListState>",
+        "type": "RenderProp<ListEmptyState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: CommandListState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: ListEmptyState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
+    ]
+  },
+  "CommandGroup": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "CommandGroupLabel": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "CommandInput": {
+    "native": "input",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CommandInputState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CommandInputState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CommandInputState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CommandInputState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
   },
   "CommandItem": {
     "native": "div",
     "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: CommandItemState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: CommandItemState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<CommandItemState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: CommandItemState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
       {
         "name": "value",
         "type": "string",
@@ -263,46 +324,139 @@
       },
       {
         "name": "onSelect",
-        "type": "(event: Event, details: ActionDetails) => unknown",
+        "type": "((event: Event, details: ActionDetails) => unknown)",
         "optional": true,
         "summary": "Runs when the command runs, before `onAction`, with the click or key press that ran it, or a new `select` Event for a shortcut or a controller's `run()`. Call `event.preventDefault()` to skip `onAction` and the page. Return a Promise to mark the command pending until it settles, like `onAction`. `details.source` says how it was chosen, like `\"agent\"`."
-      }
-    ],
-    "unresolved": []
-  },
-  "CommandItemText": {
-    "native": "span",
-    "props": [
+      },
       {
         "name": "className",
-        "type": "string | ((state: CommandItemTextState) => string | undefined)",
+        "type": "string | ((state: CommandItemState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: CommandItemTextState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: CommandItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CommandItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CommandItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "CommandItemIcon": {
+    "native": "span",
+    "props": [
+      {
+        "name": "mirror",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Flips the icon horizontally in right-to-left text, for icons that point a way, like arrows and chevrons. Icons that picture a thing, like a clock or a check, stay as they are.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: NoInfer<{ mirror: boolean; }>) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NoInfer<{ mirror: boolean; }>) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NoInfer<{ mirror: boolean; }>) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NoInfer<{ mirror: boolean; }>>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "CommandList": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CommandListState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CommandListState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<CommandItemTextState>",
+        "type": "RenderProp<CommandListState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: CommandItemTextState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: CommandListState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
+    ]
+  },
+  "CommandSeparator": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
   },
   "CommandShortcut": {
     "native": "span",
     "props": [
+      {
+        "name": "shortcut",
+        "type": "string",
+        "optional": true,
+        "summary": "The keys to show, like `\"mod+p\"`. Inside a command, its `shortcut`."
+      },
       {
         "name": "className",
         "type": "string | ((state: CommandShortcutState) => string | undefined)",
@@ -326,55 +480,7 @@
         "type": "React.ReactNode | ((state: CommandShortcutState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "shortcut",
-        "type": "string",
-        "optional": true,
-        "summary": "The keys to show, like `\"mod+p\"`. Inside a command, its `shortcut`."
       }
-    ],
-    "unresolved": []
-  },
-  "CommandPage": {
-    "props": [
-      {
-        "name": "value",
-        "type": "string",
-        "optional": true,
-        "summary": "The page's name, which a command's `page` opens. Leave it out for the first page."
-      }
-    ],
-    "unresolved": []
-  },
-  "CommandEmpty": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: CommandEmptyState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: CommandEmptyState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<CommandEmptyState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: CommandEmptyState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
+    ]
   }
 }

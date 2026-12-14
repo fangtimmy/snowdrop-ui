@@ -3,47 +3,58 @@
     "native": "button",
     "props": [
       {
-        "name": "pressed",
-        "type": "TogglePressedState",
-        "optional": true,
-        "summary": "Whether it's pressed. Pass it to control the toggle. `\"mixed\"` shows it as partly pressed, like Bold over text that's only partly bold, and a press asks for `true`. Inside a group, the group's value decides."
-      },
-      {
-        "name": "defaultPressed",
-        "type": "TogglePressedState",
-        "optional": true,
-        "summary": "Whether it's pressed at first, when uncontrolled.",
-        "default": "false"
-      },
-      {
-        "name": "onPressedChange",
-        "type": "(pressed: boolean, details: ChangeDetails<TogglePressedChangeReason>) => void",
-        "optional": true,
-        "summary": "Runs when a press wants to change it. `details.reason` says why, and `details.cancel()` stops it. Inside a group, it runs before the group's `onValueChange`, and canceling it cancels the group's change too."
-      },
-      {
-        "name": "value",
+        "name": "form",
         "type": "string",
         "optional": true,
-        "summary": "Identifies the toggle inside a group, whose value lists the pressed toggles' values. Defaults to a generated id."
+        "summary": "The id of a form to belong to, when it isn't inside that form."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "summary": "The name it submits under. Without one, it submits nothing."
+      },
+      {
+        "name": "defaultChecked",
+        "type": "CheckedState",
+        "optional": true,
+        "summary": "Whether it's checked at first, when uncontrolled. A form reset returns to it.",
+        "default": "false"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "summary": "Stops presses. Alone, the toggle is natively disabled, unless `focusableWhenDisabled` is set. Inside a group or a toolbar, it stays focusable with `aria-disabled`, so arrow keys still reach it.",
-        "default": "false"
+        "summary": "Disables it like a native control: it can't be focused or changed, and isn't submitted."
       },
       {
-        "name": "focusableWhenDisabled",
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "summary": "What it submits while checked.",
+        "default": "\"on\""
+      },
+      {
+        "name": "checked",
+        "type": "CheckedState",
+        "optional": true,
+        "summary": "Whether it's checked. Pass it to control the checkbox."
+      },
+      {
+        "name": "readOnly",
         "type": "boolean",
         "optional": true,
-        "summary": "Keeps a disabled toggle in the tab order with `aria-disabled` instead of the native attribute. Toggles in a group or a toolbar always are.",
-        "default": "false"
+        "summary": "Keeps it focusable and submitted, but stops changes."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Blocks form submission until it's checked, with the browser's own message."
       },
       {
         "name": "controller",
-        "type": "CheckboxController",
+        "type": "{ toggle: (details?: CheckboxChangeOptions) => boolean; getChecked: () => CheckedState; setChecked: (checked: CheckedState, details?: CheckboxChangeOptions) => boolean; focus: () => void; }",
         "optional": true,
         "summary": "Toggles it from anywhere. Create one with `createCheckboxController()`."
       },
@@ -52,6 +63,12 @@
         "type": "boolean",
         "optional": true,
         "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "onCheckedChange",
+        "type": "((checked: CheckedState, details: ChangeDetails<CheckboxCheckedChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when a user or a form reset wants to change it. `details.reason` says why, and `details.cancel()` stops it."
       },
       {
         "name": "parent",
@@ -73,115 +90,53 @@
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CheckboxState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
         "name": "render",
         "type": "RenderProp<CheckboxState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "CheckboxIndicator": {
+    "native": "span",
+    "props": [
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the indicator stays in the page while unchecked, so it can be styled or animated in both states.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: CheckboxState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CheckboxState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "children",
         "type": "React.ReactNode | ((state: CheckboxState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "CheckboxGroup": {
-    "native": "div",
-    "props": [
-      {
-        "name": "value",
-        "type": "T[]",
-        "optional": true,
-        "summary": "The checked checkboxes' values. Pass it to control the group."
-      },
-      {
-        "name": "defaultValue",
-        "type": "T[]",
-        "optional": true,
-        "summary": "The values checked at first, when uncontrolled. A form reset returns to them.",
-        "default": "[]"
-      },
-      {
-        "name": "onValueChange",
-        "type": "(value: T[], details: ChangeDetails<CheckboxGroupValueChangeReason>) => void",
-        "optional": true,
-        "summary": "Runs when a user or a form reset wants to change the value. `details.reason` says why, and `details.cancel()` stops it."
-      },
-      {
-        "name": "allValues",
-        "type": "T[]",
-        "optional": true,
-        "summary": "Every value a parent checkbox checks. Without it, the parent checks the checkboxes in the group. Pass it to render the parent right on the server."
-      },
-      {
-        "name": "disabled",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Disables every checkbox in the group, and leaves them out of the form."
-      },
-      {
-        "name": "readOnly",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Makes every checkbox in the group read-only: focusable and submitted, but presses don't change it."
-      },
-      {
-        "name": "required",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Blocks form submission until at least one checkbox is checked, with the browser's own message."
-      },
-      {
-        "name": "name",
-        "type": "string",
-        "optional": true,
-        "summary": "The name every checkbox in the group submits under."
-      },
-      {
-        "name": "form",
-        "type": "string",
-        "optional": true,
-        "summary": "The id of a form to belong to, when the group isn't inside that form."
-      },
-      {
-        "name": "controller",
-        "type": "CheckboxGroupController<T>",
-        "optional": true,
-        "summary": "Checks values from anywhere. Create one with `createCheckboxGroupController()`."
-      },
-      {
-        "name": "debug",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Logs every state change with its reason to the console, in development builds."
-      },
-      {
-        "name": "className",
-        "type": "string | ((state: CheckboxGroupState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: CheckboxGroupState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<CheckboxGroupState>",
+        "type": "RenderProp<CheckboxState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: CheckboxGroupState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
+    ]
   }
 }

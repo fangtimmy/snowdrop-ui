@@ -22,7 +22,7 @@
       },
       {
         "name": "onOpenChangeComplete",
-        "type": "(open: boolean) => void",
+        "type": "((open: boolean) => void)",
         "optional": true,
         "summary": "Runs once the dialog has finished opening or closing, after any animation."
       },
@@ -35,13 +35,13 @@
       },
       {
         "name": "onDismissAttempt",
-        "type": "(details: DialogDismissAttemptDetails) => void",
+        "type": "((details: DialogDismissAttemptDetails) => void)",
         "optional": true,
         "summary": "Runs when a dismissal was refused, because `dismissible` is false, an outside press doesn't close it, or a Close part's action is running. Ask \"Discard changes?\" here."
       },
       {
         "name": "persistentElements",
-        "type": "(Element | string)[] | (() => Element[])",
+        "type": "(string | Element)[] | (() => Element[])",
         "optional": true,
         "summary": "Elements that stay usable while the dialog makes the page inert, like a chat launcher or a password manager's button. Elements, CSS selectors, or a function that returns elements, read when the dialog opens. Presses on them never close it."
       },
@@ -60,19 +60,19 @@
       },
       {
         "name": "onOpenChange",
-        "type": "(open: boolean, details: DialogOpenChangeDetails) => void",
+        "type": "((open: boolean, details: DialogOpenChangeDetails) => void)",
         "optional": true,
         "summary": "Runs when the dialog wants to open or close. `details.reason` says why, `details.cancel()` stops it, and `details.returnValue` carries what closed it."
       },
       {
         "name": "onPayloadChange",
-        "type": "(payload: unknown, details: ChangeDetails<DialogPayloadChangeReason>) => void",
+        "type": "((payload: unknown, details: ChangeDetails<DialogPayloadChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the payload the content shows changes: a trigger with another payload opens the dialog, or takes a non-modal dialog over while it's open, which fires no `onOpenChange`, and so does a controller's `open({ payload })` on the open dialog. `details.cancel()` keeps the previous payload."
       },
       {
         "name": "modal",
-        "type": "Extract<Modal, boolean | \"trap-focus\">",
+        "type": "boolean | \"trap-focus\"",
         "optional": true,
         "summary": "`true`: the rest of the page is inert and doesn't scroll, focus is trapped, and an outside press only closes the dialog. `\"trap-focus\"`: traps focus, and leaves the page scrollable and clickable. `false`: a dialog beside the page, which Tab can leave and outside presses don't close.",
         "default": "true"
@@ -93,46 +93,218 @@
       },
       {
         "name": "controller",
-        "type": "DialogController<any, any>",
+        "type": "PopupController<any, DialogOpenChangeReason, {}, any, DialogPayloadChangeReason>",
         "optional": true,
         "summary": "Opens, closes and inspects the dialog from anywhere, and connects triggers outside it. Create one with `createDialogController()`."
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "DialogTrigger": {
-    "native": "button",
+  "DialogBackdrop": {
+    "native": "div",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: DialogTriggerState) => string | undefined)",
+        "type": "string | ((state: DialogBackdropState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: DialogTriggerState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: DialogBackdropState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<DialogTriggerState>",
+        "type": "RenderProp<DialogBackdropState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: DialogTriggerState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: DialogBackdropState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "DialogClose": {
+    "native": "button",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "summary": "Reported as `returnValue` in `onOpenChange` and by the controller's `open()`. `createConfirm()` resolves `true` for `\"confirm\"`."
+      },
+      {
+        "name": "action",
+        "type": "((event: Event | undefined, details: ActionDetails) => unknown)",
+        "optional": true,
+        "summary": "Runs when the part is pressed, before the dialog closes. A returned Promise keeps the dialog open while it runs: the part gets `data-pending`, `aria-busy` and `aria-disabled`, screen readers hear the dialog's `pendingAnnouncement` after a second, and nothing but the controller closes the dialog. It closes with reason `\"action\"` once the Promise resolves. A rejection keeps it open and puts the reason in the part's `error` state until the next press, or until the dialog opens again. `details.source` says how the part was pressed, for changes made after an `await`."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: DialogCloseState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: DialogCloseState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: DialogCloseState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       },
+      {
+        "name": "render",
+        "type": "RenderProp<DialogCloseState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "DialogContent": {
+    "native": "div",
+    "props": [
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "initialFocus",
+        "type": "DialogInitialFocus",
+        "optional": true,
+        "summary": "Where focus goes when the dialog opens. Opening with touch focuses the dialog itself, so no on-screen keyboard appears, unless this is set to something other than `\"auto\"`.",
+        "default": "\"auto\""
+      },
+      {
+        "name": "finalFocus",
+        "type": "PopupFocusTarget",
+        "optional": true,
+        "summary": "Where focus goes when the dialog closes while focus is inside it.",
+        "default": "\"trigger\""
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the dialog stays in the page, hidden, while closed. Its content keeps its state between opens.",
+        "default": "false"
+      },
+      {
+        "name": "inline",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Renders the dialog and its backdrop where they are in the page instead of above it, so it can stay inside a frame, like an app preview. Pair it with `modal=\"trap-focus\"` to keep the rest of the page usable. A `container` on the dialog still moves its backdrop, so leave it off.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: DialogContentState<Payload>) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: DialogContentState<Payload>) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<DialogContentState<Payload>>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: DialogContentState<Payload>) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "DialogDescription": {
+    "native": "p",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "DialogTitle": {
+    "native": "h2",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "DialogTrigger": {
+    "native": "button",
+    "props": [
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
         "summary": "Stops the trigger from opening the dialog. A native button can't be focused or pressed, unless `focusableWhenDisabled` is set.",
         "default": "false"
+      },
+      {
+        "name": "shortcut",
+        "type": "string",
+        "optional": true,
+        "summary": "A keyboard shortcut that presses the trigger, like `\"mod+k\"`. `mod` is Command on Apple platforms and Control elsewhere. Sets `aria-keyshortcuts`, and a Shortcut part inside shows it. A modal dialog pauses the page's shortcuts while it's open."
       },
       {
         "name": "focusableWhenDisabled",
@@ -148,15 +320,35 @@
         "summary": "Data for the content to render when this trigger opens the dialog, like the row it belongs to."
       },
       {
-        "name": "shortcut",
-        "type": "string",
+        "name": "controller",
+        "type": "PopupController<any, DialogOpenChangeReason, {}, any, DialogPayloadChangeReason>",
         "optional": true,
-        "summary": "A keyboard shortcut that presses the trigger, like `\"mod+k\"`. `mod` is Command on Apple platforms and Control elsewhere. Sets `aria-keyshortcuts`, and a Shortcut part inside shows it. A modal dialog pauses the page's shortcuts while it's open."
+        "summary": "Connects a trigger outside the dialog, like one per table row, to the dialog with this controller."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: DialogTriggerState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: DialogTriggerState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: DialogTriggerState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<DialogTriggerState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": [
-      "Pick",
-      "Pick<DialogTriggerProps, \"controller\">"
     ]
   }
 }

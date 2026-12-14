@@ -11,7 +11,7 @@ type Prop = {
   stability?: string;
 };
 
-type Spec = Record<string, { native?: string; props: Prop[]; unresolved: string[] }>;
+type Spec = Record<string, { native?: string; props: Prop[] }>;
 
 /**
  * The props, read out of the SDK's declarations by `scripts/props.ts`.
@@ -21,110 +21,82 @@ type Spec = Record<string, { native?: string; props: Prop[]; unresolved: string[
  */
 const loaders = import.meta.glob<Spec>('../generated/props/*.json', { import: 'default', eager: false });
 
-function loaderFor(module: string) {
-  return loaders[`../generated/props/${module}.json`];
-}
+const adapterProps = new Set(['className', 'style', 'render', 'children']);
 
-/** The adapter's four props come last: they are the same on every component, and a
- *  reader looking up `disabled` should not scroll past them to find it. */
-const ADAPTER = new Set(['className', 'style', 'render', 'children']);
-
-function ordered(props: Prop[]) {
-  return [...props].sort((a, b) => Number(ADAPTER.has(a.name)) - Number(ADAPTER.has(b.name)));
+function Table({ name, props }: { name: string; props: Prop[] }) {
+  return (
+    <div className="props-frame">
+      <table aria-label={name}>
+        <colgroup><col /><col /><col /><col /></colgroup>
+        <thead>
+          <tr>
+            <th scope="col">属性</th>
+            <th scope="col">类型</th>
+            <th scope="col">默认值</th>
+            <th scope="col">说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          {props.map((prop) => (
+            <tr key={prop.name}>
+              <td><code>{prop.name}</code>{!prop.optional && <span className="props-required">必填</span>}</td>
+              <td><code className="props-type">{prop.type}</code></td>
+              <td>{prop.default ? <code>{prop.default}</code> : <span className="props-none">—</span>}</td>
+              <td>
+                {prop.summary || '—'}
+                {prop.stability === 'experimental' && <span className="props-tag">实验性</span>}
+                {prop.stability === 'deprecated' && <span className="props-tag">已弃用</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 export function PropsTables({ sdk }: { sdk: Array<{ module: string; names: string[] }> }) {
-  const [specs, setSpecs] = useState<Record<string, Spec>>({});
+  const [specs, setSpecs] = useState<Spec>({});
+  const [failed, setFailed] = useState(false);
   const host = useRef<HTMLElement>(null);
   useTableScroll(host, specs);
 
   useEffect(() => {
     let live = true;
-    for (const { module } of sdk) {
-      const load = loaderFor(module);
-      if (!load) continue;
-      load().then((spec) => {
-        if (live) setSpecs((current) => ({ ...current, [module]: spec }));
-      });
-    }
-    return () => {
-      live = false;
-    };
+    Promise.all(sdk.map(({ module }) => loaders[`../generated/props/${module}.json`]!()))
+      .then((modules) => { if (live) setSpecs(Object.assign({}, ...modules)); })
+      .catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
   }, [sdk]);
 
-  const tables = sdk.flatMap(({ module, names }) => {
-    const spec = specs[module];
-    if (!spec) return [];
-    return names
-      .map((name) => ({ name, component: spec[name] }))
-      .filter((entry): entry is { name: string; component: NonNullable<typeof entry.component> } => !!entry.component);
-  });
-
-  if (tables.length === 0) return null;
+  if (failed) return <p className="props-note" role="status">属性表加载失败，请刷新页面重试。</p>;
+  const names = sdk.flatMap((part) => part.names).filter((name) => specs[name]);
+  if (!names.length) return null;
 
   return (
     <section ref={host} className="props" aria-labelledby="props-title">
       <h2 id="props-title">属性</h2>
-      <p className="props-lede">
-        从 SDK 的类型声明里读出来的：名字、类型、默认值取自声明本身，说明是声明里的原文。
-      </p>
-      {tables.map(({ name, component }) => (
-        <div className="props-block" key={name}>
-          <h3 className="props-name">
-            <code>{name}</code>
-            {component.native && <span className="props-native">渲染 &lt;{component.native}&gt;</span>}
-          </h3>
-          {component.props.length > 0 ? (
-            <div className="props-frame">
-              <table>
-                <colgroup>
-                  <col />
-                  <col />
-                  <col />
-                  <col />
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th scope="col">属性</th>
-                    <th scope="col">类型</th>
-                    <th scope="col">默认值</th>
-                    <th scope="col">说明</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ordered(component.props).map((prop) => (
-                    <tr key={prop.name}>
-                      <td>
-                        <code>
-                          {prop.name}
-                          {!prop.optional && <span className="props-required">必填</span>}
-                        </code>
-                      </td>
-                      <td>
-                        <code className="props-type">{prop.type}</code>
-                      </td>
-                      <td>{prop.default ? <code>{prop.default}</code> : <span className="props-none">—</span>}</td>
-                      <td>
-                        {prop.summary}
-                        {prop.stability === 'experimental' && <span className="props-tag">实验性</span>}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="props-empty">这个部件没有自己的属性，原生 {component.native ? `<${component.native}>` : '元素'}的属性和样式类照常传下去。</p>
-          )}
-          {/* Only when it explains a gap. A table that lists the props does not
-              need to name the generic types it passed over. */}
-          {component.props.length === 0 && component.unresolved.length > 0 && (
-            <p className="props-note">
-              属性由类型参数决定（<code>{component.unresolved.slice(0, 2).join('、')}</code>），见 SDK 声明。
-            </p>
-          )}
-        </div>
-      ))}
+      {names.map((name) => {
+        const { native, props } = specs[name]!;
+        const own = props.filter((prop) => !adapterProps.has(prop.name));
+        const common = props.filter((prop) => adapterProps.has(prop.name));
+        return (
+          <div className="props-block" key={name} id={name}>
+            <h3 className="props-name">
+              <a href={`#${name}`}><code>{name}</code></a>
+              {native && <span className="props-native">&lt;{native}&gt;</span>}
+            </h3>
+            {own.length > 0 && <Table name={name} props={own} />}
+            {common.length > 0 && (
+              <details className="props-common">
+                <summary>通用属性</summary>
+                <Table name={name + ' 通用属性'} props={common} />
+              </details>
+            )}
+            {!props.length && <p className="props-note">无额外属性。</p>}
+          </div>
+        );
+      })}
     </section>
   );
 }

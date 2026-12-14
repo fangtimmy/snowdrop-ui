@@ -21,7 +21,7 @@
       },
       {
         "name": "onQueryChange",
-        "type": "(query: string, details: TextChangeDetails<ComboboxQueryChangeReason>) => void",
+        "type": "((query: string, details: TextChangeDetails<ComboboxQueryChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the input's text wants to change: typing, choosing an item, or closing with text that wasn't chosen. While an input method composes, `details.composing` is `true`; search once it's `false`."
       },
@@ -40,13 +40,13 @@
       },
       {
         "name": "onOpenChange",
-        "type": "(open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => void",
+        "type": "((open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the list wants to open or close. `details.reason` says why, and `details.cancel()` stops it."
       },
       {
         "name": "onOpenChangeComplete",
-        "type": "(open: boolean) => void",
+        "type": "((open: boolean) => void)",
         "optional": true,
         "summary": "Runs once the list has finished opening or closing, after any animation."
       },
@@ -77,25 +77,25 @@
       },
       {
         "name": "itemToValue",
-        "type": "(value: T) => string",
+        "type": "((value: T) => string)",
         "optional": true,
         "summary": "The string an item's value submits as and is identified by, for object values. Strings pass through, and objects use their `value` or `id`."
       },
       {
         "name": "itemToLabel",
-        "type": "(value: T) => string",
+        "type": "((value: T) => string)",
         "optional": true,
         "summary": "The text a value shows, for values whose item isn't rendered, like async results."
       },
       {
         "name": "isItemEqualToValue",
-        "type": "(itemValue: T, value: T) => boolean",
+        "type": "((itemValue: T, value: T) => boolean)",
         "optional": true,
         "summary": "Whether an item's value is the selected value, for object values that aren't the same object."
       },
       {
         "name": "autoHighlight",
-        "type": "boolean | \"always\" | \"selected\"",
+        "type": "boolean | \"selected\" | \"always\"",
         "optional": true,
         "summary": "Whether the first matching item is highlighted while typing, so Enter chooses it. `\"always\"` also highlights the selected item, or the first, when the list opens, so arrows move from there. `\"selected\"` highlights only the selected item when the list opens, and nothing when none is.",
         "default": "false"
@@ -130,19 +130,19 @@
       },
       {
         "name": "onHighlight",
-        "type": "(value: T | null, details: ListHighlightDetails) => void",
+        "type": "((value: T | null, details: ListHighlightDetails) => void)",
         "optional": true,
         "summary": "Runs when the highlight moves, with the item's index among the visible items, so a virtualized list can scroll to it."
       },
       {
         "name": "onLoadMore",
-        "type": "() => void",
+        "type": "(() => void)",
         "optional": true,
         "summary": "Runs when the highlight or scrolling reaches the last item, so the next page can load, like `createAsyncOptions`'s `loadMore`. Not again for the same items, unless the last load failed."
       },
       {
         "name": "announcement",
-        "type": "(change: ListAnnouncement) => string | null | undefined",
+        "type": "((change: ListAnnouncement) => string | null | undefined)",
         "optional": true,
         "summary": "What screen readers hear after typing pauses, when no `ComboboxStatus` is rendered, and when a chip is removed. Return null for nothing.",
         "default": "\"3 results\", \"No results\", \"Loading\", or \"France removed\""
@@ -156,7 +156,7 @@
       },
       {
         "name": "modal",
-        "type": "Extract<Modal, boolean | \"pointer\">",
+        "type": "boolean | \"pointer\"",
         "optional": true,
         "summary": "`false`: the page stays usable while the list is open. `\"pointer\"`: an outside press only closes the list. `true`: also locks scroll and makes the rest of the page inert.",
         "default": "false, or true while it presents as a sheet"
@@ -222,41 +222,245 @@
         "type": "boolean",
         "optional": true,
         "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether several items can be selected. The value is then a list, the list stays open as items toggle, and the input empties after each choice. Whether several items can be selected.",
+        "default": "false"
+      },
+      {
+        "name": "value",
+        "type": "T | T[] | ItemsOf<T> | null",
+        "optional": true,
+        "summary": "The selected values. Pass it to control the combobox. The selected value. Pass it to control the combobox. `null` selects nothing. The selected value, or values with `multiple`. Pass it to control the combobox."
+      },
+      {
+        "name": "defaultValue",
+        "type": "T | T[] | ItemsOf<T> | null",
+        "optional": true,
+        "summary": "The values selected at first, when uncontrolled. A form reset returns to them. The value selected at first, when uncontrolled. A form reset returns to it. The value or values selected at first, when uncontrolled. A form reset returns to it."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: T | T[] | null, details: ChangeDetails<ComboboxValueChangeReason>) => void",
+        "optional": true,
+        "summary": "Runs when a user, a form reset or a controller wants to change the value. `details.reason` says why, and `details.cancel()` stops it."
       }
-    ],
-    "unresolved": [
-      "(ComboboxMultipleOptions<T, Multiple> | ComboboxSingleOptions<T, Multiple> | ComboboxEitherOptions<T, Multiple>)"
     ]
   },
-  "ComboboxLabel": {
-    "native": "label",
+  "ComboboxChip": {
+    "native": "div",
     "props": [
       {
+        "name": "value",
+        "type": "T",
+        "optional": false,
+        "summary": "The selected value this chip shows."
+      },
+      {
         "name": "className",
-        "type": "string | ((state: State) => string | undefined)",
+        "type": "string | ((state: ComboboxChipState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: State) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: ComboboxChipState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ComboboxChipState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ComboboxChipState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ComboboxChipRemove": {
+    "native": "button",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ComboboxClearState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ComboboxClearState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<State>",
+        "type": "RenderProp<ComboboxClearState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: State) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: ComboboxClearState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
+    ]
+  },
+  "ComboboxChips": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "ComboboxContent": {
+    "native": "div",
+    "props": [
+      {
+        "name": "side",
+        "type": "Side",
+        "optional": true,
+        "summary": "Which side of the anchor the popup opens on. Flips to the other side when there isn't room. Which side of the input the list opens on.",
+        "default": "\"bottom\""
+      },
+      {
+        "name": "align",
+        "type": "Align",
+        "optional": true,
+        "summary": "How the popup lines up with the anchor along that side. `start` and `end` follow the reading direction. How the list lines up with the input along that side.",
+        "default": "\"start\""
+      },
+      {
+        "name": "sideOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Gap between the anchor and the popup, in pixels. Gap between the input and the list, in pixels.",
+        "default": "4"
+      },
+      {
+        "name": "alignOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Shift along the anchor, in pixels. Shift along the input, in pixels.",
+        "default": "0"
+      },
+      {
+        "name": "collisionPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep from the viewport edges, in pixels.",
+        "default": "8"
+      },
+      {
+        "name": "arrowPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
+        "default": "6"
+      },
+      {
+        "name": "anchor",
+        "type": "string | Anchor | null",
+        "optional": true,
+        "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
+      },
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the list stays in the page, hidden, while closed.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: ComboboxContentState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ComboboxContentState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ComboboxContentState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ComboboxContentState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "ComboboxEmpty": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ListEmptyState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ListEmptyState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ListEmptyState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ListEmptyState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
   },
   "ComboboxInput": {
     "native": "input",
@@ -279,187 +483,11 @@
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
-  },
-  "ComboboxTrigger": {
-    "native": "button",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: ComboboxTriggerState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxTriggerState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<ComboboxTriggerState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxTriggerState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "ComboboxContent": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: ComboboxContentState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxContentState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<ComboboxContentState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxContentState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "side",
-        "type": "PositionProps[\"side\"]",
-        "optional": true,
-        "summary": "Which side of the input the list opens on.",
-        "default": "\"bottom\""
-      },
-      {
-        "name": "align",
-        "type": "PositionProps[\"align\"]",
-        "optional": true,
-        "summary": "How the list lines up with the input along that side.",
-        "default": "\"start\""
-      },
-      {
-        "name": "sideOffset",
-        "type": "number",
-        "optional": true,
-        "summary": "Gap between the input and the list, in pixels.",
-        "default": "4"
-      },
-      {
-        "name": "alignOffset",
-        "type": "number",
-        "optional": true,
-        "summary": "Shift along the input, in pixels.",
-        "default": "0"
-      },
-      {
-        "name": "collisionPadding",
-        "type": "number",
-        "optional": true,
-        "summary": "Space to keep from the viewport edges, in pixels.",
-        "default": "8"
-      },
-      {
-        "name": "arrowPadding",
-        "type": "number",
-        "optional": true,
-        "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
-        "default": "6"
-      },
-      {
-        "name": "anchor",
-        "type": "Anchor | string | null",
-        "optional": true,
-        "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
-      },
-      {
-        "name": "container",
-        "type": "Element | DocumentFragment | null",
-        "optional": true,
-        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
-      },
-      {
-        "name": "keepMounted",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether the list stays in the page, hidden, while closed.",
-        "default": "false"
-      }
-    ],
-    "unresolved": []
-  },
-  "ComboboxList": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: ComboboxContentState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxContentState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<ComboboxContentState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxContentState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
+    ]
   },
   "ComboboxItem": {
     "native": "div",
     "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: ComboboxItemState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxItemState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<ComboboxItemState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxItemState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
       {
         "name": "label",
         "type": "string",
@@ -489,73 +517,43 @@
         "type": "T",
         "optional": false,
         "summary": "What the value becomes when the item is chosen. A string, or any value with `itemToValue`."
-      }
-    ],
-    "unresolved": []
-  },
-  "ComboboxItemText": {
-    "native": "span",
-    "props": [
+      },
       {
         "name": "className",
-        "type": "string | ((state: ComboboxItemTextState) => string | undefined)",
+        "type": "string | ((state: ComboboxItemState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxItemTextState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: ComboboxItemState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<ComboboxItemTextState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxItemTextState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: ComboboxItemState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "ComboboxSelectAll": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: ComboboxSelectAllState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxSelectAllState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<ComboboxSelectAllState>",
+        "type": "RenderProp<ComboboxItemState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxSelectAllState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
+    ]
   },
   "ComboboxItemIndicator": {
     "native": "span",
     "props": [
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the indicator stays in the page while its item isn't selected.",
+        "default": "false"
+      },
       {
         "name": "className",
         "type": "string | ((state: ComboboxItemIndicatorState) => string | undefined)",
@@ -579,217 +577,124 @@
         "type": "React.ReactNode | ((state: ComboboxItemIndicatorState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "keepMounted",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether the indicator stays in the page while its item isn't selected.",
-        "default": "false"
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "ComboboxItemIcon": {
+  "ComboboxItemText": {
     "native": "span",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: ComboboxItemIconState) => string | undefined)",
+        "type": "string | ((state: ListItemTextState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxItemIconState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: ListItemTextState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<ComboboxItemIconState>",
+        "type": "RenderProp<ListItemTextState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxItemIconState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: ListItemTextState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "mirror",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Flips the icon horizontally in right-to-left text, for icons that point a way, like arrows and chevrons. Icons that picture a thing, like a clock or a check, stay as they are.",
-        "default": "false"
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "ComboboxValueIcon": {
-    "native": "span",
+  "ComboboxLabel": {
+    "native": "label",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: State) => string | undefined)",
+        "type": "string | ((state: {}) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: State) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<State>",
+        "type": "RenderProp<{}>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "ComboboxCreate": {
+  "ComboboxList": {
     "native": "div",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: ComboboxCreateState) => string | undefined)",
+        "type": "string | ((state: ComboboxContentState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxCreateState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: ComboboxContentState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<ComboboxCreateState>",
+        "type": "RenderProp<ComboboxContentState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxCreateState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "onCreate",
-        "type": "(query: string) => unknown",
-        "optional": true,
-        "summary": "Runs with the input's text when the create option is chosen. It doesn't change the value by itself. Return a Promise to mark the option pending until it settles; the list closes (or the input empties, with `multiple`) once it resolves."
-      },
-      {
-        "name": "minLength",
-        "type": "number",
-        "optional": true,
-        "summary": "How many characters the text needs before the option shows.",
-        "default": "1"
-      }
-    ],
-    "unresolved": []
-  },
-  "ComboboxEmpty": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: ComboboxEmptyState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxEmptyState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<ComboboxEmptyState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxEmptyState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: ComboboxContentState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "ComboboxStatus": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: ComboboxStatusState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxStatusState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<ComboboxStatusState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxStatusState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "ComboboxClear": {
+  "ComboboxTrigger": {
     "native": "button",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: ComboboxClearState) => string | undefined)",
+        "type": "string | ((state: ComboboxInputState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxClearState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: ComboboxInputState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<ComboboxClearState>",
+        "type": "RenderProp<ComboboxInputState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxClearState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: ComboboxInputState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "keepMounted",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether the clear button stays in the page while there's nothing to clear.",
-        "default": "false"
       }
-    ],
-    "unresolved": []
+    ]
   },
   "ComboboxValue": {
     "props": [
@@ -801,168 +706,11 @@
       },
       {
         "name": "getMoreLabel",
-        "type": "(count: number) => string",
+        "type": "((count: number) => string)",
         "optional": true,
         "summary": "The words for the labels past `maxLabels`.",
         "default": "(count) => `${count} more`"
       }
-    ],
-    "unresolved": []
-  },
-  "ComboboxChipsOverflow": {
-    "native": "span",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: ComboboxChipsOverflowState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxChipsOverflowState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<ComboboxChipsOverflowState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxChipsOverflowState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "ComboboxChips": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: State) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: State) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<State>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: State) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "ComboboxChip": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: ComboboxChipState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxChipState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<ComboboxChipState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxChipState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "value",
-        "type": "T",
-        "optional": false,
-        "summary": "The selected value this chip shows."
-      }
-    ],
-    "unresolved": []
-  },
-  "ComboboxChipRemove": {
-    "native": "button",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: ComboboxClearState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxClearState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<ComboboxClearState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxClearState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "ComboboxArrow": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: ComboboxArrowState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: ComboboxArrowState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<ComboboxArrowState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: ComboboxArrowState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
+    ]
   }
 }

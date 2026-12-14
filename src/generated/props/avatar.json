@@ -1,22 +1,84 @@
 {
   "Avatar": {
+    "native": "span",
     "props": [
-      {
-        "name": "onLoadingStatusChange",
-        "type": "(status: AvatarLoadingStatus, details: ChangeDetails<AvatarLoadingStatusChangeReason>) => void",
-        "optional": true,
-        "summary": "Runs when the image's loading status changes: `\"loading\"` when it gets a source, `\"loaded\"`, `\"error\"`, and `\"idle\"` when it leaves the page. `details.reason` says why, and `details.event` is the image's `load` or `error` event, or undefined when the status was known at once, like for a cached image."
-      },
       {
         "name": "debug",
         "type": "boolean",
         "optional": true,
         "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "onLoadingStatusChange",
+        "type": "((status: AvatarLoadingStatus, details: ChangeDetails<AvatarLoadingStatusChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when the image's loading status changes: `\"loading\"` when it gets a source, `\"loaded\"`, `\"error\"`, and `\"idle\"` when it leaves the page. `details.reason` says why, and `details.event` is the image's `load` or `error` event, or undefined when the status was known at once, like for a cached image."
       }
-    ],
-    "unresolved": [
-      "OptionsOf<AvatarPrimitive>",
-      "BaseSlotProps"
+    ]
+  },
+  "AvatarFallback": {
+    "native": "span",
+    "props": [
+      {
+        "name": "delay",
+        "type": "number",
+        "optional": true,
+        "summary": "How long to wait, in milliseconds, before showing the fallback, so a fast image appears without the fallback flashing first. Without one, the fallback shows at once, server markup included.",
+        "default": "0"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: AvatarState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: AvatarState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: AvatarState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<AvatarState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "AvatarImage": {
+    "native": "img",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: AvatarState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: AvatarState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: AvatarState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<AvatarState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
     ]
   }
 }

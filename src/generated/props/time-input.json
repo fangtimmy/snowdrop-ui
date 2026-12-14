@@ -16,7 +16,7 @@
       },
       {
         "name": "onValueChange",
-        "type": "(value: string | null, details: ChangeDetails<TimeInputValueChangeReason>) => void",
+        "type": "((value: string | null, details: ChangeDetails<TimeInputValueChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the value wants to change: once every segment holds something, and again with `null` when one is emptied. `details.cancel()` keeps the value."
       },
@@ -83,7 +83,7 @@
       },
       {
         "name": "controller",
-        "type": "TimeInputController",
+        "type": "{ getValue: () => string | null; setValue: (value: string | null, options?: TimeInputChangeOptions) => boolean; clear: (options?: TimeInputChangeOptions) => boolean; focus: (segment?: string) => void; }",
         "optional": true,
         "summary": "Drives it from anywhere. Create one with `createTimeInputController()`."
       },
@@ -106,54 +106,17 @@
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<DateInputState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
         "type": "React.ReactNode | ((state: DateInputState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "TimeInputSegment": {
-    "native": "input",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: DateInputSegmentState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: DateInputSegmentState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<DateInputSegmentState>",
+        "type": "RenderProp<DateInputState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "segment",
-        "type": "DateInputSegmentData",
-        "optional": false,
-        "summary": "The segment it shows, from the root's `segments`."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode",
-        "optional": true,
-        "summary": "The text between segments, which it shows unless it has children. Segments you type in take none."
       }
-    ],
-    "unresolved": []
+    ]
   }
 }

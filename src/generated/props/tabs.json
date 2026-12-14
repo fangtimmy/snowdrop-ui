@@ -1,21 +1,22 @@
 {
   "Tabs": {
+    "native": "div",
     "props": [
       {
         "name": "value",
-        "type": "T | null",
+        "type": "A | null",
         "optional": true,
         "summary": "The selected tab's value. Pass it to control the tabs. `null` selects nothing."
       },
       {
         "name": "defaultValue",
-        "type": "T | null",
+        "type": "A | null",
         "optional": true,
         "summary": "The tab selected at first, when uncontrolled. Defaults to the first enabled tab, which never calls `onValueChange`."
       },
       {
         "name": "onValueChange",
-        "type": "(value: T | null, details: ChangeDetails<TabsValueChangeReason>) => void",
+        "type": "((value: A | null, details: ChangeDetails<TabsValueChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the selection wants to change. `details.reason` says why, and `details.cancel()` stops it."
       },
@@ -28,7 +29,7 @@
       },
       {
         "name": "activation",
-        "type": "\"automatic\" | \"manual\"",
+        "type": "\"manual\" | \"automatic\"",
         "optional": true,
         "summary": "`\"automatic\"` selects a tab as soon as arrow keys focus it. `\"manual\"` waits for Enter or Space.",
         "default": "\"automatic\""
@@ -59,52 +60,17 @@
         "optional": true,
         "summary": "Logs every state change with its reason to the console, in development builds."
       }
-    ],
-    "unresolved": [
-      "PrimitiveOptions",
-      "BaseSlotProps"
     ]
-  },
-  "TabsTabIcon": {
-    "native": "span",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: TabsTabIconState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: TabsTabIconState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<TabsTabIconState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: TabsTabIconState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "mirror",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Flips the icon horizontally in right-to-left text, for icons that point a way, like arrows and chevrons. Icons that picture a thing, like a clock or a check, stay as they are.",
-        "default": "false"
-      }
-    ],
-    "unresolved": []
   },
   "TabsIndicator": {
     "native": "span",
     "props": [
+      {
+        "name": "followHover",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether it follows the tab under the pointer, and goes back to the selected one when the pointer leaves the list."
+      },
       {
         "name": "className",
         "type": "string | ((state: TabsIndicatorState) => string | undefined)",
@@ -128,14 +94,125 @@
         "type": "React.ReactNode | ((state: TabsIndicatorState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "TabsList": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: TabsListState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
       },
       {
-        "name": "followHover",
+        "name": "style",
+        "type": "React.CSSProperties | ((state: TabsListState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: TabsListState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<TabsListState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "TabsPanel": {
+    "native": "div",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": false,
+        "summary": "The value of the tab this panel belongs to."
+      },
+      {
+        "name": "keepMounted",
         "type": "boolean",
         "optional": true,
-        "summary": "Whether it follows the tab under the pointer, and goes back to the selected one when the pointer leaves the list."
+        "summary": "Whether the panel stays in the page, hidden, while its tab isn't selected.",
+        "default": "false"
+      },
+      {
+        "name": "hiddenUntilFound",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the panel stays findable with `hidden=\"until-found\"` while its tab isn't selected. Overrides the tabs'."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: TabsPanelState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: TabsPanelState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: TabsPanelState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<TabsPanelState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
+  },
+  "TabsTab": {
+    "native": "button",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": false,
+        "summary": "Identifies the tab and pairs it with the panel of the same value."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps the tab focusable but stops it from being selected, as the tabs pattern asks."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: TabsTabState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: TabsTabState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: TabsTabState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<TabsTabState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
   }
 }

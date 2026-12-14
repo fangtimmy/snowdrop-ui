@@ -1,22 +1,23 @@
 {
   "Accordion": {
+    "native": "div",
     "props": [
       {
         "name": "value",
-        "type": "T[]",
+        "type": "A[]",
         "optional": true,
         "summary": "The open items' values. Pass it to control the accordion."
       },
       {
         "name": "defaultValue",
-        "type": "T[]",
+        "type": "A[]",
         "optional": true,
         "summary": "The items open at first, when uncontrolled.",
         "default": "[]"
       },
       {
         "name": "onValueChange",
-        "type": "(value: T[], details: ChangeDetails<AccordionValueChangeReason>) => void",
+        "type": "((value: A[], details: ChangeDetails<AccordionValueChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when items want to open or close. `details.reason` says why, and `details.cancel()` stops it."
       },
@@ -67,10 +68,166 @@
         "optional": true,
         "summary": "Logs every state change with its reason to the console, in development builds."
       }
-    ],
-    "unresolved": [
-      "PrimitiveOptions",
-      "BaseSlotProps"
+    ]
+  },
+  "AccordionHeader": {
+    "native": "h3",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: AccordionItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: AccordionItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: AccordionItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<AccordionItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "AccordionItem": {
+    "native": "div",
+    "props": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Stops the item from opening or closing. Its trigger stays focusable.",
+        "default": "false"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean, details: ChangeDetails<AccordionValueChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs before the item opens or closes, before the accordion's `onValueChange`. `details.cancel()` stops it."
+      },
+      {
+        "name": "onOpenChangeComplete",
+        "type": "((open: boolean) => void)",
+        "optional": true,
+        "summary": "Runs once the item's panel has finished opening or closing, after any animation."
+      },
+      {
+        "name": "value",
+        "type": "A",
+        "optional": true,
+        "summary": "Identifies the item. The accordion's value lists the open items' values. Defaults to a generated id."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: AccordionItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: AccordionItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: AccordionItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<AccordionItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "AccordionPanel": {
+    "native": "div",
+    "props": [
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the panel stays in the page, hidden, while closed. Overrides the accordion's."
+      },
+      {
+        "name": "hiddenUntilFound",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the panel stays findable with `hidden=\"until-found\"` while closed. Overrides the accordion's."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: AccordionItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: AccordionItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: AccordionItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<AccordionItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "AccordionTrigger": {
+    "native": "button",
+    "props": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Stops this trigger from opening or closing the item. It stays focusable.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: AccordionItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: AccordionItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: AccordionItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<AccordionItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
     ]
   }
 }

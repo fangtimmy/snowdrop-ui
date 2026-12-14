@@ -3,30 +3,6 @@
     "native": "button",
     "props": [
       {
-        "name": "className",
-        "type": "string | ((state: ButtonState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: ButtonState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<ButtonState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: ButtonState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
@@ -42,7 +18,7 @@
       },
       {
         "name": "type",
-        "type": "\"button\" | \"submit\" | \"reset\"",
+        "type": "\"button\" | \"reset\" | \"submit\"",
         "optional": true,
         "summary": "What a native button does in a form: `\"submit\"` submits it and `\"reset\"` resets it. Ignored when the button renders as something else.",
         "default": "\"button\""
@@ -62,11 +38,34 @@
       },
       {
         "name": "onClick",
-        "type": "(event: React.MouseEvent<HTMLElement>, details: ButtonActionDetails) => unknown",
+        "type": "((event: React.MouseEvent<HTMLElement>, details: ButtonActionDetails) => unknown)",
         "optional": true,
         "summary": "Runs when the button is pressed. Return a Promise to make the button pending until it settles: it gets `aria-busy`, `aria-disabled` and `data-pending`, keeps focus, ignores presses meanwhile, so a form can't submit twice, and says `pendingAnnouncement` after a second. The event's element is whatever `render` renders, like a link. `details.source` says how it was pressed, for changes made after an `await`."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: ButtonState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ButtonState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ButtonState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ButtonState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
   }
 }

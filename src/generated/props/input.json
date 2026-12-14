@@ -16,13 +16,13 @@
       },
       {
         "name": "onValueChange",
-        "type": "(value: string, details: ChangeDetails<InputValueChangeReason>) => void",
+        "type": "((value: string, details: ChangeDetails<InputValueChangeReason>) => void)",
         "optional": true,
         "summary": "Called when the user changes the value: typing (`\"input-change\"`), a Clear part (`\"clear-press\"`), a form reset (`\"reset\"`) or a controller (`\"imperative\"`). `details.cancel()` keeps the value as it was."
       },
       {
         "name": "controller",
-        "type": "InputController",
+        "type": "{ getValue: () => string; setValue: (value: string, options?: ChangeOptions<InputValueChangeReason>) => boolean; clear: (options?: ChangeOptions<InputValueChangeReason>) => boolean; focus: () => void; }",
         "optional": true,
         "summary": "Reads and writes the field from anywhere. Create one with `createInputController()`."
       },
@@ -45,19 +45,47 @@
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<InputState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
         "type": "React.ReactNode | ((state: InputState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<InputState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
+  },
+  "InputClear": {
+    "native": "button",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: InputGroupState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: InputGroupState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: InputGroupState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<InputGroupState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
   },
   "InputGroup": {
     "native": "div",
@@ -92,7 +120,6 @@
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
+    ]
   }
 }

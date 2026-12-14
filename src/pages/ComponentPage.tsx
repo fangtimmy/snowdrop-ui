@@ -36,7 +36,7 @@ export default function ComponentPage() {
         <section.Demo />
       </Section>
 
-      <PropsTables sdk={section.sdk} />
+      <PropsTables key={section.id} sdk={section.sdk} />
 
       <p className="component-source">
         <a href={`https://github.com/fangtimmy/snowdrop-ui/blob/main/${section.file}`}>

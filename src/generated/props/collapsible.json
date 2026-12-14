@@ -1,6 +1,14 @@
 {
   "Collapsible": {
+    "native": "div",
     "props": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Stops the trigger from opening or closing the panel. The trigger stays focusable.",
+        "default": "false"
+      },
       {
         "name": "open",
         "type": "boolean",
@@ -8,29 +16,22 @@
         "summary": "Whether the panel is open. Pass it to control the collapsible."
       },
       {
-        "name": "defaultOpen",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether the panel is open at first, when uncontrolled.",
-        "default": "false"
-      },
-      {
         "name": "onOpenChange",
-        "type": "(open: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) => void",
+        "type": "((open: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the panel wants to open or close. `details.reason` says why, and `details.cancel()` stops it."
       },
       {
         "name": "onOpenChangeComplete",
-        "type": "(open: boolean) => void",
+        "type": "((open: boolean) => void)",
         "optional": true,
         "summary": "Runs once the panel has finished opening or closing, after any animation."
       },
       {
-        "name": "disabled",
+        "name": "defaultOpen",
         "type": "boolean",
         "optional": true,
-        "summary": "Stops the trigger from opening or closing the panel. The trigger stays focusable.",
+        "summary": "Whether the panel is open at first, when uncontrolled.",
         "default": "false"
       },
       {
@@ -45,10 +46,78 @@
         "optional": true,
         "summary": "Logs every state change with its reason to the console, in development builds."
       }
-    ],
-    "unresolved": [
-      "OptionsOf<CollapsiblePrimitive>",
-      "BaseSlotProps"
+    ]
+  },
+  "CollapsiblePanel": {
+    "native": "div",
+    "props": [
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the panel stays in the page, hidden, while closed.",
+        "default": "false"
+      },
+      {
+        "name": "hiddenUntilFound",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps the closed panel in the page as `hidden=\"until-found\"`, so the browser's find in page can match its text and open it.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: CollapsibleState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CollapsibleState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CollapsibleState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CollapsibleState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "CollapsibleTrigger": {
+    "native": "button",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CollapsibleState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CollapsibleState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CollapsibleState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CollapsibleState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
     ]
   }
 }

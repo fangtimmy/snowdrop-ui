@@ -1,30 +1,7 @@
 {
   "Resizable": {
+    "native": "div",
     "props": [
-      {
-        "name": "layout",
-        "type": "number[]",
-        "optional": true,
-        "summary": "Each panel's size in percent, in panel order, like `[25, 75]`. Pass it to control the group."
-      },
-      {
-        "name": "defaultLayout",
-        "type": "number[]",
-        "optional": true,
-        "summary": "The layout at first, when uncontrolled. Panels' own `defaultSize` is what a server renders, so prefer that with server rendering."
-      },
-      {
-        "name": "onLayoutChange",
-        "type": "(layout: number[], details: ResizableLayoutChangeDetails) => void",
-        "optional": true,
-        "summary": "Runs while the layout changes: on every frame of a drag and every key. `details.cancel()` keeps the layout."
-      },
-      {
-        "name": "onLayoutCommit",
-        "type": "(layout: number[], details: ResizableLayoutCommitDetails) => void",
-        "optional": true,
-        "summary": "Runs once an interaction that changed the layout ends: the pointer lifts, the key comes up, or a panel collapses. For saving."
-      },
       {
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
@@ -46,6 +23,42 @@
         "default": "1"
       },
       {
+        "name": "controller",
+        "type": "ResizableController",
+        "optional": true,
+        "summary": "Resizes the group from anywhere. Create one with `createResizableController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "layout",
+        "type": "number[]",
+        "optional": true,
+        "summary": "Each panel's size in percent, in panel order, like `[25, 75]`. Pass it to control the group."
+      },
+      {
+        "name": "defaultLayout",
+        "type": "number[]",
+        "optional": true,
+        "summary": "The layout at first, when uncontrolled. Panels' own `defaultSize` is what a server renders, so prefer that with server rendering."
+      },
+      {
+        "name": "onLayoutChange",
+        "type": "((layout: number[], details: ResizableLayoutChangeDetails) => void)",
+        "optional": true,
+        "summary": "Runs while the layout changes: on every frame of a drag and every key. `details.cancel()` keeps the layout."
+      },
+      {
+        "name": "onLayoutCommit",
+        "type": "((layout: number[], details: ResizableLayoutCommitDetails) => void)",
+        "optional": true,
+        "summary": "Runs once an interaction that changed the layout ends: the pointer lifts, the key comes up, or a panel collapses. For saving."
+      },
+      {
         "name": "largeStep",
         "type": "number",
         "optional": true,
@@ -64,23 +77,110 @@
         "optional": true,
         "summary": "Where `autoSaveId` saves: anything with `getItem` and `setItem`, like a cookie store a server can read.",
         "default": "localStorage"
-      },
+      }
+    ]
+  },
+  "ResizableHandle": {
+    "native": "div",
+    "props": [
       {
-        "name": "controller",
-        "type": "ResizableController",
-        "optional": true,
-        "summary": "Resizes the group from anywhere. Create one with `createResizableController()`."
-      },
-      {
-        "name": "debug",
+        "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "summary": "Logs every state change with its reason to the console, in development builds."
+        "summary": "Stops this handle: no drags and no keys, and it leaves the tab order."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: ResizableHandleState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ResizableHandleState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ResizableHandleState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ResizableHandleState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": [
-      "OptionsOf<ResizablePrimitive>",
-      "BaseSlotProps"
+    ]
+  },
+  "ResizablePanel": {
+    "native": "div",
+    "props": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "summary": "Identifies the panel for the controller, `aria-controls` and saved layouts. It's the element's id. Generated when left out."
+      },
+      {
+        "name": "defaultSize",
+        "type": "ResizableSize",
+        "optional": true,
+        "summary": "Where the panel starts, in percent or with a unit, like `30` or `\"240px\"`. Without one, panels share what's left evenly. A server renders this size."
+      },
+      {
+        "name": "minSize",
+        "type": "ResizableSize",
+        "optional": true,
+        "summary": "The smallest the panel gets while open.",
+        "default": "0"
+      },
+      {
+        "name": "maxSize",
+        "type": "ResizableSize",
+        "optional": true,
+        "summary": "The largest the panel gets.",
+        "default": "100"
+      },
+      {
+        "name": "collapsible",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Lets the panel collapse below its minimum to `collapsedSize`: by dragging past half the way there, with Enter or a double-click on its handle, or through the controller."
+      },
+      {
+        "name": "collapsedSize",
+        "type": "ResizableSize",
+        "optional": true,
+        "summary": "The size a collapsible panel collapses to. At 0, its content leaves the tab order and the accessibility tree.",
+        "default": "0"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: ResizablePanelState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ResizablePanelState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ResizablePanelState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ResizablePanelState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
     ]
   }
 }

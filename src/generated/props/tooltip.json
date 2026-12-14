@@ -22,19 +22,19 @@
       },
       {
         "name": "onOpenChange",
-        "type": "(open: boolean, details: ChangeDetails<TooltipOpenChangeReason>) => void",
+        "type": "((open: boolean, details: ChangeDetails<TooltipOpenChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the tooltip wants to open or close. `details.reason` says why, and `details.cancel()` stops it."
       },
       {
         "name": "onOpenChangeComplete",
-        "type": "(open: boolean) => void",
+        "type": "((open: boolean) => void)",
         "optional": true,
         "summary": "Runs once the tooltip has finished opening or closing, after any animation."
       },
       {
         "name": "onPayloadChange",
-        "type": "(payload: unknown, details: ChangeDetails<TooltipPayloadChangeReason>) => void",
+        "type": "((payload: unknown, details: ChangeDetails<TooltipPayloadChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the payload the content shows changes: a trigger with another payload opens the tooltip, or takes the open tooltip over, which fires no `onOpenChange`, and so does a controller's `open({ payload })` on the open tooltip. `details.cancel()` keeps the previous payload."
       },
@@ -87,7 +87,7 @@
       },
       {
         "name": "controller",
-        "type": "TooltipController<any>",
+        "type": "PopupController<any, TooltipOpenChangeReason, {}, string, TooltipPayloadChangeReason>",
         "optional": true,
         "summary": "Opens, closes and inspects the tooltip from anywhere, and connects triggers outside it. Create one with `createTooltipController()`."
       },
@@ -97,54 +97,65 @@
         "optional": true,
         "summary": "Logs every state change with its reason to the console, in development builds."
       }
-    ],
-    "unresolved": []
-  },
-  "TooltipTrigger": {
-    "native": "button",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: TooltipTriggerState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: TooltipTriggerState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<TooltipTriggerState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: TooltipTriggerState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "payload",
-        "type": "unknown",
-        "optional": true,
-        "summary": "Data for the content to render when this trigger opens the tooltip, like the row it belongs to."
-      },
-      {
-        "name": "controller",
-        "type": "TooltipController<any>",
-        "optional": true,
-        "summary": "Connects a trigger outside the tooltip, like one per table row, to the tooltip with this controller."
-      }
-    ],
-    "unresolved": []
+    ]
   },
   "TooltipContent": {
     "native": "div",
     "props": [
+      {
+        "name": "side",
+        "type": "Side",
+        "optional": true,
+        "summary": "Which side of the anchor the popup opens on. Flips to the other side when there isn't room. Which side of the trigger the tooltip opens on.",
+        "default": "\"top\""
+      },
+      {
+        "name": "align",
+        "type": "Align",
+        "optional": true,
+        "summary": "How the popup lines up with the anchor along that side. `start` and `end` follow the reading direction. How the tooltip lines up with the trigger along that side.",
+        "default": "\"center\""
+      },
+      {
+        "name": "sideOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Gap between the anchor and the popup, in pixels. Gap between the trigger and the tooltip, in pixels.",
+        "default": "4"
+      },
+      {
+        "name": "alignOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Shift along the anchor, in pixels. Shift along the trigger, in pixels.",
+        "default": "0"
+      },
+      {
+        "name": "collisionPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep from the viewport edges, in pixels.",
+        "default": "8"
+      },
+      {
+        "name": "arrowPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
+        "default": "6"
+      },
+      {
+        "name": "anchor",
+        "type": "string | Anchor | null",
+        "optional": true,
+        "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
+      },
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
       {
         "name": "className",
         "type": "string | ((state: TooltipContentState<Payload>) => string | undefined)",
@@ -168,128 +179,48 @@
         "type": "React.ReactNode | ((state: TooltipContentState<Payload>) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "side",
-        "type": "PositionProps[\"side\"]",
-        "optional": true,
-        "summary": "Which side of the trigger the tooltip opens on.",
-        "default": "\"top\""
-      },
-      {
-        "name": "align",
-        "type": "PositionProps[\"align\"]",
-        "optional": true,
-        "summary": "How the tooltip lines up with the trigger along that side.",
-        "default": "\"center\""
-      },
-      {
-        "name": "sideOffset",
-        "type": "number",
-        "optional": true,
-        "summary": "Gap between the trigger and the tooltip, in pixels.",
-        "default": "4"
-      },
-      {
-        "name": "alignOffset",
-        "type": "number",
-        "optional": true,
-        "summary": "Shift along the trigger, in pixels.",
-        "default": "0"
-      },
-      {
-        "name": "collisionPadding",
-        "type": "number",
-        "optional": true,
-        "summary": "Space to keep from the viewport edges, in pixels.",
-        "default": "8"
-      },
-      {
-        "name": "arrowPadding",
-        "type": "number",
-        "optional": true,
-        "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
-        "default": "6"
-      },
-      {
-        "name": "anchor",
-        "type": "Anchor | string | null",
-        "optional": true,
-        "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
-      },
-      {
-        "name": "container",
-        "type": "Element | DocumentFragment | null",
-        "optional": true,
-        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "TooltipArrow": {
-    "native": "div",
+  "TooltipTrigger": {
+    "native": "button",
     "props": [
       {
+        "name": "payload",
+        "type": "unknown",
+        "optional": true,
+        "summary": "Data for the content to render when this trigger opens the tooltip, like the row it belongs to."
+      },
+      {
+        "name": "controller",
+        "type": "PopupController<any, TooltipOpenChangeReason, {}, string, TooltipPayloadChangeReason>",
+        "optional": true,
+        "summary": "Connects a trigger outside the tooltip, like one per table row, to the tooltip with this controller."
+      },
+      {
         "name": "className",
-        "type": "string | ((state: TooltipArrowState) => string | undefined)",
+        "type": "string | ((state: TooltipTriggerState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: TooltipArrowState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: TooltipTriggerState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<TooltipArrowState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
-        "type": "React.ReactNode | ((state: TooltipArrowState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "TooltipShortcut": {
-    "native": "span",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: TooltipShortcutState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: TooltipShortcutState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<TooltipShortcutState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: TooltipShortcutState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: TooltipTriggerState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       },
       {
-        "name": "shortcut",
-        "type": "string",
+        "name": "render",
+        "type": "RenderProp<TooltipTriggerState>",
         "optional": true,
-        "summary": "The keys to show. By default, the tooltip's `shortcut`."
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
   }
 }

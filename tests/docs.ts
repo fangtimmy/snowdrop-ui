@@ -7,6 +7,7 @@ import { expect, test } from 'bun:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { buildReference } from '../scripts/docs';
+import { inspectSection } from '../scripts/section-metadata';
 
 const root = new URL('..', import.meta.url).pathname;
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
@@ -157,20 +158,26 @@ test('every demonstrated SDK component has a props table', () => {
   const files = readdirSync(dir).filter((name) => name.endsWith('.json'));
   expect(files.length).toBeGreaterThan(20);
 
-  // Every module a demo imports must have been read: a section that starts using
-  // a new SDK module without regenerating would otherwise show no table at all,
-  // which looks like the component has no props.
   const sectionsDir = join(root, 'src/sections');
-  const modules = new Set<string>();
+  const missing: string[] = [];
   for (const name of readdirSync(sectionsDir).filter((entry) => entry.endsWith('.tsx'))) {
-    const text = readFileSync(join(sectionsDir, name), 'utf8');
-    for (const match of text.matchAll(/import\s*\{[^}]+\}\s*from\s*'@ui-sdk\/react\/([\w-]+)'/g)) {
-      modules.add(match[1]!);
+    const path = join(sectionsDir, name);
+    const { sdk } = inspectSection(path, readFileSync(path, 'utf8'));
+    for (const { module, names } of sdk) {
+      const spec = JSON.parse(readFileSync(join(dir, module + '.json'), 'utf8'));
+      for (const part of names) if (!spec[part]) missing.push(name + ': ' + part);
     }
   }
-  const generated = new Set(files.map((name) => name.replace(/\.json$/, '')));
-  const missing = [...modules].filter((module) => !generated.has(module));
   expect(missing).toEqual([]);
+
+  const tabs = JSON.parse(read('src/generated/props/tabs.json'));
+  expect(tabs.TabsTab.props).toContainEqual(expect.objectContaining({ name: 'value', optional: false }));
+  const accordion = JSON.parse(read('src/generated/props/accordion.json'));
+  expect(accordion.Accordion.props).toContainEqual(expect.objectContaining({ name: 'collapsible', type: 'boolean' }));
+  const toggle = JSON.parse(read('src/generated/props/switch.json'));
+  expect(toggle.SwitchThumb.native).toBe('span');
+  expect(toggle.Switch.props).toContainEqual(expect.objectContaining({ name: 'checked' }));
+  expect(toggle.Switch.props).not.toContainEqual(expect.objectContaining({ name: 'pressed' }));
 
   // A sample row, so the file is checked for content and not only for existing:
   // `Button.disabled` documents `false`, which is only right if the table is read

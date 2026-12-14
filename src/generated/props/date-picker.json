@@ -1,36 +1,212 @@
 {
+  "CalendarDay": {
+    "native": "td",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": false,
+        "summary": ""
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: CalendarDayState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CalendarDayState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CalendarDayState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CalendarDayState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "CalendarGrid": {
+    "native": "table",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CalendarGridState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CalendarGridState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CalendarGridState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CalendarGridState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "CalendarHeading": {
+    "native": "h2",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CalendarHeadingState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CalendarHeadingState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CalendarHeadingState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CalendarHeadingState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "CalendarNext": {
+    "native": "button",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CalendarStepState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CalendarStepState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CalendarStepState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CalendarStepState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "CalendarPrevious": {
+    "native": "button",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CalendarStepState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CalendarStepState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CalendarStepState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CalendarStepState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "CalendarWeekday": {
+    "native": "th",
+    "props": [
+      {
+        "name": "index",
+        "type": "number",
+        "optional": false,
+        "summary": ""
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: CalendarWeekdayState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CalendarWeekdayState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CalendarWeekdayState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CalendarWeekdayState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "CalendarWeekdays": {
+    "native": "thead",
+    "props": []
+  },
+  "CalendarWeeks": {
+    "native": "tbody",
+    "props": []
+  },
   "DatePicker": {
     "native": "div",
     "props": [
       {
-        "name": "month",
-        "type": "ISOMonth",
-        "optional": true,
-        "summary": "The first month shown, like `\"2026-10\"`. Pass it to control the calendar."
-      },
-      {
-        "name": "defaultMonth",
-        "type": "ISOMonth",
-        "optional": true,
-        "summary": "The first month it shows, when uncontrolled. Defaults to the selected date's month, else today's."
-      },
-      {
-        "name": "min",
-        "type": "ISODate",
-        "optional": true,
-        "summary": "The earliest date that can be picked. Keys stop there, and Previous stops at its month."
-      },
-      {
         "name": "max",
-        "type": "ISODate",
+        "type": "string",
         "optional": true,
         "summary": "The latest date that can be picked."
       },
       {
-        "name": "unavailable",
-        "type": "DateMatchers",
+        "name": "min",
+        "type": "string",
         "optional": true,
-        "summary": "Dates that can't be picked, like booked days, as data: ISO dates, `{ from, to }`, `{ weekday: [0, 6] }` for weekends, `{ before }`, `{ after }`, or a function. They stay focusable, so keyboard users hear them."
+        "summary": "The earliest date that can be picked. Keys stop there, and Previous stops at its month."
       },
       {
         "name": "disabled",
@@ -43,6 +219,30 @@
         "type": "boolean",
         "optional": true,
         "summary": "Whether dates can be focused but not picked."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "month",
+        "type": "string",
+        "optional": true,
+        "summary": "The first month shown, like `\"2026-10\"`. Pass it to control the calendar."
+      },
+      {
+        "name": "defaultMonth",
+        "type": "string",
+        "optional": true,
+        "summary": "The first month it shows, when uncontrolled. Defaults to the selected date's month, else today's."
+      },
+      {
+        "name": "unavailable",
+        "type": "DateMatchers",
+        "optional": true,
+        "summary": "Dates that can't be picked, like booked days, as data: ISO dates, `{ from, to }`, `{ weekday: [0, 6] }` for weekends, `{ before }`, `{ after }`, or a function. They stay focusable, so keyboard users hear them."
       },
       {
         "name": "months",
@@ -100,7 +300,7 @@
       },
       {
         "name": "today",
-        "type": "ISODate",
+        "type": "string",
         "optional": true,
         "summary": "Today's date, for `aria-current` and the starting month. Defaults to today in `timeZone`, read on the client."
       },
@@ -129,12 +329,6 @@
         "summary": "Whether a range may hold unavailable dates, like a stay over a booked night."
       },
       {
-        "name": "debug",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Logs every state change with its reason to the console, in development builds."
-      },
-      {
         "name": "container",
         "type": "Element | DocumentFragment | null",
         "optional": true,
@@ -161,13 +355,13 @@
       },
       {
         "name": "onValueChange",
-        "type": "(value: DatePickerValue, details: ChangeDetails<DatePickerValueChangeReason>) => void",
+        "type": "((value: DatePickerValue, details: ChangeDetails<DatePickerValueChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when a date is picked in the calendar (`\"item-press\"`), a typed date is committed on Enter or blur (`\"input-commit\"`), a preset or Clear is pressed, the form resets, or a controller sets it. A range changes once both ends are set. `details.cancel()` keeps the value."
       },
       {
         "name": "onMonthChange",
-        "type": "(month: ISOMonth, details: ChangeDetails<DatePickerMonthChangeReason>) => void",
+        "type": "((month: ISOMonth, details: ChangeDetails<DatePickerMonthChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the months the calendar shows want to change, as in Calendar, or a typed date or a preset turns them."
       },
@@ -186,13 +380,13 @@
       },
       {
         "name": "onOpenChange",
-        "type": "(open: boolean, details: ChangeDetails<DatePickerOpenChangeReason>) => void",
+        "type": "((open: boolean, details: ChangeDetails<DatePickerOpenChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the popup wants to open or close. `details.reason` says why, and `details.cancel()` stops it."
       },
       {
         "name": "onOpenChangeComplete",
-        "type": "(open: boolean) => void",
+        "type": "((open: boolean) => void)",
         "optional": true,
         "summary": "Runs once the popup has finished opening or closing, after any animation."
       },
@@ -272,84 +466,90 @@
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<DatePickerState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
         "type": "React.ReactNode | ((state: DatePickerState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "DatePickerInput": {
-    "native": "input",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: DatePickerInputState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: DatePickerInputState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<DatePickerInputState>",
+        "type": "RenderProp<DatePickerState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "end",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether it's a range's end. The input without it holds the start, or the date.",
-        "default": "false"
       }
-    ],
-    "unresolved": []
-  },
-  "DatePickerTrigger": {
-    "native": "button",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: DatePickerTriggerState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: DatePickerTriggerState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<DatePickerTriggerState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: DatePickerTriggerState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
+    ]
   },
   "DatePickerContent": {
     "native": "div",
     "props": [
+      {
+        "name": "side",
+        "type": "Side",
+        "optional": true,
+        "summary": "Which side of the anchor the popup opens on. Flips to the other side when there isn't room. Which side of the input the popup opens on.",
+        "default": "\"bottom\""
+      },
+      {
+        "name": "align",
+        "type": "Align",
+        "optional": true,
+        "summary": "How the popup lines up with the anchor along that side. `start` and `end` follow the reading direction. How the popup lines up with the input along that side.",
+        "default": "\"start\""
+      },
+      {
+        "name": "sideOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Gap between the anchor and the popup, in pixels. Gap between the input and the popup, in pixels.",
+        "default": "4"
+      },
+      {
+        "name": "alignOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Shift along the anchor, in pixels. Shift along the input, in pixels.",
+        "default": "0"
+      },
+      {
+        "name": "collisionPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep from the viewport edges, in pixels.",
+        "default": "8"
+      },
+      {
+        "name": "arrowPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
+        "default": "6"
+      },
+      {
+        "name": "anchor",
+        "type": "string | Anchor | null",
+        "optional": true,
+        "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
+      },
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "finalFocus",
+        "type": "PopupFocusTarget",
+        "optional": true,
+        "summary": "Where focus goes when the popup closes while focus is inside it.",
+        "default": "\"trigger\""
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the popup stays in the page, hidden, while closed. Its content keeps its state between opens.",
+        "default": "false"
+      },
       {
         "name": "className",
         "type": "string | ((state: DatePickerContentState) => string | undefined)",
@@ -373,604 +573,66 @@
         "type": "React.ReactNode | ((state: DatePickerContentState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "side",
-        "type": "PositionProps[\"side\"]",
-        "optional": true,
-        "summary": "Which side of the input the popup opens on.",
-        "default": "\"bottom\""
-      },
-      {
-        "name": "align",
-        "type": "PositionProps[\"align\"]",
-        "optional": true,
-        "summary": "How the popup lines up with the input along that side.",
-        "default": "\"start\""
-      },
-      {
-        "name": "sideOffset",
-        "type": "number",
-        "optional": true,
-        "summary": "Gap between the input and the popup, in pixels.",
-        "default": "4"
-      },
-      {
-        "name": "alignOffset",
-        "type": "number",
-        "optional": true,
-        "summary": "Shift along the input, in pixels.",
-        "default": "0"
-      },
-      {
-        "name": "collisionPadding",
-        "type": "number",
-        "optional": true,
-        "summary": "Space to keep from the viewport edges, in pixels.",
-        "default": "8"
-      },
-      {
-        "name": "arrowPadding",
-        "type": "number",
-        "optional": true,
-        "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
-        "default": "6"
-      },
-      {
-        "name": "anchor",
-        "type": "Anchor | string | null",
-        "optional": true,
-        "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
-      },
-      {
-        "name": "container",
-        "type": "Element | DocumentFragment | null",
-        "optional": true,
-        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
-      },
-      {
-        "name": "finalFocus",
-        "type": "PopupFocusTarget",
-        "optional": true,
-        "summary": "Where focus goes when the popup closes while focus is inside it.",
-        "default": "\"trigger\""
-      },
-      {
-        "name": "keepMounted",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether the popup stays in the page, hidden, while closed. Its content keeps its state between opens.",
-        "default": "false"
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "DatePickerHint": {
-    "native": "span",
+  "DatePickerInput": {
+    "native": "input",
     "props": [
       {
+        "name": "end",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether it's a range's end. The input without it holds the start, or the date.",
+        "default": "false"
+      },
+      {
         "name": "className",
-        "type": "string | ((state: DatePickerHintState) => string | undefined)",
+        "type": "string | ((state: DatePickerInputState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: DatePickerHintState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: DatePickerInputState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<DatePickerHintState>",
+        "type": "RenderProp<DatePickerInputState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: DatePickerHintState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "DatePickerPreset": {
+  "DatePickerTrigger": {
     "native": "button",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: DatePickerPresetState) => string | undefined)",
+        "type": "string | ((state: DatePickerTriggerState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: DatePickerPresetState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: DatePickerTriggerState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<DatePickerPresetState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
-        "type": "React.ReactNode | ((state: DatePickerPresetState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: DatePickerTriggerState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "Calendar": {
-    "native": "div",
-    "props": [
-      {
-        "name": "mode",
-        "type": "CalendarMode",
-        "optional": true,
-        "summary": "How many dates it selects: one, any number, or a range from a start to an end.",
-        "default": "\"single\""
-      },
-      {
-        "name": "value",
-        "type": "CalendarValue",
-        "optional": true,
-        "summary": "The selected value: an ISO date for `\"single\"`, a list for `\"multiple\"`, `[start, end]` for `\"range\"`, or `null`. Pass it to control the calendar."
-      },
-      {
-        "name": "defaultValue",
-        "type": "CalendarValue",
-        "optional": true,
-        "summary": "The value it starts with, when uncontrolled."
-      },
-      {
-        "name": "onValueChange",
-        "type": "(value: CalendarValue, details: ChangeDetails<CalendarValueChangeReason>) => void",
-        "optional": true,
-        "summary": "Runs when a date is pressed (`\"item-press\"`), with Enter or Space too, or a controller sets the value (`\"imperative\"`). A range changes once both ends are picked. `details.cancel()` keeps the value."
-      },
-      {
-        "name": "month",
-        "type": "ISOMonth",
-        "optional": true,
-        "summary": "The first month shown, like `\"2026-10\"`. Pass it to control the calendar."
-      },
-      {
-        "name": "defaultMonth",
-        "type": "ISOMonth",
-        "optional": true,
-        "summary": "The first month it shows, when uncontrolled. Defaults to the selected date's month, else today's."
-      },
-      {
-        "name": "onMonthChange",
-        "type": "(month: ISOMonth, details: ChangeDetails<CalendarMonthChangeReason>) => void",
-        "optional": true,
-        "summary": "Runs when the months shown want to change: Previous or Next, a key moving focus to another month, a press on a day of another month, or a controller."
-      },
-      {
-        "name": "min",
-        "type": "ISODate",
-        "optional": true,
-        "summary": "The earliest date that can be picked. Keys stop there, and Previous stops at its month."
-      },
-      {
-        "name": "max",
-        "type": "ISODate",
-        "optional": true,
-        "summary": "The latest date that can be picked."
-      },
-      {
-        "name": "unavailable",
-        "type": "DateMatchers",
-        "optional": true,
-        "summary": "Dates that can't be picked, like booked days, as data: ISO dates, `{ from, to }`, `{ weekday: [0, 6] }` for weekends, `{ before }`, `{ after }`, or a function. They stay focusable, so keyboard users hear them."
-      },
-      {
-        "name": "disabled",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether nothing can be picked or focused."
-      },
-      {
-        "name": "readOnly",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether dates can be focused but not picked."
-      },
-      {
-        "name": "deselectable",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether pressing the selected date again clears it, in `\"single\"` mode.",
-        "default": "false"
-      },
-      {
-        "name": "onFocusedChange",
-        "type": "(date: ISODate, details: ChangeDetails<CalendarFocusedChangeReason>) => void",
-        "optional": true,
-        "summary": "Runs before keys, a press or `focus()` move focus to another day. Canceling keeps focus where it was."
-      },
-      {
-        "name": "onAnchorChange",
-        "type": "(anchor: ISODate | null, details: ChangeDetails<CalendarAnchorChangeReason>) => void",
-        "optional": true,
-        "summary": "Runs before a press starts a range, or ends it or Escape drops it, with `null`. Canceling keeps the start as it was."
-      },
-      {
-        "name": "months",
-        "type": "number",
-        "optional": true,
-        "summary": "How many months show side by side, each in its own grid.",
-        "default": "1"
-      },
-      {
-        "name": "pageBy",
-        "type": "\"month\" | \"page\"",
-        "optional": true,
-        "summary": "Whether Previous, Next and keys turn one month, or all the months shown.",
-        "default": "\"month\""
-      },
-      {
-        "name": "locale",
-        "type": "string",
-        "optional": true,
-        "summary": "The language of the names and labels. Defaults to the page's `lang`, then the browser's."
-      },
-      {
-        "name": "weekStartsOn",
-        "type": "number",
-        "optional": true,
-        "summary": "The first day of the week, 0 for Sunday. Defaults to the locale's."
-      },
-      {
-        "name": "weekdayFormat",
-        "type": "\"narrow\" | \"short\" | \"long\" | \"two-letter\"",
-        "optional": true,
-        "summary": "How weekday headers are written: \"S\", \"Sun\", \"Sunday\", or \"Su\" with `two-letter`. Where two letters would repeat, like when every short name starts the same, `two-letter` shows the short names.",
-        "default": "\"short\""
-      },
-      {
-        "name": "monthFormat",
-        "type": "\"narrow\" | \"short\" | \"long\"",
-        "optional": true,
-        "summary": "How month names are written, in the heading and the month select.",
-        "default": "\"long\""
-      },
-      {
-        "name": "fixedWeeks",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether every month shows six weeks, so the calendar doesn't change height.",
-        "default": "false"
-      },
-      {
-        "name": "showOutsideDays",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether the days of the months before and after show at the edges.",
-        "default": "true"
-      },
-      {
-        "name": "today",
-        "type": "ISODate",
-        "optional": true,
-        "summary": "Today's date, for `aria-current` and the starting month. Defaults to today in `timeZone`, read on the client."
-      },
-      {
-        "name": "timeZone",
-        "type": "string",
-        "optional": true,
-        "summary": "The time zone that says what day today is, like `\"America/New_York\"`. Defaults to the browser's."
-      },
-      {
-        "name": "minDays",
-        "type": "number",
-        "optional": true,
-        "summary": "The fewest days a range can span, counting both ends."
-      },
-      {
-        "name": "maxDays",
-        "type": "number",
-        "optional": true,
-        "summary": "The most days a range can span, counting both ends."
-      },
-      {
-        "name": "allowUnavailable",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether a range may hold unavailable dates, like a stay over a booked night."
-      },
-      {
-        "name": "controller",
-        "type": "CalendarController",
-        "optional": true,
-        "summary": "Drives it from anywhere. Create one with `createCalendarController()`."
-      },
-      {
-        "name": "debug",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Logs every state change with its reason to the console, in development builds."
-      },
-      {
-        "name": "className",
-        "type": "string | ((state: CalendarState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: CalendarState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<CalendarState>",
+        "type": "RenderProp<DatePickerTriggerState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: CalendarState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
-  },
-  "CalendarHeading": {
-    "native": "h2",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: CalendarHeadingState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: CalendarHeadingState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<CalendarHeadingState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: CalendarHeadingState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "CalendarMonthSelect": {
-    "native": "select",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: CalendarSelectState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: CalendarSelectState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<CalendarSelectState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: CalendarSelectState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "CalendarYearSelect": {
-    "native": "select",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: CalendarSelectState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: CalendarSelectState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<CalendarSelectState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: CalendarSelectState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "CalendarPrevious": {
-    "native": "button",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: CalendarStepState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: CalendarStepState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<CalendarStepState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: CalendarStepState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "CalendarNext": {
-    "native": "button",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: CalendarStepState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: CalendarStepState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<CalendarStepState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: CalendarStepState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "CalendarGrid": {
-    "native": "table",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: CalendarGridState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: CalendarGridState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<CalendarGridState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: CalendarGridState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "CalendarWeekdays": {
-    "native": "thead",
-    "props": [],
-    "unresolved": []
-  },
-  "CalendarWeekday": {
-    "native": "th",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: CalendarWeekdayState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: CalendarWeekdayState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<CalendarWeekdayState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: CalendarWeekdayState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "CalendarWeeks": {
-    "native": "tbody",
-    "props": [],
-    "unresolved": []
-  },
-  "CalendarDay": {
-    "native": "td",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: CalendarDayState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: CalendarDayState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<CalendarDayState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: CalendarDayState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
+    ]
   }
 }

@@ -2,6 +2,25 @@
   "Pagination": {
     "props": [
       {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether every page and step does nothing, like a step at its end. A controller still pages it.",
+        "default": "false"
+      },
+      {
+        "name": "controller",
+        "type": "PaginationController",
+        "optional": true,
+        "summary": "Pages it from anywhere. Create one with `createPaginationController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
         "name": "page",
         "type": "number",
         "optional": true,
@@ -16,7 +35,7 @@
       },
       {
         "name": "onPageChange",
-        "type": "(page: number, details: ChangeDetails<PaginationPageChangeReason>) => void",
+        "type": "((page: number, details: ChangeDetails<PaginationPageChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the page wants to change: a page link (`\"item-press\"`), the Previous, Next, First or Last part, or a controller (`\"imperative\"`). `details.cancel()` keeps the page, and stops a link from navigating."
       },
@@ -55,38 +74,79 @@
       },
       {
         "name": "getHref",
-        "type": "(page: number) => string",
+        "type": "((page: number) => string)",
         "optional": true,
         "summary": "The URL of a page. With it, parts are links: they navigate, open in a new tab with a modifier key, and work before JavaScript loads. Without it, they're buttons."
-      },
-      {
-        "name": "disabled",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether every page and step does nothing, like a step at its end. A controller still pages it.",
-        "default": "false"
-      },
-      {
-        "name": "controller",
-        "type": "PaginationController",
-        "optional": true,
-        "summary": "Pages it from anywhere. Create one with `createPaginationController()`."
-      },
-      {
-        "name": "debug",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Logs every state change with its reason to the console, in development builds."
       }
-    ],
-    "unresolved": [
-      "OptionsOf<PaginationPrimitive>",
-      "BaseSlotProps"
+    ]
+  },
+  "PaginationEllipsis": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "PaginationItem": {
+    "native": "li",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
     ]
   },
   "PaginationLink": {
     "native": "a",
     "props": [
+      {
+        "name": "page",
+        "type": "number",
+        "optional": false,
+        "summary": "The page the link goes to, from 1."
+      },
       {
         "name": "className",
         "type": "string | ((state: PaginationLinkState) => string | undefined)",
@@ -110,45 +170,37 @@
         "type": "React.ReactNode | ((state: PaginationLinkState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "page",
-        "type": "number",
-        "optional": false,
-        "summary": "The page the link goes to, from 1."
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "PaginationPrevious": {
-    "native": "a",
+  "PaginationList": {
+    "native": "ul",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: PaginationStepState) => string | undefined)",
+        "type": "string | ((state: PaginationState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: PaginationStepState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: PaginationState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<PaginationStepState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
-        "type": "React.ReactNode | ((state: PaginationStepState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: PaginationState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<PaginationState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
   },
   "PaginationNext": {
     "native": "a",
@@ -177,10 +229,9 @@
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "PaginationFirst": {
+  "PaginationPrevious": {
     "native": "a",
     "props": [
       {
@@ -207,67 +258,6 @@
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
-    ],
-    "unresolved": []
-  },
-  "PaginationLast": {
-    "native": "a",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: PaginationStepState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: PaginationStepState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<PaginationStepState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: PaginationStepState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "PaginationEllipsis": {
-    "native": "span",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: State) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: State) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<State>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: State) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
+    ]
   }
 }

@@ -16,13 +16,13 @@
       },
       {
         "name": "onValueChange",
-        "type": "(value: string, details: ChangeDetails<InputValueChangeReason>) => void",
+        "type": "((value: string, details: ChangeDetails<InputValueChangeReason>) => void)",
         "optional": true,
         "summary": "Called when the user changes the value: typing (`\"input-change\"`), a Clear part (`\"clear-press\"`), a form reset (`\"reset\"`) or a controller (`\"imperative\"`). `details.cancel()` keeps the value as it was."
       },
       {
         "name": "controller",
-        "type": "InputController",
+        "type": "{ getValue: () => string; setValue: (value: string, options?: ChangeOptions<InputValueChangeReason>) => boolean; clear: (options?: ChangeOptions<InputValueChangeReason>) => boolean; focus: () => void; }",
         "optional": true,
         "summary": "Reads and writes the field from anywhere. Create one with `createInputController()`."
       },
@@ -41,7 +41,7 @@
       },
       {
         "name": "onSubmit",
-        "type": "(value: string, details: TextareaSubmitDetails) => void",
+        "type": "((value: string, details: TextareaSubmitDetails) => void)",
         "optional": true,
         "summary": "Runs on the submit shortcut, unless an input method is composing. Without it, the shortcut submits the form the textarea is in. With neither, the key is left alone, so Enter adds a line."
       },
@@ -53,29 +53,28 @@
       },
       {
         "name": "className",
-        "type": "string | ((state: TextareaState) => string | undefined)",
+        "type": "string | ((state: InputState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: TextareaState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: InputState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<TextareaState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
-        "type": "React.ReactNode | ((state: TextareaState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: InputState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<InputState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
   }
 }

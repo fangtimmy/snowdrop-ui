@@ -22,25 +22,25 @@
       },
       {
         "name": "onOpenChange",
-        "type": "(open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) => void",
+        "type": "((open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the popover wants to open or close. `details.reason` says why, and `details.cancel()` stops it."
       },
       {
         "name": "onOpenChangeComplete",
-        "type": "(open: boolean) => void",
+        "type": "((open: boolean) => void)",
         "optional": true,
         "summary": "Runs once the popover has finished opening or closing, after any animation."
       },
       {
         "name": "onPayloadChange",
-        "type": "(payload: unknown, details: ChangeDetails<PopoverPayloadChangeReason>) => void",
+        "type": "((payload: unknown, details: ChangeDetails<PopoverPayloadChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the payload the content shows changes: a trigger with another payload opens the popover, or takes the open popover over, which fires no `onOpenChange`, and so does a controller's `open({ payload })` on the open popover. `details.cancel()` keeps the previous payload."
       },
       {
         "name": "modal",
-        "type": "Extract<Modal, boolean | \"trap-focus\">",
+        "type": "boolean | \"trap-focus\"",
         "optional": true,
         "summary": "`false`: the rest of the page stays usable, and focus leaving the popover closes it. `true`: also traps focus, locks scroll and makes the rest of the page inert, and an outside press only closes the popover. `\"trap-focus\"`: traps focus but leaves the page scrollable and clickable.",
         "default": "false, or true while it presents as a sheet"
@@ -75,7 +75,7 @@
       },
       {
         "name": "controller",
-        "type": "PopoverController<any>",
+        "type": "PopupController<any, PopoverOpenChangeReason, {}, string, PopoverPayloadChangeReason>",
         "optional": true,
         "summary": "Opens, closes and inspects the popover from anywhere, and connects triggers outside it. Create one with `createPopoverController()`."
       },
@@ -98,36 +98,209 @@
         "optional": true,
         "summary": "Logs every state change with its reason to the console, in development builds."
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "PopoverTrigger": {
+  "PopoverClose": {
     "native": "button",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: PopoverTriggerState) => string | undefined)",
+        "type": "string | ((state: {}) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: PopoverTriggerState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "PopoverContent": {
+    "native": "div",
+    "props": [
+      {
+        "name": "side",
+        "type": "Side",
+        "optional": true,
+        "summary": "Which side of the anchor the popup opens on. Flips to the other side when there isn't room. Which side of the trigger the popover opens on.",
+        "default": "\"bottom\""
+      },
+      {
+        "name": "align",
+        "type": "Align",
+        "optional": true,
+        "summary": "How the popup lines up with the anchor along that side. `start` and `end` follow the reading direction. How the popover lines up with the trigger along that side.",
+        "default": "\"center\""
+      },
+      {
+        "name": "sideOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Gap between the anchor and the popup, in pixels. Gap between the trigger and the popover, in pixels.",
+        "default": "4"
+      },
+      {
+        "name": "alignOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Shift along the anchor, in pixels. Shift along the trigger, in pixels.",
+        "default": "0"
+      },
+      {
+        "name": "collisionPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep from the viewport edges, in pixels.",
+        "default": "8"
+      },
+      {
+        "name": "arrowPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
+        "default": "6"
+      },
+      {
+        "name": "anchor",
+        "type": "string | Anchor | null",
+        "optional": true,
+        "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
+      },
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "initialFocus",
+        "type": "PopoverInitialFocus",
+        "optional": true,
+        "summary": "Where focus goes when the popover opens. Opening on hover never moves focus, and opening with touch focuses the popover itself so no on-screen keyboard appears, unless this is set to something other than `\"auto\"`.",
+        "default": "\"auto\""
+      },
+      {
+        "name": "finalFocus",
+        "type": "PopupFocusTarget",
+        "optional": true,
+        "summary": "Where focus goes when the popover closes while focus is inside it.",
+        "default": "\"trigger\""
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the popover stays in the page, hidden, while closed. Its content keeps its state between opens.",
+        "default": "false"
+      },
+      {
+        "name": "inline",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Renders the popover where it is in the page instead of above it, inside its parent's layout and stacking, and leaves placing it to your CSS: `side`, `align` and the offsets don't apply.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: PopoverContentState<Payload>) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: PopoverContentState<Payload>) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<PopoverTriggerState>",
+        "type": "RenderProp<PopoverContentState<Payload>>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: PopoverTriggerState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: PopoverContentState<Payload>) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "PopoverDescription": {
+    "native": "p",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "PopoverTitle": {
+    "native": "h2",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "PopoverTrigger": {
+    "native": "button",
+    "props": [
       {
         "name": "disabled",
         "type": "boolean",
@@ -156,159 +329,34 @@
       },
       {
         "name": "controller",
-        "type": "PopoverController<any>",
+        "type": "PopupController<any, PopoverOpenChangeReason, {}, string, PopoverPayloadChangeReason>",
         "optional": true,
         "summary": "Connects a trigger outside the popover, like one per table row, to the popover with this controller."
-      }
-    ],
-    "unresolved": []
-  },
-  "PopoverContent": {
-    "native": "div",
-    "props": [
+      },
       {
         "name": "className",
-        "type": "string | ((state: PopoverContentState<Payload>) => string | undefined)",
+        "type": "string | ((state: PopoverTriggerState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: PopoverContentState<Payload>) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: PopoverTriggerState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<PopoverContentState<Payload>>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
-        "type": "React.ReactNode | ((state: PopoverContentState<Payload>) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: PopoverTriggerState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       },
       {
-        "name": "side",
-        "type": "PositionProps[\"side\"]",
-        "optional": true,
-        "summary": "Which side of the trigger the popover opens on.",
-        "default": "\"bottom\""
-      },
-      {
-        "name": "align",
-        "type": "PositionProps[\"align\"]",
-        "optional": true,
-        "summary": "How the popover lines up with the trigger along that side.",
-        "default": "\"center\""
-      },
-      {
-        "name": "sideOffset",
-        "type": "number",
-        "optional": true,
-        "summary": "Gap between the trigger and the popover, in pixels.",
-        "default": "4"
-      },
-      {
-        "name": "alignOffset",
-        "type": "number",
-        "optional": true,
-        "summary": "Shift along the trigger, in pixels.",
-        "default": "0"
-      },
-      {
-        "name": "collisionPadding",
-        "type": "number",
-        "optional": true,
-        "summary": "Space to keep from the viewport edges, in pixels.",
-        "default": "8"
-      },
-      {
-        "name": "arrowPadding",
-        "type": "number",
-        "optional": true,
-        "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
-        "default": "6"
-      },
-      {
-        "name": "anchor",
-        "type": "Anchor | string | null",
-        "optional": true,
-        "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
-      },
-      {
-        "name": "container",
-        "type": "Element | DocumentFragment | null",
-        "optional": true,
-        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
-      },
-      {
-        "name": "initialFocus",
-        "type": "PopoverInitialFocus",
-        "optional": true,
-        "summary": "Where focus goes when the popover opens. Opening on hover never moves focus, and opening with touch focuses the popover itself so no on-screen keyboard appears, unless this is set to something other than `\"auto\"`.",
-        "default": "\"auto\""
-      },
-      {
-        "name": "finalFocus",
-        "type": "PopoverFinalFocus",
-        "optional": true,
-        "summary": "Where focus goes when the popover closes while focus is inside it.",
-        "default": "\"trigger\""
-      },
-      {
-        "name": "keepMounted",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether the popover stays in the page, hidden, while closed. Its content keeps its state between opens.",
-        "default": "false"
-      },
-      {
-        "name": "inline",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Renders the popover where it is in the page instead of above it, inside its parent's layout and stacking, and leaves placing it to your CSS: `side`, `align` and the offsets don't apply.",
-        "default": "false"
-      }
-    ],
-    "unresolved": []
-  },
-  "PopoverShortcut": {
-    "native": "span",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: PopoverShortcutState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: PopoverShortcutState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
         "name": "render",
-        "type": "RenderProp<PopoverShortcutState>",
+        "type": "RenderProp<PopoverTriggerState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: PopoverShortcutState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "shortcut",
-        "type": "string",
-        "optional": true,
-        "summary": "The keys to show. Inside a trigger, its `shortcut`."
       }
-    ],
-    "unresolved": []
+    ]
   }
 }

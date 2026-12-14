@@ -22,25 +22,25 @@
       },
       {
         "name": "onOpenChange",
-        "type": "(open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void",
+        "type": "((open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the menu wants to open or close. `details.reason` says why, and `details.cancel()` stops it."
       },
       {
         "name": "onOpenChangeComplete",
-        "type": "(open: boolean) => void",
+        "type": "((open: boolean) => void)",
         "optional": true,
         "summary": "Runs once the menu has finished opening or closing, after any animation."
       },
       {
         "name": "onPayloadChange",
-        "type": "(payload: unknown, details: ChangeDetails<MenuPayloadChangeReason>) => void",
+        "type": "((payload: unknown, details: ChangeDetails<MenuPayloadChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the payload the content shows changes: a trigger or context area with another payload opens the menu, or takes the open menu over, which fires no `onOpenChange`, and so does a controller's `open({ payload })` on the open menu. `details.cancel()` keeps the previous payload."
       },
       {
         "name": "onAction",
-        "type": "(value: string, details: MenuActionDetails) => unknown",
+        "type": "((value: string, details: MenuActionDetails) => unknown)",
         "optional": true,
         "summary": "Runs for every plain item, including items in submenus, with the item's value. Return a Promise to mark the item pending until it settles: it gets `data-pending`, `aria-busy` and `aria-disabled`, the menu stays open, and choosing it again waits. It closes once the Promise resolves, and a rejection keeps it open with the reason in the item's `error` state until the next try."
       },
@@ -53,13 +53,13 @@
       },
       {
         "name": "onCheckedChange",
-        "type": "(checked: boolean, details: MenuCheckedChangeDetails) => void",
+        "type": "((checked: boolean, details: MenuCheckedChangeDetails) => void)",
         "optional": true,
         "summary": "Runs when any checkbox item in the menu or its submenus toggles, with the item's value in `details.value`. Made for data menus."
       },
       {
         "name": "onValueChange",
-        "type": "(value: string, details: MenuValueChangeDetails) => void",
+        "type": "((value: string, details: MenuValueChangeDetails) => void)",
         "optional": true,
         "summary": "Runs when any radio group in the menu or its submenus changes, with the group in `details.group`. Made for data menus."
       },
@@ -99,13 +99,13 @@
       },
       {
         "name": "controller",
-        "type": "MenuController<any>",
+        "type": "PopupController<any, MenuOpenChangeReason, MenuOpenOptions, string, MenuPayloadChangeReason>",
         "optional": true,
         "summary": "Opens, closes and inspects the menu from anywhere, and connects triggers outside it. Create one with `createMenuController()`."
       },
       {
         "name": "modal",
-        "type": "Extract<Modal, boolean | \"pointer\">",
+        "type": "boolean | \"pointer\"",
         "optional": true,
         "summary": "`\"pointer\"`: an outside press only closes the menu. `true`: also locks scroll, traps focus and makes the rest of the page inert. `false`: outside presses reach what they hit.",
         "default": "\"pointer\", or true while it presents as a sheet"
@@ -129,242 +129,11 @@
         "optional": true,
         "summary": "Logs every state change with its reason to the console, in development builds."
       }
-    ],
-    "unresolved": []
-  },
-  "MenuTrigger": {
-    "native": "button",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: MenuTriggerState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: MenuTriggerState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<MenuTriggerState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: MenuTriggerState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "controller",
-        "type": "MenuController<any>",
-        "optional": true,
-        "summary": "Connects a trigger outside the menu, like one per table row, to the menu with this controller."
-      }
-    ],
-    "unresolved": [
-      "TriggerProps"
     ]
-  },
-  "MenuContextTrigger": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: MenuContextTriggerState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: MenuContextTriggerState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<MenuContextTriggerState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: MenuContextTriggerState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "disabled",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Stops a right-click, a long press or Shift+F10 from opening the menu here. The browser's own menu shows instead.",
-        "default": "false"
-      },
-      {
-        "name": "payload",
-        "type": "unknown",
-        "optional": true,
-        "summary": "Data for the content to render when this area opens the menu, like the row it belongs to."
-      },
-      {
-        "name": "controller",
-        "type": "MenuController<any>",
-        "optional": true,
-        "summary": "Connects an area outside the menu to the menu with this controller."
-      }
-    ],
-    "unresolved": []
-  },
-  "MenuContent": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: MenuContentState<Payload>) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: MenuContentState<Payload>) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<MenuContentState<Payload>>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: MenuContentState<Payload>) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "container",
-        "type": "Element | DocumentFragment | null",
-        "optional": true,
-        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
-      },
-      {
-        "name": "initialFocus",
-        "type": "DialogInitialFocus",
-        "optional": true,
-        "summary": "Where focus goes when the dialog opens. Opening with touch focuses the dialog itself, so no on-screen keyboard appears, unless this is set to something other than `\"auto\"`.",
-        "default": "\"auto\""
-      },
-      {
-        "name": "finalFocus",
-        "type": "DialogFinalFocus",
-        "optional": true,
-        "summary": "Where focus goes when the dialog closes while focus is inside it.",
-        "default": "\"trigger\""
-      },
-      {
-        "name": "keepMounted",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether the dialog stays in the page, hidden, while closed. Its content keeps its state between opens.",
-        "default": "false"
-      },
-      {
-        "name": "inline",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Renders the dialog and its backdrop where they are in the page instead of above it, so it can stay inside a frame, like an app preview. Pair it with `modal=\"trap-focus\"` to keep the rest of the page usable. A `container` on the dialog still moves its backdrop, so leave it off.",
-        "default": "false"
-      }
-    ],
-    "unresolved": []
-  },
-  "MenuItem": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: MenuItemState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: MenuItemState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<MenuItemState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: MenuItemState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "value",
-        "type": "string",
-        "optional": false,
-        "summary": "Identifies the item. The accordion's value lists the open items' values. Defaults to a generated id."
-      },
-      {
-        "name": "disabled",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Stops the item from opening or closing. Its trigger stays focusable.",
-        "default": "false"
-      },
-      {
-        "name": "onOpenChange",
-        "type": "(open: boolean, details: ChangeDetails<AccordionValueChangeReason>) => void",
-        "optional": true,
-        "summary": "Runs before the item opens or closes, before the accordion's `onValueChange`. `details.cancel()` stops it."
-      },
-      {
-        "name": "onOpenChangeComplete",
-        "type": "(open: boolean) => void",
-        "optional": true,
-        "summary": "Runs once the item's panel has finished opening or closing, after any animation."
-      }
-    ],
-    "unresolved": []
   },
   "MenuCheckboxItem": {
     "native": "div",
     "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: MenuCheckboxItemState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: MenuCheckboxItemState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<MenuCheckboxItemState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: MenuCheckboxItemState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
       {
         "name": "value",
         "type": "string",
@@ -398,7 +167,7 @@
       },
       {
         "name": "onCheckedChange",
-        "type": "(checked: boolean, details: ChangeDetails<MenuCheckedChangeReason>) => void",
+        "type": "((checked: boolean, details: ChangeDetails<MenuCheckedChangeReason>) => void)",
         "optional": true,
         "summary": "Runs when the item wants to toggle. `details.reason` says why, and `details.cancel()` stops it."
       },
@@ -408,13 +177,322 @@
         "optional": true,
         "summary": "Whether toggling closes the menu.",
         "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: MenuCheckboxItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: MenuCheckboxItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: MenuCheckboxItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<MenuCheckboxItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
+  },
+  "MenuContent": {
+    "native": "div",
+    "props": [
+      {
+        "name": "side",
+        "type": "Side",
+        "optional": true,
+        "summary": "Which side of the anchor the popup opens on. Flips to the other side when there isn't room. Which side of the trigger the menu opens on. Submenus open to the side, mirrored in right-to-left layouts.",
+        "default": "\"bottom\""
+      },
+      {
+        "name": "align",
+        "type": "Align",
+        "optional": true,
+        "summary": "How the popup lines up with the anchor along that side. `start` and `end` follow the reading direction. How the menu lines up with the trigger along that side.",
+        "default": "\"start\""
+      },
+      {
+        "name": "sideOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Gap between the anchor and the popup, in pixels. Gap between the trigger and the menu, in pixels.",
+        "default": "4"
+      },
+      {
+        "name": "alignOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Shift along the anchor, in pixels. Shift along the trigger, in pixels. Submenus default to lining up their first item with the trigger."
+      },
+      {
+        "name": "collisionPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep from the viewport edges, in pixels.",
+        "default": "8"
+      },
+      {
+        "name": "arrowPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
+        "default": "6"
+      },
+      {
+        "name": "anchor",
+        "type": "string | Anchor | null",
+        "optional": true,
+        "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
+      },
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "finalFocus",
+        "type": "PopupFocusTarget",
+        "optional": true,
+        "summary": "Where focus goes when the menu closes while focus is inside it. `\"trigger\"` returns it to the trigger and `\"none\"` leaves it. A CSS selector, an element or a function picks a specific element.",
+        "default": "\"trigger\""
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the menu stays in the page, hidden, while closed. Its content keeps its state between opens.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: MenuContentState<Payload>) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: MenuContentState<Payload>) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<MenuContentState<Payload>>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: MenuContentState<Payload>) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "MenuGroup": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "MenuGroupLabel": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "MenuItem": {
+    "native": "div",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "summary": "Passed to `onAction` when the item runs."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true,
+        "summary": "The text typeahead matches, when the content isn't plain text. It isn't the accessible name: use `aria-label` for that."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps the item focusable but stops it from running, as the menu pattern asks. Sets `data-disabled` and `aria-disabled`."
+      },
+      {
+        "name": "destructive",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Styles the item as dangerous, like Delete. Sets `data-destructive`."
+      },
+      {
+        "name": "shortcut",
+        "type": "string",
+        "optional": true,
+        "summary": "A keyboard shortcut like `\"mod+n\"`. Shows `⌘N` on Apple platforms and `Ctrl+N` elsewhere, and sets `aria-keyshortcuts`."
+      },
+      {
+        "name": "closeOnSelect",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether running the item closes the menu.",
+        "default": "true"
+      },
+      {
+        "name": "onSelect",
+        "type": "((event: Event, details: ActionDetails) => unknown)",
+        "optional": true,
+        "summary": "Runs when the item is selected, by pointer or keyboard, with the event that selected it, or a new `select` Event when no DOM event did. Call `event.preventDefault()` to keep the menu open and skip `onAction`. Return a Promise to mark the item pending until it settles, like `onAction`. `details.source` says how it was chosen, like `\"agent\"`."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: MenuItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: MenuItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: MenuItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<MenuItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "MenuItemIndicator": {
+    "native": "span",
+    "props": [
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the indicator stays in the page while its item is unchecked, so it can be styled or animated in both states.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: MenuItemIndicatorState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: MenuItemIndicatorState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<MenuItemIndicatorState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: MenuItemIndicatorState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
   },
   "MenuRadioGroup": {
     "native": "div",
     "props": [
+      {
+        "name": "defaultValue",
+        "type": "T | null",
+        "optional": true,
+        "summary": "The value selected at first, when uncontrolled."
+      },
+      {
+        "name": "value",
+        "type": "T | null",
+        "optional": true,
+        "summary": "The selected value. Pass it to control the group. `null` selects nothing."
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: T, details: ChangeDetails<MenuValueChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when the selection wants to change. `details.reason` says why, and `details.cancel()` stops it."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "summary": "Identifies the group in the menu's `onValueChange`. Defaults to a generated id, and the group then keeps its choice by its place among the menu's groups. Give a group that's shown only some of the time a name, so it keeps its own."
+      },
       {
         "name": "className",
         "type": "string | ((state: MenuRadioGroupState) => string | undefined)",
@@ -428,77 +506,22 @@
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<MenuRadioGroupState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
         "type": "React.ReactNode | ((state: MenuRadioGroupState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       },
       {
-        "name": "value",
-        "type": "T | null",
+        "name": "render",
+        "type": "RenderProp<MenuRadioGroupState>",
         "optional": true,
-        "summary": "The selected value. Pass it to control the group. `null` selects nothing."
-      },
-      {
-        "name": "defaultValue",
-        "type": "T | null",
-        "optional": true,
-        "summary": "The value selected at first, when uncontrolled."
-      },
-      {
-        "name": "onValueChange",
-        "type": "(value: T, details: ChangeDetails<MenuValueChangeReason>) => void",
-        "optional": true,
-        "summary": "Runs when the selection wants to change. `details.reason` says why, and `details.cancel()` stops it."
-      },
-      {
-        "name": "name",
-        "type": "string",
-        "optional": true,
-        "summary": "Identifies the group in the menu's `onValueChange`. Defaults to a generated id, and the group then keeps its choice by its place among the menu's groups. Give a group that's shown only some of the time a name, so it keeps its own."
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
   },
   "MenuRadioItem": {
     "native": "div",
     "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: MenuRadioItemState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: MenuRadioItemState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<MenuRadioItemState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: MenuRadioItemState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "value",
-        "type": "string",
-        "optional": false,
-        "summary": "Selected in the group when the item is chosen."
-      },
       {
         "name": "label",
         "type": "string",
@@ -512,181 +535,137 @@
         "summary": "Keeps the item focusable but stops it from being chosen, as the menu pattern asks."
       },
       {
+        "name": "value",
+        "type": "string",
+        "optional": false,
+        "summary": "Selected in the group when the item is chosen."
+      },
+      {
         "name": "closeOnSelect",
         "type": "boolean",
         "optional": true,
         "summary": "Whether choosing the item closes the menu.",
         "default": "false"
-      }
-    ],
-    "unresolved": []
-  },
-  "MenuItemIndicator": {
-    "native": "button",
-    "props": [
+      },
       {
         "name": "className",
-        "type": "string | ((state: CarouselIndicatorState) => string | undefined)",
+        "type": "string | ((state: MenuRadioItemState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: CarouselIndicatorState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: MenuRadioItemState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<CarouselIndicatorState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
-        "type": "React.ReactNode | ((state: CarouselIndicatorState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: MenuRadioItemState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       },
       {
-        "name": "page",
-        "type": "number",
+        "name": "render",
+        "type": "RenderProp<MenuRadioItemState>",
         "optional": true,
-        "summary": "The page it shows and selects, from 1. Inferred from the indicators' order when left out."
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
   },
-  "MenuItemIcon": {
+  "MenuSeparator": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "MenuShortcut": {
     "native": "span",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: MenuItemIconState) => string | undefined)",
+        "type": "string | ((state: {}) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: MenuItemIconState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<MenuItemIconState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
-        "type": "React.ReactNode | ((state: MenuItemIconState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       },
       {
-        "name": "mirror",
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "MenuTrigger": {
+    "native": "button",
+    "props": [
+      {
+        "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "summary": "Flips the icon horizontally in right-to-left text, for icons that point a way, like arrows and chevrons. Icons that picture a thing, like a clock or a check, stay as they are.",
+        "summary": "Stops the trigger from opening the menu. A native button can't be focused or pressed, unless `focusableWhenDisabled` is set.",
         "default": "false"
-      }
-    ],
-    "unresolved": []
-  },
-  "MenuArrow": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: MenuArrowState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
       },
       {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: MenuArrowState) => React.CSSProperties | undefined)",
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
         "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
+        "summary": "Keeps a disabled trigger in the tab order with `aria-disabled` instead of the native attribute, so it can host a tooltip that says why. Presses still do nothing.",
+        "default": "false"
       },
       {
-        "name": "render",
-        "type": "RenderProp<MenuArrowState>",
+        "name": "payload",
+        "type": "unknown",
         "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+        "summary": "Data for the content to render when this trigger opens the menu, like the row it belongs to."
       },
       {
-        "name": "children",
-        "type": "React.ReactNode | ((state: MenuArrowState) => React.ReactNode)",
+        "name": "shortcut",
+        "type": "string",
         "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "MenuGroup": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: State) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
+        "summary": "A keyboard shortcut that opens the menu from anywhere, like `\"mod+j\"`. `mod` is Command on Apple platforms and Control elsewhere. Sets `aria-keyshortcuts`."
       },
       {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: State) => React.CSSProperties | undefined)",
+        "name": "controller",
+        "type": "PopupController<any, MenuOpenChangeReason, MenuOpenOptions, string, MenuPayloadChangeReason>",
         "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
+        "summary": "Connects a trigger outside the menu, like one per table row, to the menu with this controller."
       },
-      {
-        "name": "render",
-        "type": "RenderProp<State>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: State) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "MenuGroupLabel": {
-    "native": "div",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: State) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: State) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<State>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: State) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      }
-    ],
-    "unresolved": []
-  },
-  "MenuSubTrigger": {
-    "native": "div",
-    "props": [
       {
         "name": "className",
         "type": "string | ((state: MenuTriggerState) => string | undefined)",
@@ -700,24 +679,17 @@
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "render",
-        "type": "RenderProp<MenuTriggerState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      },
-      {
         "name": "children",
         "type": "React.ReactNode | ((state: MenuTriggerState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       },
       {
-        "name": "disabled",
-        "type": "boolean",
+        "name": "render",
+        "type": "RenderProp<MenuTriggerState>",
         "optional": true,
-        "summary": "Keeps the submenu trigger focusable but stops it from opening its submenu, as the menu pattern asks. Sets `data-disabled` and `aria-disabled`."
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
-    ],
-    "unresolved": []
+    ]
   }
 }
