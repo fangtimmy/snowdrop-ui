@@ -18,6 +18,11 @@
     line-height: 1.55;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+
+    &:focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
   }
 
   [data-slot='token-input-editor'][data-empty]::before {

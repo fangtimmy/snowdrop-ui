@@ -1,0 +1,206 @@
+{
+  "TokenInput": {
+    "props": [
+      {
+        "name": "value",
+        "type": "TokenInputValue",
+        "optional": true,
+        "summary": "The value. Pass it to control the input."
+      },
+      {
+        "name": "defaultValue",
+        "type": "TokenInputValue",
+        "optional": true,
+        "summary": "The value at first, when uncontrolled. A form reset returns to it."
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: TokenInputValue, details: TokenInputValueChangeDetails) => void)",
+        "optional": true,
+        "summary": "Runs when typing, pasting, a menu, undo or a controller wants to change the value. `details.reason` says why, `details.removed` lists removed tokens, and `details.cancel()` stops it."
+      },
+      {
+        "name": "onSubmit",
+        "type": "((value: TokenInputValue, details: TokenInputSubmitDetails) => void)",
+        "optional": true,
+        "summary": "Runs on the submit shortcut, unless an input method is composing or a trigger menu is open. Without it, the shortcut submits the form the input is in. With neither, the key is left alone, so Enter starts a new line."
+      },
+      {
+        "name": "submitShortcut",
+        "type": "\"enter\" | \"mod+enter\"",
+        "optional": true,
+        "summary": "Which keys submit: `\"enter\"`, with Shift+Enter for a new line, or `\"mod+enter\"`, with Enter for a new line, which many Japanese and Chinese writers prefer.",
+        "default": "\"enter\""
+      },
+      {
+        "name": "tokenDeletion",
+        "type": "TokenDeletion",
+        "optional": true,
+        "summary": "How Backspace and Delete treat a token next to the caret. `\"whole\"` removes it in one press, `\"select\"` selects it first and removes it on the second, and `\"revert\"` turns it back into its text, so a trigger menu opens on it again.",
+        "default": "\"whole\""
+      },
+      {
+        "name": "copy",
+        "type": "\"label\" | \"codec\"",
+        "optional": true,
+        "summary": "What copying writes as plain text: `\"codec\"` keeps tokens through any app that pastes text, `\"label\"` writes what people read.",
+        "default": "\"codec\""
+      },
+      {
+        "name": "codec",
+        "type": "TokenCodec",
+        "optional": true,
+        "summary": "How tokens become text and back, for the clipboard and forms.",
+        "default": "`[@label](type:value)`"
+      },
+      {
+        "name": "getTokenDescription",
+        "type": "((token: Token) => string)",
+        "optional": true,
+        "summary": "What a token says to screen readers besides its label, like its kind and status.",
+        "default": "the type, and \"loading\" while pending"
+      },
+      {
+        "name": "history",
+        "type": "UndoStackOptions",
+        "optional": true,
+        "summary": "Undo history: how many steps it keeps, and how long a typing pause starts a new step."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Disables the input: it can't be focused or changed, and isn't submitted."
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps the input focusable and submitted, but stops changes."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Blocks form submission while the input is empty."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "summary": "The name the codec text submits under. Without one, the input submits nothing."
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "summary": "The id of a form to belong to, when the input isn't inside it."
+      },
+      {
+        "name": "controller",
+        "type": "TokenInputController",
+        "optional": true,
+        "summary": "Reads, edits and focuses the input from anywhere. Create one with `createTokenInputController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "renderToken",
+        "type": "((token: Token) => React.ReactNode)",
+        "optional": true,
+        "summary": "Renders a token's content, usually a TokenInputToken. Without it, tokens show their label."
+      }
+    ]
+  },
+  "TokenInputEditor": {
+    "native": "div",
+    "props": [
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "summary": "Text shown while the input is empty, through `aria-placeholder`. Show it with `data-empty:before:content-[attr(aria-placeholder)]`."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: TokenInputEditorState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: TokenInputEditorState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<TokenInputEditorState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "TokenInputToken": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: TokenInputTokenState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: TokenInputTokenState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<TokenInputTokenState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: TokenInputTokenState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "TokenInputTokenRemove": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  }
+}

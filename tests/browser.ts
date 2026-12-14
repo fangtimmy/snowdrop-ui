@@ -2391,3 +2391,31 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   });
 }
+
+test('token-input edits text and removes the file as one unit at 320px', async () => {
+  const demo = await browser.newPage({ viewport: { width: 320, height: 800 } });
+  try {
+    await demo.goto(`http://localhost:${server!.port}/components/token-input`);
+    const editor = demo.getByRole('textbox', { name: '评审留言' });
+    const token = editor.locator('[data-slot="token-input-token"]');
+    await assertVisible(token);
+    expect(await demo.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(await editor.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await editor.press('ControlOrMeta+a');
+    await demo.keyboard.press('ArrowRight');
+    await assertStyle(editor, 'outline-offset', '-1px');
+    await demo.keyboard.press('!');
+    expect(await editor.textContent()).toContain('!');
+    await demo.keyboard.press('Backspace');
+    await assertVisible(token);
+    await demo.keyboard.press('Backspace');
+    await assertHidden(token);
+    expect(await editor.textContent()).toContain('请核对');
+    await demo.keyboard.press('ControlOrMeta+z');
+    await token.locator('[data-slot="token-input-token-remove"]').click();
+    await assertHidden(token);
+    expect(await editor.evaluate((el) => el === document.activeElement)).toBe(true);
+  } finally {
+    await demo.close();
+  }
+});
