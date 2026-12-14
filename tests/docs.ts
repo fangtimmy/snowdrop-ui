@@ -160,15 +160,22 @@ test('every demonstrated SDK component has a props table', () => {
 
   const sectionsDir = join(root, 'src/sections');
   const missing: string[] = [];
+  const reachable = new Set<string>();
   for (const name of readdirSync(sectionsDir).filter((entry) => entry.endsWith('.tsx'))) {
     const path = join(sectionsDir, name);
-    const { sdk } = inspectSection(path, readFileSync(path, 'utf8'));
+    const { meta, sdk } = inspectSection(path, readFileSync(path, 'utf8'));
+    if (!meta) continue;
     for (const { module, names } of sdk) {
+      for (const name of names) reachable.add(module + '#' + name);
       const spec = JSON.parse(readFileSync(join(dir, module + '.json'), 'utf8'));
       for (const part of names) if (!spec[part]) missing.push(name + ': ' + part);
     }
   }
   expect(missing).toEqual([]);
+  const generated = files.flatMap((file) => Object.keys(JSON.parse(readFileSync(join(dir, file), 'utf8')))
+    .map((name) => file.slice(0, -5) + '#' + name));
+  expect(generated.sort()).toEqual([...reachable].sort());
+  expect(reachable.has('resizable#ResizablePanel')).toBe(true);
 
   const tabs = JSON.parse(read('src/generated/props/tabs.json'));
   expect(tabs.TabsTab.props).toContainEqual(expect.objectContaining({ name: 'value', optional: false }));

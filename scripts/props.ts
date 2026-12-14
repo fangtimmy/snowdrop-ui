@@ -9,7 +9,9 @@ const modules = new Map<string, Set<string>>();
 for (const name of readdirSync('src/sections').sort()) {
   if (!name.endsWith('.tsx')) continue;
   const file = join('src/sections', name);
-  for (const part of inspectSection(file, readFileSync(file, 'utf8')).sdk) {
+  const { meta, sdk } = inspectSection(file, readFileSync(file, 'utf8'));
+  if (!meta) continue;
+  for (const part of sdk) {
     const names = modules.get(part.module) ?? new Set<string>();
     for (const name of part.names) names.add(name);
     modules.set(part.module, names);

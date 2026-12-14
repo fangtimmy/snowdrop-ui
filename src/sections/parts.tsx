@@ -1,7 +1,4 @@
-import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Button } from '@ui-sdk/react/button';
-import { Resizable, ResizableHandle, ResizablePanel, createResizableController } from '@ui-sdk/react/resizable';
-import { createResizableSidebarMotion } from '../../motion/resizable-sidebar.js';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { Code } from '../docs/Code';
 
 
@@ -45,35 +42,6 @@ export function Demo({ label, children, wide = false, bodyClassName }: { label: 
       <div className="demo-bar"><span>{label}</span></div>
       <div className={bodyClassName ? 'demo-body ' + bodyClassName : 'demo-body'}>{children}</div>
     </div>
-  );
-}
-
-export function ResizableExample() {
-  const panel = useRef<HTMLDivElement>(null);
-  const [controller] = useState(createResizableController);
-  const [motion] = useState(() => createResizableSidebarMotion(() => panel.current));
-  const [open, setOpen] = useState(true);
-  return (
-    <Resizable className="resizable-demo" controller={controller} onLayoutChange={(layout, details) => {
-      motion(layout, details);
-      setOpen(layout[0] !== 0);
-    }}>
-      <ResizablePanel id="demo-navigation" ref={panel} className="resizable-sidebar" defaultSize={35} minSize={27} maxSize={65} collapsible>
-        <div className="resizable-sidebar-content resizable-demo-pane">
-          <strong>导航</strong>
-          <div>项目与常用操作</div>
-          <div className="field-hint">最近打开的项目</div>
-        </div>
-      </ResizablePanel>
-      <ResizableHandle aria-label="调整示例导航宽度" />
-      <ResizablePanel className="resizable-demo-pane" minSize={35}>
-        <Button data-variant="ghost" data-size="sm" aria-controls="demo-navigation" aria-expanded={open}
-          onClick={() => open ? controller.collapse('demo-navigation') : controller.expand('demo-navigation')}>
-          {open ? '收起导航' : '打开导航'}
-        </Button>
-        <div className="field-hint">工作区占用剩余空间。</div>
-      </ResizablePanel>
-    </Resizable>
   );
 }
 
