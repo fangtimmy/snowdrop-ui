@@ -2322,3 +2322,72 @@ test('every skin only declares custom properties on the root', () => {
     for (const declaration of declarations) expect(declaration.startsWith('--')).toBe(true);
   }
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  for (const forcedColors of ['none', 'active'] as const) {
+    test(`calendar and range slider show keyboard focus inside the active target (${colorScheme}, forced colors ${forcedColors})`, async () => {
+      const target = await browser.newPage({ colorScheme, forcedColors, reducedMotion: 'reduce' });
+      const checkInset = async (locator: Locator) => {
+        await assertStyle(locator, 'outline-style', 'solid');
+        expect(await computed(locator, 'outline-width')).toBe('1px');
+        expect(parseFloat(await computed(locator, 'outline-offset'))).toBeLessThanOrEqual(-1);
+        expect(await computed(locator, 'outline-color')).not.toBe(await computed(locator, 'background-color'));
+      };
+      try {
+        await target.goto(page.url());
+        const calendar = target.locator('#dates [data-slot="calendar"]');
+        const selected = calendar.locator('[data-slot="calendar-day"][data-selected]');
+        const next = calendar.locator('[data-value="2026-11-13"]');
+        await selected.press('ArrowRight');
+        await checkInset(next);
+        expect(await computed(selected, 'outline-style')).toBe('none');
+        expect(await computed(next, 'width')).toBe('30px');
+        expect(await computed(next, 'height')).toBe('30px');
+        await target.keyboard.press('ArrowLeft');
+        await checkInset(selected);
+        expect(await computed(next, 'outline-style')).toBe('none');
+
+        const thumbs = target.locator('#slider [data-slot="slider"]').nth(1).locator('[data-slot="slider-thumb"]');
+        await target.getByRole('slider', { name: '最低价' }).press('ArrowRight');
+        await checkInset(thumbs.first());
+        expect(await computed(thumbs.last(), 'outline-style')).toBe('none');
+        // WebKit on macOS skips range controls with plain Tab.
+        await target.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+        await checkInset(thumbs.last());
+        expect(await computed(thumbs.first(), 'outline-style')).toBe('none');
+        expect(await computed(thumbs.last(), 'width')).toBe('8px');
+        expect(await computed(thumbs.last(), 'height')).toBe('16px');
+      } finally {
+        await target.close();
+      }
+    });
+  }
+
+  test(`forced colors preserve choice marks, the active tab and listbox highlight (${colorScheme})`, async () => {
+    const target = await browser.newPage({ colorScheme, forcedColors: 'active', reducedMotion: 'reduce' });
+    try {
+      await target.goto(page.url());
+      const canvas = await computed(target.locator('#dates [data-slot="calendar"]'), 'background-color');
+      const choices = target.locator('#choices');
+      for (const selector of ['.radio:checked', '.checkbox:indeterminate', '[data-slot="checkbox-indicator"][data-indeterminate]']) {
+        const mark = choices.locator(selector);
+        const fill = await mark.evaluate((el) => getComputedStyle(el, '::after').backgroundColor);
+        expect(fill).not.toBe(canvas);
+      }
+      const indicator = target.locator('#tabs [data-slot="tabs-indicator"]');
+      const selected = target.locator('#dates [data-slot="calendar-day"][data-selected]');
+      expect(await computed(indicator, 'background-color')).not.toBe(canvas);
+      expect(await computed(selected, 'background-color')).not.toBe(canvas);
+
+      await target.locator('#select [data-slot="select-trigger"]').press('Enter');
+      const items = target.locator('#select [data-slot="select-item"]');
+      await assertStyle(items.first(), 'outline-style', 'solid');
+      await target.keyboard.press('ArrowDown');
+      await assertStyle(items.nth(1), 'outline-style', 'solid');
+      expect(await computed(items.nth(1), 'outline-offset')).toBe('-1px');
+      expect(await computed(items.first(), 'outline-style')).toBe('none');
+    } finally {
+      await target.close();
+    }
+  });
+}

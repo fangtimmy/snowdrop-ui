@@ -60,6 +60,10 @@
     &:where([data-open]) { background: var(--color-subtle); }
     &[data-highlighted]:where(:not([data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
       background: var(--color-hover);
+      @media (forced-colors: active) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
     }
     &:active:where(:not([data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
       background: var(--color-pressed);

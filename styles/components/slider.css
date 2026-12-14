@@ -38,6 +38,12 @@
       scale var(--motion-fast) var(--motion-spring),
       background-color var(--motion-fast);
 
+    /* The range input takes focus but is clipped inside the visible thumb. */
+    &:has(:focus-visible) {
+      outline: 1px solid var(--color-on-accent);
+      outline-offset: -2px;
+    }
+
     @media (hover: hover) {
       &:hover:where(:not([data-disabled])) {
         background: var(--color-accent-hover);
@@ -67,6 +73,12 @@
 
   @media (forced-colors: active) {
     [data-slot='slider-track'] { outline: 1px solid CanvasText; }
-    [data-slot='slider-thumb'] { border: 1px solid ButtonText; }
+    [data-slot='slider-thumb'] {
+      border: 1px solid ButtonText;
+      &:has(:focus-visible) {
+        background: Highlight;
+        outline-color: HighlightText;
+      }
+    }
   }
 }

@@ -219,6 +219,9 @@
 
   @media (forced-colors: active) {
     :where(.checkbox, .radio, .switch, [data-slot='checkbox'], [data-slot='switch']) { border: 1px solid CanvasText; }
+    :is(.radio:checked, .checkbox:indeterminate, [data-slot='checkbox-indicator'][data-indeterminate]:empty)::after {
+      background: CanvasText;
+    }
     :where(.switch)::after, :where([data-slot='switch-thumb']) { border: 1px solid CanvasText; }
   }
 }

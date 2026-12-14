@@ -137,6 +137,10 @@
     &[hidden] { display: none; }
   }
 
+  @media (forced-colors: active) {
+    [data-slot='tabs-indicator'] { background: Highlight; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     [data-slot='tabs-indicator'] { transition: none; }
   }
