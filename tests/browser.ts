@@ -1701,15 +1701,23 @@ test('resizable sidebar follows the pointer and keeps its content width during c
     const record = { durations, widths };
     (window as unknown as { __motion: typeof record }).__motion = record;
     const content = node.querySelector<HTMLElement>('.resizable-sidebar-content')!;
-    const tick = () => {
+    const sample = (frames: number) => {
       for (const animation of node.getAnimations()) {
         const duration = animation.effect?.getTiming().duration;
         durations.push(typeof duration === 'number' ? duration : undefined);
       }
       widths.push(content.getBoundingClientRect().width);
-      if (widths.length < 240) requestAnimationFrame(tick);
+      if (frames > 0) requestAnimationFrame(() => sample(frames - 1));
     };
-    requestAnimationFrame(tick);
+    // Every frame from now on, plus a burst around each attribute change — the
+    // collapse is announced by an attribute, and the animation exists only while
+    // it runs.
+    sample(600);
+    new MutationObserver(() => sample(12)).observe(node, {
+      attributes: true,
+      attributeFilter: ['data-collapsed', 'data-resizing-transition'],
+      subtree: true,
+    });
   });
   await page.mouse.move(start, y);
   await page.mouse.down();
