@@ -88,12 +88,7 @@
         "summary": "Where the region renders. Without top layer support, the body."
       }
     ],
-    "unresolved": [
-      "RenderProp",
-      "ReturnType",
-      "Toaster",
-      "PopupContainer"
-    ]
+    "unresolved": []
   },
   "Region": {
     "native": "section",
@@ -184,12 +179,7 @@
         "summary": "Where the region renders. Without top layer support, the body."
       }
     ],
-    "unresolved": [
-      "RenderProp",
-      "ReturnType",
-      "Toaster",
-      "PopupContainer"
-    ]
+    "unresolved": []
   },
   "Toast": {
     "native": "li",
@@ -219,9 +209,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ToastTitle": {
     "native": "div",
@@ -251,9 +239,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ToastDescription": {
     "native": "div",
@@ -283,9 +269,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ToastProgress": {
     "native": "div",
@@ -315,9 +299,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ToastAction": {
     "native": "button",
@@ -360,9 +342,7 @@
         "default": "the toast's `action.dismiss`, else true"
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ToastClose": {
     "native": "button",
@@ -398,8 +378,6 @@
         "summary": "Runs before the toast closes. A returned Promise keeps it open and the button pending until it settles. `details.source` says how it was pressed, for changes made after an `await`."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   }
 }

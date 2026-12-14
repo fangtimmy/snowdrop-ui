@@ -160,15 +160,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "ListData",
-      "CommandData",
-      "SearchFilter",
-      "AsyncOptionsStatus",
-      "ReturnType",
-      "CommandController",
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "CommandList": {
     "native": "div",
@@ -198,9 +190,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "CommandItem": {
     "native": "div",
@@ -278,9 +268,7 @@
         "summary": "Runs when the command runs, before `onAction`, with the click or key press that ran it, or a new `select` Event for a shortcut or a controller's `run()`. Call `event.preventDefault()` to skip `onAction` and the page. Return a Promise to mark the command pending until it settles, like `onAction`. `details.source` says how it was chosen, like `\"agent\"`."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "CommandItemText": {
     "native": "span",
@@ -310,9 +298,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "CommandShortcut": {
     "native": "span",
@@ -348,9 +334,7 @@
         "summary": "The keys to show, like `\"mod+p\"`. Inside a command, its `shortcut`."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "CommandPage": {
     "props": [
@@ -361,9 +345,7 @@
         "summary": "The page's name, which a command's `page` opens. Leave it out for the first page."
       }
     ],
-    "unresolved": [
-      "React.ReactNode"
-    ]
+    "unresolved": []
   },
   "CommandEmpty": {
     "native": "div",
@@ -393,8 +375,6 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   }
 }

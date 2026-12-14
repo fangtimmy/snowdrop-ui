@@ -98,47 +98,49 @@
         "summary": "Logs every state change with its reason to the console, in development builds."
       }
     ],
-    "unresolved": [
-      "ReturnType",
-      "TooltipController",
-      "React.ReactNode"
-    ]
+    "unresolved": []
   },
   "TooltipTrigger": {
     "native": "button",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: DialogTriggerState) => string | undefined)",
+        "type": "string | ((state: TooltipTriggerState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: DialogTriggerState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: TooltipTriggerState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<DialogTriggerState>",
+        "type": "RenderProp<TooltipTriggerState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: DialogTriggerState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: TooltipTriggerState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "payload",
+        "type": "unknown",
+        "optional": true,
+        "summary": "Data for the content to render when this trigger opens the tooltip, like the row it belongs to."
+      },
+      {
+        "name": "controller",
+        "type": "TooltipController<any>",
+        "optional": true,
+        "summary": "Connects a trigger outside the tooltip, like one per table row, to the tooltip with this controller."
       }
     ],
-    "unresolved": [
-      "RenderProp",
-      "TriggerProps",
-      "MenuController",
-      "ReturnType",
-      "DialogController"
-    ]
+    "unresolved": []
   },
   "TooltipContent": {
     "native": "div",
@@ -222,11 +224,7 @@
         "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
       }
     ],
-    "unresolved": [
-      "RenderProp",
-      "Side",
-      "Align"
-    ]
+    "unresolved": []
   },
   "TooltipArrow": {
     "native": "div",
@@ -256,9 +254,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "TooltipShortcut": {
     "native": "span",
@@ -294,8 +290,6 @@
         "summary": "The keys to show. By default, the tooltip's `shortcut`."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   }
 }

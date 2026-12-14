@@ -70,9 +70,7 @@
     ],
     "unresolved": [
       "PrimitiveOptions",
-      "BaseSlotProps",
-      "ReturnType",
-      "AccordionController"
+      "BaseSlotProps"
     ]
   }
 }

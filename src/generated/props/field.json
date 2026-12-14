@@ -51,9 +51,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "FieldLabel": {
     "native": "label",
@@ -83,9 +81,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "FieldDescription": {
     "native": "p",
@@ -115,9 +111,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "FieldError": {
     "native": "div",
@@ -153,9 +147,7 @@
         "summary": "When this error shows. `true` shows it always and `false` never. A validity flag, like `\"valueMissing\"`, shows it only for that problem of the browser's own validation. Without it, any problem shows it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "FieldControl": {
     "native": "input",
@@ -185,9 +177,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "FieldSet": {
     "native": "fieldset",
@@ -229,9 +219,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "FieldLegend": {
     "native": "legend",
@@ -261,9 +249,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "FieldGroup": {
     "native": "div",
@@ -293,8 +279,6 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   }
 }

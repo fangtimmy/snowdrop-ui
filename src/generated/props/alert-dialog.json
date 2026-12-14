@@ -77,11 +77,7 @@
         "summary": "Opens, closes and inspects the alert dialog from anywhere. Create one with `createAlertDialogController()` or `createConfirm()`."
       }
     ],
-    "unresolved": [
-      "ReturnType",
-      "AlertDialogController",
-      "React.ReactNode"
-    ]
+    "unresolved": []
   },
   "AlertDialogTrigger": {
     "native": "button",
@@ -109,14 +105,35 @@
         "type": "React.ReactNode | ((state: DialogTriggerState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Stops the trigger from opening the dialog. A native button can't be focused or pressed, unless `focusableWhenDisabled` is set.",
+        "default": "false"
+      },
+      {
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps a disabled trigger in the tab order with `aria-disabled` instead of the native attribute, so it can host a tooltip that says why. Presses still do nothing.",
+        "default": "false"
+      },
+      {
+        "name": "payload",
+        "type": "unknown",
+        "optional": true,
+        "summary": "Data for the content to render when this trigger opens the dialog, like the row it belongs to."
+      },
+      {
+        "name": "shortcut",
+        "type": "string",
+        "optional": true,
+        "summary": "A keyboard shortcut that presses the trigger, like `\"mod+k\"`. `mod` is Command on Apple platforms and Control elsewhere. Sets `aria-keyshortcuts`, and a Shortcut part inside shows it. A modal dialog pauses the page's shortcuts while it's open."
       }
     ],
     "unresolved": [
-      "RenderProp",
-      "TriggerProps",
-      "MenuController",
-      "ReturnType",
-      "DialogController",
       "Pick",
       "Pick<AlertDialogTriggerProps, \"controller\">"
     ]

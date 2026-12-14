@@ -124,14 +124,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "DateInputGranularity",
-      "HourCycle",
-      "DateMatchers",
-      "ReturnType",
-      "DateInputController",
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "DateInputSegment": {
     "native": "input",
@@ -155,52 +148,10 @@
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
-        "name": "key",
-        "type": "string",
+        "name": "segment",
+        "type": "DateInputSegmentData",
         "optional": false,
-        "summary": "Tells segments apart: the type, or `\"literal-<n>\"` for the text between them."
-      },
-      {
-        "name": "text",
-        "type": "string",
-        "optional": false,
-        "summary": "What it shows: the number, padded, or AM and PM in the locale. Empty while it holds nothing."
-      },
-      {
-        "name": "value",
-        "type": "number | null",
-        "optional": false,
-        "summary": "The number it holds, or `null` while empty. AM is 0 and PM is 1."
-      },
-      {
-        "name": "min",
-        "type": "number",
-        "optional": false,
-        "summary": "The smallest number it takes."
-      },
-      {
-        "name": "max",
-        "type": "number",
-        "optional": false,
-        "summary": "The largest number it takes, like the days in the month."
-      },
-      {
-        "name": "empty",
-        "type": "boolean",
-        "optional": false,
-        "summary": "Whether it holds nothing yet."
-      },
-      {
-        "name": "editable",
-        "type": "boolean",
-        "optional": false,
-        "summary": "Whether it's a segment you type in, rather than the text between segments."
-      },
-      {
-        "name": "label",
-        "type": "string",
-        "optional": false,
-        "summary": "Its name in the locale, like \"month\", which names it to assistive technology."
+        "summary": "The segment it shows, from the root's `segments`."
       },
       {
         "name": "children",
@@ -209,10 +160,6 @@
         "summary": "The text between segments, which it shows unless it has children. Segments you type in take none."
       }
     ],
-    "unresolved": [
-      "RenderProp",
-      "DateInputSegmentType",
-      "React.ReactNode"
-    ]
+    "unresolved": []
   }
 }

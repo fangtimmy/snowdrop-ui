@@ -59,6 +59,13 @@
         "summary": "Saves the layout when an interaction completes and restores it on the next visit, under this key. Give panels an `id` so it survives changes elsewhere on the page."
       },
       {
+        "name": "storage",
+        "type": "ResizableStorage",
+        "optional": true,
+        "summary": "Where `autoSaveId` saves: anything with `getItem` and `setItem`, like a cookie store a server can read.",
+        "default": "localStorage"
+      },
+      {
         "name": "controller",
         "type": "ResizableController",
         "optional": true,
@@ -73,9 +80,7 @@
     ],
     "unresolved": [
       "OptionsOf<ResizablePrimitive>",
-      "BaseSlotProps",
-      "ReturnType",
-      "ResizableController"
+      "BaseSlotProps"
     ]
   }
 }

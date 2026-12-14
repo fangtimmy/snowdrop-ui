@@ -76,10 +76,6 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "ReturnType",
-      "InputController",
-      "RenderProp"
-    ]
+    "unresolved": []
   }
 }

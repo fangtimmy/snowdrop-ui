@@ -81,9 +81,7 @@
     ],
     "unresolved": [
       "OptionsOf<PaginationPrimitive>",
-      "BaseSlotProps",
-      "ReturnType",
-      "PaginationController"
+      "BaseSlotProps"
     ]
   },
   "PaginationLink": {
@@ -120,137 +118,127 @@
         "summary": "The page the link goes to, from 1."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "PaginationPrevious": {
-    "native": "button",
+    "native": "a",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: CalendarStepState) => string | undefined)",
+        "type": "string | ((state: PaginationStepState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: CalendarStepState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: PaginationStepState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<CalendarStepState>",
+        "type": "RenderProp<PaginationStepState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: CalendarStepState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: PaginationStepState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "PaginationNext": {
-    "native": "button",
+    "native": "a",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: CalendarStepState) => string | undefined)",
+        "type": "string | ((state: PaginationStepState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: CalendarStepState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: PaginationStepState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<CalendarStepState>",
+        "type": "RenderProp<PaginationStepState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: CalendarStepState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: PaginationStepState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "PaginationFirst": {
-    "native": "button",
+    "native": "a",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: CalendarStepState) => string | undefined)",
+        "type": "string | ((state: PaginationStepState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: CalendarStepState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: PaginationStepState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<CalendarStepState>",
+        "type": "RenderProp<PaginationStepState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: CalendarStepState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: PaginationStepState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "PaginationLast": {
-    "native": "button",
+    "native": "a",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: CalendarStepState) => string | undefined)",
+        "type": "string | ((state: PaginationStepState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: CalendarStepState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: PaginationStepState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<CalendarStepState>",
+        "type": "RenderProp<PaginationStepState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: CalendarStepState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: PaginationStepState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "PaginationEllipsis": {
     "native": "span",
@@ -280,8 +268,6 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   }
 }

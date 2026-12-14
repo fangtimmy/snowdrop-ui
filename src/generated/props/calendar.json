@@ -215,16 +215,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "CalendarMode",
-      "CalendarValue",
-      "ISOMonth",
-      "ISODate",
-      "DateMatchers",
-      "ReturnType",
-      "CalendarController",
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "CalendarHeading": {
     "native": "h2",
@@ -254,453 +245,67 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "CalendarMonthSelect": {
+    "native": "select",
     "props": [
       {
-        "name": "container",
-        "type": "Element | DocumentFragment | null",
+        "name": "className",
+        "type": "string | ((state: CalendarSelectState) => string | undefined)",
         "optional": true,
-        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+        "summary": "Class names, or a function of the part's state that returns them."
       },
       {
-        "name": "open",
-        "type": "boolean",
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CalendarSelectState) => React.CSSProperties | undefined)",
         "optional": true,
-        "summary": "Whether the list is open. Pass it to control it."
+        "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "defaultOpen",
-        "type": "boolean",
+        "name": "render",
+        "type": "RenderProp<CalendarSelectState>",
         "optional": true,
-        "summary": "Whether the list starts open, when uncontrolled.",
-        "default": "false"
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
-        "name": "onOpenChange",
-        "type": "(open: boolean, details: ChangeDetails<SelectOpenChangeReason>) => void",
+        "name": "children",
+        "type": "React.ReactNode | ((state: CalendarSelectState) => React.ReactNode)",
         "optional": true,
-        "summary": "Runs when the list wants to open or close. `details.reason` says why, and `details.cancel()` stops it."
-      },
-      {
-        "name": "onOpenChangeComplete",
-        "type": "(open: boolean) => void",
-        "optional": true,
-        "summary": "Runs once the list has finished opening or closing, after any animation."
-      },
-      {
-        "name": "items",
-        "type": "ListData<T>",
-        "optional": true,
-        "summary": "The items as data. Renders the list for you, and lets the trigger show labels and find items by typing before the list has ever opened."
-      },
-      {
-        "name": "emptyItems",
-        "type": "ListData<T>",
-        "optional": true,
-        "summary": "Items shown instead of `items` while the search field is empty, like recent choices. Groups work, like `{ type: \"group\", label: \"Recent\", items }`. Needs `items` and a `SelectInput`."
-      },
-      {
-        "name": "query",
-        "type": "string",
-        "optional": true,
-        "summary": "The text in the search field, which filters the list. Pass it to control it. Closing the list empties it."
-      },
-      {
-        "name": "defaultQuery",
-        "type": "string",
-        "optional": true,
-        "summary": "The search field's text at first, when uncontrolled."
-      },
-      {
-        "name": "onQueryChange",
-        "type": "(query: string, details: TextChangeDetails<SelectQueryChangeReason>) => void",
-        "optional": true,
-        "summary": "Runs when the search field's text wants to change: typing, or closing the list, which empties it."
-      },
-      {
-        "name": "filter",
-        "type": "ListFilter<T>",
-        "optional": true,
-        "summary": "How a `SelectInput` narrows the list: `\"contains\"`, `\"startsWith\"`, a function of the item and the text, whose numeric result also sorts data items, or `false` to keep every item, for results a server already filtered.",
-        "default": "\"contains\""
-      },
-      {
-        "name": "status",
-        "type": "AsyncOptionsStatus",
-        "optional": true,
-        "summary": "Whether results are loading or failed, for the status and empty parts. Sets `aria-busy` on the list while loading.",
-        "default": "\"idle\""
-      },
-      {
-        "name": "onLoadMore",
-        "type": "() => void",
-        "optional": true,
-        "summary": "Runs when the highlight or scrolling reaches the last item, so the next page can load, like `createAsyncOptions`'s `loadMore`. Not again for the same items, unless the last load failed."
-      },
-      {
-        "name": "announcement",
-        "type": "(change: ListAnnouncement) => string | null | undefined",
-        "optional": true,
-        "summary": "What screen readers hear after typing pauses in the search field, when no `SelectStatus` is rendered. Return null for nothing.",
-        "default": "\"3 results\", \"No results\" or \"Loading\""
-      },
-      {
-        "name": "placeholder",
-        "type": "string",
-        "optional": true,
-        "summary": "What the value shows while nothing is selected."
-      },
-      {
-        "name": "itemToValue",
-        "type": "(value: T) => string",
-        "optional": true,
-        "summary": "The string an item's value submits as and is identified by, for object values. Strings pass through, and objects use their `value` or `id`."
-      },
-      {
-        "name": "itemToLabel",
-        "type": "(value: T) => string",
-        "optional": true,
-        "summary": "The text a value shows in the trigger, for values whose item isn't rendered, like async results."
-      },
-      {
-        "name": "isItemEqualToValue",
-        "type": "(itemValue: T, value: T) => boolean",
-        "optional": true,
-        "summary": "Whether an item's value is the selected value, for object values that aren't the same object."
-      },
-      {
-        "name": "onHighlight",
-        "type": "(value: T | null, details: ListHighlightDetails) => void",
-        "optional": true,
-        "summary": "Runs when the highlight moves, with the item's index among the visible items, so a virtualized list can scroll to it."
-      },
-      {
-        "name": "loop",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether arrow keys wrap from the last item to the first.",
-        "default": "true"
-      },
-      {
-        "name": "virtualFocus",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Keeps focus on the trigger while the list is open, as on a native select: arrow keys, Home, End and typing move the highlight, and the trigger points at the highlighted item with `aria-activedescendant`. A search field in the list still takes focus.",
-        "default": "false"
-      },
-      {
-        "name": "modal",
-        "type": "Extract<Modal, boolean | \"pointer\">",
-        "optional": true,
-        "summary": "`\"pointer\"`: an outside press only closes the list. `true`: also locks scroll and makes the rest of the page inert. `false`: outside presses reach what they hit.",
-        "default": "\"pointer\", or true while it presents as a sheet"
-      },
-      {
-        "name": "presentation",
-        "type": "PresentationSetting<\"popover\">",
-        "optional": true,
-        "summary": "How the list presents. `\"sheet\"` slides it up from the bottom of the screen, where it can be swiped away, and `\"auto\"` does that on small touch screens. Decided each time it opens; the server renders `\"popover\"` for `\"auto\"`.",
-        "default": "\"popover\""
-      },
-      {
-        "name": "disabled",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Disables the select like a native one: it can't be focused or changed, and the value isn't submitted."
-      },
-      {
-        "name": "readOnly",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Keeps the select focusable and its value submitted, but stops changes."
-      },
-      {
-        "name": "required",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Blocks form submission until a value is selected, with the browser's own message."
-      },
-      {
-        "name": "name",
-        "type": "string",
-        "optional": true,
-        "summary": "The name the value submits under. Without one, the select submits nothing."
-      },
-      {
-        "name": "form",
-        "type": "string",
-        "optional": true,
-        "summary": "The id of a form to belong to, when the select isn't inside that form."
-      },
-      {
-        "name": "autoComplete",
-        "type": "string",
-        "optional": true,
-        "summary": "A hint for the browser's autofill, like `\"country\"`."
-      },
-      {
-        "name": "controller",
-        "type": "SelectController<any, any>",
-        "optional": true,
-        "summary": "Opens, closes, reads and sets the select from anywhere. Create one with `createSelectController()`."
-      },
-      {
-        "name": "dismissible",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether Escape, an outside press, focus or the window leaving, Android's back gesture and a sheet's swipe can close it. Triggers, Close parts and the controller always can. Pass `false` while it holds unsaved work, and ask in `onDismissAttempt`.",
-        "default": "true"
-      },
-      {
-        "name": "onDismissAttempt",
-        "type": "(details: DismissAttemptDetails<Extract<Reason, DismissAttemptReason>>) => void",
-        "optional": true,
-        "summary": "Runs when `dismissible` refused a dismissal made on purpose: Escape, an outside press, back or a swipe. Focus or the window leaving is refused without it. Ask \"Discard changes?\" here."
-      },
-      {
-        "name": "debug",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Logs every state change with its reason to the console, in development builds."
+        "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "ListData",
-      "ListFilter",
-      "AsyncOptionsStatus",
-      "Extract",
-      "PresentationSetting",
-      "ReturnType",
-      "SelectController",
-      "(SelectMultipleOptions<T, Multiple> | SelectSingleOptions<T, Multiple> | SelectEitherOptions<T, Multiple>)",
-      "React.ReactNode"
-    ]
+    "unresolved": []
   },
   "CalendarYearSelect": {
+    "native": "select",
     "props": [
       {
-        "name": "container",
-        "type": "Element | DocumentFragment | null",
+        "name": "className",
+        "type": "string | ((state: CalendarSelectState) => string | undefined)",
         "optional": true,
-        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+        "summary": "Class names, or a function of the part's state that returns them."
       },
       {
-        "name": "open",
-        "type": "boolean",
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CalendarSelectState) => React.CSSProperties | undefined)",
         "optional": true,
-        "summary": "Whether the list is open. Pass it to control it."
+        "summary": "Styles, or a function of the part's state that returns them."
       },
       {
-        "name": "defaultOpen",
-        "type": "boolean",
+        "name": "render",
+        "type": "RenderProp<CalendarSelectState>",
         "optional": true,
-        "summary": "Whether the list starts open, when uncontrolled.",
-        "default": "false"
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
-        "name": "onOpenChange",
-        "type": "(open: boolean, details: ChangeDetails<SelectOpenChangeReason>) => void",
+        "name": "children",
+        "type": "React.ReactNode | ((state: CalendarSelectState) => React.ReactNode)",
         "optional": true,
-        "summary": "Runs when the list wants to open or close. `details.reason` says why, and `details.cancel()` stops it."
-      },
-      {
-        "name": "onOpenChangeComplete",
-        "type": "(open: boolean) => void",
-        "optional": true,
-        "summary": "Runs once the list has finished opening or closing, after any animation."
-      },
-      {
-        "name": "items",
-        "type": "ListData<T>",
-        "optional": true,
-        "summary": "The items as data. Renders the list for you, and lets the trigger show labels and find items by typing before the list has ever opened."
-      },
-      {
-        "name": "emptyItems",
-        "type": "ListData<T>",
-        "optional": true,
-        "summary": "Items shown instead of `items` while the search field is empty, like recent choices. Groups work, like `{ type: \"group\", label: \"Recent\", items }`. Needs `items` and a `SelectInput`."
-      },
-      {
-        "name": "query",
-        "type": "string",
-        "optional": true,
-        "summary": "The text in the search field, which filters the list. Pass it to control it. Closing the list empties it."
-      },
-      {
-        "name": "defaultQuery",
-        "type": "string",
-        "optional": true,
-        "summary": "The search field's text at first, when uncontrolled."
-      },
-      {
-        "name": "onQueryChange",
-        "type": "(query: string, details: TextChangeDetails<SelectQueryChangeReason>) => void",
-        "optional": true,
-        "summary": "Runs when the search field's text wants to change: typing, or closing the list, which empties it."
-      },
-      {
-        "name": "filter",
-        "type": "ListFilter<T>",
-        "optional": true,
-        "summary": "How a `SelectInput` narrows the list: `\"contains\"`, `\"startsWith\"`, a function of the item and the text, whose numeric result also sorts data items, or `false` to keep every item, for results a server already filtered.",
-        "default": "\"contains\""
-      },
-      {
-        "name": "status",
-        "type": "AsyncOptionsStatus",
-        "optional": true,
-        "summary": "Whether results are loading or failed, for the status and empty parts. Sets `aria-busy` on the list while loading.",
-        "default": "\"idle\""
-      },
-      {
-        "name": "onLoadMore",
-        "type": "() => void",
-        "optional": true,
-        "summary": "Runs when the highlight or scrolling reaches the last item, so the next page can load, like `createAsyncOptions`'s `loadMore`. Not again for the same items, unless the last load failed."
-      },
-      {
-        "name": "announcement",
-        "type": "(change: ListAnnouncement) => string | null | undefined",
-        "optional": true,
-        "summary": "What screen readers hear after typing pauses in the search field, when no `SelectStatus` is rendered. Return null for nothing.",
-        "default": "\"3 results\", \"No results\" or \"Loading\""
-      },
-      {
-        "name": "placeholder",
-        "type": "string",
-        "optional": true,
-        "summary": "What the value shows while nothing is selected."
-      },
-      {
-        "name": "itemToValue",
-        "type": "(value: T) => string",
-        "optional": true,
-        "summary": "The string an item's value submits as and is identified by, for object values. Strings pass through, and objects use their `value` or `id`."
-      },
-      {
-        "name": "itemToLabel",
-        "type": "(value: T) => string",
-        "optional": true,
-        "summary": "The text a value shows in the trigger, for values whose item isn't rendered, like async results."
-      },
-      {
-        "name": "isItemEqualToValue",
-        "type": "(itemValue: T, value: T) => boolean",
-        "optional": true,
-        "summary": "Whether an item's value is the selected value, for object values that aren't the same object."
-      },
-      {
-        "name": "onHighlight",
-        "type": "(value: T | null, details: ListHighlightDetails) => void",
-        "optional": true,
-        "summary": "Runs when the highlight moves, with the item's index among the visible items, so a virtualized list can scroll to it."
-      },
-      {
-        "name": "loop",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether arrow keys wrap from the last item to the first.",
-        "default": "true"
-      },
-      {
-        "name": "virtualFocus",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Keeps focus on the trigger while the list is open, as on a native select: arrow keys, Home, End and typing move the highlight, and the trigger points at the highlighted item with `aria-activedescendant`. A search field in the list still takes focus.",
-        "default": "false"
-      },
-      {
-        "name": "modal",
-        "type": "Extract<Modal, boolean | \"pointer\">",
-        "optional": true,
-        "summary": "`\"pointer\"`: an outside press only closes the list. `true`: also locks scroll and makes the rest of the page inert. `false`: outside presses reach what they hit.",
-        "default": "\"pointer\", or true while it presents as a sheet"
-      },
-      {
-        "name": "presentation",
-        "type": "PresentationSetting<\"popover\">",
-        "optional": true,
-        "summary": "How the list presents. `\"sheet\"` slides it up from the bottom of the screen, where it can be swiped away, and `\"auto\"` does that on small touch screens. Decided each time it opens; the server renders `\"popover\"` for `\"auto\"`.",
-        "default": "\"popover\""
-      },
-      {
-        "name": "disabled",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Disables the select like a native one: it can't be focused or changed, and the value isn't submitted."
-      },
-      {
-        "name": "readOnly",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Keeps the select focusable and its value submitted, but stops changes."
-      },
-      {
-        "name": "required",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Blocks form submission until a value is selected, with the browser's own message."
-      },
-      {
-        "name": "name",
-        "type": "string",
-        "optional": true,
-        "summary": "The name the value submits under. Without one, the select submits nothing."
-      },
-      {
-        "name": "form",
-        "type": "string",
-        "optional": true,
-        "summary": "The id of a form to belong to, when the select isn't inside that form."
-      },
-      {
-        "name": "autoComplete",
-        "type": "string",
-        "optional": true,
-        "summary": "A hint for the browser's autofill, like `\"country\"`."
-      },
-      {
-        "name": "controller",
-        "type": "SelectController<any, any>",
-        "optional": true,
-        "summary": "Opens, closes, reads and sets the select from anywhere. Create one with `createSelectController()`."
-      },
-      {
-        "name": "dismissible",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Whether Escape, an outside press, focus or the window leaving, Android's back gesture and a sheet's swipe can close it. Triggers, Close parts and the controller always can. Pass `false` while it holds unsaved work, and ask in `onDismissAttempt`.",
-        "default": "true"
-      },
-      {
-        "name": "onDismissAttempt",
-        "type": "(details: DismissAttemptDetails<Extract<Reason, DismissAttemptReason>>) => void",
-        "optional": true,
-        "summary": "Runs when `dismissible` refused a dismissal made on purpose: Escape, an outside press, back or a swipe. Focus or the window leaving is refused without it. Ask \"Discard changes?\" here."
-      },
-      {
-        "name": "debug",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Logs every state change with its reason to the console, in development builds."
+        "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "ListData",
-      "ListFilter",
-      "AsyncOptionsStatus",
-      "Extract",
-      "PresentationSetting",
-      "ReturnType",
-      "SelectController",
-      "(SelectMultipleOptions<T, Multiple> | SelectSingleOptions<T, Multiple> | SelectEitherOptions<T, Multiple>)",
-      "React.ReactNode"
-    ]
+    "unresolved": []
   },
   "CalendarPrevious": {
     "native": "button",
@@ -730,9 +335,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "CalendarNext": {
     "native": "button",
@@ -762,9 +365,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "CalendarGrid": {
     "native": "table",
@@ -794,9 +395,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "CalendarWeekdays": {
     "native": "thead",
@@ -831,9 +430,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "CalendarWeeks": {
     "native": "tbody",
@@ -868,8 +465,6 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   }
 }

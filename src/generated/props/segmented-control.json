@@ -101,12 +101,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "SegmentedControlOrientation",
-      "ReturnType",
-      "SegmentedControlController",
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "SegmentedControlItem": {
     "native": "button",
@@ -148,8 +143,6 @@
         "summary": "Skips the item, like a disabled native radio: arrow keys pass it and it can't be focused or checked."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   }
 }

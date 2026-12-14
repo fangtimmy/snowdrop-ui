@@ -155,13 +155,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "Value",
-      "NumberFormat",
-      "ReturnType",
-      "SliderController",
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "SliderThumb": {
     "native": "div",
@@ -198,9 +192,7 @@
         "default": "0"
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "SliderValue": {
     "native": "output",
@@ -230,8 +222,6 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   }
 }

@@ -62,10 +62,7 @@
     ],
     "unresolved": [
       "PrimitiveOptions",
-      "BaseSlotProps",
-      "TabsOrientation",
-      "ReturnType",
-      "TabsController"
+      "BaseSlotProps"
     ]
   },
   "TabsTabIcon": {
@@ -103,9 +100,7 @@
         "default": "false"
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "TabsIndicator": {
     "native": "span",
@@ -141,8 +136,6 @@
         "summary": "Whether it follows the tab under the pointer, and goes back to the selected one when the pointer leaves the list."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   }
 }

@@ -3,60 +3,43 @@
     "native": "button",
     "props": [
       {
-        "name": "checked",
-        "type": "Checked",
+        "name": "pressed",
+        "type": "TogglePressedState",
         "optional": true,
-        "summary": "Whether it's checked. Pass it to control the checkbox."
+        "summary": "Whether it's pressed. Pass it to control the toggle. `\"mixed\"` shows it as partly pressed, like Bold over text that's only partly bold, and a press asks for `true`. Inside a group, the group's value decides."
       },
       {
-        "name": "defaultChecked",
-        "type": "Checked",
+        "name": "defaultPressed",
+        "type": "TogglePressedState",
         "optional": true,
-        "summary": "Whether it's checked at first, when uncontrolled. A form reset returns to it.",
+        "summary": "Whether it's pressed at first, when uncontrolled.",
         "default": "false"
       },
       {
-        "name": "onCheckedChange",
-        "type": "(checked: Checked, details: ChangeDetails<CheckboxCheckedChangeReason>) => void",
+        "name": "onPressedChange",
+        "type": "(pressed: boolean, details: ChangeDetails<TogglePressedChangeReason>) => void",
         "optional": true,
-        "summary": "Runs when a user or a form reset wants to change it. `details.reason` says why, and `details.cancel()` stops it."
-      },
-      {
-        "name": "disabled",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Disables it like a native control: it can't be focused or changed, and isn't submitted."
-      },
-      {
-        "name": "readOnly",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Keeps it focusable and submitted, but stops changes."
-      },
-      {
-        "name": "required",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Blocks form submission until it's checked, with the browser's own message."
-      },
-      {
-        "name": "name",
-        "type": "string",
-        "optional": true,
-        "summary": "The name it submits under. Without one, it submits nothing."
+        "summary": "Runs when a press wants to change it. `details.reason` says why, and `details.cancel()` stops it. Inside a group, it runs before the group's `onValueChange`, and canceling it cancels the group's change too."
       },
       {
         "name": "value",
         "type": "string",
         "optional": true,
-        "summary": "What it submits while checked.",
-        "default": "\"on\""
+        "summary": "Identifies the toggle inside a group, whose value lists the pressed toggles' values. Defaults to a generated id."
       },
       {
-        "name": "form",
-        "type": "string",
+        "name": "disabled",
+        "type": "boolean",
         "optional": true,
-        "summary": "The id of a form to belong to, when it isn't inside that form."
+        "summary": "Stops presses. Alone, the toggle is natively disabled, unless `focusableWhenDisabled` is set. Inside a group or a toolbar, it stays focusable with `aria-disabled`, so arrow keys still reach it.",
+        "default": "false"
+      },
+      {
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps a disabled toggle in the tab order with `aria-disabled` instead of the native attribute. Toggles in a group or a toolbar always are.",
+        "default": "false"
       },
       {
         "name": "controller",
@@ -65,17 +48,17 @@
         "summary": "Toggles it from anywhere. Create one with `createCheckboxController()`."
       },
       {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
         "name": "parent",
         "type": "boolean",
         "optional": true,
         "summary": "Makes it the parent of its group: it checks or unchecks every checkbox in the group, and shows checked, unchecked or indeterminate from them.",
         "default": "false"
-      },
-      {
-        "name": "debug",
-        "type": "boolean",
-        "optional": true,
-        "summary": "Logs every state change with its reason to the console, in development builds."
       },
       {
         "name": "className",
@@ -102,12 +85,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "Checked",
-      "ReturnType",
-      "CheckboxController",
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "CheckboxGroup": {
     "native": "div",
@@ -204,10 +182,6 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "ReturnType",
-      "CheckboxGroupController",
-      "RenderProp"
-    ]
+    "unresolved": []
   }
 }

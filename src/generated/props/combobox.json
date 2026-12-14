@@ -225,15 +225,7 @@
       }
     ],
     "unresolved": [
-      "ListData",
-      "ListFilter",
-      "AsyncOptionsStatus",
-      "Extract",
-      "PresentationSetting",
-      "ReturnType",
-      "ComboboxController",
-      "(ComboboxMultipleOptions<T, Multiple> | ComboboxSingleOptions<T, Multiple> | ComboboxEitherOptions<T, Multiple>)",
-      "React.ReactNode"
+      "(ComboboxMultipleOptions<T, Multiple> | ComboboxSingleOptions<T, Multiple> | ComboboxEitherOptions<T, Multiple>)"
     ]
   },
   "ComboboxLabel": {
@@ -264,9 +256,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxInput": {
     "native": "input",
@@ -290,9 +280,7 @@
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxTrigger": {
     "native": "button",
@@ -322,9 +310,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxContent": {
     "native": "div",
@@ -415,11 +401,7 @@
         "default": "false"
       }
     ],
-    "unresolved": [
-      "RenderProp",
-      "Side",
-      "Align"
-    ]
+    "unresolved": []
   },
   "ComboboxList": {
     "native": "div",
@@ -449,9 +431,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxItem": {
     "native": "div",
@@ -511,10 +491,7 @@
         "summary": "What the value becomes when the item is chosen. A string, or any value with `itemToValue`."
       }
     ],
-    "unresolved": [
-      "RenderProp",
-      "T"
-    ]
+    "unresolved": []
   },
   "ComboboxItemText": {
     "native": "span",
@@ -544,9 +521,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxSelectAll": {
     "native": "div",
@@ -576,9 +551,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxItemIndicator": {
     "native": "span",
@@ -615,9 +588,7 @@
         "default": "false"
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxItemIcon": {
     "native": "span",
@@ -654,9 +625,7 @@
         "default": "false"
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxValueIcon": {
     "native": "span",
@@ -680,9 +649,7 @@
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxCreate": {
     "native": "div",
@@ -725,9 +692,7 @@
         "default": "1"
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxEmpty": {
     "native": "div",
@@ -757,9 +722,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxStatus": {
     "native": "div",
@@ -789,9 +752,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxClear": {
     "native": "button",
@@ -828,9 +789,7 @@
         "default": "false"
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxValue": {
     "props": [
@@ -878,9 +837,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxChips": {
     "native": "div",
@@ -910,9 +867,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxChip": {
     "native": "div",
@@ -948,10 +903,7 @@
         "summary": "The selected value this chip shows."
       }
     ],
-    "unresolved": [
-      "RenderProp",
-      "T"
-    ]
+    "unresolved": []
   },
   "ComboboxChipRemove": {
     "native": "button",
@@ -981,9 +933,7 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   },
   "ComboboxArrow": {
     "native": "div",
@@ -1013,8 +963,6 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   }
 }

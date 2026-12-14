@@ -99,13 +99,7 @@
         "summary": "Logs every state change with its reason to the console, in development builds."
       }
     ],
-    "unresolved": [
-      "Extract",
-      "PresentationSetting",
-      "ReturnType",
-      "PopoverController",
-      "React.ReactNode"
-    ]
+    "unresolved": []
   },
   "PopoverTrigger": {
     "native": "button",
@@ -135,19 +129,39 @@
         "summary": "Content, or a function of the part's state that returns it."
       },
       {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Stops the trigger from opening the popover. A native button can't be focused or pressed, unless `focusableWhenDisabled` is set.",
+        "default": "false"
+      },
+      {
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps a disabled trigger in the tab order with `aria-disabled` instead of the native attribute, so it can host a tooltip that says why. Presses still do nothing.",
+        "default": "false"
+      },
+      {
+        "name": "payload",
+        "type": "unknown",
+        "optional": true,
+        "summary": "Data for the content to render when this trigger opens the popover, like the row it belongs to."
+      },
+      {
+        "name": "shortcut",
+        "type": "string",
+        "optional": true,
+        "summary": "A keyboard shortcut that presses the trigger, like `\"mod+i\"`. `mod` is Command on Apple platforms and Control elsewhere. Sets `aria-keyshortcuts`."
+      },
+      {
         "name": "controller",
         "type": "PopoverController<any>",
         "optional": true,
         "summary": "Connects a trigger outside the popover, like one per table row, to the popover with this controller."
       }
     ],
-    "unresolved": [
-      "RenderProp",
-      "TriggerProps",
-      "ReturnType",
-      "MenuController",
-      "PopoverController"
-    ]
+    "unresolved": []
   },
   "PopoverContent": {
     "native": "div",
@@ -180,21 +194,21 @@
         "name": "side",
         "type": "PositionProps[\"side\"]",
         "optional": true,
-        "summary": "Which side of the trigger the tooltip opens on.",
-        "default": "\"top\""
+        "summary": "Which side of the trigger the popover opens on.",
+        "default": "\"bottom\""
       },
       {
         "name": "align",
         "type": "PositionProps[\"align\"]",
         "optional": true,
-        "summary": "How the tooltip lines up with the trigger along that side.",
+        "summary": "How the popover lines up with the trigger along that side.",
         "default": "\"center\""
       },
       {
         "name": "sideOffset",
         "type": "number",
         "optional": true,
-        "summary": "Gap between the trigger and the tooltip, in pixels.",
+        "summary": "Gap between the trigger and the popover, in pixels.",
         "default": "4"
       },
       {
@@ -229,38 +243,62 @@
         "type": "Element | DocumentFragment | null",
         "optional": true,
         "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "initialFocus",
+        "type": "PopoverInitialFocus",
+        "optional": true,
+        "summary": "Where focus goes when the popover opens. Opening on hover never moves focus, and opening with touch focuses the popover itself so no on-screen keyboard appears, unless this is set to something other than `\"auto\"`.",
+        "default": "\"auto\""
+      },
+      {
+        "name": "finalFocus",
+        "type": "PopoverFinalFocus",
+        "optional": true,
+        "summary": "Where focus goes when the popover closes while focus is inside it.",
+        "default": "\"trigger\""
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the popover stays in the page, hidden, while closed. Its content keeps its state between opens.",
+        "default": "false"
+      },
+      {
+        "name": "inline",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Renders the popover where it is in the page instead of above it, inside its parent's layout and stacking, and leaves placing it to your CSS: `side`, `align` and the offsets don't apply.",
+        "default": "false"
       }
     ],
-    "unresolved": [
-      "RenderProp",
-      "Side",
-      "Align"
-    ]
+    "unresolved": []
   },
   "PopoverShortcut": {
     "native": "span",
     "props": [
       {
         "name": "className",
-        "type": "string | ((state: DialogShortcutState) => string | undefined)",
+        "type": "string | ((state: PopoverShortcutState) => string | undefined)",
         "optional": true,
         "summary": "Class names, or a function of the part's state that returns them."
       },
       {
         "name": "style",
-        "type": "React.CSSProperties | ((state: DialogShortcutState) => React.CSSProperties | undefined)",
+        "type": "React.CSSProperties | ((state: PopoverShortcutState) => React.CSSProperties | undefined)",
         "optional": true,
         "summary": "Styles, or a function of the part's state that returns them."
       },
       {
         "name": "render",
-        "type": "RenderProp<DialogShortcutState>",
+        "type": "RenderProp<PopoverShortcutState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       },
       {
         "name": "children",
-        "type": "React.ReactNode | ((state: DialogShortcutState) => React.ReactNode)",
+        "type": "React.ReactNode | ((state: PopoverShortcutState) => React.ReactNode)",
         "optional": true,
         "summary": "Content, or a function of the part's state that returns it."
       },
@@ -268,11 +306,9 @@
         "name": "shortcut",
         "type": "string",
         "optional": true,
-        "summary": "The keys to show. By default, the tooltip's `shortcut`."
+        "summary": "The keys to show. Inside a trigger, its `shortcut`."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   }
 }

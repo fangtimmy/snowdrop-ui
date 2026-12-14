@@ -60,7 +60,8 @@ function walk(dir: string, found: string[] = []) {
   } catch {
     return found;
   }
-  for (const entry of entries) {
+  // Sorted, so two machines read the same order and produce the same file.
+  for (const entry of entries.sort()) {
     const path = join(dir, entry);
     if (entry.endsWith('.d.ts')) found.push(path);
     else if (!entry.includes('.')) walk(path, found);
@@ -68,16 +69,43 @@ function walk(dir: string, found: string[] = []) {
   return found;
 }
 
-/** Every type the declarations mention, by name. React side wins a shared name. */
-const declarations = new Map<string, { node: ts.TypeAliasDeclaration | ts.InterfaceDeclaration; file: ts.SourceFile }>();
+type Declaration = {
+  node: ts.TypeAliasDeclaration | ts.InterfaceDeclaration;
+  file: ts.SourceFile;
+  path: string;
+};
+
+/**
+ * Every type the declarations mention, by name.
+ *
+ * A name is not unique across the two packages — `ButtonProps` exists in the react
+ * adapter and in core, and two files can both declare something called the same
+ * thing. Keeping every declaration and choosing at lookup time is what makes the
+ * output the same on two machines: the winner is decided by where the reference
+ * was written, not by the order the filesystem listed the directory.
+ */
+const declarations = new Map<string, Declaration[]>();
 for (const path of [...walk(reactDist), ...walk(coreDist)]) {
   const file = source(path);
   for (const statement of file.statements) {
     if (!ts.isTypeAliasDeclaration(statement) && !ts.isInterfaceDeclaration(statement)) continue;
     const name = statement.name.text;
-    if (declarations.has(name) && path.includes('/core/')) continue;
-    declarations.set(name, { node: statement, file });
+    const list = declarations.get(name) ?? [];
+    list.push({ node: statement, file, path });
+    declarations.set(name, list);
   }
+}
+
+/** The declaration a reference most likely means: same file, then same module. */
+function lookup(name: string, from: ts.SourceFile) {
+  const list = declarations.get(name);
+  if (!list) return undefined;
+  const origin = from.fileName;
+  return (
+    list.find((entry) => entry.path === origin) ??
+    list.find((entry) => entry.path.replace(/\.d\.ts$/, '') === origin.replace(/\.d\.ts$/, '')) ??
+    list[0]
+  );
 }
 
 /**
@@ -168,7 +196,7 @@ function resolve(
   if (name === 'PartProps' || name === 'Native' || name === 'ButtonControlProps') {
     const tag = literalOf(args[0], file);
     if (tag) context.native = tag;
-    const own = declarations.get(name);
+    const own = lookup(name, file);
     if (!own || !ts.isTypeAliasDeclaration(own.node)) return [];
     // The substitutions are scoped to this declaration: they are restored on the
     // way out, and the context is shared rather than copied so a nested `PartProps`
@@ -219,7 +247,7 @@ function resolve(
   }
 
   if (seen.has(name)) return null;
-  const declared = declarations.get(name);
+  const declared = lookup(name, file);
   if (!declared) {
     context.unresolved.add(name);
     return null;
@@ -245,14 +273,6 @@ function members(
     if (!ts.isPropertySignature(member) || !member.name) continue;
     const name = member.name.getText().replace(/^["']|["']$/g, '');
     if (name.startsWith('_')) continue;
-
-    // An object-valued prop is often a whole options bag spelled out inline; its
-    // members are the props a reader cares about, so they are lifted up.
-    const nested = member.type ? resolve(member.type, file, context, depth + 1, seen) : null;
-    if (nested && nested.length > 0) {
-      out.push(...nested);
-      continue;
-    }
 
     const doc = docOf(member);
     out.push({
@@ -317,7 +337,7 @@ function componentsIn(module: string): Record<string, ComponentSpec> {
     const props = documentable(dedupe(resolve(annotation, from, context) ?? []));
     let kept = props;
     if (kept.length === 0) {
-      const fallback = declarations.get(`${name}Options`);
+      const fallback = lookup(`${name}Options`, from);
       if (fallback) {
         kept = documentable(
           dedupe(

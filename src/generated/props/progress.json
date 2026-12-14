@@ -50,8 +50,7 @@
     ],
     "unresolved": [
       "OptionsOf<ProgressPrimitive>",
-      "BaseSlotProps",
-      "NumberFormat"
+      "BaseSlotProps"
     ]
   },
   "ProgressValue": {
@@ -82,8 +81,6 @@
         "summary": "Content, or a function of the part's state that returns it."
       }
     ],
-    "unresolved": [
-      "RenderProp"
-    ]
+    "unresolved": []
   }
 }
