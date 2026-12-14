@@ -3,9 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { chromium, firefox, webkit, type Browser, type Locator, type Page } from 'playwright';
+import { outDir, serveHandbook } from './handbook';
 
 const root = new URL('..', import.meta.url).pathname;
-const outDir = join(root, 'dist');
 
 // The suite is written against measured Chromium boxes, so Chromium stays the
 // default everywhere. CI runs the same file once per extra engine by setting
@@ -28,26 +28,17 @@ const engine = engines[browserName];
 // Playwright installed for them.
 const chromiumPath = browserName === 'chromium' ? process.env.CHROMIUM_PATH : undefined;
 
-let server: ReturnType<typeof Bun.serve> | undefined;
+let server: ReturnType<typeof serveHandbook>;
 let browser: Browser;
 let page: Page;
 
 beforeAll(async () => {
-  server = Bun.serve({
-    port: 0,
-    async fetch(request) {
-      const url = new URL(request.url);
-      const path = url.pathname === '/' ? '/index.html' : url.pathname;
-      const file = Bun.file(join(outDir, path));
-      if (await file.exists()) return new Response(file);
-      return new Response(Bun.file(join(outDir, 'index.html')));
-    },
-  });
+  server = serveHandbook();
 
   browser = await engine.launch(chromiumPath ? { executablePath: chromiumPath } : {});
   page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
   // The gallery lives at `/components`; `/` is the getting-started page.
-  await page.goto(`http://localhost:${server.port}/components`);
+  await page.goto(`${server.url.origin}/components`);
   await page.locator('#buttons [data-slot="button"]').first().waitFor();
 });
 
@@ -1227,7 +1218,7 @@ test('badge labels and progress values stay legible outside the white demo frame
     const context = await browser.newContext({ colorScheme });
     try {
       const target = await context.newPage();
-      await target.goto(`http://localhost:${server!.port}/`);
+      await target.goto(`${server.url.origin}/`);
       await target.locator('.prose').waitFor();
       await target.evaluate(() => {
         const probe = document.createElement('div');
@@ -1802,7 +1793,7 @@ test('resizable sidebar follows the pointer and keeps its content width during c
 test('sidebar motion uses layout pixels and an invalid easing leaves no pinned styles', async () => {
   const demo = await browser.newPage({ reducedMotion: 'no-preference' });
   try {
-    await demo.goto(`http://localhost:${server!.port}/components/resizable`);
+    await demo.goto(`${server.url.origin}/components/resizable`);
     const panel = demo.locator('#demo-navigation');
     const sizes = await panel.evaluate((node) => {
       const container = node.parentElement!;
@@ -2077,7 +2068,7 @@ test('a shared reference link opens at its heading and keeps the preview on navi
   const docs = await browser.newPage({ viewport: { width: 1440, height: 800 } });
   try {
     // Static hosts redirect directory indexes to a URL ending in a slash.
-    await docs.goto(`http://localhost:${server!.port}/reference/?skin=soft&theme=dark#公开类`);
+    await docs.goto(`${server.url.origin}/reference/?skin=soft&theme=dark#公开类`);
     await assertVisible(docs.locator('.docs-foot'));
     expect(await docs.locator('.docs-crumb-current').textContent()).toBe('Token 参考');
     const current = docs.locator('.docs-toc-link[aria-current]');
@@ -2103,7 +2094,7 @@ test('resizing across the drawer breakpoint preserves the draft, selection and d
   const docs = await browser.newPage({ viewport: { width: 1200, height: 850 }, reducedMotion: 'reduce' });
   try {
     await docs.addInitScript(() => localStorage.setItem('snowdrop.docs.docs.width', '285'));
-    await docs.goto(`http://localhost:${server!.port}/components/fields`);
+    await docs.goto(`${server.url.origin}/components/fields`);
     const input = docs.locator('#fields input[name="projectName"]').first();
     await input.fill('draft-2026');
     await input.evaluate((el: HTMLInputElement) => el.setSelectionRange(2, 6));
@@ -2127,7 +2118,7 @@ test('resizing across the drawer breakpoint preserves the draft, selection and d
 test('the drawer keeps keyboard focus and component footers fit small screens', async () => {
   const docs = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   try {
-    await docs.goto(`http://localhost:${server!.port}/components/buttons`);
+    await docs.goto(`${server.url.origin}/components/buttons`);
     const focus = () => docs.evaluate(() => document.activeElement?.id);
     await docs.locator('#docs-open').press('Enter');
     await waitFor(focus, (id) => id === 'docs-toggle');
@@ -2152,7 +2143,7 @@ test('the drawer keeps keyboard focus and component footers fit small screens', 
 });
 
 test('the docs sidebar marks the component you are reading', async () => {
-  await page.goto(`http://localhost:${server!.port}/components/choices`);
+  await page.goto(`${server.url.origin}/components/choices`);
 
   const row = page.locator('.nav-view[aria-current="page"]');
   await waitFor(() => row.count(), (count) => count === 1);
@@ -2161,7 +2152,7 @@ test('the docs sidebar marks the component you are reading', async () => {
   // collapsed disclosure make the site look like it has four pages.
   expect(await page.locator('.nav-view').count()).toBeGreaterThan(20);
   expect(await page.locator('.docs-nav').getByText('基础', { exact: true }).count()).toBe(1);
-  await page.goto(`http://localhost:${server!.port}/components`);
+  await page.goto(`${server.url.origin}/components`);
 });
 
 test('the narrow layout is a drawer: it slides in, and a press outside closes it', async () => {
@@ -2208,7 +2199,7 @@ test('the narrow layout is a drawer: it slides in, and a press outside closes it
   // Back to the page the rest of this test expects. A `goBack` would race the
   // router's own effect, which closes the drawer on the next route change — the
   // close is correct, the timing is what a test should not depend on.
-  await page.goto(`http://localhost:${server!.port}/components/buttons`);
+  await page.goto(`${server.url.origin}/components/buttons`);
   await page.locator('.nav-view').first().waitFor();
 
   await page.locator('#docs-open').click();
@@ -2255,13 +2246,13 @@ test('the palette opens with the keyboard, filters, and navigates', async () => 
   await assertVisible(page.locator('.docs-search'));
   await page.keyboard.press('Escape');
   await waitFor(() => page.locator('.docs-search').count(), (count) => count === 0);
-  await page.goto(`http://localhost:${server!.port}/components`);
+  await page.goto(`${server.url.origin}/components`);
 });
 
 test('a missing route or search chunk leaves the current handbook usable', async () => {
   const docs = await browser.newPage({ viewport: { width: 1200, height: 800 }, reducedMotion: 'reduce' });
   try {
-    const url = `http://localhost:${server!.port}/components/buttons?theme=dark&skin=soft#Button`;
+    const url = `${server.url.origin}/components/buttons?theme=dark&skin=soft#Button`;
     await docs.route('**/assets/buttons-*.js', (route) => route.abort());
     await docs.goto(url);
     await assertVisible(docs.getByRole('alert'));
@@ -2290,7 +2281,7 @@ test('a missing route or search chunk leaves the current handbook usable', async
 test('exact search results reveal the SDK part or token and preserve the preview', async () => {
   const docs = await browser.newPage({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' });
   try {
-    await docs.goto(`http://localhost:${server!.port}/?theme=dark&skin=soft`);
+    await docs.goto(`${server.url.origin}/?theme=dark&skin=soft`);
     const palette = docs.locator('.docs-search');
     const input = palette.locator('input');
     for (const name of ['Button', 'ResizableHandle', 'SwitchThumb', '--color-accent', '--control-sm']) {
@@ -2338,7 +2329,7 @@ test('exact search results reveal the SDK part or token and preserve the preview
 test('long prop names wrap and a narrow template table can scroll from the keyboard', async () => {
   const docs = await browser.newPage({ viewport: { width: 901, height: 800 }, reducedMotion: 'reduce' });
   try {
-    await docs.goto(`http://localhost:${server!.port}/components/overlays`);
+    await docs.goto(`${server.url.origin}/components/overlays`);
     await assertVisible(docs.locator('.props-frame').first());
     await docs.evaluate(() => document.fonts.ready);
     const overflowing = await docs.locator('.props-frame :is(td, th)').evaluateAll((cells) =>
@@ -2346,7 +2337,7 @@ test('long prop names wrap and a narrow template table can scroll from the keybo
     );
     expect(overflowing).toEqual([]);
     await docs.setViewportSize({ width: 320, height: 640 });
-    await docs.goto(`http://localhost:${server!.port}/components/templates`);
+    await docs.goto(`${server.url.origin}/components/templates`);
     const table = docs.locator('.tpl-table-frame');
     await assertAttribute(table, 'tabindex', '0');
     await table.scrollIntoViewIfNeeded();
@@ -2363,7 +2354,7 @@ test('long prop names wrap and a narrow template table can scroll from the keybo
 
 test('a reference table stays inside its column instead of widening the page', async () => {
   await page.setViewportSize({ width: 900, height: 900 });
-  await page.goto(`http://localhost:${server!.port}/reference`);
+  await page.goto(`${server.url.origin}/reference`);
   await page.locator('.table-scroll').first().waitFor();
 
   const frames = await page.locator('.table-scroll').evaluateAll((nodes) =>
@@ -2383,7 +2374,7 @@ test('a reference table stays inside its column instead of widening the page', a
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBe(0);
   await page.setViewportSize({ width: 1200, height: 900 });
-  await page.goto(`http://localhost:${server!.port}/components`);
+  await page.goto(`${server.url.origin}/components`);
 });
 
 test('built CSS does not import the SDK default theme', () => {
@@ -2549,7 +2540,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 test('long file tokens keep the entire remove target reachable at 320px', async () => {
   const demo = await browser.newPage({ viewport: { width: 320, height: 800 }, hasTouch: true });
   try {
-    await demo.goto(`http://localhost:${server!.port}/components/token-input`);
+    await demo.goto(`${server.url.origin}/components/token-input`);
     const editor = demo.getByRole('textbox', { name: '评审留言' });
     const remove = editor.locator('[data-slot="token-input-token-remove"]');
     await assertVisible(remove);
@@ -2577,7 +2568,7 @@ test('long file tokens keep the entire remove target reachable at 320px', async 
 test('token-input edits text and removes the file as one unit at 320px', async () => {
   const demo = await browser.newPage({ viewport: { width: 320, height: 800 } });
   try {
-    await demo.goto(`http://localhost:${server!.port}/components/token-input`);
+    await demo.goto(`${server.url.origin}/components/token-input`);
     const editor = demo.getByRole('textbox', { name: '评审留言' });
     const token = editor.locator('[data-slot="token-input-token"]');
     await assertVisible(token);

@@ -1,17 +1,12 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { chromium, firefox, webkit, type Browser, type Page } from 'playwright';
+import { serveHandbook } from './handbook';
 
 let browser: Browser;
-let server: ReturnType<typeof Bun.serve>;
+let server: ReturnType<typeof serveHandbook>;
 
 beforeAll(async () => {
-  server = Bun.serve({
-    port: 0,
-    async fetch(request) {
-      const file = Bun.file(`dist${new URL(request.url).pathname}`);
-      return new Response(await file.exists() ? file : Bun.file('dist/index.html'));
-    },
-  });
+  server = serveHandbook();
   const name = process.env.BROWSER ?? 'chromium';
   const engine = [chromium, firefox, webkit].find((item) => item.name() === name);
   if (!engine) throw new Error(`Unknown BROWSER: ${name}`);
@@ -29,7 +24,7 @@ test('the document uses the requested or saved theme before React mounts', async
     await page.addInitScript(() => localStorage.setItem('snowdrop-ui:theme', 'dark'));
     await page.route('**/*.js', (route) => route.abort());
     for (const [query, expected] of [['', 'dark'], ['?theme=light', 'light'], ['?theme=system', null]] as const) {
-      await page.goto(`http://localhost:${server.port}/${query}`);
+      await page.goto(`${server.url.origin}/${query}`);
       expect(await page.locator('html').getAttribute('data-theme')).toBe(expected);
       expect(await page.locator('#root').innerHTML()).toBe('');
     }
@@ -43,7 +38,7 @@ test('an unsupported or unavailable skin keeps the default workshop usable', asy
   try {
     await page.route('**/soft-*.css', (route) => route.abort());
     for (const skin of ['soft', '__proto__']) {
-      await page.goto(`http://localhost:${server.port}/skins?skin=${skin}&theme=dark`);
+      await page.goto(`${server.url.origin}/skins?skin=${skin}&theme=dark`);
       expect(await page.locator('.skins-preview-head .skin-hint').textContent()).toBe('基于默认皮肤');
       expect(await page.locator('.skins-output-note').innerText()).not.toContain('soft.css');
       expect(await page.locator('html').getAttribute('data-theme')).toBe('dark');
@@ -80,7 +75,7 @@ for (const skin of ['flat', 'soft']) {
   test(`Skins preview matches the exported :root CSS over ${skin} in both themes`, async () => {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     try {
-      await page.goto(`http://localhost:${server.port}/skins?skin=${skin}&theme=light`);
+      await page.goto(`${server.url.origin}/skins?skin=${skin}&theme=light`);
       const note = await page.locator('.skins-output-note').innerText();
       expect(note.includes('snowdrop-ui/skins/soft.css')).toBe(skin === 'soft');
       await page.getByRole('button', { name: '青瓷' }).click();
@@ -117,7 +112,7 @@ for (const skin of ['flat', 'soft']) {
 test('Skins sliders keep exact steps, keyboard focus and reset values on mobile', async () => {
   const page = await browser.newPage({ viewport: { width: 320, height: 800 }, reducedMotion: 'reduce' });
   try {
-    await page.goto(`http://localhost:${server.port}/skins?theme=light`);
+    await page.goto(`${server.url.origin}/skins?theme=light`);
     const code = page.locator('.skins-output .code-highlighted code');
     const initial = await code.innerText();
     expect(initial).toContain('light-dark(oklch(0.55 0.185 262), oklch(0.74 0.14 262))');

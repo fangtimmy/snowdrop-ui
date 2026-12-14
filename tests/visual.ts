@@ -60,9 +60,9 @@
 import { join } from 'node:path';
 import { chromium, type Browser, type Locator, type Page } from 'playwright';
 import { expect, test } from 'playwright/test';
+import { serveHandbook } from './handbook';
 
 const root = new URL('..', import.meta.url).pathname;
-const outDir = join(root, 'dist');
 // Same escape hatch as `tests/browser.ts`: the harness has to run on the engine
 // build Chromium was installed for, and CI may point at a system one.
 const chromiumPath = process.env.CHROMIUM_PATH;
@@ -72,20 +72,11 @@ const chromiumPath = process.env.CHROMIUM_PATH;
 const WIDE = { width: 1280, height: 900 };
 const NARROW = { width: 320, height: 800 };
 
-let server: ReturnType<typeof Bun.serve> | undefined;
+let server: ReturnType<typeof serveHandbook>;
 let browser: Browser;
 
 test.beforeAll(async () => {
-  server = Bun.serve({
-    port: 0,
-    async fetch(request) {
-      const url = new URL(request.url);
-      const path = url.pathname === '/' ? '/index.html' : url.pathname;
-      const file = Bun.file(join(outDir, path));
-      if (await file.exists()) return new Response(file);
-      return new Response(Bun.file(join(outDir, 'index.html')));
-    },
-  });
+  server = serveHandbook();
   // Chromium inherits the runner's system CJK fallback. Restrict this one
   // browser to the font families installed by Playwright on Linux.
   browser = await chromium.launch({
@@ -138,7 +129,7 @@ async function openHandbook({ theme, skin, viewport = WIDE }: Handbook): Promise
   const page = await context.newPage();
   await page.addInitScript((value) => localStorage.setItem('snowdrop-ui:theme', value), theme);
   // The gallery is `/components`; the other routes are prose and the builder.
-  await page.goto(`http://localhost:${server!.port}/components${skin ? `?skin=${skin}` : ''}`);
+  await page.goto(`${server.url.origin}/components${skin ? `?skin=${skin}` : ''}`);
   // Scoped to the gallery: at the narrow viewport the shell's own collapse
   // button is hidden, and a hidden first match would wait forever.
   await page.locator('#buttons [data-slot="button"]').first().waitFor();
