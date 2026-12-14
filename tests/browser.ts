@@ -1481,11 +1481,7 @@ test('combobox chips add and remove multiple values', async () => {
   ).toEqual(['design', 'docs']);
 });
 
-// Firefox reports this box as 32.000015...px instead of 32, so the exact height
-// below pins Chromium's integer rounding. The command item's height is a design
-// token already checked on Chromium; skipping is narrower than replacing the
-// exact comparison with a tolerance.
-test.skipIf(browserName !== 'chromium')('command filters, runs an action, and reports no matches', async () => {
+test('command filters, runs an action, and reports no matches', async () => {
   const command = page.locator('#command');
   await command.scrollIntoViewIfNeeded();
   const input = command.locator('[data-slot="command-input"]');
@@ -1494,7 +1490,10 @@ test.skipIf(browserName !== 'chromium')('command filters, runs an action, and re
   const item = command.locator('[data-slot="command-item"]:visible').first();
   await assertVisible(item);
   expect(await item.getAttribute('data-highlighted')).not.toBeNull();
-  expect((await item.boundingBox())!.height).toBe(32);
+  // Firefox can report a nominal 32px box as 32.000015px.
+  const height = (await item.boundingBox())!.height;
+  if (browserName === 'chromium') expect(height).toBe(32);
+  else expect(height).toBeCloseTo(32, 2);
   await page.keyboard.press('Enter');
   await assertVisible(command.getByText('上一次：复制链接'));
 
