@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import '@fontsource-variable/geist';
@@ -8,10 +8,11 @@ import './handbook.css';
 import '../templates/templates.css';
 import './docs/docs.css';
 import { DocsShell } from './docs/DocsShell';
-import { Gallery } from './App';
-import { ComponentPage } from './pages/ComponentPage';
-import { SkinsPage } from './pages/Skins';
 import { AccessibilityPage, ReferencePage, StartPage, ThemingPage } from './pages/prose';
+
+const Gallery = lazy(() => import('./App'));
+const ComponentPage = lazy(() => import('./pages/ComponentPage'));
+const SkinsPage = lazy(() => import('./pages/Skins'));
 
 // Handbook only: a skin is a separate stylesheet, so the preview loads the same file
 // an application would import. Nothing about skins is runtime state.

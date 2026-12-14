@@ -7,8 +7,25 @@ import {
   ToastRegion,
   ToastTitle,
 } from '@ui-sdk/react/toast';
-import { useDemoState, Demo, Snippet } from './parts';
+import { setAction, toaster, Demo, Snippet } from './parts';
 
+function notify(kind: 'success' | 'info' | 'warning' | 'error') {
+  const copy: Record<
+    'success' | 'info' | 'warning' | 'error',
+    { title: string; description: string; action?: { label: string; onAction: () => void } }
+  > = {
+    success: {
+      title: '设置已保存',
+      description: '工作区设置已同步给 3 位成员。',
+      action: { label: '撤销', onAction: () => setAction('撤销保存') },
+    },
+    info: { title: '有新版本可用', description: '刷新页面即可使用 0.6.0。' },
+    warning: { title: '存储空间接近上限', description: '已使用 92%，建议清理历史版本。' },
+    error: { title: '同步失败', description: '网络连接中断，稍后会自动重试。' },
+  } as const;
+  const { title, description, action } = copy[kind];
+  toaster(title, { type: kind, description, ...(action ? { action } : {}) });
+}
 
 /** The `toasts` demo. The section frame, the note and the order come
  *  from `meta`; the gallery and the single-component page render the same code. */
@@ -21,13 +38,6 @@ export const meta = {
 };
 
 export default function Demo_toasts() {
-  const demo = useDemoState();
-  const { saved, setSaved, dense, setDense, toolbarFilter, setToolbarFilter, view, setView, due, setDue, showDone, setShowDone, density, setDensity, owner, setOwner, page, setPage, action, setAction, saveNote, setSaveNote, toaster, indeterminate, notify } = demo;
-  void saved; void setSaved; void dense; void setDense; void toolbarFilter; void setToolbarFilter;
-  void view; void setView; void due; void setDue; void showDone; void setShowDone;
-  void density; void setDensity; void owner; void setOwner; void page; void setPage;
-  void action; void setAction; void saveNote; void setSaveNote; void toaster;
-  void indeterminate; void notify;
   return (
     <>
           <Demo label="反馈类型">

@@ -80,7 +80,7 @@ function declarations(skin: Skin): Array<[string, string]> {
   // transparent and the hierarchy is fill alone.
   lines.push(['--color-frame', skin.framed ? 'var(--color-line)' : 'transparent']);
   lines.push(['--color-overlay-line', skin.framed ? 'var(--color-line)' : 'transparent']);
-  lines.push(['--shadow-small', skin.shadowed ? 'var(--shadow-small-raised)' : 'none']);
+  lines.push(['--shadow-small', skin.shadowed ? '0 1px 2px light-dark(oklch(0.18 0.01 265 / 0.05), rgb(0 0 0 / 0.3))' : 'none']);
   return lines;
 }
 
@@ -111,7 +111,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   );
 }
 
-export function SkinsPage() {
+export default function SkinsPage() {
   const [skin, setSkin] = useState<Skin>(DEFAULT);
   const generated = useMemo(() => css(skin), [skin]);
 
@@ -146,7 +146,7 @@ export function SkinsPage() {
                   className="skin-swatch"
                   aria-label={accent.label}
                   title={accent.label}
-                  aria-pressed={skin.hue === accent.hue}
+                  aria-pressed={skin.hue === accent.hue && skin.chroma === accent.chroma}
                   style={{ background: `oklch(0.6 ${accent.chroma} ${accent.hue})` }}
                   onClick={() => setSkin({ ...skin, hue: accent.hue, chroma: accent.chroma })}
                 />

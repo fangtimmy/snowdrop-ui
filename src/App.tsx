@@ -5,6 +5,11 @@ import { Check, Search, X } from 'lucide-react';
 import { Section, toaster } from './sections/parts';
 import { SECTIONS } from './sections';
 
+// Start all imports together when the gallery route is requested.
+const demos = await Promise.all(SECTIONS.map(async (section) => ({
+  ...section, Demo: (await section.load()).default,
+})));
+
 /**
  * The gallery: every component on one page, in the order the registry declares.
  *
@@ -13,7 +18,7 @@ import { SECTIONS } from './sections';
  * own (`/components/:id`); both render the same demo file, so a screenshot of
  * one cannot be right while the other is stale.
  */
-export function Gallery() {
+export default function Gallery() {
   const [saved, setSaved] = useState(false);
 
   return (
@@ -34,7 +39,7 @@ export function Gallery() {
           </div>
         </header>
 
-        {SECTIONS.map((section) => (
+        {demos.map((section) => (
           <Section key={section.id} id={section.id} title={section.title} note={section.note}>
             <section.Demo />
           </Section>

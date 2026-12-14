@@ -13,7 +13,7 @@ import './component-page.css';
  * drift — and the frame around it adds only what a single page needs: the group
  * it belongs to, and where to go next.
  */
-export function ComponentPage() {
+export default function ComponentPage() {
   const { id = '' } = useParams();
   const section = sectionById(id);
 

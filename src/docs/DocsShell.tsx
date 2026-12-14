@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Button } from '@ui-sdk/react/button';
 import { Resizable, ResizableHandle, ResizablePanel } from '@ui-sdk/react/resizable';
@@ -7,10 +7,12 @@ import { Sidebar as SidebarIcon } from 'kubai-icons-react/duotone';
 import { PAGES, page, siblings } from './nav';
 import { sectionById } from '../sections';
 import { Sidebar } from './Sidebar';
-import { SearchPalette, SearchTrigger, useSearchShortcut } from './Search';
+import { SearchTrigger, useSearchShortcut } from './Search';
 import { themes, useTheme, type Theme } from './theme';
 import { NAV_MAX, NAV_MIN, useNavDock } from './useDock';
 import './docs.css';
+
+const SearchPalette = lazy(() => import('./SearchPalette'));
 
 /** Scroll to the anchor on navigation, and to the top when there is none. */
 function useScrollToAnchor() {
@@ -281,7 +283,12 @@ export function DocsShell() {
   const dock = useNavDock();
   const narrow = useNarrow();
   const [drawer, setDrawer] = useState(false);
-  const [searching, setSearching] = useState(false);
+  const [searching, setSearching] = useState<boolean>();
+  const palette = searching !== undefined && (
+    <Suspense fallback={null}>
+      <SearchPalette open={searching} onOpenChange={setSearching} />
+    </Suspense>
+  );
   const opener = useRef<HTMLButtonElement>(null);
   // The drawer is its own element, so it needs its own ref: the dock's panel is not
   // in the page at this width, and a null ref made every press look like a press
@@ -351,7 +358,7 @@ export function DocsShell() {
           opener={opener}
           label="打开导航"
         />
-        <SearchPalette open={searching} onOpenChange={setSearching} />
+        {palette}
       </div>
     );
   }
@@ -382,7 +389,7 @@ export function DocsShell() {
           label="展开导航"
         />
       </ResizablePanel>
-      <SearchPalette open={searching} onOpenChange={setSearching} />
+      {palette}
     </Resizable>
   );
 }

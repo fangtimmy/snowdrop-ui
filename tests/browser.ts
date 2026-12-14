@@ -48,7 +48,7 @@ beforeAll(async () => {
   page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
   // The gallery lives at `/components`; `/` is the getting-started page.
   await page.goto(`http://localhost:${server.port}/components`);
-  await page.waitForSelector('[data-slot="button"]');
+  await page.waitForSelector('#buttons [data-slot="button"]');
 });
 
 afterAll(async () => {
@@ -1235,7 +1235,7 @@ test('no serious automated accessibility violations in either theme', async () =
     const context = await browser.newContext({ colorScheme });
     const auditPage = await context.newPage();
     await auditPage.goto(page.url());
-    await auditPage.waitForSelector('[data-slot="button"]');
+    await auditPage.waitForSelector('#buttons .code-highlighted');
     const results = await new AxeBuilder({ page: auditPage }).withTags(['wcag2a', 'wcag2aa']).analyze();
     await context.close();
     const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
@@ -1268,7 +1268,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       try {
         const auditPage = await context.newPage();
         await auditPage.goto(page.url());
-        await auditPage.waitForSelector('[data-slot="button"]');
+        await auditPage.waitForSelector('#buttons .code-highlighted');
         await open(auditPage);
         const results = await new AxeBuilder({ page: auditPage }).withTags(['wcag2a', 'wcag2aa']).analyze();
         const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');

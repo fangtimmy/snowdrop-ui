@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import { lazy, type ComponentType } from 'react';
 
 /**
  * The component registry, built from the folder rather than from a hand-written
@@ -16,47 +16,20 @@ export type SectionMeta = {
   note: string;
 };
 
-type Module = { meta: SectionMeta; default: ComponentType };
+type Metadata = SectionMeta & { sdk: Array<{ module: string; names: string[] }> };
 
-const modules = import.meta.glob<Module>('./*.tsx', { eager: true });
-const sources = import.meta.glob<string>('./*.tsx', { query: '?raw', import: 'default', eager: true });
+// The Vite plugin extracts the small, static portion of each demo at build time.
+const metadata = import.meta.glob<Metadata>(['./*.tsx', '!./parts.tsx'], {
+  query: '?section', import: 'default', eager: true,
+});
+const loaders = import.meta.glob<{ default: ComponentType }>(['./*.tsx', '!./parts.tsx']);
 
-/**
- * Which SDK components a section demonstrates, read from its own imports.
- *
- * The props table on a component page is scoped by this: a page documents the
- * parts it shows, not all thirty of a module's. Read rather than declared, so a
- * demo that starts using a part gets its table without anyone remembering to.
- */
-function sdkImports(path: string) {
-  const text = sources[path] ?? '';
-  const found: Array<{ module: string; names: string[] }> = [];
-  for (const match of text.matchAll(/import\s*\{([^}]+)\}\s*from\s*'@ui-sdk\/react\/([\w-]+)'/g)) {
-    const names = match[1]!
-      .split(',')
-      .map((part) => part.trim().split(/\s+as\s+/)[0]!.trim())
-      .filter((name) => /^[A-Z]/.test(name));
-    if (names.length > 0) found.push({ module: match[2]!, names });
-  }
-  return found;
-}
-
-export const SECTIONS: Array<
-  SectionMeta & { Demo: ComponentType; sdk: ReturnType<typeof sdkImports>; file: string }
-> = Object.entries(
-  modules,
-)
-  // `parts.tsx` is the shared kit, not a section.
-  .filter(([, module]) => module.meta)
-  .sort(([, a], [, b]) => a.meta.order - b.meta.order)
-  .map(([path, module]) => ({
-    ...module.meta,
-    Demo: module.default,
-    sdk: sdkImports(path),
-    // `./button.tsx` → `src/sections/button.tsx`, so a page can link to the file
-    // that produces it.
-    file: `src/sections/${path.replace(/^\.\//, '')}`,
-  }));
+export const SECTIONS = Object.entries(metadata)
+  .map(([path, meta]) => {
+    const load = loaders[path]!;
+    return { ...meta, load, Demo: lazy(load), file: `src/sections/${path.slice(2)}` };
+  })
+  .sort((a, b) => a.order - b.order);
 
 export const SECTION_GROUPS: Array<{ label: string; sections: typeof SECTIONS }> = [];
 for (const section of SECTIONS) {

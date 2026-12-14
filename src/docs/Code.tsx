@@ -3,40 +3,7 @@ import { Copy as CopyIcon, Check as CheckIcon } from 'lucide-react';
 import { Button } from '@ui-sdk/react/button';
 import './code.css';
 
-type Lang = 'tsx' | 'css' | 'html' | 'bash' | 'json';
-
-/**
- * Syntax highlighting for every code block on the site.
- *
- * `@pierre/highlights` ships a WebAssembly lexer, imported with a dynamic
- * `import()` on mount: the first block pays for the module, the rest reuse the
- * compiled highlighter. Colours follow the document's colour scheme through
- * `light-dark()`, so switching theme does not need a second pass.
- *
- * The two *high contrast* themes are used, not `pierreLight`/`pierreDark`: the
- * default pair paints strings with `created`/`modified` (`#18a46c`, `#009fff`),
- * which is 3.2:1 and 2.8:1 on the code surface — code is 13px text, so it needs
- * 4.5:1 like any other. These two keep every token above 8:1.
- */
-let highlighter: Promise<(text: string, language: string) => string> | null = null;
-
-function highlight(text: string, language: string) {
-  const utf8 = new TextDecoder();
-  highlighter ??= import('@pierre/highlights').then(
-    ({ codeToHtml, githubLightHighContrast, githubDarkHighContrast }) =>
-      (code: string, lang: string) =>
-        // The bytes share WebAssembly memory that the next call overwrites, so
-        // they are decoded here, before any other render can start.
-        utf8.decode(
-          codeToHtml(code, {
-            lang: lang as never,
-            themes: { light: githubLightHighContrast, dark: githubDarkHighContrast },
-            defaultColor: 'light-dark()',
-          }),
-        ),
-  );
-  return highlighter.then((render) => render(text, language));
-}
+type Lang = 'tsx' | 'css';
 
 export function Code({ code, lang = 'tsx', plain = false }: { code: string; lang?: Lang; plain?: boolean }) {
   const [html, setHtml] = useState<string | null>(null);
@@ -62,7 +29,8 @@ export function Code({ code, lang = 'tsx', plain = false }: { code: string; lang
   useEffect(() => {
     if (plain) return;
     let live = true;
-    highlight(code, lang)
+    import('./highlight')
+      .then(({ highlight }) => highlight(code, lang))
       .then((result) => live && setHtml(result))
       // An unknown language or a chunk that failed to load keeps the plain
       // block: the code is the content, the colours are the decoration.

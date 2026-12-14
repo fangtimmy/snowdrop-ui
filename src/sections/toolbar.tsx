@@ -1,11 +1,11 @@
+import { useState } from 'react';
 import { Button } from '@ui-sdk/react/button';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu';
 import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover';
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import { Ellipsis, PanelLeft, Plus, SlidersHorizontal } from 'lucide-react';
-import { Demo, Snippet, useDemoState, views } from './parts';
-
+import { Demo, Snippet, setAction, views } from './parts';
 
 /** The `toolbar` demo. The section frame, the note and the order come
  *  from `meta`; the gallery and the single-component page render the same code. */
@@ -18,13 +18,9 @@ export const meta = {
 };
 
 export default function Demo_toolbar() {
-  const demo = useDemoState();
-  const { toolbarFilterDraft, setToolbarFilterDraft, saved, setSaved, dense, setDense, toolbarFilter, setToolbarFilter, view, setView, due, setDue, showDone, setShowDone, density, setDensity, owner, setOwner, page, setPage, action, setAction, saveNote, setSaveNote, toaster, indeterminate, notify } = demo;
-  void saved; void setSaved; void dense; void setDense; void toolbarFilter; void setToolbarFilter;
-  void view; void setView; void due; void setDue; void showDone; void setShowDone;
-  void density; void setDensity; void owner; void setOwner; void page; void setPage;
-  void action; void setAction; void saveNote; void setSaveNote; void toaster;
-  void indeterminate; void notify;
+  const [toolbarFilter, setToolbarFilter] = useState(false);
+  const [toolbarFilterDraft, setToolbarFilterDraft] = useState(false);
+
   return (
     <>
           <Demo label="工作台工具栏" bodyClassName="toolbar-region">

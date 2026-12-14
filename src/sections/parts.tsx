@@ -1,12 +1,5 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Button } from '@ui-sdk/react/button';
-import {
-  CalendarDay,
-  CalendarGrid,
-  CalendarWeekday,
-  CalendarWeekdays,
-  CalendarWeeks,
-} from '@ui-sdk/react/date-picker';
 import { Resizable, ResizableHandle, ResizablePanel, createResizableController } from '@ui-sdk/react/resizable';
 import { createToaster } from '@ui-sdk/react/toast';
 import { createResizableSidebarMotion } from '../../motion/resizable-sidebar.js';
@@ -21,83 +14,23 @@ import { Code } from '../docs/Code';
 let actionValue = '尚未操作';
 const actionListeners = new Set<() => void>();
 
-function useSharedAction() {
-  const value = useSyncExternalStore(
-    (listener) => {
-      actionListeners.add(listener);
-      return () => actionListeners.delete(listener);
-    },
-    () => actionValue,
-  );
-  return [
-    value,
-    (next: string) => {
-      actionValue = next;
-      for (const listener of actionListeners) listener();
-    },
-  ] as const;
+function subscribe(listener: () => void) {
+  actionListeners.add(listener);
+  return () => actionListeners.delete(listener);
+}
+
+export function useSharedAction() {
+  return useSyncExternalStore(subscribe, () => actionValue);
+}
+
+export function setAction(next: string) {
+  actionValue = next;
+  for (const listener of actionListeners) listener();
 }
 
 /** A toast region owns one toaster; every section shares this one, so a toast
  *  raised inside a demo still appears in the gallery's region. */
 export const toaster = createToaster();
-
-export type DemoState = ReturnType<typeof useDemoState>;
-
-/** The small pieces of state the demos drive. Each section gets its own copy:
- *  opening the menu in one page must not change another page's demo. */
-export function useDemoState() {
-  const [saved, setSaved] = useState(false);
-  const [dense, setDense] = useState(true);
-  const [toolbarFilterDraft, setToolbarFilterDraft] = useState(false);
-  const [view, setView] = useState<View>('week');
-  const [due, setDue] = useState('2026-11-21');
-  const [showDone, setShowDone] = useState(true);
-  const [density, setDensity] = useState('comfortable');
-  const [owner, setOwner] = useState('lin');
-  const [page, setPage] = useState(3);
-  const [action, setAction] = useSharedAction();
-  const [saveNote, setSaveNote] = useState<string | null>(null);
-  const [toolbarFilter, setToolbarFilter] = useState(false);
-  const indeterminate = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (indeterminate.current) indeterminate.current.indeterminate = true;
-  }, []);
-
-  function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    setSaveNote(
-      `已保存：${data.get('projectName')} · ${data.get('view')} · 紧凑开关 ${data.get('compact') === 'on' ? '开' : '关'}`,
-    );
-  }
-
-  function notify(kind: 'success' | 'info' | 'warning' | 'error') {
-    const copy: Record<
-      'success' | 'info' | 'warning' | 'error',
-      { title: string; description: string; action?: { label: string; onAction: () => void } }
-    > = {
-      success: {
-        title: '设置已保存',
-        description: '工作区设置已同步给 3 位成员。',
-        action: { label: '撤销', onAction: () => setAction('撤销保存') },
-      },
-      info: { title: '有新版本可用', description: '刷新页面即可使用 0.6.0。' },
-      warning: { title: '存储空间接近上限', description: '已使用 92%，建议清理历史版本。' },
-      error: { title: '同步失败', description: '网络连接中断，稍后会自动重试。' },
-    } as const;
-    const { title, description, action } = copy[kind];
-    toaster(title, { type: kind, description, ...(action ? { action } : {}) });
-  }
-
-  return {
-    saved, setSaved, dense, setDense, toolbarFilter, setToolbarFilter, toolbarFilterDraft,
-    setToolbarFilterDraft, view, setView, due, setDue, showDone, setShowDone, density,
-    setDensity, owner, setOwner, page, setPage, action, setAction, saveNote, setSaveNote,
-    toaster, indeterminate, notify, save,
-  };
-}
 
 export function Section({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
   return (
@@ -146,15 +79,6 @@ export function ResizableExample() {
         <div className="field-hint">工作区占用剩余空间。</div>
       </ResizablePanel>
     </Resizable>
-  );
-}
-
-export function NumberedCalendarGrid() {
-  return (
-    <CalendarGrid>
-      <CalendarWeekdays>{(index) => <CalendarWeekday index={index} />}</CalendarWeekdays>
-      <CalendarWeeks>{({ date }) => <CalendarDay value={date}>{Number(date.slice(-2))}</CalendarDay>}</CalendarWeeks>
-    </CalendarGrid>
   );
 }
 
