@@ -76,7 +76,11 @@ export function SettingsTemplate() {
           </div>
         </aside>
 
-        <div className="tpl-main">
+        {/* A scroll container is a keyboard surface: without a tab stop the panel is
+            unreachable without a pointer, which axe reports as
+            scrollable-region-focusable. Chromium's layout did not flag it here, but the
+            region scrolls in every engine. */}
+        <div className="tpl-main" tabIndex={0}>
           <header className="tpl-topbar">
             <span className="tpl-crumb">设置 / <strong>通知</strong></span>
             <span className="tpl-version">Atlas 2.4</span>

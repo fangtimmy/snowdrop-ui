@@ -127,7 +127,11 @@ export function WorkbenchTemplate() {
           </div>
         </aside>
 
-        <div className="tpl-main">
+        {/* A scroll container is a keyboard surface: without a tab stop the panel is
+            unreachable without a pointer, which axe reports as
+            scrollable-region-focusable. Chromium's layout did not flag it here, but the
+            region scrolls in every engine. */}
+        <div className="tpl-main" tabIndex={0}>
           <header className="tpl-topbar">
             <span className="tpl-crumb">Atlas / 工作区 / <strong>项目</strong></span>
             <div className="tpl-topbar-actions">
