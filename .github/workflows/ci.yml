@@ -1,0 +1,55 @@
+name: CI
+
+# The design system is CSS plus a small React facade over @ui-sdk. What can break
+# without a human noticing is: a stylesheet stops parsing, a token is used that
+# no longer exists, `docs/reference.md` drifts from the CSS it documents, or the
+# package stops typechecking against the SDK version it pins. Each of those is a
+# step below.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      # `scripts/docs.ts` reads tokens, skins, classes and data-* values off
+      # `styles/`, so this is also the check that every stylesheet still parses
+      # the way the generator expects.
+      - name: Docs stay generated, not edited
+        run: |
+          bun run docs
+          git diff --exit-code docs/reference.md
+
+      - name: Build
+        run: bun run build
+
+      # The browser tests render every component and run axe against it. They need
+      # a real Chromium, which is the only heavy dependency in this workflow.
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: bun run test
