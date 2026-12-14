@@ -1,0 +1,58 @@
+name: Pages
+
+# This publishes the demo site: the handbook `bun run build` produces from
+# `src/`. It is not the documentation site — the rendered `docs/*.md` pages will
+# get their own workflow when they exist. Keep the two sites apart so a change to
+# one cannot silently take the other down.
+#
+# `vite.config.ts` already builds with `base: './'`, so every asset in `dist/` is
+# referenced relative to `index.html` and the same artifact works at a project
+# subpath (`https://<owner>.github.io/<repo>/`). No base injection is needed.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Pages deployments are one environment; never run two at once. Do not cancel an
+# in-flight deployment, or the site can be left on a half-uploaded artifact.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
