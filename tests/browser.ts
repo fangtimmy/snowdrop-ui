@@ -2054,6 +2054,29 @@ test('the narrow layout is a drawer: it slides in, and a press outside closes it
   expect((await title.boundingBox())!.x).toBe(resting);
   expect(await page.locator('.docs-scrim').evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
 
+  // A press *inside* the drawer keeps it open. The containment check used to read
+  // the desktop panel's ref, which is null at this width, so every press looked
+  // like a press outside and the drawer closed on its own rows.
+  const group = page.locator('.docs-nav .nav-group').first();
+  const groupBox = (await group.boundingBox())!;
+  await page.mouse.click(groupBox.x + 8, groupBox.y + groupBox.height / 2);
+  await waitFor(() => page.locator('.docs').getAttribute('data-drawer'), (value) => value === 'open');
+  await page.mouse.click(20, groupBox.y + 200);
+  await waitFor(() => page.locator('.docs').getAttribute('data-drawer'), (value) => value === 'open');
+
+  // Following a link navigates and takes the drawer with it.
+  await page.locator('.docs-nav a[href="/components/choices"]').click();
+  await waitFor(() => page.evaluate(() => location.pathname), (value) => value === '/components/choices');
+  await waitFor(() => page.locator('.docs').getAttribute('data-drawer'), (value) => value === null);
+  // Back to the page the rest of this test expects. A `goBack` would race the
+  // router's own effect, which closes the drawer on the next route change — the
+  // close is correct, the timing is what a test should not depend on.
+  await page.goto(`http://localhost:${server!.port}/components/buttons`);
+  await page.waitForSelector('.nav-view');
+
+  await page.locator('#docs-open').click();
+  await waitFor(() => page.locator('.docs').getAttribute('data-drawer'), (value) => value === 'open');
+
   // A press on the scrim is a press outside the panel.
   await page.mouse.click(370, 400);
   await waitFor(

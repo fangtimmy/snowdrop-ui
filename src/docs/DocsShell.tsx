@@ -283,7 +283,11 @@ export function DocsShell() {
   const [drawer, setDrawer] = useState(false);
   const [searching, setSearching] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
-  const panel = dock.panel;
+  // The drawer is its own element, so it needs its own ref: the dock's panel is not
+  // in the page at this width, and a null ref made every press look like a press
+  // outside — which closed the drawer on its own links.
+  const drawerNav = useRef<HTMLDivElement>(null);
+  const drawerNavElement = () => (narrow ? drawerNav.current : dock.panel.current);
   const { pathname } = useLocation();
   useScrollToAnchor();
   const openSearch = useCallback(() => setSearching(true), []);
@@ -303,7 +307,8 @@ export function DocsShell() {
       if (event.key === 'Escape') closeDrawer(true);
     };
     const onPointer = (event: PointerEvent) => {
-      if (!panel.current?.contains(event.target as Node)) closeDrawer();
+      const nav = drawerNavElement();
+      if (!nav || !nav.contains(event.target as Node)) closeDrawer();
     };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPointer);
@@ -311,7 +316,9 @@ export function DocsShell() {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onPointer);
     };
-  }, [drawer, closeDrawer, panel]);
+    // `drawerNavElement` reads the current layout on each press.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drawer, closeDrawer, narrow]);
 
   useEffect(() => {
     if (!narrow) closeDrawer();
@@ -334,7 +341,7 @@ export function DocsShell() {
           aria-hidden="true"
           onClick={() => closeDrawer()}
         />
-        <div className="docs-nav" id="docs-nav" inert={!drawer}>
+        <div className="docs-nav" id="docs-nav" ref={drawerNav} inert={!drawer}>
           <Sidebar onCollapse={() => closeDrawer(true)} />
         </div>
         <MainColumn

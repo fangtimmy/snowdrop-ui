@@ -101,27 +101,25 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
 
         <div className="nav-group">组件</div>
         <div className="nav-disclosure">
-          <NavLink
-            to={componentsPage.path}
-            className="nav-item"
-            data-open={componentsOpen ? 'true' : undefined}
-          >
-            <componentsPage.icon size={16} />
-            <span>{componentsPage.label}</span>
-            <span
+          {/* The label navigates to the gallery; the caret is its own control. A
+              caret that is a fake button inside the link is one element doing two
+              jobs, and the keyboard can only reach one of them. */}
+          <div className="nav-row">
+            <NavLink to={componentsPage.path} end className="nav-item nav-item-group">
+              <componentsPage.icon size={16} />
+              <span>{componentsPage.label}</span>
+            </NavLink>
+            <button
+              type="button"
               className="nav-caret"
-              role="button"
-              tabIndex={-1}
-              aria-hidden="true"
               data-open={componentsOpen ? 'true' : undefined}
-              onClick={(event) => {
-                event.preventDefault();
-                setComponentsOpen((open) => !open);
-              }}
+              aria-expanded={componentsOpen}
+              aria-label={componentsOpen ? '收起组件列表' : '展开组件列表'}
+              onClick={() => setComponentsOpen((open) => !open)}
             >
               <span className="nav-caret-mark" />
-            </span>
-          </NavLink>
+            </button>
+          </div>
           {componentsOpen && (
             <div className="nav-views">
               {components.map((group) => (
