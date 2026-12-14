@@ -31,7 +31,7 @@
     pointer-events: none;
   }
 
-  /* A token sits in the text as one unbreakable word. */
+  /* Keep long labels and their remove action within the editor. */
   :where([data-slot='token-input-host'], [data-slot='token-input-token']) {
     box-sizing: border-box;
     max-inline-size: 100%;
@@ -43,19 +43,21 @@
     align-items: center;
     gap: 1px;
     box-sizing: border-box;
-    max-inline-size: 100%;
+    max-inline-size: calc(100% - 2px);
     min-block-size: 20px;
     margin-inline: 1px;
-    padding: 0 2px 0 5px;
+    padding-inline: 5px;
     border-radius: var(--radius-xs);
     background: var(--color-subtle);
     color: var(--color-text);
     font-size: inherit;
     line-height: inherit;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
     cursor: default;
     user-select: none;
 
+    &:has(> [data-slot='token-input-token-remove']) { padding-inline-end: 0; }
     &:where([data-token-type='mention']) { color: var(--color-accent-text); }
     &:where([data-selected]) { background: var(--color-hover); }
     &:where([data-pending], [data-unresolved]) { color: var(--color-muted); }
@@ -69,14 +71,13 @@
   [data-slot='token-input-token-remove'] {
     display: inline-grid;
     place-items: center;
-    inline-size: 14px;
-    block-size: 14px;
+    /* Keep the 24px hit target from increasing the editor's line height. */
+    inline-size: 24px;
+    block-size: 24px;
     flex: none;
-    margin-inline-start: 1px;
+    margin-block: -2px;
     padding: 0;
-    border: 0;
-    border-radius: var(--radius-xs);
-    background: transparent;
+    position: relative;
     color: var(--color-faint);
     cursor: pointer;
 
@@ -86,7 +87,15 @@
     }
 
     @media (hover: hover) {
-      &:hover { background: var(--color-pressed); color: var(--color-text); }
+      &:hover { color: var(--color-text); }
+      &:hover::before {
+        content: '';
+        position: absolute;
+        inset: 5px;
+        border-radius: var(--radius-xs);
+        background: var(--color-pressed);
+        pointer-events: none;
+      }
     }
   }
 }

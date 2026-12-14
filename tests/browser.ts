@@ -2519,6 +2519,34 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
+test('long file tokens keep the entire remove target reachable at 320px', async () => {
+  const demo = await browser.newPage({ viewport: { width: 320, height: 800 }, hasTouch: true });
+  try {
+    await demo.goto(`http://localhost:${server!.port}/components/token-input`);
+    const editor = demo.getByRole('textbox', { name: '评审留言' });
+    const remove = editor.locator('[data-slot="token-input-token-remove"]');
+    await assertVisible(remove);
+    expect((await editor.boundingBox())!.height).toBeCloseTo(28, 2);
+    await editor.locator('[data-slot="token-input-token"]').evaluate((el) => {
+      el.firstChild!.textContent = 'reference.md'.repeat(9);
+    });
+    for (const dir of ['ltr', 'rtl']) {
+      await editor.evaluate((el, direction) => el.setAttribute('dir', direction), dir);
+      expect(await editor.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+      const reachable = await remove.evaluate((el) => {
+        const { left, top, width, height } = el.getBoundingClientRect();
+        return width >= 24 && height >= 24 && [1, 12, 23].every((x) =>
+          [1, 12, 23].every((y) => el.contains(document.elementFromPoint(left + x, top + y))));
+      });
+      expect(reachable).toBe(true);
+    }
+    await remove.tap({ position: { x: 2, y: 2 } });
+    await assertHidden(remove);
+  } finally {
+    await demo.close();
+  }
+});
+
 test('token-input edits text and removes the file as one unit at 320px', async () => {
   const demo = await browser.newPage({ viewport: { width: 320, height: 800 } });
   try {
