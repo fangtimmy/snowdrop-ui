@@ -1,4 +1,4 @@
-import { lazy, StrictMode } from 'react';
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import '@fontsource-variable/geist';
@@ -10,8 +10,7 @@ import './docs/docs.css';
 import { DocsShell } from './docs/DocsShell';
 import { PAGES } from './docs/nav';
 import { StartPage } from './pages/prose';
-
-const ComponentPage = lazy(() => import('./pages/ComponentPage'));
+import { ComponentRoute } from './pages/ComponentRoute';
 
 // Handbook only: a skin is a separate stylesheet, so the preview loads the same file
 // an application would import. Nothing about skins is runtime state.
@@ -29,7 +28,7 @@ createRoot(document.getElementById('root')!).render(
       <Routes>
         <Route element={<DocsShell />}>
           {PAGES.map(({ path, Page }) => <Route key={path} path={path} element={<Page />} />)}
-          <Route path="components/:id" element={<ComponentPage />} />
+          <Route path="components/:id" element={<ComponentRoute />} />
           <Route path="*" element={<StartPage />} />
         </Route>
       </Routes>

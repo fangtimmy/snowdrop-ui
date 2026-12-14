@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Button } from '@ui-sdk/react/button';
 import { Resizable, ResizableHandle, ResizablePanel } from '@ui-sdk/react/resizable';
@@ -13,6 +13,22 @@ import { NAV_MAX, NAV_MIN, useNavDock } from './useDock';
 import './docs.css';
 
 const SearchPalette = lazy(() => import('./SearchPalette'));
+
+// A tab may still reference chunks from a previous deployment. Keep navigation
+// and the current URL available when a lazy import fails.
+class LoadBoundary extends Component<{ children: ReactNode; fallback: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
+function Reload({ label }: { label: string }) {
+  return (
+    <Button data-size="sm" data-reload="" onClick={() => location.reload()}>
+      {label}
+    </Button>
+  );
+}
 
 /** A deep link may arrive before its lazy route or props table does. */
 function useScrollToAnchor() {
@@ -88,13 +104,13 @@ function PageFoot({ id }: { id: string }) {
 
 function TopBar({
   onOpen,
-  onOpenSearch,
+  search,
   open,
   opener,
   label,
 }: {
   onOpen: () => void;
-  onOpenSearch: () => void;
+  search: ReactNode;
   open: boolean;
   opener: React.RefObject<HTMLButtonElement | null>;
   label: string;
@@ -136,7 +152,7 @@ function TopBar({
         </span>
       </nav>
       <span className="grow" />
-      <SearchTrigger onOpen={onOpenSearch} />
+      {search}
       <SegmentedControl
         data-size="sm"
         value={theme}
@@ -183,7 +199,7 @@ function SkipLink() {
 function MainColumn({
   open,
   onOpen,
-  onOpenSearch,
+  search,
   opener,
   label,
   inert = false,
@@ -191,7 +207,7 @@ function MainColumn({
   inert?: boolean;
   open: boolean;
   onOpen: () => void;
-  onOpenSearch: () => void;
+  search: ReactNode;
   opener: React.RefObject<HTMLButtonElement | null>;
   label: string;
 }) {
@@ -203,13 +219,19 @@ function MainColumn({
       <TopBar
         open={open}
         onOpen={onOpen}
-        onOpenSearch={onOpenSearch}
+        search={search}
         opener={opener}
         label={label}
       />
       <div className="docs-scroll">
         <Suspense fallback={<p className="docs-loading">载入中…</p>}>
-          <Outlet />
+          <LoadBoundary key={pathname} fallback={
+            <main className="page">
+              <p className="docs-message" role="alert">页面加载失败。<Reload label="重新加载" /></p>
+            </main>
+          }>
+            <Outlet />
+          </LoadBoundary>
         </Suspense>
         {current && <PageFoot id={current.id} />}
       </div>
@@ -221,21 +243,26 @@ export function DocsShell() {
   const dock = useNavDock();
   const narrow = useNarrow();
   const [drawer, setDrawer] = useState(false);
-  const [searching, setSearching] = useState<boolean>();
-  const palette = searching !== undefined && (
-    <Suspense fallback={null}>
-      <SearchPalette open={searching} onOpenChange={setSearching} />
-    </Suspense>
-  );
   const opener = useRef<HTMLButtonElement>(null);
   const drawerNav = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
   useScrollToAnchor();
+  const [searching, setSearching] = useState<boolean>();
   const openSearch = useCallback(() => {
     setDrawer(false);
     setSearching(true);
   }, []);
   useSearchShortcut(openSearch);
+  const search = (
+    <LoadBoundary fallback={<Reload label="重载搜索" />}>
+      <SearchTrigger onOpen={openSearch} />
+      {searching !== undefined && (
+        <Suspense fallback={null}>
+          <SearchPalette open={searching} onOpenChange={setSearching} />
+        </Suspense>
+      )}
+    </LoadBoundary>
+  );
 
   const open = narrow ? drawer : dock.open;
   const wasOpen = useRef(open);
@@ -294,11 +321,10 @@ export function DocsShell() {
           inert={drawer}
           open={drawer}
           onOpen={() => setDrawer(true)}
-          onOpenSearch={openSearch}
+          search={search}
           opener={opener}
           label="打开导航"
         />
-        {palette}
       </div>
     );
   }
@@ -324,12 +350,11 @@ export function DocsShell() {
         <MainColumn
           open={dock.open}
           onOpen={() => dock.setOpen(true)}
-          onOpenSearch={openSearch}
+          search={search}
           opener={opener}
           label="展开导航"
         />
       </ResizablePanel>
-      {palette}
     </Resizable>
   );
 }

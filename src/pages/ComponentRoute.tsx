@@ -1,0 +1,37 @@
+import { lazy } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { usePreviewSearch } from '../docs/theme';
+import { SECTIONS, type SectionEntry } from '../sections';
+import type { Spec } from './PropsTables';
+
+const tables = import.meta.glob<Spec>('../generated/props/*.json', { import: 'default' });
+
+async function loadProps({ sdk }: SectionEntry) {
+  const parts = await Promise.all(sdk.map(async ({ module, names }) => {
+    const spec = await tables[`../generated/props/${module}.json`]!();
+    return names.map((name) => [name, spec[name]!] as const);
+  }));
+  return Object.fromEntries(parts.flat());
+}
+
+// Fetch the page, its demo and the relevant SDK modules in one network round trip.
+const pages = new Map(SECTIONS.map((section) => [section.id, lazy(async () => {
+  const [{ default: Page }, { default: Demo }, specs] = await Promise.all([
+    import('./ComponentPage'), section.load(), loadProps(section).catch(() => null),
+  ]);
+  return { default: () => <Page section={section} Demo={Demo} specs={specs} /> };
+})]));
+
+export function ComponentRoute() {
+  const { id = '' } = useParams();
+  const search = usePreviewSearch();
+  const Page = pages.get(id);
+  if (Page) return <Page />;
+  return (
+    <main className="page">
+      <p className="docs-message">
+        没有这个组件。<Link to={{ pathname: '/components', search }}>回到组件列表</Link>
+      </p>
+    </main>
+  );
+}

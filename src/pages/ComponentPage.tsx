@@ -1,8 +1,9 @@
-import { Link, useParams } from 'react-router-dom';
+import type { ComponentType } from 'react';
+import { Link } from 'react-router-dom';
 import { Section } from '../sections/parts';
-import { sectionById, sectionSiblings } from '../sections';
+import { sectionSiblings, type SectionEntry } from '../sections';
 import { usePreviewSearch } from '../docs/theme';
-import { PropsTables } from './PropsTables';
+import { PropsTables, type Spec } from './PropsTables';
 import './component-page.css';
 
 /**
@@ -12,31 +13,22 @@ import './component-page.css';
  * drift — and the frame around it adds only what a single page needs: the group
  * it belongs to, and where to go next.
  */
-export default function ComponentPage() {
-  const { id = '' } = useParams();
-  const section = sectionById(id);
+export default function ComponentPage({ section, Demo, specs }: {
+  section: SectionEntry;
+  Demo: ComponentType;
+  specs: Spec | null;
+}) {
   const search = usePreviewSearch();
-
-  if (!section) {
-    return (
-      <main className="page">
-        <p className="component-missing">
-          没有这个组件。<Link to={{ pathname: '/components', search }}>回到组件列表</Link>
-        </p>
-      </main>
-    );
-  }
-
   const { previous, next } = sectionSiblings(section.id);
 
   return (
     <main className="page component-page">
       <p className="component-group">{section.group}</p>
       <Section id={section.id} title={section.title} note={section.note}>
-        <section.Demo />
+        <Demo />
       </Section>
 
-      <PropsTables key={section.id} sdk={section.sdk} />
+      <PropsTables specs={specs} />
 
       <p className="component-source">
         <a href={`https://github.com/fangtimmy/snowdrop-ui/blob/main/${section.file}`}>

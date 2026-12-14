@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useTableScroll } from '../docs/useTableScroll';
 import './props-table.css';
 
@@ -11,15 +11,7 @@ type Prop = {
   stability?: string;
 };
 
-type Spec = Record<string, { native?: string; props: Prop[] }>;
-
-/**
- * The props, read out of the SDK's declarations by `scripts/props.ts`.
- *
- * One JSON file per SDK module, loaded when a page shows it: a component page
- * needs the tables of the parts it demonstrates, not of the whole library.
- */
-const loaders = import.meta.glob<Spec>('../generated/props/*.json', { import: 'default', eager: false });
+export type Spec = Record<string, { native?: string; props: Prop[] }>;
 
 const adapterProps = new Set(['className', 'style', 'render', 'children']);
 
@@ -55,22 +47,11 @@ function Table({ name, props }: { name: string; props: Prop[] }) {
   );
 }
 
-export function PropsTables({ sdk }: { sdk: Array<{ module: string; names: string[] }> }) {
-  const [specs, setSpecs] = useState<Spec>({});
-  const [failed, setFailed] = useState(false);
+export function PropsTables({ specs }: { specs: Spec | null }) {
   const host = useRef<HTMLElement>(null);
   useTableScroll(host, specs);
-
-  useEffect(() => {
-    let live = true;
-    Promise.all(sdk.map(({ module }) => loaders[`../generated/props/${module}.json`]!()))
-      .then((modules) => { if (live) setSpecs(Object.assign({}, ...modules)); })
-      .catch(() => { if (live) setFailed(true); });
-    return () => { live = false; };
-  }, [sdk]);
-
-  if (failed) return <p className="props-note" role="status">属性表加载失败，请刷新页面重试。</p>;
-  const names = sdk.flatMap((part) => part.names).filter((name) => specs[name]);
+  if (!specs) return <p className="props-note" role="status">属性表加载失败，请刷新页面重试。</p>;
+  const names = Object.keys(specs);
   if (!names.length) return null;
 
   return (

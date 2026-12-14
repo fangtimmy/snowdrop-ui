@@ -2145,7 +2145,7 @@ test('the narrow layout is a drawer: it slides in, and a press outside closes it
   await waitFor(() => page.locator('.docs').getAttribute('data-drawer'), (value) => value === 'open');
 
   // Following a link navigates and takes the drawer with it.
-  await page.locator('.docs-nav a[href="/components/choices"]').click();
+  await drawer.getByRole('link', { name: '选择控件', exact: true }).click();
   await waitFor(() => page.evaluate(() => location.pathname), (value) => value === '/components/choices');
   await waitFor(() => page.locator('.docs').getAttribute('data-drawer'), (value) => value === null);
   // Back to the page the rest of this test expects. A `goBack` would race the
@@ -2199,6 +2199,35 @@ test('the palette opens with the keyboard, filters, and navigates', async () => 
   await page.keyboard.press('Escape');
   await waitFor(() => page.locator('.docs-search').count(), (count) => count === 0);
   await page.goto(`http://localhost:${server!.port}/components`);
+});
+
+test('a missing route or search chunk leaves the current handbook usable', async () => {
+  const docs = await browser.newPage({ viewport: { width: 1200, height: 800 }, reducedMotion: 'reduce' });
+  try {
+    const url = `http://localhost:${server!.port}/components/buttons?theme=dark&skin=soft#Button`;
+    await docs.route('**/assets/buttons-*.js', (route) => route.abort());
+    await docs.goto(url);
+    await assertVisible(docs.getByRole('alert'));
+    await docs.locator('.docs-nav').getByText('快速开始', { exact: true }).click();
+    await assertVisible(docs.locator('.prose'));
+    await docs.goBack();
+    await assertVisible(docs.getByRole('alert'));
+    await docs.unroute('**/assets/buttons-*.js');
+    await docs.getByRole('button', { name: '重新加载' }).click();
+    await assertVisible(docs.locator('#Button[data-anchor]'));
+    expect(docs.url()).toBe(url);
+
+    await docs.route('**/assets/SearchPalette-*.js', (route) => route.abort());
+    await docs.locator('.docs-search-trigger').click();
+    await assertVisible(docs.getByRole('button', { name: '重载搜索' }));
+    await assertVisible(docs.locator('#Button'));
+    await docs.unroute('**/assets/SearchPalette-*.js');
+    await docs.getByRole('button', { name: '重载搜索' }).click();
+    await docs.locator('.docs-search-trigger').click();
+    await assertVisible(docs.locator('.docs-search input'));
+  } finally {
+    await docs.close();
+  }
 });
 
 test('exact search results reveal the SDK part or token and preserve the preview', async () => {

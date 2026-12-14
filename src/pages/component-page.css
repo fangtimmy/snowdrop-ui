@@ -46,14 +46,4 @@
   .component-siblings .docs-foot-link {
     flex: 0 1 200px;
   }
-
-  .component-missing {
-    margin: 0;
-    color: var(--color-muted);
-    font-size: var(--text-md);
-  }
-
-  .component-missing a {
-    color: var(--color-accent-text);
-  }
 }

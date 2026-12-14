@@ -1,4 +1,4 @@
-import { lazy, type ComponentType } from 'react';
+import type { ComponentType } from 'react';
 
 /**
  * The component registry, built from the folder rather than from a hand-written
@@ -27,9 +27,11 @@ const loaders = import.meta.glob<{ default: ComponentType }>(['./*.tsx', '!./par
 export const SECTIONS = Object.entries(metadata)
   .map(([path, meta]) => {
     const load = loaders[path]!;
-    return { ...meta, load, Demo: lazy(load), file: `src/sections/${path.slice(2)}` };
+    return { ...meta, load, file: `src/sections/${path.slice(2)}` };
   })
   .sort((a, b) => a.order - b.order);
+
+export type SectionEntry = (typeof SECTIONS)[number];
 
 export const SECTION_GROUPS: Array<{ label: string; sections: typeof SECTIONS }> = [];
 for (const section of SECTIONS) {
