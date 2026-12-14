@@ -12,9 +12,17 @@ import { PAGES } from './docs/nav';
 import { StartPage } from './pages/prose';
 import { ComponentRoute } from './pages/ComponentRoute';
 
+// Static hosts add a directory slash. Use the same URL as client navigation
+// before the router matches sidebar links and page metadata.
+const url = new URL(location.href);
+if (url.pathname !== import.meta.env.BASE_URL && url.pathname.endsWith('/')) {
+  url.pathname = url.pathname.slice(0, -1);
+  history.replaceState(history.state, '', url);
+}
+
 // Handbook only: a skin is a separate stylesheet, so the preview loads the same file
 // an application would import. Nothing about skins is runtime state.
-const skin = new URLSearchParams(location.search).get('skin') ?? import.meta.env.VITE_HANDBOOK_SKIN;
+const skin = url.searchParams.get('skin') ?? import.meta.env.VITE_HANDBOOK_SKIN;
 const skins: Record<string, () => Promise<unknown>> = {
   soft: () => import('../styles/skins/soft.css'),
 };

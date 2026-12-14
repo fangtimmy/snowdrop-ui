@@ -44,6 +44,7 @@
   "scripts": {
     "dev": "bun --bun vite",
     "build": "bun --bun vite build",
+    "build:pages": "bun run build && bun scripts/pages.ts",
     "preview": "bun --bun vite preview",
     "typecheck": "bun run tsc --noEmit",
     "docs": "bun scripts/docs.ts",

@@ -9,7 +9,8 @@ bun install
 bun run typecheck          # tsc --noEmit
 bun run docs               # 从 styles/ 重新生成 docs/reference.md
 bun run build              # vite 构建手册，输出到 dist/
-bun run test               # 先构建，再跑 tests/browser.ts 和 tests/docs.ts
+bun run props              # 从 SDK 声明生成 src/generated/props/
+bun run test               # 构建后检查交互、皮肤、文档和独立示例
 ```
 
 浏览器测试用 Playwright 自带的 Chromium，第一次运行前需要 `bunx playwright install chromium`。要换引擎用 `BROWSER`（`chromium` | `firefox` | `webkit`），给出可执行文件路径用 `CHROMIUM_PATH`：
@@ -131,6 +132,8 @@ git tag vX.Y.Z && git push github vX.Y.Z
 每个组件示例对应一个 `src/sections/<id>.tsx` 文件。导出 `const meta = { id, group, order, title, note }` 和默认的 React 组件，示例状态留在组件内。Vite 从对象字面量和 SDK 导入中提取导航与属性表信息。侧栏、搜索、总览和单页共用这一份记录。
 
 普通页面在 `src/docs/nav.ts` 的 `PAGES` 中配置路径和页面组件。文档正文用 `.md?prose` 导入，开发和构建时自动渲染。
+
+用 `PAGES_BASE=/snowdrop-ui/ bun run build:pages` 复现部署构建。每个已知路径都有自己的 `index.html` 和页面标题，直接访问和刷新都能返回 HTTP 200。静态入口、侧栏和搜索共用页面与示例清单。
 
 ## 属性表是生成的
 

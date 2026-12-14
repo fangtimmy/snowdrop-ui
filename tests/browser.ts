@@ -2074,7 +2074,10 @@ test('empty state centers its message and action', async () => {
 test('a shared reference link opens at its heading and keeps the preview on navigation', async () => {
   const docs = await browser.newPage({ viewport: { width: 1440, height: 800 } });
   try {
-    await docs.goto(`http://localhost:${server!.port}/reference?skin=soft&theme=dark#公开类`);
+    // Static hosts redirect directory indexes to a URL ending in a slash.
+    await docs.goto(`http://localhost:${server!.port}/reference/?skin=soft&theme=dark#公开类`);
+    await assertVisible(docs.locator('.docs-foot'));
+    expect(await docs.locator('.docs-crumb-current').textContent()).toBe('Token 参考');
     const current = docs.locator('.docs-toc-link[aria-current]');
     await waitFor(() => current.textContent(), (text) => text === '公开类');
     const scroll = docs.locator('.docs-scroll');

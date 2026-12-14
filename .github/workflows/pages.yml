@@ -1,13 +1,6 @@
 name: Pages
 
-# This publishes the documentation site: the pages `bun run build` produces from
-# `src/` — the prose in `docs/`, the component gallery, and the skin builder.
-#
-# The site uses real paths (`/skins`, `/components#table`), so the build needs to
-# know the subpath it is served from: `PAGES_BASE` feeds `base` in vite.config.ts
-# and `BrowserRouter`'s basename. `index.html` is copied to `404.html` so a deep
-# link that GitHub Pages does not have a file for still lands on the app, which
-# then routes it.
+# Serve the handbook under the repository subpath, including direct component links.
 
 on:
   push:
@@ -41,9 +34,7 @@ jobs:
       - name: Build
         env:
           PAGES_BASE: /snowdrop-ui/
-        run: |
-          bun run build
-          cp dist/index.html dist/404.html
+        run: bun run build:pages
 
       - uses: actions/configure-pages@v5
 

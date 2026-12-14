@@ -51,8 +51,8 @@ jobs:
           bun run props
           git diff --exit-code src/generated/props
 
-      - name: Build
-        run: bun run build
+      - name: Build the handbook and its static entry points
+        run: bun run build:pages
 
       # The browser tests render every component and run axe against it. They need
       # a real Chromium, which is the only heavy dependency in this workflow.
