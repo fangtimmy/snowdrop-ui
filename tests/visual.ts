@@ -86,7 +86,14 @@ test.beforeAll(async () => {
       return new Response(Bun.file(join(outDir, 'index.html')));
     },
   });
-  browser = await chromium.launch(chromiumPath ? { executablePath: chromiumPath } : {});
+  // Chromium inherits the runner's system CJK fallback. Restrict this one
+  // browser to the font families installed by Playwright on Linux.
+  browser = await chromium.launch({
+    executablePath: chromiumPath,
+    env: process.platform === 'linux'
+      ? { ...process.env, FONTCONFIG_FILE: join(root, 'tests/visual-fonts.conf') }
+      : undefined,
+  });
 });
 
 test.afterAll(async () => {
@@ -136,9 +143,7 @@ async function openHandbook({ theme, skin, viewport = WIDE }: Handbook): Promise
   // button is hidden, and a hidden first match would wait forever.
   await page.waitForSelector('#buttons [data-slot="button"]');
   if (skin) await waitForSkinStylesheet(page, skin);
-  // The fonts are @fontsource-variable and therefore local, so this resolves
-  // without a network round trip — but it does have to resolve, otherwise the
-  // first capture races the swap from the fallback face.
+  await page.locator('#table .table-demo').waitFor();
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
@@ -219,10 +224,8 @@ async function openOverlay(page: Page, trigger: Locator, panel: Locator) {
   await expect(panel).toBeVisible();
 }
 
-// Sections, not whole pages. A full-page capture of the handbook is 21 000px tall:
-// every content edit anywhere moves it, it costs 2 MB of PNG, and a reviewer cannot
-// tell which part changed. Two sections per appearance are what the tokens actually
-// paint — buttons, badges, fields in one; table rhythm in the other.
+// The gallery scrolls inside the shell. A capture taller than that pane can
+// silently show the top of the page. Keep the table's code outside the shot.
 const SCENES = [
   ['light, flat', { theme: 'light' }, 'light-flat'],
   ['dark, flat', { theme: 'dark' }, 'dark-flat'],
@@ -233,11 +236,16 @@ const SCENES = [
 for (const [label, options, name] of SCENES) {
   test(`controls and table, ${label}`, async () => {
     await withHandbook(options, async (page) => {
-      for (const section of ['buttons', 'table'] as const) {
-        const target = page.locator(`#${section}`);
+      for (const [section, selector] of [['buttons', '#buttons'], ['table', '#table .demo']] as const) {
+        const target = page.locator(selector);
         await target.scrollIntoViewIfNeeded();
         await parkPointer(page);
         await waitForStableLayout(page);
+        await expect(target).toBeInViewport({ ratio: 0.99 });
+        if (section === 'table') {
+          await expect(target.locator('thead')).toBeInViewport();
+          await expect(target.locator('tbody tr').first()).toBeInViewport();
+        }
         await expect(target).toHaveScreenshot(`${section}-${name}.png`, shotOptions);
       }
     });
