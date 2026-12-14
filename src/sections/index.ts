@@ -41,13 +41,22 @@ function sdkImports(path: string) {
   return found;
 }
 
-export const SECTIONS: Array<SectionMeta & { Demo: ComponentType; sdk: ReturnType<typeof sdkImports> }> = Object.entries(
+export const SECTIONS: Array<
+  SectionMeta & { Demo: ComponentType; sdk: ReturnType<typeof sdkImports>; file: string }
+> = Object.entries(
   modules,
 )
   // `parts.tsx` is the shared kit, not a section.
   .filter(([, module]) => module.meta)
   .sort(([, a], [, b]) => a.meta.order - b.meta.order)
-  .map(([path, module]) => ({ ...module.meta, Demo: module.default, sdk: sdkImports(path) }));
+  .map(([path, module]) => ({
+    ...module.meta,
+    Demo: module.default,
+    sdk: sdkImports(path),
+    // `./button.tsx` → `src/sections/button.tsx`, so a page can link to the file
+    // that produces it.
+    file: `src/sections/${path.replace(/^\.\//, '')}`,
+  }));
 
 export const SECTION_GROUPS: Array<{ label: string; sections: typeof SECTIONS }> = [];
 for (const section of SECTIONS) {

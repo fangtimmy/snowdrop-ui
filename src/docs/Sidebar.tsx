@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import { Button } from '@ui-sdk/react/button';
 import {
   Book as BookIcon,
@@ -28,7 +28,16 @@ const TEMPLATES = 'templates';
  * like it ships four pages.
  */
 export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
+  const { pathname } = useLocation();
   const componentsPage = page('components');
+
+  // Arriving on `/components/table` from a link, the row is a screen below the
+  // fold. `block: 'nearest'` scrolls only when it has to, so the list does not
+  // jump under a reader who is already looking at it.
+  useEffect(() => {
+    const row = document.querySelector('.side-nav .nav-view[aria-current]');
+    row?.scrollIntoView({ block: 'nearest' });
+  }, [pathname]);
 
   const start = PAGES.filter((item) => item.id === 'start' || item.id === 'accessibility');
   const theme = PAGES.filter((item) => item.id === 'theming' || item.id === 'skins');

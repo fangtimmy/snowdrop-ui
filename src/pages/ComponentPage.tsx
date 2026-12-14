@@ -39,6 +39,12 @@ export function ComponentPage() {
 
         <PropsTables sdk={section.sdk} />
 
+        <p className="component-source">
+          <a href={`https://github.com/fangtimmy/snowdrop-ui/blob/main/${section.file}`}>
+            这一页的示例来自 <code>{section.file}</code>
+          </a>
+        </p>
+
         <nav className="component-siblings" aria-label="同一组的组件">
           {previous ? (
             <Link className="docs-foot-link" to={`/components/${previous.id}`}>

@@ -11,6 +11,28 @@
     text-transform: uppercase;
   }
 
+  /* The demo's own file, so a reader can start from working code instead of the
+     smallest snippet that fits a page. */
+  .component-source {
+    margin: 24px 0 0;
+    font-size: var(--text-xs);
+  }
+
+  .component-source a {
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+
+  .component-source a:hover {
+    color: var(--color-text);
+  }
+
+  .component-source code {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--color-faint);
+  }
+
   .component-siblings {
     display: flex;
     gap: 12px;
