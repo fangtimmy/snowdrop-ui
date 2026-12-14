@@ -11,11 +11,66 @@
   }
 
   .docs-main {
+    position: relative;
     display: flex;
     flex: 1;
     flex-direction: column;
     min-inline-size: 0;
     min-block-size: 0;
+  }
+
+  /* "On this page": a third column that does not scroll with the page and is not
+     rendered below 1280px, where there is no room for it. */
+  .docs-toc {
+    position: absolute;
+    inset-block: 48px 0;
+    inset-inline-end: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    inline-size: 208px;
+    padding: 32px 24px 24px 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .docs-toc-label {
+    margin: 0 0 6px;
+    padding-inline: 8px;
+    color: var(--color-faint);
+    font-size: var(--text-2xs);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .docs-toc-link {
+    padding: 4px 8px;
+    border-inline-start: 1px solid var(--color-line);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.45;
+    text-decoration: none;
+    transition: color var(--motion-fast);
+  }
+
+  @media (hover: hover) {
+    .docs-toc-link:hover {
+      color: var(--color-text);
+    }
+  }
+
+  .docs-toc-link[aria-current='true'] {
+    border-inline-start-color: var(--color-accent);
+    color: var(--color-text);
+  }
+
+  /* Room for the column when it is there. */
+  @media (width >= 1280px) {
+    .docs-main:has(.docs-toc) .docs-scroll {
+      padding-inline-end: 208px;
+    }
   }
 
   .docs-bar {
@@ -136,33 +191,79 @@
     flex: 1;
   }
 
-  /* Below the sidebar breakpoint the panel would eat the whole column, so it
-     floats over the page instead: the content keeps the full width, and the
-     toggle in the bar is what brings the navigation back. */
+  /* The open button's slot is always laid out, even when the button is not: a
+     title that jumps 28px sideways when the panel opens is the kind of movement
+     that makes a page feel unsteady. */
+  .docs-bar-slot {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--control-sm);
+    block-size: var(--control-sm);
+  }
+
+  /* The drawer shell: below the breakpoint the navigation floats over the page
+     instead of taking a column, so the content keeps the full width and the bar's
+     button is what brings it in. No dock, no stored width — the panel here is a
+     plain box, which is why it never ends up empty. */
+  .docs-drawer {
+    display: flex;
+    block-size: 100dvh;
+    overflow: hidden;
+  }
+
+  .docs-drawer .docs-nav {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 40;
+    display: flex;
+    inline-size: min(86vw, 304px);
+    block-size: 100dvh;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-overlay);
+    transform: translateX(-101%);
+    transition: transform var(--motion-base) var(--motion-ease);
+  }
+
+  .docs-drawer[data-drawer='open'] .docs-nav {
+    transform: none;
+  }
+
+  .docs-drawer .docs-nav > .side {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .docs-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    display: none;
+    background: oklch(0 0 0 / 0.34);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-base) var(--motion-ease);
+  }
+
+  .docs-drawer .docs-scrim {
+    display: block;
+  }
+
+  .docs-drawer[data-drawer='open'] .docs-scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* A drawer that animates is a drawer that stays still for some readers. */
+  @media (prefers-reduced-motion: reduce) {
+    .docs-drawer .docs-nav,
+    .docs-scrim {
+      transition: none;
+    }
+  }
+
   @media (width <= 860px) {
-    /* Scoped to the shell's own panel: the gallery's resizable demo uses the
-       same SDK class and must keep its place in the flow. */
-    .docs .docs-nav {
-      position: fixed;
-      inset-block: 0;
-      inset-inline-start: 0;
-      z-index: 30;
-      inline-size: 272px;
-      box-shadow: var(--shadow-overlay);
-    }
-
-    /* The panel is out of the flow here, so a collapsed dock has to be taken
-       out of the picture as well — otherwise the fixed box keeps its width and
-       covers the page. */
-    .docs[data-nav='collapsed'] .docs-nav {
-      inline-size: 0;
-      visibility: hidden;
-    }
-
-    .docs > [data-slot='resizable-handle'] {
-      display: none;
-    }
-
     .docs-scroll > .page,
     .docs-scroll > .prose,
     .docs-scroll > .skins {

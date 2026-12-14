@@ -35,6 +35,11 @@ a { color: inherit; }
 .masthead-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 20px; }
 
 .section { margin-block-start: 56px; scroll-margin-block-start: 24px; }
+/* On its own page a component sits 8px under its group kicker: the 56px gap is
+   there to separate sections in the gallery, and there is nothing above it here.
+   Declared here rather than in the page's own file because this rule is
+   unlayered, and a layered override would never win. */
+.component-page > .section { margin-block-start: 0; }
 .section-head { max-inline-size: 64ch; margin-block-end: 16px; }
 .section-head h2 {
   margin: 0;

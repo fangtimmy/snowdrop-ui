@@ -28,6 +28,24 @@ export function Prose({ source, intro }: { source: string; intro?: React.ReactNo
 
   useEffect(() => {
     if (!html || !host.current) return;
+    // A reference table can be wider than the column. Wrapping it in a scroller
+    // keeps the page from scrolling sideways; the wrapper is focusable only when
+    // it actually overflows, so a keyboard user can reach the hidden columns
+    // without the reading order gaining a stop on every table.
+    for (const table of host.current.querySelectorAll('table')) {
+      if (table.parentElement?.classList.contains('table-scroll')) continue;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-scroll';
+      table.replaceWith(wrapper);
+      wrapper.append(table);
+      requestAnimationFrame(() => {
+        if (wrapper.scrollWidth <= wrapper.clientWidth + 1) return;
+        wrapper.tabIndex = 0;
+        wrapper.setAttribute('role', 'region');
+        wrapper.setAttribute('aria-label', '表格，可横向滚动');
+      });
+    }
+
     for (const heading of host.current.querySelectorAll('h2, h3')) {
       const text = heading.textContent ?? '';
       heading.id =

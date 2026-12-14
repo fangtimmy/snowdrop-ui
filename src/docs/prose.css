@@ -110,6 +110,26 @@
     color: var(--color-muted);
   }
 
+  /* A wide reference table scrolls inside this frame rather than pushing the
+     page sideways; the focus ring is the browser's, because the frame is only
+     focusable when it overflows. */
+  .table-scroll {
+    max-inline-size: 100%;
+    margin: 0 0 18px;
+    overflow-x: auto;
+  }
+
+  .table-scroll > table {
+    margin: 0;
+  }
+
+  /* A cell holding six variable names is a list, not a line of code: wrapping it
+     keeps the table near the column width instead of scrolling four screens. */
+  .prose td code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   /* A reference table is content, not a demo: one line under the header, no
      zebra, so a long list stays quiet. */
   .prose table {

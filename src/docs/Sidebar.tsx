@@ -1,43 +1,53 @@
-import { useEffect, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { NavLink } from 'react-router-dom';
 import { Button } from '@ui-sdk/react/button';
 import {
   Book as BookIcon,
   Hash as HashIcon,
+  Layers as LayersIcon,
   LayoutGrid as LayoutIcon,
+  Paintbrush as PaletteIcon,
   Sidebar as SidebarIcon,
+  Type as TypeIcon,
 } from 'kubai-icons-react/duotone';
 import { PAGES, page } from './nav';
-import { SECTION_GROUPS } from '../sections';
+import { SECTION_GROUPS, sectionById } from '../sections';
 import './sidebar.css';
 
+/** Sections that are about the system rather than one control. They sit beside
+ *  the component list, not inside it: 颜色与尺度 is read once, 按钮 is looked up. */
+const BASICS = ['foundations', 'typography'] as const;
+const TEMPLATES = 'templates';
+
 /**
- * The sidebar: pages on their own rows, components inside one disclosure.
+ * The sidebar.
  *
- * The component list is long enough that listing it always would push 主题 and
- * 参考 off the screen, and it is the one group that grows with the library — so
- * it folds, and it opens by itself when the reader is looking at a component.
+ * Groups read top to bottom as the order a reader needs them: 开始 → 主题 → 基础
+ * → 组件 → 模板 → 参考. The component list is the only one long enough to fold, and
+ * it starts open — hiding twenty entries behind a disclosure makes the site look
+ * like it ships four pages.
  */
 export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
-  const { pathname } = useLocation();
-  const components = page('components');
-  const insideComponents = pathname.startsWith(components.path);
-  const [componentsOpen, setComponentsOpen] = useState(insideComponents);
-
-  useEffect(() => {
-    if (insideComponents) setComponentsOpen(true);
-  }, [insideComponents]);
+  const componentsPage = page('components');
 
   const start = PAGES.filter((item) => item.id === 'start' || item.id === 'accessibility');
   const theme = PAGES.filter((item) => item.id === 'theming' || item.id === 'skins');
   const reference = PAGES.filter((item) => item.id === 'reference');
+  // The component list opens on arrival: hiding the library behind a disclosure
+  // makes the sidebar look like it has four items.
+  const [componentsOpen, setComponentsOpen] = useState(true);
+  const components = SECTION_GROUPS.filter(
+    (group) => group.label !== '基础' && group.label !== '模板',
+  );
+  const basics = BASICS.map((id) => sectionById(id)).filter(Boolean);
+  const templates = sectionById(TEMPLATES);
 
   return (
     <aside className="side">
       <div className="side-brand">
         <span className="brand">
           <BookIcon className="brand-mark" size={17} />
-          Snowdrop UI
+          <span className="brand-name">Snowdrop UI</span>
         </span>
         <Button
           id="docs-toggle"
@@ -68,15 +78,27 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
           </NavLink>
         ))}
 
+        <div className="nav-group">基础</div>
+        {basics.map((section) => (
+          <NavLink
+            key={section!.id}
+            to={`${componentsPage.path}/${section!.id}`}
+            className="nav-item"
+          >
+            {section!.id === 'typography' ? <TypeIcon size={16} /> : <PaletteIcon size={16} />}
+            <span>{section!.title}</span>
+          </NavLink>
+        ))}
+
         <div className="nav-group">组件</div>
         <div className="nav-disclosure">
           <NavLink
-            to={components.path}
+            to={componentsPage.path}
             className="nav-item"
             data-open={componentsOpen ? 'true' : undefined}
           >
-            <components.icon size={16} />
-            <span>{components.label}</span>
+            <componentsPage.icon size={16} />
+            <span>{componentsPage.label}</span>
             <span
               className="nav-caret"
               role="button"
@@ -93,13 +115,13 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
           </NavLink>
           {componentsOpen && (
             <div className="nav-views">
-              {SECTION_GROUPS.map((group) => (
+              {components.map((group) => (
                 <div key={group.label} className="nav-view-group">
                   <span className="nav-view-label">{group.label}</span>
                   {group.sections.map((section) => (
                     <NavLink
                       key={section.id}
-                      to={`${components.path}/${section.id}`}
+                      to={`${componentsPage.path}/${section.id}`}
                       className="nav-view"
                     >
                       {section.title}
@@ -110,6 +132,14 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
             </div>
           )}
         </div>
+
+        <div className="nav-group">模板</div>
+        {templates && (
+          <NavLink to={`${componentsPage.path}/${templates.id}`} className="nav-item">
+            <LayersIcon size={16} />
+            <span>{templates.title}</span>
+          </NavLink>
+        )}
 
         <div className="nav-group">参考</div>
         {reference.map((item) => (
