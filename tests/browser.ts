@@ -1697,7 +1697,7 @@ test('resizable sidebar follows the pointer and keeps its content width during c
   // and `getAnimations()` is empty.
   await panel.evaluate((node) => {
     const durations: Array<number | string | undefined> = [];
-    const widths: number[] = [];
+    const widths: Array<{ width: number; collapsed: boolean }> = [];
     const record = { durations, widths };
     (window as unknown as { __motion: typeof record }).__motion = record;
     const content = node.querySelector<HTMLElement>('.resizable-sidebar-content')!;
@@ -1706,7 +1706,7 @@ test('resizable sidebar follows the pointer and keeps its content width during c
         const duration = animation.effect?.getTiming().duration;
         durations.push(typeof duration === 'number' ? duration : undefined);
       }
-      widths.push(content.getBoundingClientRect().width);
+      widths.push({ width: content.getBoundingClientRect().width, collapsed: node.hasAttribute('data-collapsed') });
       if (frames > 0) requestAnimationFrame(() => sample(frames - 1));
     };
     // Every frame from now on, plus a burst around each attribute change — the
@@ -1734,15 +1734,22 @@ test('resizable sidebar follows the pointer and keeps its content width during c
     // Read from the frames collected during the collapse, not afterwards: once the
     // 180ms motion ends the pin is released and the content returns to its natural
     // width, so a single late read measures a different moment.
-    const { motion, narrowest } = await page.evaluate(() => {
-      const record = (window as unknown as { __motion: { durations: Array<number | undefined>; widths: number[] } }).__motion;
+    const { motion, pinned } = await page.evaluate(() => {
+      const record = (window as unknown as {
+        __motion: { durations: Array<number | undefined>; widths: Array<{ width: number; collapsed: boolean }> };
+      }).__motion;
+      const collapsedFrames = record.widths.filter((frame) => frame.collapsed);
       return {
         motion: record.durations,
-        narrowest: Math.min(...record.widths.filter((width) => width > 0)),
+        pinned: collapsedFrames[0]?.width ?? 0,
       };
     });
     expect(motion).toContain(180);
-    expect(narrowest).toBeGreaterThanOrEqual(minimum - 1);
+    // On the first frame the panel is collapsed, the content must still be as wide
+    // as the minimum — that pin is the whole point of the motion module. It is
+    // released when the animation ends, so a later frame would measure the
+    // collapsed content instead.
+    expect(pinned).toBeGreaterThanOrEqual(minimum - 1);
 
     // Reverse before that animation finishes, then keep dragging past the minimum.
     await page.mouse.move(origin + minimum * .75, y);
