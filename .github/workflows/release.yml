@@ -68,7 +68,7 @@ jobs:
         run: bunx playwright install --with-deps chromium
 
       - name: Browser tests
-        run: bun run test
+        run: bun run test:built
 
       - name: Publish with provenance
         run: |

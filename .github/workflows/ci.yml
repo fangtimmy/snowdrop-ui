@@ -60,7 +60,7 @@ jobs:
         run: bunx playwright install --with-deps chromium
 
       - name: Browser tests
-        run: bun run test
+        run: bun run test:built
 
   browsers:
     # `check` covers Chromium. The other two engines run only here: a contributor
@@ -92,7 +92,7 @@ jobs:
       - name: Browser tests (${{ matrix.browser }})
         env:
           BROWSER: ${{ matrix.browser }}
-        run: bun test --timeout 60000 ./tests/browser.ts
+        run: bun test --timeout 60000 ./tests/browser.ts ./tests/skins.ts
 
   visual:
     # Screenshot regression for a stylesheet: nothing throws when a radius or a gap

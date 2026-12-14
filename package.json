@@ -48,7 +48,8 @@
     "typecheck": "bun run tsc --noEmit",
     "docs": "bun scripts/docs.ts",
     "props": "bun scripts/props.ts",
-    "test": "bun run vite build && bun test --timeout 30000 ./tests/browser.ts ./tests/docs.ts",
+    "test": "bun run build && bun run test:built",
+    "test:built": "bun test --timeout 30000 ./tests/browser.ts ./tests/docs.ts ./tests/snippets.ts ./tests/skins.ts",
     "test:visual": "bunx --bun playwright test tests/visual.ts",
     "test:visual:update": "bunx --bun playwright test tests/visual.ts --update-snapshots"
   },
