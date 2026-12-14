@@ -1,0 +1,44 @@
+name: Visual baselines
+
+# Generates the screenshot baselines on the platform CI compares against, so the
+# committed PNGs are the ones `ci.yml`'s visual job produces. Running the same command
+# on a laptop writes `*-darwin.png` (or `*-win32.png`), which `.gitignore` keeps out of
+# the repository: differing font rasterisation would make every CI run red for a reason
+# nobody can fix.
+#
+# Workflow: dispatch this from the branch you want baselines for, download the
+# `visual-baselines` artifact, unpack it into `tests/visual.ts-snapshots/`, commit.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baselines:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: Write baselines
+        run: bunx --bun playwright test tests/visual.ts --update-snapshots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-baselines
+          path: tests/visual.ts-snapshots/
+          retention-days: 30
