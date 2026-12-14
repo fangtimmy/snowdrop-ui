@@ -48,7 +48,7 @@ beforeAll(async () => {
   page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
   // The gallery lives at `/components`; `/` is the getting-started page.
   await page.goto(`http://localhost:${server.port}/components`);
-  await page.waitForSelector('#buttons [data-slot="button"]');
+  await page.locator('#buttons [data-slot="button"]').first().waitFor();
 });
 
 afterAll(async () => {
@@ -1232,7 +1232,7 @@ test('no serious automated accessibility violations in either theme', async () =
     const context = await browser.newContext({ colorScheme });
     const auditPage = await context.newPage();
     await auditPage.goto(page.url());
-    await auditPage.waitForSelector('#buttons .code-highlighted');
+    await auditPage.locator('#buttons .code-highlighted').waitFor();
     const results = await new AxeBuilder({ page: auditPage }).withTags(['wcag2a', 'wcag2aa']).analyze();
     await context.close();
     const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
@@ -1265,7 +1265,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       try {
         const auditPage = await context.newPage();
         await auditPage.goto(page.url());
-        await auditPage.waitForSelector('#buttons .code-highlighted');
+        await auditPage.locator('#buttons .code-highlighted').waitFor();
         await open(auditPage);
         const results = await new AxeBuilder({ page: auditPage }).withTags(['wcag2a', 'wcag2aa']).analyze();
         const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
@@ -2152,7 +2152,7 @@ test('the narrow layout is a drawer: it slides in, and a press outside closes it
   // router's own effect, which closes the drawer on the next route change — the
   // close is correct, the timing is what a test should not depend on.
   await page.goto(`http://localhost:${server!.port}/components/buttons`);
-  await page.waitForSelector('.nav-view');
+  await page.locator('.nav-view').first().waitFor();
 
   await page.locator('#docs-open').click();
   await waitFor(() => page.locator('.docs').getAttribute('data-drawer'), (value) => value === 'open');
@@ -2225,6 +2225,20 @@ test('exact search results reveal the SDK part or token and preserve the preview
         await assertAttribute(target.locator('.props-frame'), 'tabindex', '0');
       }
     }
+    // Repeating a search should work even if the URL is already correct.
+    const scroller = docs.locator('.docs-scroll');
+    await scroller.evaluate((el) => { el.scrollTop = 180; });
+    await docs.getByRole('radio', { name: '浅色' }).click();
+    await docs.waitForURL('**/reference?theme=light&skin=soft#--control-sm');
+    expect(await scroller.evaluate((el) => el.scrollTop)).toBeCloseTo(180, 0);
+    await docs.keyboard.press('Control+k');
+    await input.fill('--control-sm');
+    await assertVisible(palette.getByText('--control-sm', { exact: true }));
+    await input.press('Enter');
+    await assertHidden(palette);
+    await waitFor(() => docs.locator('[id="--control-sm"]').evaluate((el) => el.getBoundingClientRect().top),
+      (top) => top >= 44 && top < 100);
+    expect(new URL(docs.url()).search).toBe('?theme=light&skin=soft');
     await docs.keyboard.press('Control+k');
     await input.fill('no-such-component');
     await assertVisible(palette.locator('[data-slot="command-empty"]'));
@@ -2264,7 +2278,7 @@ test('long prop names wrap and a narrow template table can scroll from the keybo
 test('a reference table stays inside its column instead of widening the page', async () => {
   await page.setViewportSize({ width: 900, height: 900 });
   await page.goto(`http://localhost:${server!.port}/reference`);
-  await page.waitForSelector('.table-scroll');
+  await page.locator('.table-scroll').first().waitFor();
 
   const frames = await page.locator('.table-scroll').evaluateAll((nodes) =>
     nodes.map((node) => ({

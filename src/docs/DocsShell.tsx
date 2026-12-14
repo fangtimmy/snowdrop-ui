@@ -16,12 +16,16 @@ const SearchPalette = lazy(() => import('./SearchPalette'));
 
 /** A deep link may arrive before its lazy route or props table does. */
 function useScrollToAnchor() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key, search } = useLocation();
+  const previous = useRef({ pathname, hash, search });
   useLayoutEffect(() => {
+    const last = previous.current;
+    previous.current = { pathname, hash, search };
+    const previewOnly = last.pathname === pathname && last.hash === hash && last.search !== search;
     const scroller = document.querySelector('.docs-scroll');
     if (!scroller) return;
     if (!hash) {
-      scroller.scrollTop = 0;
+      if (!previewOnly) scroller.scrollTop = 0;
       return;
     }
     let id: string;
@@ -37,7 +41,7 @@ function useScrollToAnchor() {
       if (!target || !scroller.contains(target)) return false;
       active = target;
       target.dataset.anchor = '';
-      target.scrollIntoView({ block: 'start' });
+      if (!previewOnly) target.scrollIntoView({ block: 'start' });
       return true;
     };
     const observer = new MutationObserver(() => {
@@ -48,7 +52,7 @@ function useScrollToAnchor() {
       observer.disconnect();
       if (active) delete active.dataset.anchor;
     };
-  }, [pathname, hash]);
+  }, [pathname, hash, search, key]);
 }
 
 /** The page's own footer: where to go next, in sidebar order. */

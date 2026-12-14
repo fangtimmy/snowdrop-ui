@@ -141,7 +141,7 @@ async function openHandbook({ theme, skin, viewport = WIDE }: Handbook): Promise
   await page.goto(`http://localhost:${server!.port}/components${skin ? `?skin=${skin}` : ''}`);
   // Scoped to the gallery: at the narrow viewport the shell's own collapse
   // button is hidden, and a hidden first match would wait forever.
-  await page.waitForSelector('#buttons [data-slot="button"]');
+  await page.locator('#buttons [data-slot="button"]').first().waitFor();
   if (skin) await waitForSkinStylesheet(page, skin);
   await page.locator('#table .table-demo').waitFor();
   await page.evaluate(async () => {

@@ -10,7 +10,7 @@ import {
 import { Search as SearchIcon } from 'kubai-icons-react/duotone';
 import { PAGES } from './nav';
 import { SECTIONS } from '../sections';
-import { usePreviewSearch } from './theme';
+import { previewSearch } from './theme';
 import { useModifier } from './Search';
 import tokenNames from '../../docs/reference.md?tokens';
 
@@ -56,7 +56,6 @@ function results(text: string) {
 
 export default function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const navigate = useNavigate();
-  const search = usePreviewSearch();
   const modifier = useModifier();
   const host = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
@@ -90,7 +89,8 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
             aria-label="搜索文档" query={query} onQueryChange={setQuery} filter={false}
             onAction={(value: string) => {
               const [pathname, hash] = value.split('#');
-              navigate({ pathname, search, hash });
+              // History already has the latest theme even if React is still rendering it.
+              navigate({ pathname, search: previewSearch(location.search), hash });
               onOpenChange(false);
             }}
           >

@@ -26,13 +26,16 @@ function applyTheme(theme: Theme) {
 }
 
 /** Carry only the preview settings across pages, including new tabs. */
-export function usePreviewSearch() {
-  const { search } = useLocation();
+export function previewSearch(search: string) {
   const params = new URLSearchParams(search);
   for (const name of new Set(params.keys())) {
     if (name !== 'theme' && name !== 'skin') params.delete(name);
   }
   return params.size ? '?' + params.toString() : '';
+}
+
+export function usePreviewSearch() {
+  return previewSearch(useLocation().search);
 }
 
 export function useTheme() {
@@ -53,7 +56,7 @@ export function useTheme() {
   }, [theme]);
 
   function setTheme(next: Theme) {
-    // Router transitions can finish several frames after the press.
+    // A router transition can finish several frames after the press.
     applyTheme(next);
     params.set('theme', next);
     navigate({ pathname, search: params.toString(), hash }, { replace: true });
