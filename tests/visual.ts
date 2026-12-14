@@ -216,29 +216,30 @@ async function openOverlay(page: Page, trigger: Locator, panel: Locator) {
   await expect(panel).toBeVisible();
 }
 
-test('handbook full page, light, flat', async () => {
-  await withHandbook({ theme: 'light' }, async (page) => {
-    await expect(page).toHaveScreenshot('handbook-full-light-flat.png', { ...shotOptions, fullPage: true });
-  });
-});
+// Sections, not whole pages. A full-page capture of the handbook is 21 000px tall:
+// every content edit anywhere moves it, it costs 2 MB of PNG, and a reviewer cannot
+// tell which part changed. Two sections per appearance are what the tokens actually
+// paint — buttons, badges, fields in one; table rhythm in the other.
+const SCENES = [
+  ['light, flat', { theme: 'light' }, 'light-flat'],
+  ['dark, flat', { theme: 'dark' }, 'dark-flat'],
+  ['light, soft skin', { theme: 'light', skin: 'soft' }, 'light-soft'],
+  ['dark, soft skin', { theme: 'dark', skin: 'soft' }, 'dark-soft'],
+] as const;
 
-test('handbook full page, dark, flat', async () => {
-  await withHandbook({ theme: 'dark' }, async (page) => {
-    await expect(page).toHaveScreenshot('handbook-full-dark-flat.png', { ...shotOptions, fullPage: true });
+for (const [label, options, name] of SCENES) {
+  test(`controls and table, ${label}`, async () => {
+    await withHandbook(options, async (page) => {
+      for (const section of ['buttons', 'table'] as const) {
+        const target = page.locator(`#${section}`);
+        await target.scrollIntoViewIfNeeded();
+        await parkPointer(page);
+        await waitForStableLayout(page);
+        await expect(target).toHaveScreenshot(`${section}-${name}.png`, shotOptions);
+      }
+    });
   });
-});
-
-test('handbook full page, light, soft skin', async () => {
-  await withHandbook({ theme: 'light', skin: 'soft' }, async (page) => {
-    await expect(page).toHaveScreenshot('handbook-full-light-soft.png', { ...shotOptions, fullPage: true });
-  });
-});
-
-test('handbook full page, dark, soft skin', async () => {
-  await withHandbook({ theme: 'dark', skin: 'soft' }, async (page) => {
-    await expect(page).toHaveScreenshot('handbook-full-dark-soft.png', { ...shotOptions, fullPage: true });
-  });
-});
+}
 
 test('overlay open: menu (light)', async () => {
   await withHandbook({ theme: 'light' }, async (page) => {
@@ -284,13 +285,17 @@ test('overlay open: toolbar filter popover (light)', async () => {
   });
 });
 
-test('handbook full page, 320x800: toolbar wraps, tables scroll inside their box', async () => {
+test('narrow viewport: the toolbar wraps and nothing pushes the page wider', async () => {
   await withHandbook({ theme: 'light', viewport: NARROW }, async (page) => {
     // The capture gets wider if anything pushes past the viewport, but it does not
     // say which element did it; this says it in one line. `<=` because a classic
     // vertical scrollbar costs a few pixels on Linux and none on macOS.
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(NARROW.width);
-    await expect(page).toHaveScreenshot('handbook-full-narrow-light-flat.png', { ...shotOptions, fullPage: true });
+    const toolbar = page.locator('#toolbar');
+    await toolbar.scrollIntoViewIfNeeded();
+    await parkPointer(page);
+    await waitForStableLayout(page);
+    await expect(toolbar).toHaveScreenshot('toolbar-narrow-light-flat.png', shotOptions);
   });
 });
