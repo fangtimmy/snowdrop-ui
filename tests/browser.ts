@@ -2097,6 +2097,31 @@ test('a shared reference link opens at its heading and keeps the preview on navi
   }
 });
 
+test('resizing across the drawer breakpoint preserves the draft, selection and dock width', async () => {
+  const docs = await browser.newPage({ viewport: { width: 1200, height: 850 }, reducedMotion: 'reduce' });
+  try {
+    await docs.addInitScript(() => localStorage.setItem('snowdrop.docs.docs.width', '285'));
+    await docs.goto(`http://localhost:${server!.port}/components/fields`);
+    const input = docs.locator('#fields input[name="projectName"]').first();
+    await input.fill('draft-2026');
+    await input.evaluate((el: HTMLInputElement) => el.setSelectionRange(2, 6));
+    for (const width of [320, 861, 860, 1200]) {
+      await docs.setViewportSize({ width, height: 850 });
+      await assertVisible(docs.locator(width <= 860 ? '.docs-drawer' : '.docs[data-nav="expanded"]'));
+      expect(await input.evaluate((el: HTMLInputElement) => [
+        el === document.activeElement, el.value, el.selectionStart, el.selectionEnd,
+      ])).toEqual([true, 'draft-2026', 2, 6]);
+      if (width <= 860) {
+        expect((await docs.locator('#docs-content').boundingBox())!.width).toBe(width);
+      } else {
+        await waitFor(() => docs.locator('.docs-nav').boundingBox(), (box) => !!box && Math.abs(box.width - 285) < 1);
+      }
+    }
+  } finally {
+    await docs.close();
+  }
+});
+
 test('the drawer keeps keyboard focus and component footers fit small screens', async () => {
   const docs = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   try {

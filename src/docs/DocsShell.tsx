@@ -194,8 +194,7 @@ function SkipLink() {
   );
 }
 
-/** The reading column: the bar, the page, and the table of contents. Shared by
- *  both shells so the drawer and the dock cannot drift apart. */
+/** The reading column stays mounted when navigation changes at the breakpoint. */
 function MainColumn({
   open,
   onOpen,
@@ -265,14 +264,14 @@ export function DocsShell() {
   );
 
   const open = narrow ? drawer : dock.open;
-  const wasOpen = useRef(open);
+  const previous = useRef({ narrow, open });
   useLayoutEffect(() => {
     if (narrow && drawer) {
       drawerNav.current?.querySelector('button')?.focus({ preventScroll: true });
-    } else if (wasOpen.current && !open) {
+    } else if (previous.current.narrow === narrow && previous.current.open && !open) {
       opener.current?.focus({ preventScroll: true });
     }
-    wasOpen.current = open;
+    previous.current = { narrow, open };
   }, [open, narrow, drawer]);
 
   useEffect(() => setDrawer(false), [pathname, narrow]);
@@ -289,14 +288,15 @@ export function DocsShell() {
     }
   }
 
-  // Two shells, one page: below the breakpoint the navigation is a drawer that
-  // floats over the content, above it the same sidebar is a panel you can drag.
-  // Rendering them separately keeps the drawer free of the dock's width state,
-  // which is what made an empty box appear on a phone.
-  if (narrow) {
-    return (
-      <div className="docs docs-drawer" data-drawer={drawer ? 'open' : undefined}>
-        {!drawer && <SkipLink />}
+  return (
+    <Resizable
+      className={narrow ? 'docs docs-drawer' : 'docs'}
+      data-drawer={narrow && drawer ? 'open' : undefined}
+      data-nav={narrow ? undefined : dock.open ? 'expanded' : 'collapsed'}
+      {...dock.groupProps}
+    >
+      {!(narrow && drawer) && <SkipLink />}
+      {narrow && <>
         <div
           className="docs-scrim"
           aria-hidden="true"
@@ -317,42 +317,32 @@ export function DocsShell() {
         >
           <Sidebar onCollapse={() => setDrawer(false)} />
         </div>
-        <MainColumn
-          inert={drawer}
-          open={drawer}
-          onOpen={() => setDrawer(true)}
-          search={search}
-          opener={opener}
-          label="打开导航"
-        />
-      </div>
-    );
-  }
-
-  return (
-    <Resizable className="docs" data-nav={dock.open ? 'expanded' : 'collapsed'} {...dock.groupProps}>
-      <SkipLink />
+      </>}
       <ResizablePanel
         id={dock.panelId}
         ref={dock.panel}
-        className="resizable-sidebar docs-nav"
+        className={narrow ? undefined : 'resizable-sidebar docs-nav'}
+        hidden={narrow}
         defaultSize={`${dock.width}px`}
         minSize={`${NAV_MIN}px`}
         maxSize={`${NAV_MAX}px`}
         collapsible
       >
-        <div className="resizable-sidebar-content">
-          <Sidebar onCollapse={() => dock.setOpen(false)} />
-        </div>
+        {!narrow && (
+          <div className="resizable-sidebar-content">
+            <Sidebar onCollapse={() => dock.setOpen(false)} />
+          </div>
+        )}
       </ResizablePanel>
-      <ResizableHandle ref={dock.handle} className="docs-handle" aria-label="调整导航宽度" />
+      <ResizableHandle ref={dock.handle} hidden={narrow} className="docs-handle" aria-label="调整导航宽度" />
       <ResizablePanel id="docs-main" className="docs-main">
         <MainColumn
-          open={dock.open}
-          onOpen={() => dock.setOpen(true)}
+          inert={narrow && drawer}
+          open={open}
+          onOpen={narrow ? () => setDrawer(true) : () => dock.setOpen(true)}
           search={search}
           opener={opener}
-          label="展开导航"
+          label={narrow ? '打开导航' : '展开导航'}
         />
       </ResizablePanel>
     </Resizable>

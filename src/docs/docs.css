@@ -267,16 +267,7 @@
     block-size: var(--control-sm);
   }
 
-  /* The drawer shell: below the breakpoint the navigation floats over the page
-     instead of taking a column, so the content keeps the full width and the bar's
-     button is what brings it in. No dock, no stored width — the panel here is a
-     plain box, which is why it never ends up empty. */
-  .docs-drawer {
-    display: flex;
-    block-size: 100dvh;
-    overflow: hidden;
-  }
-
+  /* The floating drawer has its own width, independent of the hidden dock. */
   .docs-drawer .docs-nav {
     position: fixed;
     inset-block: 0;
