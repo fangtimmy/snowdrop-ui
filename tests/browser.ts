@@ -793,15 +793,17 @@ test('a block toolbar keeps the spacer between its groups and actions', async ()
 
 test('inputs align with buttons and keep the invalid state visible', async () => {
   const input = page.locator('#fields .input').first();
+  // The preceding resize can move this field under the pointer mid-transition.
+  await page.mouse.move(4, 4);
+  await assertStyle(input, 'border-top-color', await tokenColor(page, '--color-field-line', 'border-top-color'));
+  await assertStyle(input, 'background-color', await tokenColor(page, '--color-field-fill'));
   const values = await input.evaluate((el) => {
     const s = getComputedStyle(el);
-    return { height: s.height, radius: s.borderRadius, font: s.fontSize, border: s.borderColor, bg: s.backgroundColor };
+    return { height: s.height, radius: s.borderRadius, font: s.fontSize };
   });
   expect(values.height).toBe(await tokenValue(page, '--control-md', 'height'));
   expect(values.radius).toBe(await tokenValue(page, '--radius-control', 'border-top-left-radius'));
   expect(values.font).toBe(await tokenValue(page, '--text-md', 'font-size'));
-  expect(values.border).toBe(await tokenColor(page, '--color-field-line', 'border-top-color'));
-  expect(values.bg).toBe(await tokenColor(page, '--color-field-fill'));
 
   const invalid = page.locator('#fields .input[aria-invalid="true"]');
   expect(await invalid.evaluate((el) => getComputedStyle(el).borderColor)).toBe(await tokenColor(page, '--color-danger', 'border-top-color'));
