@@ -12,6 +12,10 @@ export default defineConfig({
       name: 'snowdrop-prose',
       enforce: 'pre',
       transform(source, id) {
+        if (id.endsWith('.md?tokens')) {
+          const names = Array.from(source.matchAll(/^\| `(--[a-z0-9-]+)` \|/gm), (match) => match[1]);
+          return `export default ${JSON.stringify(names)};`;
+        }
         if (!id.endsWith('.md?prose')) return;
         const html = new TextDecoder().decode(renderToHtml(source, { skipHtml: true }));
         return `export default ${JSON.stringify(html)};`;

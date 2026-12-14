@@ -30,18 +30,24 @@ function useScrollToAnchor() {
     } catch {
       return;
     }
+    // pushState updates the URL but doesn't update CSS :target.
+    let active: HTMLElement | undefined;
     const reveal = () => {
       const target = document.getElementById(id);
       if (!target || !scroller.contains(target)) return false;
+      active = target;
+      target.dataset.anchor = '';
       target.scrollIntoView({ block: 'start' });
       return true;
     };
-    if (reveal()) return;
     const observer = new MutationObserver(() => {
       if (reveal()) observer.disconnect();
     });
-    observer.observe(scroller, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    if (!reveal()) observer.observe(scroller, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      if (active) delete active.dataset.anchor;
+    };
   }, [pathname, hash]);
 }
 

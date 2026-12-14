@@ -244,6 +244,10 @@
 
 .tpl-search { inline-size: min(100%, 260px); }
 
+.tpl-table-frame:focus-visible {
+  outline: 1px solid var(--color-focus-line);
+  outline-offset: -1px;
+}
 .tpl-table-frame .table { min-inline-size: 0; }
 .tpl-table-frame :where(th, td):last-child { white-space: nowrap; }
 

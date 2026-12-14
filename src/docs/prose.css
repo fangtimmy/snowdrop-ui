@@ -62,10 +62,9 @@
     }
   }
 
-  /* Inline code is a name, not a sentence: breaking `--color-control-line`
-     across two lines makes it unreadable and unselectable as a token. */
+  /* Layer lists can wrap at spaces. Long identifiers can also fit a phone. */
   .prose :not(pre) > code {
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .prose code {
@@ -151,6 +150,14 @@
     padding: 0;
     border: 0;
     background: none;
+  }
+
+  .prose tr[data-anchor] {
+    background: var(--color-subtle);
+  }
+
+  .prose tr[data-anchor] td:first-child code {
+    color: var(--color-accent-text);
   }
 
   .prose tbody tr:last-child td {

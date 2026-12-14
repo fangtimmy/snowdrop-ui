@@ -17,10 +17,10 @@ export function useModifier() {
 export function SearchTrigger({ onOpen }: { onOpen: () => void }) {
   const modifier = useModifier();
   return (
-    <button type="button" className="docs-search-trigger" aria-label="搜索文档" onClick={onOpen}>
+    <button type="button" className="docs-search-trigger" aria-label={`搜索 ${modifier}K`} aria-keyshortcuts="Control+k Meta+k" onClick={onOpen}>
       <SearchIcon size={15} aria-hidden="true" />
       <span className="docs-search-trigger-label">搜索</span>
-      <kbd>
+      <kbd aria-hidden="true">
         {modifier}
         <span>K</span>
       </kbd>
@@ -32,7 +32,7 @@ export function SearchTrigger({ onOpen }: { onOpen: () => void }) {
 export function useSearchShortcut(onOpen: () => void) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== 'k') return;
+      if (event.isComposing || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'k') return;
       if (!event.metaKey && !event.ctrlKey) return;
       event.preventDefault();
       onOpen();

@@ -46,6 +46,12 @@ export function prepareProse(html: string, search: string) {
     heading.id = id;
     if (heading.tagName === 'H2') headings.push({ id, text });
   }
+  for (const cell of root.querySelectorAll('tbody td:first-child > code:only-child')) {
+    const name = cell.textContent?.trim();
+    if (!name?.startsWith('--') || ids.has(name)) continue;
+    ids.add(name);
+    cell.parentElement!.parentElement!.id = name;
+  }
   for (const table of root.querySelectorAll('table')) {
     const wrapper = document.createElement('div');
     wrapper.className = 'table-scroll';

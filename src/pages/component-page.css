@@ -30,7 +30,8 @@
   .component-source code {
     font-family: var(--font-mono);
     font-size: var(--text-2xs);
-    color: var(--color-faint);
+    color: inherit;
+    overflow-wrap: anywhere;
   }
 
   .component-siblings {

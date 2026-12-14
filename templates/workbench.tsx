@@ -50,6 +50,16 @@ function NavItem({ children, current, icon: Icon }: { children: string; current?
   );
 }
 
+function focusScrollableTable(frame: HTMLDivElement) {
+  const observer = new ResizeObserver(() => {
+    if (frame.scrollWidth > frame.clientWidth + 1) frame.tabIndex = 0;
+    else frame.removeAttribute('tabindex');
+  });
+  observer.observe(frame);
+  observer.observe(frame.querySelector('table')!);
+  return () => observer.disconnect();
+}
+
 export function WorkbenchTemplate() {
   const [projects, setProjects] = useState(initialProjects);
   const [filter, setFilter] = useState<Filter>('all');
@@ -233,7 +243,7 @@ export function WorkbenchTemplate() {
             </div>
 
             {pageRows.length > 0 ? (
-              <div className="table-frame tpl-table-frame">
+              <div className="table-frame tpl-table-frame" ref={focusScrollableTable} role="region" aria-label="项目列表">
                 <table className="table">
                   <caption className="visually-hidden">项目列表</caption>
                   <thead>

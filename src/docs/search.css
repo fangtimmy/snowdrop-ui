@@ -70,16 +70,7 @@
     overflow: hidden;
   }
 
-  .docs-search-title {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
+  .docs-search-title,
   .docs-search-hint {
     position: absolute;
     inline-size: 1px;
@@ -141,6 +132,14 @@
 
   /* The address on the right is a reminder of where a row goes, not information
      to read: it stays out of the way until the row is highlighted. */
+  .docs-search-name,
+  .docs-search-path {
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
   .docs-search-path {
     margin-inline-start: auto;
     padding-inline-start: 12px;
@@ -162,12 +161,14 @@
     background: var(--color-faint);
   }
 
-  .docs-search-dot[data-group='组件'] {
+  .docs-search-dot[data-group='组件'],
+  .docs-search-dot[data-group='API'] {
     background: var(--color-accent);
   }
 
-  .docs-search-dot[data-group='基础'] {
-    background: var(--color-muted);
+  @media (width <= 480px) {
+    .docs-search-path,
+    .docs-search-foot span:last-child { display: none; }
   }
 
   .docs-search-foot {

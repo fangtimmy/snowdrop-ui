@@ -555,18 +555,17 @@ test('popover opens, keeps its surface still while the trigger presses, and retu
 
   const before = (await content.boundingBox())!;
   const anchorWidth = await content.evaluate((el) => getComputedStyle(el).getPropertyValue('--anchor-width'));
-  const triggerBox = (await trigger.boundingBox())!;
-  await page.mouse.move(triggerBox.x + triggerBox.width / 2, triggerBox.y + triggerBox.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(250);
-  const during = (await content.boundingBox())!;
-  expect(await trigger.evaluate((el) => getComputedStyle(el).scale)).toBe('0.97');
-  expect(during.x).toBe(before.x);
-  expect(during.y).toBe(before.y);
-  expect(await content.evaluate((el) => getComputedStyle(el).getPropertyValue('--anchor-width'))).toBe(anchorWidth);
-  await page.mouse.up();
-  await page.waitForTimeout(250);
-
+  await pressAndMeasure(page, trigger, async () => {
+    await assertStyle(trigger, 'scale', '0.97');
+    const during = (await content.boundingBox())!;
+    expect(during.x).toBe(before.x);
+    expect(during.y).toBe(before.y);
+    expect(await content.evaluate((el) => getComputedStyle(el).getPropertyValue('--anchor-width'))).toBe(anchorWidth);
+  });
+  // The measurement releases outside the button. Test a full click separately.
+  await assertVisible(content);
+  await trigger.click();
+  await assertHidden(content);
   await trigger.click();
   await assertVisible(content);
   await page.keyboard.press('Escape');
@@ -629,15 +628,12 @@ test('tooltip appears on hover and names its trigger', async () => {
 });
 
 test('tooltip opens for keyboard focus in tab order', async () => {
-  await page.locator('.masthead h1').click();
   const trigger = page.locator('#overlays [data-slot="tooltip-trigger"]').first();
-  let reached = false;
-  for (let index = 0; index < 100; index += 1) {
-    await page.keyboard.press('Tab');
-    reached = await trigger.evaluate((el) => el === document.activeElement);
-    if (reached) break;
-  }
-  expect(reached).toBe(true);
+  const next = page.locator('#overlays [data-slot="tooltip-trigger"]').nth(1);
+  await next.focus();
+  // macOS uses Option+Tab to include buttons when full keyboard access is off.
+  await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Shift+Tab' : 'Shift+Tab');
+  expect(await trigger.evaluate((el) => el === document.activeElement)).toBe(true);
   const tip = page.locator('#overlays [data-slot="tooltip-content"]').first();
   await assertVisible(tip);
   await page.keyboard.press('Escape');
@@ -756,6 +752,7 @@ test('the toolbar keeps its groups together and drops separators when narrow', a
   }
 
   await page.setViewportSize({ width: 320, height: 900 });
+  await assertVisible(page.locator('.docs-drawer #toolbar'));
   await toolbar.scrollIntoViewIfNeeded();
   const groups = await toolbar.evaluate((el) =>
     [...el.querySelectorAll('.toolbar-group')].map((group) => ({
@@ -2187,9 +2184,7 @@ test('the palette opens with the keyboard, filters, and navigates', async () => 
     await page.evaluate(() => document.activeElement?.getAttribute('aria-label')),
   ).toBe('搜索页面和组件');
 
-  // Filtering hides rows instead of removing them, so the count has to be of the
-  // rows that are still there: `count()` alone never moves.
-  const items = palette.locator('[data-slot="command-item"]:not([hidden])');
+  const items = palette.locator('[data-slot="command-item"]:visible');
   const total = await items.count();
   expect(total).toBeGreaterThan(20);
   await page.keyboard.type('按钮');
@@ -2205,6 +2200,66 @@ test('the palette opens with the keyboard, filters, and navigates', async () => 
   await page.keyboard.press('Escape');
   await waitFor(() => page.locator('.docs-search').count(), (count) => count === 0);
   await page.goto(`http://localhost:${server!.port}/components`);
+});
+
+test('exact search results reveal the SDK part or token and preserve the preview', async () => {
+  const docs = await browser.newPage({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' });
+  try {
+    await docs.goto(`http://localhost:${server!.port}/?theme=dark&skin=soft`);
+    const palette = docs.locator('.docs-search');
+    const input = palette.locator('input');
+    for (const name of ['Button', 'ResizableHandle', 'SwitchThumb', '--color-accent', '--control-sm']) {
+      await docs.locator('.docs-search-trigger').click();
+      await input.fill(name);
+      const highlighted = palette.locator('[data-highlighted] .docs-search-name');
+      await waitFor(() => highlighted.allTextContents(), (values) => values[0] === name);
+      await input.press('Enter');
+      const target = docs.locator(`[id="${name}"][data-anchor]`);
+      await assertVisible(target);
+      const top = (await target.boundingBox())!.y;
+      expect(top).toBeGreaterThanOrEqual(44);
+      expect(top).toBeLessThan(620);
+      expect(new URL(docs.url()).search).toBe('?theme=dark&skin=soft');
+      expect(new URL(docs.url()).hash).toBe('#' + name);
+      if (name === 'SwitchThumb') {
+        await target.locator('summary').press('Enter');
+        await assertAttribute(target.locator('.props-frame'), 'tabindex', '0');
+      }
+    }
+    await docs.keyboard.press('Control+k');
+    await input.fill('no-such-component');
+    await assertVisible(palette.locator('[data-slot="command-empty"]'));
+    await input.press('Escape');
+    await assertHidden(palette);
+  } finally {
+    await docs.close();
+  }
+});
+
+test('long prop names wrap and a narrow template table can scroll from the keyboard', async () => {
+  const docs = await browser.newPage({ viewport: { width: 901, height: 800 }, reducedMotion: 'reduce' });
+  try {
+    await docs.goto(`http://localhost:${server!.port}/components/overlays`);
+    await assertVisible(docs.locator('.props-frame').first());
+    await docs.evaluate(() => document.fonts.ready);
+    const overflowing = await docs.locator('.props-frame :is(td, th)').evaluateAll((cells) =>
+      cells.filter((cell) => cell.scrollWidth > cell.clientWidth + 1).map((cell) => cell.textContent),
+    );
+    expect(overflowing).toEqual([]);
+    await docs.setViewportSize({ width: 320, height: 640 });
+    await docs.goto(`http://localhost:${server!.port}/components/templates`);
+    const table = docs.locator('.tpl-table-frame');
+    await assertAttribute(table, 'tabindex', '0');
+    await table.scrollIntoViewIfNeeded();
+    await table.focus();
+    // WebKit on macOS scrolls by a page with Option+ArrowRight.
+    await docs.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+ArrowRight' : 'ArrowRight');
+    await waitFor(() => table.evaluate((el) => el.scrollLeft), (value) => value > 0);
+    await docs.setViewportSize({ width: 1440, height: 900 });
+    await waitFor(() => table.getAttribute('tabindex'), (value) => value === null);
+  } finally {
+    await docs.close();
+  }
 });
 
 test('a reference table stays inside its column instead of widening the page', async () => {
