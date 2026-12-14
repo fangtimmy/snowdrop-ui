@@ -25,12 +25,19 @@ function readSnippets() {
     }
     visit(file);
   }
+  for (const name of ['getting-started', 'accessibility']) {
+    const path = join(import.meta.dir, '../docs/', name + '.md');
+    const markdown = readFileSync(path, 'utf8');
+    for (const match of markdown.matchAll(/^```tsx\n([\s\S]*?)^```/gm)) {
+      snippets.set(`${path}.${match.index}.tsx`, match[1]!);
+    }
+  }
   return snippets;
 }
 
-test('each section Snippet compiles as a standalone TSX component', () => {
+test('copied examples compile as standalone TSX using only app dependencies', () => {
   const snippets = readSnippets();
-  expect(snippets.size).toBeGreaterThanOrEqual(26);
+  expect(snippets.size).toBeGreaterThanOrEqual(30);
 
   // Each copy is its own module, with no imports or globals supplied by the handbook.
   const options: ts.CompilerOptions = {
@@ -50,6 +57,9 @@ test('each section Snippet compiles as a standalone TSX component', () => {
   const program = ts.createProgram([...snippets.keys()], options, host);
   expect(ts.formatDiagnostics(ts.getPreEmitDiagnostics(program), host)).toBe('');
   for (const [path, code] of snippets) {
+    for (const { fileName } of ts.preProcessFile(code).importedFiles) {
+      expect(fileName, path).toMatch(/^(?:react|@ui-sdk\/(?:react|core)(?:\/[^/]+)?|snowdrop-ui(?:\/[^/]+)?)$/);
+    }
     expect(code, path).toMatch(/^export /m);
     expect(code, path).not.toMatch(/>\s*(?:…|\.\.\.)\s*</);
   }

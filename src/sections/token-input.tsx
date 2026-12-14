@@ -30,7 +30,6 @@ export default function Demo_token_input() {
       <Snippet code={`import {
   TokenInput, TokenInputEditor, TokenInputToken, TokenInputTokenRemove,
 } from "@ui-sdk/react/token-input";
-import { X } from "lucide-react";
 
 export const ReviewComment = () => (
   <TokenInput
@@ -39,7 +38,7 @@ export const ReviewComment = () => (
     renderToken={(token) => (
       <TokenInputToken>
         {token.label}
-        <TokenInputTokenRemove><X aria-hidden="true" /></TokenInputTokenRemove>
+        <TokenInputTokenRemove><span aria-hidden="true">×</span></TokenInputTokenRemove>
       </TokenInputToken>
     )}
   >
