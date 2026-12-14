@@ -1,5 +1,42 @@
 ## Unreleased
 
+- **A tint is its own colour at alpha, never that colour mixed into a surface.**
+  Badge tints were `color-mix(tone, var(--color-surface))`, so the same badge
+  rendered four different fills depending on what it was drawn on: a light plate
+  on the canvas, another on a card, another on a hovered row, and a visibly
+  different one on a selected row — the state of the row it happened to sit in
+  bled into the chip that stated a fact about the row. They are
+  `color-mix(tone, transparent)` now (12–14%, one point more than the old mix,
+  which keeps the rendered value over a surface identical), so the tint composes
+  with the row the way `--color-subtle` does and a badge never needs to know its
+  container. Same rule as the icons entry below: alpha composites, a mix guesses.
+
+- **The selected segment is a token, and it is a step above the track.** The pill
+  was `--color-surface`, which only reads as "raised" in the light scheme: the
+  dark track is 5% ink over the canvas, which lands on the surface's own value,
+  so the pill and the track painted the same colour and the chosen segment was
+  visible only as its shadow. It is
+  `--color-segmented-selected` now (`oklch(1 0 0)` light, `oklch(0.34 0.006
+  265)` dark, on the palette's own ladder beside `--color-switch-track`), and
+  `--color-segmented-selected-hover` derives from it instead of from the
+  surface, so a skin can raise or flatten the pill without touching the rest of
+  the palette. Measured on the report card in dark: track `#1d1e1f`, the old
+  surface pill `#1c1c1e` (i.e. the track's own value, which is why the chosen
+  segment disappeared), the new pill `#37383b` — contrast 1.44, against 1.25 in
+  the light scheme.
+
+- **The pill is centred in the track, not placed from a rounded offset.** The
+  primitive positions the indicator from `offsetTop`/`offsetLeft`, which Chrome
+  reports in whole CSS pixels; under a non-integer page zoom (a 90% browser zoom
+  is enough) the 2px padding rounds away and the pill is drawn a pixel high —
+  off-centre on first paint, and "fixed" by any later interaction that
+  re-measures at rest. Horizontal controls now derive the vertical axis from the
+  track (`inset-block-start: 50%`, `translate: 0 -50%`), which is exact for any
+  padding, border or zoom because the padding is symmetric. Vertical controls
+  stack rows and keep the measured offset.
+
+## Unreleased
+
 - **State fills are translucent ink.** `--color-subtle`, `--color-hover` and
   `--color-pressed` were opaque greys, so a hovered or selected row painted over
   the guide line it sits on and the line disappeared. They are `color-mix(...,
