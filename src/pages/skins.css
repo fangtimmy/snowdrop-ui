@@ -1,8 +1,4 @@
 @layer app {
-  /* The skin builder: controls on the left, a live scope on the right.
-     The preview carries the variables as inline custom properties, so it can
-     differ from the page around it — that is the whole point of the page. */
-
   .skins-head h1 {
     margin: 0 0 10px;
     font-size: var(--text-2xl);
@@ -19,8 +15,8 @@
     line-height: 1.7;
   }
 
-  .skins-head code,
   .skins-output-note code {
+    overflow-wrap: anywhere;
     padding: 1px 5px;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-xs);
@@ -47,7 +43,7 @@
 
   .skins-panel-head {
     padding: 10px 4px 6px;
-    color: var(--color-faint);
+    color: var(--color-muted);
     font-size: var(--text-2xs);
     font-weight: 600;
     letter-spacing: 0.05em;
@@ -63,21 +59,31 @@
   .skin-row-label {
     display: flex;
     align-items: baseline;
+    justify-content: space-between;
     gap: 8px;
     color: var(--color-text);
     font-size: var(--text-sm);
   }
 
   .skin-hint {
-    color: var(--color-faint);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
     font-size: var(--text-2xs);
   }
 
-  /* The track is the design-system's control line; the thumb is the accent, so
-     the control itself shows the colour it is choosing. */
+  .skins [data-slot='segmented-control'] {
+    overflow: clip;
+  }
+
+  .skin-range:focus-visible,
+  .skin-swatch:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+
   .skin-range {
     inline-size: 100%;
-    block-size: 20px;
+    block-size: var(--control-sm);
     margin: 0;
     background: none;
     appearance: none;
@@ -102,7 +108,7 @@
     margin-block-start: -5px;
     border: 2px solid var(--color-surface);
     border-radius: var(--radius-pill);
-    background: var(--color-accent);
+    background: currentColor;
     box-shadow: 0 0 0 1px var(--color-control-line);
     appearance: none;
   }
@@ -112,7 +118,7 @@
     block-size: 14px;
     border: 2px solid var(--color-surface);
     border-radius: var(--radius-pill);
-    background: var(--color-accent);
+    background: currentColor;
     box-shadow: 0 0 0 1px var(--color-control-line);
   }
 
@@ -122,8 +128,8 @@
   }
 
   .skin-swatch {
-    inline-size: 22px;
-    block-size: 22px;
+    inline-size: var(--control-sm);
+    block-size: var(--control-sm);
     padding: 0;
     border: 2px solid var(--color-surface);
     border-radius: var(--radius-pill);
@@ -133,7 +139,7 @@
   }
 
   .skin-swatch[aria-pressed='true'] {
-    box-shadow: 0 0 0 1.5px var(--color-accent);
+    box-shadow: 0 0 0 1.5px var(--color-text);
   }
 
   .skin-swatch:active {
@@ -156,6 +162,15 @@
   }
 
   .skins-preview {
+    /* Inherited variables have already resolved var() on :root. Rebind the
+       accent roles from tokens.css here, as a root override does on export. */
+    --color-accent-text: var(--color-accent);
+    --color-accent-hover: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+    --color-accent-active: color-mix(in srgb, var(--color-accent) 78%, var(--color-text));
+    --color-accent-soft: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    --color-accent-line: color-mix(in srgb, var(--color-accent) 38%, transparent);
+    --color-focus-line: color-mix(in srgb, var(--color-accent) 62%, transparent);
+
     display: grid;
     gap: 12px;
     padding: 14px;
@@ -168,37 +183,15 @@
     display: flex;
     align-items: baseline;
     gap: 8px;
-    color: var(--color-faint);
+    color: var(--color-muted);
     font-size: var(--text-2xs);
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
   }
 
-  /* Surfaces inside the preview read `--color-frame`/`--color-overlay-line`, so
-     the outlined toggle is visible here as well as on a real page. */
-  .skin-card,
-  .skin-panel {
-    border: 1px solid var(--color-frame);
-    border-radius: var(--radius-panel);
-    background: var(--color-surface);
+  .skin-card {
     box-shadow: var(--shadow-small);
-  }
-
-  .skin-card-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    justify-content: space-between;
-    padding: 10px 12px;
-    border-block-end: 1px solid var(--color-line);
-    font-size: var(--text-sm);
-  }
-
-  .skin-card-body {
-    display: grid;
-    gap: 12px;
-    padding: 12px;
   }
 
   .skin-inline {
@@ -208,25 +201,13 @@
     gap: 8px;
   }
 
-  .skin-panel-head {
-    padding: 8px 12px;
-    border-block-end: 1px solid var(--color-line);
-    color: var(--color-muted);
-    font-size: var(--text-xs);
-  }
-
-  .skin-panel-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    justify-content: space-between;
-    padding: 8px 12px;
-    border-block-end: 1px solid var(--color-line);
+  .skin-panel .settings-row {
+    padding: 8px 16px;
     font-size: var(--text-sm);
   }
 
-  .skin-panel-row:last-child {
-    border-block-end: 0;
+  .skin-panel .settings-row + .settings-row {
+    border-block-start: 1px solid var(--color-divider);
   }
 
   .skins-output {
@@ -248,9 +229,16 @@
     font-size: var(--text-sm);
   }
 
+  @media (forced-colors: active) {
+    .skin-range { appearance: auto; }
+    .skin-swatch { forced-color-adjust: none; }
+    .skin-swatch[aria-pressed='true'] { box-shadow: 0 0 0 2px CanvasText; }
+    .skin-swatch:focus-visible { outline-color: Highlight; }
+  }
+
   @media (width <= 900px) {
-    .skins-grid {
-      grid-template-columns: 1fr;
-    }
+    .skins-grid { grid-template-columns: minmax(0, 1fr); }
+    .skin-row { gap: 4px; padding-block: 4px; }
+    .skins-panel-head { padding-block: 6px 2px; }
   }
 }
