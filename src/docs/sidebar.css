@@ -1,0 +1,253 @@
+@layer app {
+  /* The sidebar inside the collapsible panel. Layout only: height, hover and
+     press of every control come from the design system, so a row here is the
+     same 28px as a small button anywhere else. */
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    min-block-size: 0;
+    background: var(--color-surface);
+  }
+
+  .side-brand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    block-size: 48px;
+    padding-inline: 8px 6px;
+    border-block-end: 1px solid var(--color-line);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-inline-start: 2px;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-mark {
+    flex: none;
+    color: var(--color-accent);
+  }
+
+  .side-brand > button {
+    margin-inline-start: auto;
+  }
+
+  .side-nav {
+    flex: 1;
+    min-block-size: 0;
+    padding: 4px 8px 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .nav-group {
+    padding: 14px 8px 5px;
+    color: var(--color-faint);
+    font-size: var(--text-2xs);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .side-nav > .nav-group:first-child {
+    padding-block-start: 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    block-size: var(--control-sm);
+    padding-inline: 8px;
+    border-radius: var(--radius-control);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition:
+      background var(--motion-fast),
+      color var(--motion-fast);
+  }
+
+  .nav-item svg {
+    flex: none;
+    color: var(--color-muted);
+  }
+
+  .nav-item[aria-current='page'] {
+    background: var(--color-subtle);
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  .nav-item[aria-current='page'] svg {
+    color: var(--color-accent);
+  }
+
+  /* The gallery is one page with addressable sections: the parent keeps the
+     icon and the open disclosure, the sections below carry the pill. */
+  .nav-item[data-open='true'] {
+    color: var(--color-text);
+  }
+
+  .nav-item[data-open='true'] svg {
+    color: var(--color-accent);
+  }
+
+  .nav-disclosure {
+    display: grid;
+  }
+
+  .nav-caret {
+    display: grid;
+    place-items: center;
+    inline-size: 20px;
+    block-size: 20px;
+    margin-inline-start: auto;
+    border-radius: var(--radius-xs);
+    color: var(--color-faint);
+    cursor: pointer;
+  }
+
+  /* A drawn caret, not a glyph: at 14px every icon set's chevron either fills a
+     circle or disappears. Two borders and a rotation cost nothing. */
+  .nav-caret-mark {
+    inline-size: 5px;
+    block-size: 5px;
+    border-block-start: 1.5px solid currentColor;
+    border-inline-end: 1.5px solid currentColor;
+    rotate: 45deg;
+    transition: rotate var(--motion-fast);
+  }
+
+  .nav-caret[data-open='true'] .nav-caret-mark {
+    rotate: 135deg;
+  }
+
+  .nav-caret[data-open='true'] {
+    color: var(--color-muted);
+  }
+
+
+
+  @media (hover: hover) {
+    .nav-item:hover {
+      background: var(--color-hover);
+      color: var(--color-text);
+    }
+
+    .nav-caret:hover {
+      background: var(--color-hover);
+      color: var(--color-text);
+    }
+  }
+
+  .nav-item:active {
+    background: var(--color-pressed);
+    scale: 0.99;
+    transition-duration: var(--motion-press);
+  }
+
+  /* Sections of the gallery sit in one column, marked by a hairline that starts
+     at the parent icon's centre and stops before the last row. */
+  .nav-views {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 2px 0 6px;
+    padding-inline-start: 24px;
+  }
+
+  .nav-views::before {
+    content: '';
+    position: absolute;
+    inset-block: 2px;
+    inset-inline-start: 15px;
+    inline-size: 1px;
+    background: var(--color-line);
+  }
+
+  .nav-view-group {
+    display: grid;
+    gap: 1px;
+  }
+
+  .nav-view-label {
+    padding: 4px 8px 2px;
+    color: var(--color-faint);
+    font-size: var(--text-2xs);
+  }
+
+  .nav-view {
+    display: flex;
+    align-items: center;
+    block-size: 26px;
+    padding-inline: 8px;
+    border-radius: var(--radius-xs);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    text-decoration: none;
+    transition:
+      background var(--motion-fast),
+      color var(--motion-fast);
+  }
+
+  .nav-view[aria-current='true'] {
+    background: var(--color-subtle);
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  @media (hover: hover) {
+    .nav-view:hover {
+      background: var(--color-hover);
+      color: var(--color-text);
+    }
+  }
+
+  .side-foot {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px;
+    border-block-start: 1px solid var(--color-line);
+  }
+
+  .side-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    block-size: var(--control-sm);
+    padding-inline: 8px;
+    border-radius: var(--radius-control);
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+    text-decoration: none;
+    transition:
+      background var(--motion-fast),
+      color var(--motion-fast);
+  }
+
+  @media (hover: hover) {
+    .side-link:hover {
+      background: var(--color-hover);
+      color: var(--color-text);
+    }
+  }
+
+  .side-link:active {
+    background: var(--color-pressed);
+    scale: 0.99;
+  }
+}

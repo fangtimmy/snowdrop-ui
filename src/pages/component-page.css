@@ -1,0 +1,44 @@
+@layer app {
+  /* A single component page: the same section frame the gallery uses, with the
+     group as a kicker and the neighbours below. */
+
+  .component-group {
+    margin: 0 0 4px;
+    color: var(--color-accent-text);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* The section frame already draws the title and the note; on its own page it
+     does not need the top rule it uses to separate itself from the section
+     above. */
+  .component-page > .section:first-of-type {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .component-siblings {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin-block-start: 32px;
+    padding-block-start: 20px;
+    border-block-start: 1px solid var(--color-line);
+  }
+
+  .component-siblings .docs-foot-link {
+    min-inline-size: 200px;
+  }
+
+  .component-missing {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-md);
+  }
+
+  .component-missing a {
+    color: var(--color-accent-text);
+  }
+}

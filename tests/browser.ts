@@ -46,7 +46,8 @@ beforeAll(async () => {
 
   browser = await engine.launch(chromiumPath ? { executablePath: chromiumPath } : {});
   page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
-  await page.goto(`http://localhost:${server.port}/`);
+  // The gallery lives at `/components`; `/` is the getting-started page.
+  await page.goto(`http://localhost:${server.port}/components`);
   await page.waitForSelector('[data-slot="button"]');
 });
 
@@ -204,9 +205,11 @@ test('button variants', async () => {
 });
 
 test('button sizes', async () => {
-  expect((await box('[data-size="sm"]')).height).toBe(await tokenLength(page, '--control-sm'));
-  expect((await box('[data-size="lg"]')).height).toBe(await tokenLength(page, '--control-lg'));
-  const icon = await box('[data-size="icon"]');
+  // Scoped to the gallery: the docs shell has small controls of its own (the
+  // theme switch), and this test is about the button ladder.
+  expect((await box('#buttons [data-size="sm"]')).height).toBe(await tokenLength(page, '--control-sm'));
+  expect((await box('#buttons [data-size="lg"]')).height).toBe(await tokenLength(page, '--control-lg'));
+  const icon = await box('#buttons [data-size="icon"]');
   const iconHeight = await tokenLength(page, '--control-md');
   expect(icon.width).toBe(iconHeight);
   expect(icon.height).toBe(iconHeight);

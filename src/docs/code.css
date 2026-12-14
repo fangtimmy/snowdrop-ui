@@ -1,0 +1,61 @@
+@layer app {
+  /* Code blocks. The token colours come from the Pierre theme inside the
+     emitted markup; the frame around it is a design-system surface, so a block
+     does not become a differently coloured rectangle in the page. */
+
+  .code {
+    position: relative;
+    margin: 0 0 16px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    overflow: hidden;
+  }
+
+  .code-body {
+    overflow-x: auto;
+    padding: 12px 14px;
+  }
+
+  .code-highlighted pre {
+    padding: 0;
+  }
+
+  /* The highlighter's own background is kept: its token palette was chosen
+     against that surface, and repainting it to ours would move every string and
+     keyword off the contrast its author measured. */
+  .code pre,
+  .code pre.highlights {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    tab-size: 2;
+  }
+
+  .code pre code,
+  .code pre.highlights code {
+    font: inherit;
+  }
+
+  .code-copy {
+    position: absolute;
+    inset-block-start: 6px;
+    inset-inline-end: 6px;
+    opacity: 0;
+    transition: opacity var(--motion-fast);
+  }
+
+  .code:hover .code-copy,
+  .code:focus-within .code-copy {
+    opacity: 1;
+  }
+
+  /* A touch device has no hover to reveal the button with. */
+  @media (hover: none) {
+    .code-copy {
+      opacity: 1;
+    }
+  }
+}

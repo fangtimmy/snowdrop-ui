@@ -130,7 +130,8 @@ async function openHandbook({ theme, skin, viewport = WIDE }: Handbook): Promise
   });
   const page = await context.newPage();
   await page.addInitScript((value) => localStorage.setItem('snowdrop-ui:theme', value), theme);
-  await page.goto(`http://localhost:${server!.port}/${skin ? `?skin=${skin}` : ''}`);
+  // The gallery is `/components`; the other routes are prose and the builder.
+  await page.goto(`http://localhost:${server!.port}/components${skin ? `?skin=${skin}` : ''}`);
   await page.waitForSelector('[data-slot="button"]');
   if (skin) await waitForSkinStylesheet(page, skin);
   // The fonts are @fontsource-variable and therefore local, so this resolves

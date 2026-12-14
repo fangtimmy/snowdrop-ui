@@ -1,0 +1,161 @@
+@layer app {
+  /* Prose: the Markdown pages. Everything here is typography on the canvas —
+     the only surfaces are inline code and tables, which need a fill to read as
+     a different material from the paragraph around them. */
+
+  .prose {
+    color: var(--color-text);
+    font-size: var(--text-md);
+    line-height: 1.7;
+  }
+
+  .prose > h1:first-child,
+  .prose h1 {
+    margin: 0 0 12px;
+    font-size: var(--text-2xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .prose h2 {
+    margin: 40px 0 12px;
+    padding-block-start: 20px;
+    border-block-start: 1px solid var(--color-line);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .prose h3 {
+    margin: 24px 0 8px;
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+
+  .prose p,
+  .prose ul,
+  .prose ol {
+    margin: 0 0 14px;
+    max-inline-size: 68ch;
+  }
+
+  .prose ul,
+  .prose ol {
+    padding-inline-start: 20px;
+  }
+
+  .prose li + li {
+    margin-block-start: 6px;
+  }
+
+  .prose a {
+    color: var(--color-accent-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent-line);
+    text-underline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .prose a:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* Inline code is a name, not a sentence: breaking `--color-control-line`
+     across two lines makes it unreadable and unselectable as a token. */
+  .prose :not(pre) > code {
+    white-space: nowrap;
+  }
+
+  .prose code {
+    padding: 1px 5px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xs);
+    background: var(--color-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .prose pre {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-canvas);
+    overflow-x: auto;
+  }
+
+  .prose pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--text-sm);
+  }
+
+  .prose strong {
+    font-weight: 600;
+  }
+
+  .prose hr {
+    margin: 32px 0;
+    border: 0;
+    border-block-start: 1px solid var(--color-line);
+  }
+
+  .prose blockquote {
+    margin: 0 0 16px;
+    padding-inline-start: 14px;
+    border-inline-start: 2px solid var(--color-accent-line);
+    color: var(--color-muted);
+  }
+
+  /* A reference table is content, not a demo: one line under the header, no
+     zebra, so a long list stays quiet. */
+  .prose table {
+    inline-size: 100%;
+    margin: 0 0 18px;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  .prose thead th {
+    padding: 6px 10px;
+    border-block-end: 1px solid var(--color-line);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    text-align: start;
+  }
+
+  .prose tbody td {
+    padding: 7px 10px;
+    border-block-end: 1px solid var(--color-line);
+    vertical-align: top;
+  }
+
+  /* In a table the row already groups the values; a chip around every token
+     turns a reference table into a wall of boxes. */
+  .prose table code {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .prose tbody tr:last-child td {
+    border-block-end: 0;
+  }
+
+  .prose-image-note {
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+  }
+
+  .prose-fallback {
+    margin: 0;
+    padding: 24px 40px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+}

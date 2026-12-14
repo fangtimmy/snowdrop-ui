@@ -1,10 +1,10 @@
 # 样式参考
 
-> 由 `bun run docs` 从 `styles/` 生成，`tests/docs.ts` 会校验它与样式一致。不要手改这个文件。
+> 这一页的每个值都从 `styles/` 直接读出，不是手写的：改 token 就改这里。
 
 ## 皮肤
 
-默认外观没有单独的文件：它写在 `styles/tokens.css` 里。皮肤只覆盖一部分变量，导入顺序见 [README](../README.md#皮肤)。
+默认外观没有单独的文件，它写在 `styles/tokens.css` 里：其他皮肤只覆盖其中一部分变量。导入顺序见[主题与皮肤](theming.md)。
 
 | 文件 | 覆盖的变量 |
 | --- | --- |

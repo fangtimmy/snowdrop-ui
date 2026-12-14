@@ -1,0 +1,176 @@
+@layer app {
+  /* The docs frame: a fixed sidebar and one scrolling column. The page itself
+     never scrolls, so the bar and the sidebar stay where they are while a long
+     reference table moves under them. */
+
+  .docs {
+    display: flex;
+    block-size: 100dvh;
+    overflow: hidden;
+    background: var(--color-canvas);
+  }
+
+  .docs-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  .docs-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    block-size: 48px;
+    padding-inline: 12px;
+    border-block-end: 1px solid var(--color-line);
+    background: var(--color-canvas);
+  }
+
+  .docs-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    /* Muted, not faint: the crumb is 11px text on the canvas, and faint only
+       clears 4.5:1 at the sizes it is used for elsewhere. */
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+
+  .docs-crumb-current {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  .docs-scroll {
+    flex: 1;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block-start: 16px;
+  }
+
+  .docs-scroll > .page {
+    margin-inline: auto;
+    padding: 40px 40px 96px;
+  }
+
+  /* Prose pages and the builder are one centred column; the gallery keeps its
+     own wider page because it lays demos out side by side. */
+  .docs-scroll > .prose,
+  .docs-scroll > .skins {
+    margin-inline: auto;
+    max-inline-size: 860px;
+    padding: 40px 40px 16px;
+  }
+
+  .docs-foot {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    max-inline-size: 860px;
+    margin: 24px auto 0;
+    padding: 24px 40px 64px;
+    border-block-start: 1px solid var(--color-line);
+  }
+
+  .docs-foot-link {
+    display: grid;
+    gap: 4px;
+    min-inline-size: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    text-decoration: none;
+    transition:
+      border-color var(--motion-fast),
+      background var(--motion-fast);
+  }
+
+  .docs-foot-link[data-dir='next'] {
+    margin-inline-start: auto;
+    text-align: end;
+  }
+
+  @media (hover: hover) {
+    .docs-foot-link:hover {
+      border-color: var(--color-control-line);
+      background: var(--color-hover);
+    }
+  }
+
+  .docs-foot-link:active {
+    background: var(--color-pressed);
+    scale: 0.99;
+  }
+
+  .docs-foot-label {
+    color: var(--color-faint);
+    font-size: var(--text-2xs);
+  }
+
+  .docs-foot-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .docs-foot-link[data-dir='next'] .docs-foot-title {
+    justify-content: flex-end;
+  }
+
+  .docs-loading {
+    margin: 0;
+    padding-block: 12px;
+    color: var(--color-faint);
+    font-size: var(--text-sm);
+  }
+
+  .grow {
+    flex: 1;
+  }
+
+  /* Below the sidebar breakpoint the panel would eat the whole column, so it
+     floats over the page instead: the content keeps the full width, and the
+     toggle in the bar is what brings the navigation back. */
+  @media (width <= 860px) {
+    /* Scoped to the shell's own panel: the gallery's resizable demo uses the
+       same SDK class and must keep its place in the flow. */
+    .docs .docs-nav {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: 30;
+      inline-size: 272px;
+      box-shadow: var(--shadow-overlay);
+    }
+
+    /* The panel is out of the flow here, so a collapsed dock has to be taken
+       out of the picture as well — otherwise the fixed box keeps its width and
+       covers the page. */
+    .docs[data-nav='collapsed'] .docs-nav {
+      inline-size: 0;
+      visibility: hidden;
+    }
+
+    .docs > [data-slot='resizable-handle'] {
+      display: none;
+    }
+
+    .docs-scroll > .page,
+    .docs-scroll > .prose,
+    .docs-scroll > .skins {
+      padding: 24px 20px 16px;
+    }
+
+    .docs-foot {
+      padding: 20px 20px 48px;
+    }
+  }
+}

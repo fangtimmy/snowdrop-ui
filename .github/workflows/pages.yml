@@ -1,13 +1,13 @@
 name: Pages
 
-# This publishes the demo site: the handbook `bun run build` produces from
-# `src/`. It is not the documentation site — the rendered `docs/*.md` pages will
-# get their own workflow when they exist. Keep the two sites apart so a change to
-# one cannot silently take the other down.
+# This publishes the documentation site: the pages `bun run build` produces from
+# `src/` — the prose in `docs/`, the component gallery, and the skin builder.
 #
-# `vite.config.ts` already builds with `base: './'`, so every asset in `dist/` is
-# referenced relative to `index.html` and the same artifact works at a project
-# subpath (`https://<owner>.github.io/<repo>/`). No base injection is needed.
+# The site uses real paths (`/skins`, `/components#table`), so the build needs to
+# know the subpath it is served from: `PAGES_BASE` feeds `base` in vite.config.ts
+# and `BrowserRouter`'s basename. `index.html` is copied to `404.html` so a deep
+# link that GitHub Pages does not have a file for still lands on the app, which
+# then routes it.
 
 on:
   push:
@@ -39,7 +39,11 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build
-        run: bun run build
+        env:
+          PAGES_BASE: /snowdrop-ui/
+        run: |
+          bun run build
+          cp dist/index.html dist/404.html
 
       - uses: actions/configure-pages@v5
 
