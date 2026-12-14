@@ -48,7 +48,20 @@ export default function Demo_select() {
               <span className="field-hint">当前：{owner === 'lin' ? '林知' : owner === 'chen' ? '陈默' : owner === 'zhou' ? '周野' : '未分配'}</span>
             </div>
           </Demo>
-          <Snippet code={'<Select name="owner" value={owner} onValueChange={setOwner}>\n  <SelectLabel>负责人</SelectLabel>\n  <SelectTrigger>\n    <SelectValue placeholder="选择成员" />\n    <ChevronDown aria-hidden="true" />\n  </SelectTrigger>\n  <SelectContent>\n    <SelectItem value="lin">林知<SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator></SelectItem>\n    <SelectItem value="chen">陈默<SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator></SelectItem>\n  </SelectContent>\n</Select>'} />
+          <Snippet code={`import {
+  Select, SelectContent, SelectItem, SelectItemIndicator, SelectLabel, SelectTrigger, SelectValue,
+} from "@ui-sdk/react/select";
+
+export const OwnerSelect = () => (
+  <Select name="owner" defaultValue="lin">
+    <SelectLabel>负责人</SelectLabel>
+    <SelectTrigger><SelectValue placeholder="选择成员" /></SelectTrigger>
+    <SelectContent>
+      <SelectItem value="lin">林知<SelectItemIndicator aria-hidden="true">✓</SelectItemIndicator></SelectItem>
+      <SelectItem value="chen">陈默<SelectItemIndicator aria-hidden="true">✓</SelectItemIndicator></SelectItem>
+    </SelectContent>
+  </Select>
+);`} />
         
     </>
   );

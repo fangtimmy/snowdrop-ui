@@ -21,7 +21,20 @@ export default function Demo_templates() {
           <Demo label="设置 · 通知">
             <div className="template-frame template-frame-tall"><SettingsTemplate /></div>
           </Demo>
-          <Snippet code={'// templates/workbench.tsx\n// templates/settings.tsx\n// templates/templates.css\n\n// 替换数据、路由和主操作，保留 .tpl-* 布局与设计系统类名。\n// 预览容器需要固定高度；独立页面用 block-size: 100dvh。'} />
+          <Snippet code={`export const SettingsPage = () => (
+  <main style={{ minBlockSize: "100dvh" }}>
+    <h1>工作区设置</h1>
+    <section className="panel">
+      <div className="panel-head"><h2 className="panel-title">通知</h2></div>
+      <div className="panel-body">
+        <label className="settings-row">
+          每周摘要
+          <input className="switch" type="checkbox" role="switch" defaultChecked />
+        </label>
+      </div>
+    </section>
+  </main>
+);`} />
         
     </>
   );

@@ -83,7 +83,19 @@ export default function Demo_dates() {
             </Field>
             <span className="hint">当前：{due || '未选择'}</span>
           </Demo>
-          <Snippet code={'<DatePicker value={due} onValueChange={setDue} locale="zh-CN" min="2026-11-05">\n  <span className="input-group">\n    <DatePickerInput className="input" />\n    <DatePickerTrigger className="input-action" aria-label="打开日历" />\n  </span>\n  <DatePickerContent side="bottom" align="start">\n    <CalendarHeading />\n    <CalendarGrid>\n      <CalendarWeekdays>{(index) => <CalendarWeekday index={index} />}</CalendarWeekdays>\n      <CalendarWeeks>{({ date }) => <CalendarDay value={date}>{Number(date.slice(-2))}</CalendarDay>}</CalendarWeeks>\n    </CalendarGrid>\n  </DatePickerContent>\n</DatePicker>'} />
+          <Snippet code={`import {
+  DatePicker, DatePickerContent, DatePickerInput, DatePickerTrigger,
+} from "@ui-sdk/react/date-picker";
+
+export const DueDate = () => (
+  <DatePicker name="due" defaultValue="2026-11-21" locale="zh-CN" weekStartsOn={1}>
+    <span className="input-group">
+      <DatePickerInput className="input" aria-label="截止日期" />
+      <DatePickerTrigger className="input-action" aria-label="打开日历">▾</DatePickerTrigger>
+    </span>
+    <DatePickerContent side="bottom" align="start" aria-label="选择日期" />
+  </DatePicker>
+);`} />
         
     </>
   );

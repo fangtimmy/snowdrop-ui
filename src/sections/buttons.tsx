@@ -39,7 +39,13 @@ export default function Demo_buttons() {
               <Button data-variant="danger" onClick={() => new Promise((resolve) => setTimeout(resolve, 1400))}>删除中</Button>
             </div>
           </Demo>
-          <Snippet code={'import { Button } from "@ui-sdk/react/button";\n\n<Button>取消</Button>\n<Button data-variant="primary">保存更改</Button>\n<Button data-size="icon" data-variant="ghost" aria-label="新建项目">\n  <PlusIcon aria-hidden="true" />\n</Button>'} />
+          <Snippet code={`import { Button } from "@ui-sdk/react/button";
+
+export const ProjectActions = () => (<>
+  <Button type="reset">取消</Button>
+  <Button type="submit" data-variant="primary">保存更改</Button>
+  <Button data-size="icon" data-variant="ghost" aria-label="新建项目">＋</Button>
+</>);`} />
         
     </>
   );

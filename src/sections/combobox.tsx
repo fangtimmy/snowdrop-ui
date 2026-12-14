@@ -97,7 +97,22 @@ export default function Demo_combobox() {
               </Combobox>
             </div>
           </Demo>
-          <Snippet code={'<Combobox defaultValue="lin" itemToLabel={labelOf}>\n  <ComboboxLabel>负责人</ComboboxLabel>\n  <ComboboxInput placeholder="搜索成员…" />\n  <ComboboxContent>\n    <ComboboxEmpty>没有匹配的成员。</ComboboxEmpty>\n    <ComboboxList>\n      <ComboboxItem value="lin" label="林知">\n        <ComboboxItemText />\n        <ComboboxItemIndicator><Check aria-hidden="true" /></ComboboxItemIndicator>\n      </ComboboxItem>\n    </ComboboxList>\n  </ComboboxContent>\n</Combobox>'} />
+          <Snippet code={`import {
+  Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxLabel, ComboboxList,
+} from "@ui-sdk/react/combobox";
+
+const members = [{ value: "lin", label: "林知" }, { value: "chen", label: "陈默" }];
+
+export const MemberSearch = () => (
+  <Combobox name="assignee" items={members}>
+    <ComboboxLabel className="field-label">负责人</ComboboxLabel>
+    <ComboboxInput className="input" placeholder="搜索成员" />
+    <ComboboxContent>
+      <ComboboxEmpty>没有匹配的成员。</ComboboxEmpty>
+      <ComboboxList />
+    </ComboboxContent>
+  </Combobox>
+);`} />
         
     </>
   );

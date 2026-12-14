@@ -91,7 +91,17 @@ export default function Demo_menu() {
               </span>
             </div>
           </Demo>
-          <Snippet code={'<Menu>\n  <MenuTrigger data-size="sm">更多</MenuTrigger>\n  <MenuContent align="end">\n    <MenuItem value="edit" onSelect={edit}>编辑<MenuShortcut>⌘E</MenuShortcut></MenuItem>\n    <MenuSeparator />\n    <MenuCheckboxItem value="done" checked={showDone} onCheckedChange={setShowDone}>\n      显示已完成\n    </MenuCheckboxItem>\n    <MenuItem value="delete" destructive>删除</MenuItem>\n  </MenuContent>\n</Menu>'} />
+          <Snippet code={`import { Menu, MenuCheckboxItem, MenuContent, MenuItemIndicator, MenuTrigger } from "@ui-sdk/react/menu";
+export const ViewMenu = () => (
+  <Menu>
+    <MenuTrigger data-size="sm">更多</MenuTrigger>
+    <MenuContent align="end">
+      <MenuCheckboxItem value="done" defaultChecked>
+        显示已完成<MenuItemIndicator aria-hidden="true">✓</MenuItemIndicator>
+      </MenuCheckboxItem>
+    </MenuContent>
+  </Menu>
+);`} />
         
     </>
   );

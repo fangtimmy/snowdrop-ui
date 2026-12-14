@@ -58,7 +58,14 @@ export default function Demo_notices() {
               <Button data-size="sm" data-variant="ghost">查看限制</Button>
             </div>
           </Demo>
-          <Snippet code={'<div className="notice" data-tone="warning" role="status">\n  <TriangleAlert className="notice-icon" aria-hidden="true" />\n  <div className="notice-body">\n    <p className="notice-title">存储空间接近上限</p>\n    <p className="notice-description">已使用 92%，建议清理历史版本。</p>\n  </div>\n  <Button data-size="sm" data-variant="ghost">清理</Button>\n</div>'} />
+          <Snippet code={`export const StorageWarning = () => (
+  <div className="notice" data-tone="warning" role="status">
+    <div className="notice-body">
+      <p className="notice-title">存储空间接近上限</p>
+      <p className="notice-description">已使用 92%，建议清理历史版本。</p>
+    </div>
+  </div>
+);`} />
         
     </>
   );

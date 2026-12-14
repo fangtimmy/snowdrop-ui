@@ -37,7 +37,16 @@ export default function Demo_slider() {
               </Slider>
             </div>
           </Demo>
-          <Snippet code={'<Slider defaultValue={42} min={0} max={100} aria-label="音量">\n  <SliderControl>\n    <SliderTrack><SliderIndicator /></SliderTrack>\n    <SliderThumb index={0} aria-label="音量" />\n  </SliderControl>\n</Slider>'} />
+          <Snippet code={`import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "@ui-sdk/react/slider";
+
+export const Volume = () => (
+  <Slider defaultValue={42} min={0} max={100} aria-label="音量">
+    <SliderControl>
+      <SliderTrack><SliderIndicator /></SliderTrack>
+      <SliderThumb index={0} aria-label="音量" />
+    </SliderControl>
+  </Slider>
+);`} />
         
     </>
   );

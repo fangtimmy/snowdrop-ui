@@ -50,7 +50,28 @@ export default function Demo_pagination() {
               <span className="hint">第 {page} / 12 页 · 共 236 项</span>
             </div>
           </Demo>
-          <Snippet code={'<Pagination aria-label="项目分页" pageCount={12} page={page} onPageChange={setPage}>\n  <PaginationList>\n    {({ items }) => (\n      <>\n        <PaginationItem>\n          <PaginationPrevious aria-label="上一页"><ChevronLeft /></PaginationPrevious>\n        </PaginationItem>\n        {items.map((item) =>\n          typeof item === "number" ? (\n            <PaginationItem key={item}><PaginationLink page={item} /></PaginationItem>\n          ) : (\n            <PaginationItem key={item}><PaginationEllipsis /></PaginationItem>\n          ),\n        )}\n        <PaginationItem>\n          <PaginationNext aria-label="下一页"><ChevronRight /></PaginationNext>\n        </PaginationItem>\n      </>\n    )}\n  </PaginationList>\n</Pagination>'} />
+          <Snippet code={`import {
+  Pagination, PaginationEllipsis, PaginationItem, PaginationLink,
+  PaginationList, PaginationNext, PaginationPrevious,
+} from "@ui-sdk/react/pagination";
+
+export const ProjectPages = () => (
+  <Pagination aria-label="项目分页" pageCount={12} defaultPage={3}>
+    <PaginationList>
+      {({ items }) => (
+        <>
+          <PaginationItem><PaginationPrevious>上一页</PaginationPrevious></PaginationItem>
+          {items.map((item) => (
+            <PaginationItem key={item}>
+              {typeof item === "number" ? <PaginationLink page={item} /> : <PaginationEllipsis />}
+            </PaginationItem>
+          ))}
+          <PaginationItem><PaginationNext>下一页</PaginationNext></PaginationItem>
+        </>
+      )}
+    </PaginationList>
+  </Pagination>
+);`} />
         
     </>
   );

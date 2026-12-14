@@ -69,8 +69,42 @@ export default function Demo_dialog() {
               <span className="hint">上一次：{action}</span>
             </div>
           </Demo>
-          <Snippet code={'<Dialog>\n  <DialogTrigger data-variant="danger">删除项目</DialogTrigger>\n  <DialogBackdrop />\n  <DialogContent>\n    <DialogTitle>删除「设计系统」？</DialogTitle>\n    <DialogDescription>此操作无法撤销。</DialogDescription>\n    <DialogClose data-variant="danger">确认删除</DialogClose>\n  </DialogContent>\n</Dialog>'} />
-          <Snippet code={'<AlertDialog>\n  <AlertDialogTrigger data-variant="danger">删除工作区</AlertDialogTrigger>\n  <AlertDialogBackdrop />\n  <AlertDialogContent>\n    <AlertDialogTitle>删除工作区？</AlertDialogTitle>\n    <AlertDialogDescription>此操作无法撤销。</AlertDialogDescription>\n    <AlertDialogClose data-variant="ghost">取消</AlertDialogClose>\n    <AlertDialogClose data-variant="danger" value="confirm">确认删除</AlertDialogClose>\n  </AlertDialogContent>\n</AlertDialog>'} />
+          <Snippet code={`import {
+  Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
+} from "@ui-sdk/react/dialog";
+
+export const ProjectDialog = () => (
+  <Dialog>
+    <DialogTrigger>项目详情</DialogTrigger>
+    <DialogBackdrop />
+    <DialogContent>
+      <DialogTitle>设计系统</DialogTitle>
+      <DialogDescription>包含 12 个项目，4 位成员。</DialogDescription>
+      <DialogClose>关闭</DialogClose>
+    </DialogContent>
+  </Dialog>
+);`} />
+          <Snippet code={`import {
+  AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent,
+  AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger,
+} from "@ui-sdk/react/alert-dialog";
+
+export const DeleteWorkspace = ({ onDelete }: { onDelete: () => void }) => (
+  <AlertDialog>
+    <AlertDialogTrigger data-variant="danger">删除工作区</AlertDialogTrigger>
+    <AlertDialogBackdrop />
+    <AlertDialogContent>
+      <AlertDialogTitle>删除工作区？</AlertDialogTitle>
+      <AlertDialogDescription>此操作无法撤销。</AlertDialogDescription>
+      <div className="dialog-actions">
+        <AlertDialogClose data-variant="ghost">取消</AlertDialogClose>
+        <AlertDialogClose data-variant="danger" value="confirm" action={onDelete}>
+          确认删除
+        </AlertDialogClose>
+      </div>
+    </AlertDialogContent>
+  </AlertDialog>
+);`} />
         
     </>
   );

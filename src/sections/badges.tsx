@@ -33,7 +33,13 @@ export default function Demo_badges() {
               <span className="badge" data-tone="info" data-variant="solid" data-shape="pill">仅供参考</span>
             </div>
           </Demo>
-          <Snippet code={'<span className="badge">草稿</span>\n<span className="badge" data-tone="success">已完成</span>\n<span className="badge" data-variant="outline" data-shape="pill">稳定</span>'} />
+          <Snippet code={`export const StatusBadges = () => (
+  <>
+    <span className="badge">草稿</span>
+    <span className="badge" data-tone="success">已完成</span>
+    <span className="badge" data-variant="outline" data-shape="pill">稳定</span>
+  </>
+);`} />
         
     </>
   );

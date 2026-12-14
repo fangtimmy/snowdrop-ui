@@ -68,7 +68,25 @@ export default function Demo_command() {
               <span className="hint">上一次：{action}</span>
             </div>
           </Demo>
-          <Snippet code={'<Command onAction={(value) => run(value)}>\n  <div className="command-search">\n    <Search aria-hidden="true" />\n    <CommandInput aria-label="搜索命令" placeholder="搜索命令…" />\n  </div>\n  <CommandEmpty>没有匹配的命令。</CommandEmpty>\n  <CommandList>\n    <CommandGroup>\n      <CommandGroupLabel>项目</CommandGroupLabel>\n      <CommandItem value="new-project" shortcut="mod+n">\n        <CommandItemIcon><Plus aria-hidden="true" /></CommandItemIcon>\n        <span>新建项目</span>\n        <CommandShortcut />\n      </CommandItem>\n    </CommandGroup>\n  </CommandList>\n</Command>'} />
+          <Snippet code={`import { useState } from "react";
+import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@ui-sdk/react/command";
+
+export function ProjectCommands() {
+  const [action, setAction] = useState("尚未操作");
+  return (
+    <Command onAction={setAction}>
+      <div className="command-search">
+        <CommandInput aria-label="搜索命令" placeholder="搜索命令" />
+      </div>
+      <CommandEmpty>没有匹配的命令。</CommandEmpty>
+      <CommandList>
+        <CommandItem value="新建项目">新建项目</CommandItem>
+        <CommandItem value="打开设置">打开设置</CommandItem>
+      </CommandList>
+      <output>上一次：{action}</output>
+    </Command>
+  );
+}`} />
         
     </>
   );

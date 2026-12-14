@@ -35,7 +35,14 @@ export default function Demo_avatar() {
               <Avatar data-size="lg"><AvatarFallback>林</AvatarFallback></Avatar>
             </div>
           </Demo>
-          <Snippet code={'<Avatar data-size="lg">\n  <AvatarImage src={portrait} alt="林知" />\n  <AvatarFallback>林</AvatarFallback>\n</Avatar>'} />
+          <Snippet code={`import { Avatar, AvatarFallback, AvatarImage } from "@ui-sdk/react/avatar";
+
+export const MemberAvatar = ({ src }: { src?: string }) => (
+  <Avatar data-size="lg">
+    {src && <AvatarImage src={src} alt="林知" />}
+    <AvatarFallback>林</AvatarFallback>
+  </Avatar>
+);`} />
         
     </>
   );

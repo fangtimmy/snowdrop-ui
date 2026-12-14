@@ -36,7 +36,18 @@ export default function Demo_segmented() {
               <SegmentedControlItem value="timeline" disabled>时间线</SegmentedControlItem>
             </SegmentedControl>
           </Demo>
-          <Snippet code={'<SegmentedControl value={view} onValueChange={setView} aria-label="时间范围">\n  <SegmentedControlIndicator />\n  <SegmentedControlItem value="day">日</SegmentedControlItem>\n  <SegmentedControlItem value="week">周</SegmentedControlItem>\n  <SegmentedControlItem value="month">月</SegmentedControlItem>\n</SegmentedControl>'} />
+          <Snippet code={`import {
+  SegmentedControl, SegmentedControlIndicator, SegmentedControlItem,
+} from "@ui-sdk/react/segmented-control";
+
+export const TimeRange = () => (
+  <SegmentedControl defaultValue="week" aria-label="时间范围">
+    <SegmentedControlIndicator />
+    <SegmentedControlItem value="day">日</SegmentedControlItem>
+    <SegmentedControlItem value="week">周</SegmentedControlItem>
+    <SegmentedControlItem value="month">月</SegmentedControlItem>
+  </SegmentedControl>
+);`} />
         
     </>
   );

@@ -50,7 +50,20 @@ export default function Demo_accordion() {
               <CollapsiblePanel><p className="field-hint">归档后仍可在搜索结果中查看。</p></CollapsiblePanel>
             </Collapsible>
           </Demo>
-          <Snippet code={'<Accordion defaultValue={["basics"]} collapsible>\n  <AccordionItem value="basics">\n    <AccordionHeader>\n      <AccordionTrigger>基础说明<ChevronDown /></AccordionTrigger>\n    </AccordionHeader>\n    <AccordionPanel>…</AccordionPanel>\n  </AccordionItem>\n</Accordion>'} />
+          <Snippet code={`import {
+  Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger,
+} from "@ui-sdk/react/accordion";
+
+export const ProjectInfo = () => (
+  <Accordion defaultValue={["archive"]} collapsible>
+    <AccordionItem value="archive">
+      <AccordionHeader>
+        <AccordionTrigger>归档规则</AccordionTrigger>
+      </AccordionHeader>
+      <AccordionPanel><p>项目完成 30 天后自动归档。</p></AccordionPanel>
+    </AccordionItem>
+  </Accordion>
+);`} />
         
     </>
   );

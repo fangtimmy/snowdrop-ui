@@ -91,7 +91,27 @@ export default function Demo_table() {
               </table>
             </div>
           </Demo>
-          <Snippet code={'<div className="table-frame">\n  <table className="table" data-sticky>\n    <caption className="visually-hidden">项目列表</caption>\n    <thead>\n      <tr>\n        <th scope="col" className="table-check">…</th>\n        <th scope="col">项目</th>\n        <th scope="col" className="table-num">预算</th>\n        <th scope="col" className="table-actions">…</th>\n      </tr>\n    </thead>\n    <tbody>\n      <tr>\n        <td className="table-check"><input className="checkbox" type="checkbox" aria-label="选择设计系统" /></td>\n        <td>设计系统</td>\n        <td className="table-num">48,000</td>\n        <td className="table-actions">…</td>\n      </tr>\n    </tbody>\n  </table>\n</div>'} />
+          <Snippet code={`export const ProjectTable = () => (
+  <div className="table-frame">
+    <table className="table" data-sticky>
+      <caption className="visually-hidden">项目列表</caption>
+      <thead>
+        <tr>
+          <th scope="col" className="table-check">选择</th>
+          <th scope="col">项目</th>
+          <th scope="col" className="table-num">预算</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td className="table-check"><input className="checkbox" type="checkbox" aria-label="选择设计系统" /></td>
+          <td>设计系统</td>
+          <td className="table-num">48,000</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+);`} />
         
     </>
   );

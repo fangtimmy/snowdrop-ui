@@ -71,7 +71,30 @@ export default function Demo_panels() {
               </div>
             </div>
           </Demo>
-          <Snippet code={'<div className="panel">\n  <div className="panel-head">\n    <div>\n      <h3 className="panel-title">通知</h3>\n      <p className="panel-description">选择哪些事件会提醒你。</p>\n    </div>\n  </div>\n  <div className="panel-body">\n    <div className="settings-list">\n      <label className="settings-row">\n        <span className="settings-copy">\n          <span className="field-label">桌面通知</span>\n          <span className="field-hint">只在被提及时提醒。</span>\n        </span>\n        <input className="switch" type="checkbox" role="switch" />\n      </label>\n    </div>\n  </div>\n  <div className="panel-footer">\n    <Button data-size="sm" data-variant="primary">保存</Button>\n  </div>\n</div>'} />
+          <Snippet code={`import { Button } from "@ui-sdk/react/button";
+
+export const NotificationSettings = () => (
+  <form className="panel">
+    <div className="panel-head">
+      <div>
+        <h3 className="panel-title">通知</h3>
+        <p className="panel-description">选择哪些事件会提醒你。</p>
+      </div>
+    </div>
+    <div className="panel-body">
+      <label className="settings-row">
+        <span className="settings-copy">
+          <span className="field-label">桌面通知</span>
+          <span className="field-hint">只在被提及时提醒。</span>
+        </span>
+        <input className="switch" type="checkbox" role="switch" name="alerts" />
+      </label>
+    </div>
+    <div className="panel-footer">
+      <Button type="reset" data-size="sm">恢复默认</Button>
+    </div>
+  </form>
+);`} />
         
     </>
   );

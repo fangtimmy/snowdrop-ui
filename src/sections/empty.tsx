@@ -26,7 +26,17 @@ export default function Demo_empty() {
               </div>
             </div>
           </Demo>
-          <Snippet code={'<div className="empty-state">\n  <span className="empty-state-icon"><LayoutGrid aria-hidden="true" /></span>\n  <p className="empty-state-title">还没有项目</p>\n  <p className="empty-state-description">新建项目后，成员、文件和部署会出现在这里。</p>\n  <div className="empty-state-actions">\n    <Button data-size="sm" data-variant="primary">新建项目</Button>\n  </div>\n</div>'} />
+          <Snippet code={`import { Button } from "@ui-sdk/react/button";
+
+export const NoProjects = ({ onCreate }: { onCreate: () => void }) => (
+  <div className="empty-state">
+    <p className="empty-state-title">还没有项目</p>
+    <p className="empty-state-description">新建项目后，成员、文件和部署会出现在这里。</p>
+    <div className="empty-state-actions">
+      <Button data-size="sm" data-variant="primary" onClick={onCreate}>新建项目</Button>
+    </div>
+  </div>
+);`} />
         
     </>
   );

@@ -59,7 +59,24 @@ export default function Demo_toasts() {
               <span className="hint">成功通知带一个“撤销”操作，执行后关闭。</span>
             </div>
           </Demo>
-          <Snippet code={'<ToastRegion toaster={toaster} side="bottom" align="end" aria-label="通知">\n  {() => (\n    <Toast>\n      <div className="toast-copy">\n        <ToastTitle />\n        <ToastDescription />\n      </div>\n      <ToastAction data-variant="ghost" data-size="sm" />\n      <ToastClose data-variant="ghost" data-size="icon-sm" aria-label="关闭通知">…</ToastClose>\n    </Toast>\n  )}\n</ToastRegion>\n\n// 保存完成后\ntoaster.success("设置已保存", {\n  description: "工作区设置已同步给 3 位成员。",\n  action: { label: "撤销", onAction: undo },\n});'} />
+          <Snippet code={`import { Button } from "@ui-sdk/react/button";
+import { createToaster, Toast, ToastClose, ToastRegion, ToastTitle } from "@ui-sdk/react/toast";
+
+const toaster = createToaster();
+
+export const SaveNotice = () => (
+  <>
+    <Button onClick={() => toaster.success("设置已保存")}>显示通知</Button>
+    <ToastRegion toaster={toaster} side="bottom" align="end" aria-label="通知">
+      {() => (
+        <Toast>
+          <div className="toast-copy"><ToastTitle /></div>
+          <ToastClose data-variant="ghost" data-size="sm">关闭</ToastClose>
+        </Toast>
+      )}
+    </ToastRegion>
+  </>
+);`} />
       <ToastRegion toaster={toaster} side="bottom" align="end" aria-label="通知">
         {() => (
           <Toast>

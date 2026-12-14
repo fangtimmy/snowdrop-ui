@@ -77,7 +77,20 @@ export default function Demo_overlays() {
               <span className="hint">当前：{dense ? '紧凑' : '舒适'}</span>
             </div>
           </Demo>
-          <Snippet code={'<Popover>\n  <span className="popover-anchor" id="options">\n    <PopoverTrigger data-variant="primary">视图选项</PopoverTrigger>\n  </span>\n  <PopoverContent anchor="#options" side="bottom" align="start">\n    <PopoverTitle>视图选项</PopoverTitle>\n    <PopoverDescription>调整列表密度。</PopoverDescription>\n    <PopoverClose data-variant="primary">完成</PopoverClose>\n  </PopoverContent>\n</Popover>'} />
+          <Snippet code={`import {
+  Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger,
+} from "@ui-sdk/react/popover";
+
+export const ViewOptions = () => (
+  <Popover>
+    <PopoverTrigger data-variant="primary">视图选项</PopoverTrigger>
+    <PopoverContent side="bottom" align="start">
+      <PopoverTitle>视图选项</PopoverTitle>
+      <PopoverDescription>当前按更新时间排序。</PopoverDescription>
+      <PopoverClose>关闭</PopoverClose>
+    </PopoverContent>
+  </Popover>
+);`} />
         
     </>
   );

@@ -128,7 +128,13 @@ export default function Demo_fields() {
             </form>
             {saveNote && <p className="save-note" role="status">{saveNote}</p>}
           </Demo>
-          <Snippet code={'<label className="field">\n  <span className="field-label">项目名称</span>\n  <input className="input" name="projectName" />\n  <span className="field-hint">显示在侧栏和页面标题上。</span>\n</label>'} />
+          <Snippet code={`export const ProjectName = () => (
+  <label className="field">
+    <span className="field-label">项目名称</span>
+    <input className="input" name="projectName" />
+    <span className="field-hint">显示在侧栏和页面标题上。</span>
+  </label>
+);`} />
         
     </>
   );

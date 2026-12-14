@@ -36,7 +36,17 @@ export default function Demo_progress() {
               </Progress>
             </div>
           </Demo>
-          <Snippet code={'<Progress value={64} max={100}>\n  <ProgressLabel>上传设计资源</ProgressLabel>\n  <ProgressValue />\n  <ProgressTrack><ProgressIndicator /></ProgressTrack>\n</Progress>'} />
+          <Snippet code={`import {
+  Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue,
+} from "@ui-sdk/react/progress";
+
+export const UploadProgress = () => (
+  <Progress value={64} max={100}>
+    <ProgressLabel>上传设计资源</ProgressLabel>
+    <ProgressValue />
+    <ProgressTrack><ProgressIndicator /></ProgressTrack>
+  </Progress>
+);`} />
         
     </>
   );

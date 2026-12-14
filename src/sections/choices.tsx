@@ -84,7 +84,21 @@ export default function Demo_choices() {
               <label className="settings-row"><span className="field-label">全天日程</span><Switch><SwitchThumb /></Switch></label>
             </div>
           </Demo>
-          <Snippet code={'<label className="choice">\n  <input className="checkbox" type="checkbox" />\n  <span>在列表中显示图标</span>\n</label>\n\n<label className="settings-row">\n  <span className="settings-copy">\n    <span className="field-label">桌面通知</span>\n    <span className="field-hint">只在被提及时提醒。</span>\n  </span>\n  <input className="switch" type="checkbox" role="switch" />\n</label>'} />
+          <Snippet code={`export const Preferences = () => (
+  <div className="choice-stack">
+    <label className="choice">
+      <input className="checkbox" type="checkbox" name="icons" />
+      <span>在列表中显示图标</span>
+    </label>
+    <label className="settings-row">
+      <span className="settings-copy">
+        <span className="field-label">桌面通知</span>
+        <span className="field-hint">只在被提及时提醒。</span>
+      </span>
+      <input className="switch" type="checkbox" role="switch" name="alerts" />
+    </label>
+  </div>
+);`} />
         
     </>
   );

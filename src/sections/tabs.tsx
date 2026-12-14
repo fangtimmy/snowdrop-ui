@@ -43,7 +43,19 @@ export default function Demo_tabs() {
               </TabsPanel>
             </Tabs>
           </Demo>
-          <Snippet code={'<Tabs defaultValue="overview" aria-label="项目信息">\n  <TabsList>\n    <TabsIndicator />\n    <TabsTab value="overview">概览</TabsTab>\n    <TabsTab value="members">成员</TabsTab>\n  </TabsList>\n  <TabsPanel value="overview">…</TabsPanel>\n</Tabs>'} />
+          <Snippet code={`import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
+
+export const ProjectTabs = () => (
+  <Tabs defaultValue="overview" aria-label="项目信息">
+    <TabsList>
+      <TabsIndicator />
+      <TabsTab value="overview">概览</TabsTab>
+      <TabsTab value="members">成员</TabsTab>
+    </TabsList>
+    <TabsPanel value="overview">设计系统 · 3 位成员</TabsPanel>
+    <TabsPanel value="members">1 位维护者，2 位成员</TabsPanel>
+  </Tabs>
+);`} />
         
     </>
   );

@@ -100,7 +100,17 @@ export default function Demo_toolbar() {
               </div>
             </div>
           </Demo>
-          <Snippet code={'<div className="toolbar-region">\n  <div className="toolbar" role="toolbar" aria-label="工作台工具栏">\n    <div className="toolbar-group">\n      <Button data-variant="ghost" data-size="icon" aria-label="新建项目">…</Button>\n    </div>\n    <div className="toolbar-group">\n      <span className="toolbar-separator" role="separator" aria-orientation="vertical" />\n      <SegmentedControl …>…</SegmentedControl>\n    </div>\n  </div>\n</div>'} />
+          <Snippet code={`import { Button } from "@ui-sdk/react/button";
+
+export const ProjectToolbar = () => (
+  <div className="toolbar" data-block role="toolbar" aria-label="项目工具栏">
+    <Button data-variant="ghost" data-size="sm">概览</Button>
+    <Button data-variant="ghost" data-size="sm">成员</Button>
+    <span className="toolbar-spacer" />
+    <Button data-size="sm">邀请成员</Button>
+    <Button data-variant="primary" data-size="sm">发布</Button>
+  </div>
+);`} />
         
     </>
   );
