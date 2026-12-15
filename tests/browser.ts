@@ -108,7 +108,7 @@ async function pressAndMeasure(target: Page, locator: Locator, measure: () => Pr
   // Two attempts: the first press can land before the engine has settled the scroll
   // that `hover()` starts, which shows up as no `:active` at all rather than a wrong
   // measurement. A retry separates that from an engine that never reports presses.
-  for (const attempt of [1, 2]) {
+  for (let attempt = 1; attempt <= 2; attempt++) {
     await locator.hover();
     await waitFor(() => locator.evaluate((el) => el.matches(':hover')), (hovered) => hovered);
     await target.mouse.down();
@@ -1510,10 +1510,12 @@ test('command filters, runs an action, and reports no matches', async () => {
   const item = command.locator('[data-slot="command-item"]:visible').first();
   await assertVisible(item);
   expect(await item.getAttribute('data-highlighted')).not.toBeNull();
-  // Firefox can report a nominal 32px box as 32.000015px.
+  // A command row is a menu row: both read --control-sm, so the palette cannot
+  // drift to a height of its own. Firefox can report 28px as 28.000015px.
   const height = (await item.boundingBox())!.height;
-  if (browserName === 'chromium') expect(height).toBe(32);
-  else expect(height).toBeCloseTo(32, 2);
+  const expected = await tokenLength(page, '--control-sm');
+  if (browserName === 'chromium') expect(height).toBe(expected);
+  else expect(height).toBeCloseTo(expected, 2);
   await page.keyboard.press('Enter');
   await assertVisible(command.getByText('上一次：复制链接'));
 
@@ -1871,12 +1873,19 @@ test('slider follows the keyboard and presses its thumb', async () => {
 test('avatar falls back and keeps its sizes', async () => {
   const avatars = page.locator('#avatar [data-slot="avatar"]');
   const large = avatars.first();
+  const [sm, md, lg] = await Promise.all([
+    tokenLength(page, '--control-xs'),
+    tokenLength(page, '--control-sm'),
+    tokenLength(page, '--control-lg'),
+  ]);
   await waitFor(() => large.getAttribute('data-loading-status'), (value) => value === 'loaded');
-  expect((await large.boundingBox())!.width).toBe(36);
+  expect((await large.boundingBox())!.width).toBe(lg);
   expect(await large.locator('img').getAttribute('alt')).toBe('林知');
-  expect(await avatars.nth(4).boundingBox()).toMatchObject({ width: 22, height: 22 });
-  expect(await avatars.nth(5).boundingBox()).toMatchObject({ width: 28, height: 28 });
-  expect(await avatars.nth(6).boundingBox()).toMatchObject({ width: 36, height: 36 });
+  // Avatars ride the control ladder, so an avatar in a row is level with the
+  // badge and the row action beside it.
+  expect(await avatars.nth(4).boundingBox()).toMatchObject({ width: sm, height: sm });
+  expect(await avatars.nth(5).boundingBox()).toMatchObject({ width: md, height: md });
+  expect(await avatars.nth(6).boundingBox()).toMatchObject({ width: lg, height: lg });
   expect(await avatars.nth(1).textContent()).toBe('陈');
 });
 
@@ -1929,13 +1938,18 @@ test('table keeps its density, selection, and numeric rhythm', async () => {
   const rows = table.locator('tbody tr');
   const cellBackground = (row: Locator) => row.locator('td').nth(1).evaluate((el) => getComputedStyle(el).backgroundColor);
   const rowHeight = async (row: Locator) => (await row.locator('td').first().boundingBox())!.height;
+  const [rowXs, rowSm, rowLg] = await Promise.all([
+    tokenLength(page, '--row-xs'),
+    tokenLength(page, '--row-sm'),
+    tokenLength(page, '--row-lg'),
+  ]);
 
   // The menu demo shares this density state; pin it before measuring.
   await page.locator('#table [data-slot="segmented-control-item"]', { hasText: '舒适' }).click();
-  await waitFor(() => rowHeight(rows.first()), (height) => height === 38);
+  await waitFor(() => rowHeight(rows.first()), (height) => height === rowLg);
 
-  expect((await table.locator('thead th').first().boundingBox())!.height).toBe(32);
-  expect(await rowHeight(rows.first())).toBe(38);
+  expect((await table.locator('thead th').first().boundingBox())!.height).toBe(rowSm);
+  expect(await rowHeight(rows.first())).toBe(rowLg);
 
   const selected = await cellBackground(rows.nth(0));
   const plain = await cellBackground(rows.nth(1));
@@ -1955,11 +1969,11 @@ test('table keeps its density, selection, and numeric rhythm', async () => {
   await density.click();
   await assertAttribute(table, 'data-density', 'compact');
   // Known defect, left red instead of relaxed to 31 (see report):
-  // `[data-density='compact'] tbody td { block-size: 30px }` cannot win against
-  // the 28px row action plus the cell's 1px padding and 1px border.
-  expect(await rowHeight(rows.first())).toBe(30);
+  // `[data-density='compact'] tbody td { block-size: var(--row-xs) }` cannot win
+  // against the 28px row action plus the cell's 1px padding and 1px border.
+  expect(await rowHeight(rows.first())).toBe(rowXs);
   await page.locator('#table [data-slot="segmented-control-item"]', { hasText: '舒适' }).click();
-  await waitFor(() => rowHeight(rows.first()), (height) => height === 38);
+  await waitFor(() => rowHeight(rows.first()), (height) => height === rowLg);
 });
 
 test('table checkboxes stay centered when toggled at either density', async () => {

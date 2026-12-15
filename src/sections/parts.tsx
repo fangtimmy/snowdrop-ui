@@ -80,7 +80,6 @@ export const typeScale = [
   ['md', '--text-md', '界面正文'],
   ['sm', '--text-sm', '控件标签'],
   ['xs', '--text-xs', '辅助说明'],
-  ['2xs', '--text-2xs', '脚注'],
 ] as const;
 
 export const portrait = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#4b5bd6"/><circle cx="20" cy="15" r="7" fill="#dfe3ff"/><path d="M6 40c1-9 7-13 14-13s13 4 14 13" fill="#dfe3ff"/></svg>');

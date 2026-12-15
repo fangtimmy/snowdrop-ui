@@ -11,7 +11,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    block-size: 40px;
+    block-size: var(--control-lg);
     padding-inline: 12px;
     border-block-end: 1px solid var(--color-divider);
     transition: border-color var(--motion-fast);
@@ -21,8 +21,8 @@
     }
 
     & > svg {
-      inline-size: 15px;
-      block-size: 15px;
+      inline-size: var(--icon-md);
+      block-size: var(--icon-md);
       flex: none;
       color: var(--color-icon);
     }
@@ -51,24 +51,26 @@
     outline: none;
   }
 
-  [data-slot='command-item'] { min-block-size: 32px; }
+  /* A command row is a menu row: both are lines inside an overlay, so they
+     share the control ladder instead of each picking a height. */
+  [data-slot='command-item'] { min-block-size: var(--control-sm); }
 
   [data-slot='command-item-icon'] {
     display: inline-grid;
     place-items: center;
-    inline-size: 15px;
-    block-size: 15px;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
     flex: none;
     color: var(--color-icon);
 
-    & > svg { inline-size: 15px; block-size: 15px; }
+    & > svg { inline-size: var(--icon-md); block-size: var(--icon-md); }
   }
 
   [data-slot='command-shortcut'] {
     margin-inline-start: auto;
     /* a shortcut sits on the item's hover/selected fill, not the canvas */
     color: var(--color-muted);
-    font-size: var(--text-2xs);
+    font-size: var(--text-xs);
     white-space: nowrap;
   }
 

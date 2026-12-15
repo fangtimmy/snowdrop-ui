@@ -102,8 +102,8 @@
     padding-inline: 9px;
 
     & > svg {
-      inline-size: 15px;
-      block-size: 15px;
+      inline-size: var(--icon-md);
+      block-size: var(--icon-md);
       flex: none;
       color: var(--color-icon);
     }

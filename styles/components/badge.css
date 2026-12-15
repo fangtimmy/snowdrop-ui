@@ -26,12 +26,16 @@
      different banner colours, so one badge reads as a different badge when the
      row under it is selected. Alpha composes with whatever is behind it, the
      same way every state fill does (--color-subtle and friends), which also
-     means a badge needs no knowledge of its container. */
-  :where(.badge)[data-tone='accent'] { --_tone: var(--color-accent); --_tint: color-mix(in srgb, var(--color-accent) 12%, transparent); }
-  :where(.badge)[data-tone='success'] { --_tone: var(--color-success); --_tint: color-mix(in srgb, var(--color-success) 13%, transparent); }
-  :where(.badge)[data-tone='warning'] { --_tone: var(--color-warning); --_tint: color-mix(in srgb, var(--color-warning) 14%, transparent); }
-  :where(.badge)[data-tone='danger'] { --_tone: var(--color-danger); --_tint: color-mix(in srgb, var(--color-danger) 12%, transparent); }
-  :where(.badge)[data-tone='info'] { --_tone: var(--color-info); --_tint: color-mix(in srgb, var(--color-info) 12%, transparent); }
+     means a badge needs no knowledge of its container.
+
+     The alpha is not chosen here: every tint is the tone's own --color-*-soft
+     token, the same one notice.css and the ghost danger action read. Writing
+     the mixes out per component gave the same tone three different strengths. */
+  :where(.badge)[data-tone='accent'] { --_tone: var(--color-accent); --_tint: var(--color-accent-soft); }
+  :where(.badge)[data-tone='success'] { --_tone: var(--color-success); --_tint: var(--color-success-soft); }
+  :where(.badge)[data-tone='warning'] { --_tone: var(--color-warning); --_tint: var(--color-warning-soft); }
+  :where(.badge)[data-tone='danger'] { --_tone: var(--color-danger); --_tint: var(--color-danger-soft); }
+  :where(.badge)[data-tone='info'] { --_tone: var(--color-info); --_tint: var(--color-info-soft); }
 
   :where(.badge)[data-tone] { border-color: transparent; }
 
@@ -48,7 +52,9 @@
   :where(.badge)[data-variant='solid'] {
     background: var(--_tone);
     border-color: transparent;
-    color: var(--color-surface);
+    /* Inverse, not the surface: on a solid tone the label is the colour that is
+       furthest from it, which is white in light mode and near-black in dark. */
+    color: var(--color-inverse);
   }
 
   :where(.badge)[data-shape='pill'] { border-radius: var(--radius-pill); }

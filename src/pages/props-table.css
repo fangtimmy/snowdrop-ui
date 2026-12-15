@@ -54,7 +54,7 @@
 
   .props-native {
     color: var(--color-muted);
-    font-size: var(--text-2xs);
+    font-size: var(--text-xs);
     font-weight: 400;
   }
 
@@ -65,6 +65,9 @@
     border: 1px solid var(--color-frame);
     border-radius: var(--radius-panel);
     background: var(--color-surface);
+    /* The table switches layout on its own width, not the window's: the same
+       table sits in a narrow panel on a wide screen. */
+    container: props / inline-size;
   }
 
   .props-frame table {
@@ -94,7 +97,7 @@
     border-block-end: 1px solid var(--color-line);
     background: var(--color-subtle);
     color: var(--color-muted);
-    font-size: var(--text-2xs);
+    font-size: var(--text-xs);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-align: start;
@@ -121,7 +124,7 @@
 
   .props-frame code {
     font-family: var(--font-mono);
-    font-size: var(--text-2xs);
+    font-size: var(--text-xs);
     color: var(--color-text);
   }
 
@@ -141,7 +144,7 @@
     border-radius: 4px;
     background: var(--color-subtle);
     color: var(--color-muted);
-    font-size: var(--text-2xs);
+    font-size: var(--text-xs);
     font-weight: 500;
     white-space: nowrap;
     letter-spacing: 0.02em;
@@ -159,9 +162,10 @@
     color: var(--color-faint);
   }
 
-  @media (width <= 900px) {
-    /* Below this the fixed columns are narrower than the signatures: give the
-       table a floor and let it scroll inside its frame. */
+  @container props (inline-size <= 680px) {
+    /* A table narrower than its fixed columns cannot honour the column widths:
+       hand it back to auto layout and give it a floor, so it scrolls inside its
+       frame instead of squeezing the signatures into two lines each. */
     .props-frame table {
       table-layout: auto;
       min-inline-size: 640px;
@@ -175,7 +179,7 @@
     }
   }
 
-  @media (width <= 640px) {
+  @container props (inline-size <= 520px) {
     /* Four columns do not fit a phone: the table keeps its shape and scrolls,
        because a stacked one loses the row a reader is comparing. */
     .props-frame td,

@@ -1,21 +1,25 @@
 @scope ([data-ui]) {
+  /* Avatars are controls, not atoms: 24 / 28 / 36 is the control ladder, so an
+     avatar in a table row sits level with the badge and the row action next to
+     it. The initials are one size for every box (small avatars clip at 12px,
+     which is the point of a fallback), and the large box gets body text. */
   [data-slot='avatar'] {
     display: inline-grid;
     flex: none;
     place-items: center;
-    inline-size: 28px;
-    block-size: 28px;
+    inline-size: var(--control-sm);
+    block-size: var(--control-sm);
     border-radius: var(--radius-pill);
     background: var(--color-subtle);
     box-shadow: inset 0 0 0 1px var(--color-line);
     color: var(--color-muted);
-    font-size: var(--text-2xs);
+    font-size: var(--text-xs);
     font-weight: 600;
     line-height: 1;
     overflow: hidden;
 
-    &[data-size='sm'] { inline-size: 22px; block-size: 22px; font-size: 10px; }
-    &[data-size='lg'] { inline-size: 36px; block-size: 36px; font-size: var(--text-xs); }
+    &[data-size='sm'] { inline-size: var(--control-xs); block-size: var(--control-xs); }
+    &[data-size='lg'] { inline-size: var(--control-lg); block-size: var(--control-lg); font-size: var(--text-md); }
   }
 
   [data-slot='avatar-image'] {

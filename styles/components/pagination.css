@@ -27,8 +27,8 @@
     --_page-active: var(--color-pressed);
     display: inline-grid;
     place-items: center;
-    min-inline-size: 28px;
-    block-size: 28px;
+    min-inline-size: var(--control-sm);
+    block-size: var(--control-sm);
     padding-inline: 6px;
     border: 0;
     border-radius: var(--radius-control);
@@ -67,8 +67,8 @@
     }
 
     & > svg {
-      inline-size: 14px;
-      block-size: 14px;
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
     }
   }
 
@@ -76,7 +76,7 @@
     display: grid;
     place-items: center;
     min-inline-size: 22px;
-    block-size: 28px;
+    block-size: var(--control-sm);
     color: var(--color-faint);
     font-size: var(--text-sm);
   }

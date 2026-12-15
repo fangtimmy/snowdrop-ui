@@ -25,6 +25,12 @@
     font-size: var(--text-sm);
   }
 
+  .skins {
+    /* The workshop's two columns are decided by the page, which is capped at
+       860px and centred; the window is the wrong reference for that. */
+    container: skins / inline-size;
+  }
+
   .skins-grid {
     display: grid;
     grid-template-columns: 272px minmax(0, 1fr);
@@ -44,7 +50,7 @@
   .skins-panel-head {
     padding: 10px 4px 6px;
     color: var(--color-muted);
-    font-size: var(--text-2xs);
+    font-size: var(--text-xs);
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -68,7 +74,7 @@
   .skin-hint {
     font-variant-numeric: tabular-nums;
     color: var(--color-muted);
-    font-size: var(--text-2xs);
+    font-size: var(--text-xs);
   }
 
   .skins [data-slot='segmented-control'] {
@@ -184,7 +190,7 @@
     align-items: baseline;
     gap: 8px;
     color: var(--color-muted);
-    font-size: var(--text-2xs);
+    font-size: var(--text-xs);
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -236,7 +242,7 @@
     .skin-swatch:focus-visible { outline-color: Highlight; }
   }
 
-  @media (width <= 900px) {
+  @container skins (inline-size <= 700px) {
     .skins-grid { grid-template-columns: minmax(0, 1fr); }
     .skin-row { gap: 4px; padding-block: 4px; }
     .skins-panel-head { padding-block: 6px 2px; }

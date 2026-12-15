@@ -64,6 +64,6 @@
 
   [data-slot='combobox-chip-remove'] {
     --_action-size: 16px;
-    --_action-icon: 11px;
+    --_action-icon: 12px;
   }
 }

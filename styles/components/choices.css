@@ -96,7 +96,7 @@
     place-items: center;
     color: var(--color-on-accent);
 
-    & > svg { inline-size: 11px; block-size: 11px; }
+    & > svg { inline-size: 12px; block-size: 12px; }
   }
 
   :where(.radio) {

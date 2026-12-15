@@ -25,6 +25,8 @@ export default function Demo_foundations() {
           <div className="scale-row">
             <div><span>控件</span><b>32px</b><code>--control-md</code></div>
             <div><span>小控件</span><b>28px</b><code>--control-sm</code></div>
+            <div><span>行高</span><b>38px</b><code>--row-lg</code></div>
+            <div><span>图标</span><b>16px</b><code>--icon-md</code></div>
             <div><span>圆角</span><b>6px</b><code>--radius-control</code></div>
             <div><span>正文</span><b>14px</b><code>--text-md</code></div>
             <div><span>间距</span><b>4px 基数</b><code>--space-1</code></div>

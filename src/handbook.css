@@ -97,7 +97,7 @@ kbd {
   border-radius: 4px;
   background: var(--color-subtle);
   color: var(--color-muted);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
 }
 
 .form-grid {
@@ -199,7 +199,7 @@ kbd {
   border-radius: var(--radius-control);
 }
 .swatch-label { font-size: var(--text-xs); font-weight: 500; }
-.swatch code { color: var(--color-muted); font-size: var(--text-2xs); }
+.swatch code { color: var(--color-muted); font-size: var(--text-xs); }
 
 .scale-row {
   display: grid;
@@ -219,7 +219,7 @@ kbd {
 }
 .scale-row span { color: var(--color-muted); font-size: var(--text-xs); }
 .scale-row b { font-size: var(--text-md); font-weight: 600; }
-.scale-row code { color: var(--color-muted); font-size: var(--text-2xs); }
+.scale-row code { color: var(--color-muted); font-size: var(--text-xs); }
 
 .type-samples {
   border: 1px solid var(--color-frame);
@@ -236,8 +236,8 @@ kbd {
   border-block-start: 1px solid var(--color-divider);
 }
 .type-row:first-child { border-block-start: 0; }
-.type-name { color: var(--color-muted); font-size: var(--text-2xs); }
-.type-row code { color: var(--color-muted); font-size: var(--text-2xs); }
+.type-name { color: var(--color-muted); font-size: var(--text-xs); }
+.type-row code { color: var(--color-muted); font-size: var(--text-xs); }
 
 @media (width <= 860px) {
   .page { padding: 32px 20px 80px; }

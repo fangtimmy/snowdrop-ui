@@ -9,7 +9,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    block-size: 24px;
+    block-size: var(--control-xs);
     touch-action: none;
   }
 

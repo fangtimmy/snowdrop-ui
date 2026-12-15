@@ -20,7 +20,7 @@
     justify-content: space-between;
     gap: 12px;
     inline-size: 100%;
-    block-size: 38px;
+    block-size: var(--row-lg);
     padding-inline: 12px;
     border: 0;
     background: none;
@@ -43,8 +43,8 @@
 
     & > :where(svg) {
       flex: none;
-      inline-size: 14px;
-      block-size: 14px;
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
       color: var(--color-icon);
       transition: rotate var(--motion-base) var(--motion-ease);
     }

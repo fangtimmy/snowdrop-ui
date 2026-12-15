@@ -227,7 +227,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Command>
 ```
 
-常驻的搜索框加动作列表；放进对话框就是命令面板。`.command-search` 是 40px 的搜索行，列表最高 260px 后内部滚动，条目最小高度 32px。`CommandShortcut` 会按平台格式化快捷键，匹配到的文字用强调色标出；没有结果时 `CommandEmpty` 显示说明，有结果时不占高度。
+常驻的搜索框加动作列表；放进对话框就是命令面板。`.command-search` 是 36px 的搜索行，列表最高 260px 后内部滚动，条目最小高度 28px（和菜单行同一条阶梯）。`CommandShortcut` 会按平台格式化快捷键，匹配到的文字用强调色标出；没有结果时 `CommandEmpty` 显示说明，有结果时不占高度。
 
 ```tsx
 <Dialog>
@@ -273,7 +273,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Progress>
 ```
 
-头像默认 28px，`data-size` 支持 `sm`（22px）和 `lg`（36px）；`.avatar-group` 让同组头像叠放，并用画布色描边隔开。进度轨道 6px，`data-complete` 时自动换成成功色。
+头像默认 28px，`data-size` 支持 `sm`（24px）和 `lg`（36px），三个尺寸都取自控件阶梯；`.avatar-group` 让同组头像叠放，并用画布色描边隔开。进度轨道 6px，`data-complete` 时自动换成成功色。
 
 ```tsx
 <div className="table-frame">
@@ -515,7 +515,7 @@ function Workspace() {
 - `.settings-list` + `.settings-row` + `.settings-copy`：设置行的标签在左、控件在右，列表模式自动加分隔线。
 - `.notice` + `.notice-icon` + `.notice-body`：页面内的持久提示，用 `data-tone` 选择语义色。
 - `.empty-state` + `.empty-state-icon`/`-title`/`-description`/`-actions`：居中的空状态，给出原因和下一步。
-- `.command-search`：命令面板的 40px 搜索行，和 SDK 的 `CommandInput` 搭配。
+- `.command-search`：命令面板的 36px 搜索行，和 SDK 的 `CommandInput` 搭配。
 - `.input-group`：图标、输入框和清除按钮共用一层边界。
 - `.avatar-group`：同组头像叠放，保留回退和边界。
 

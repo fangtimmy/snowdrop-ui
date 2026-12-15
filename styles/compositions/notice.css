@@ -1,6 +1,7 @@
 @scope ([data-ui]) {
   .notice {
     --_tone: var(--color-muted);
+    --_soft: var(--color-subtle);
 
     display: flex;
     align-items: flex-start;
@@ -8,13 +9,18 @@
     padding: 10px 12px;
     border: 1px solid color-mix(in srgb, var(--color-line) 80%, var(--_tone));
     border-radius: var(--radius-panel);
-    background: color-mix(in srgb, var(--_tone) 7%, var(--color-surface));
+    /* The tone's own tint token, at half strength. A badge is 60px wide and a
+       notice is 900px: the same alpha over that much area reads as a banner,
+       not as a hint. Deriving the wash from the tint keeps one authored value
+       per tone (the hue and the strength ratio) instead of adding four more
+       tokens to drift from it. */
+    background: color-mix(in srgb, var(--_soft) 55%, transparent);
     color: var(--color-text);
 
-    &[data-tone='info'] { --_tone: var(--color-info); }
-    &[data-tone='success'] { --_tone: var(--color-success); }
-    &[data-tone='warning'] { --_tone: var(--color-warning); }
-    &[data-tone='danger'] { --_tone: var(--color-danger); }
+    &[data-tone='info'] { --_tone: var(--color-info); --_soft: var(--color-info-soft); }
+    &[data-tone='success'] { --_tone: var(--color-success); --_soft: var(--color-success-soft); }
+    &[data-tone='warning'] { --_tone: var(--color-warning); --_soft: var(--color-warning-soft); }
+    &[data-tone='danger'] { --_tone: var(--color-danger); --_soft: var(--color-danger-soft); }
 
     & > :where(button) {
       flex: none;
@@ -24,8 +30,8 @@
 
   .notice-icon {
     flex: none;
-    inline-size: 15px;
-    block-size: 15px;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
     margin-block-start: 1px;
     color: var(--_tone);
   }

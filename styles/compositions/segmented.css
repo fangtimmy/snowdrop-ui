@@ -32,7 +32,7 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-    block-size: 24px;
+    block-size: var(--control-xs);
     padding-inline: 11px;
     border: 0;
     border-radius: var(--radius-control);
@@ -72,8 +72,8 @@
   [data-slot='segmented-control-indicator'] {
     position: absolute;
     /* The indicator's box is its border box: its geometry comes from the item it
-       covers (24px tall), and a 1px border on each side must not make it 26px
-       and push it past the control's rounded edge. */
+       covers (--control-xs), and a 1px border on each side must not make it 2px
+       taller and push it past the control's rounded edge. */
     box-sizing: border-box;
     inset-block-start: var(--segmented-control-indicator-top);
     inset-inline-start: var(--segmented-control-indicator-left);
@@ -97,8 +97,8 @@
      page zoom (a 90% browser zoom is enough) the 2px pad rounds away and the
      pill is drawn a pixel high — the one position the operator then sees is
      the initial paint, because a later click re-measures at rest. Padding here
-     is symmetric, so the padding-box centre is exactly the centre of the 24px
-     row of items, and the vertical axis needs no measurement at all. A vertical
+     is symmetric, so the padding-box centre is exactly the centre of the
+     control-xs row of items, and the vertical axis needs no measurement at all. A vertical
      control stacks rows, so it keeps the offset that follows the selection. */
   [data-slot='segmented-control']:not([data-orientation='vertical'])
     [data-slot='segmented-control-indicator'] {

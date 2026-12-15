@@ -72,8 +72,8 @@
     display: inline-grid;
     place-items: center;
     /* Keep the 24px hit target from increasing the editor's line height. */
-    inline-size: 24px;
-    block-size: 24px;
+    inline-size: var(--control-xs);
+    block-size: var(--control-xs);
     flex: none;
     margin-block: -2px;
     padding: 0;
@@ -82,8 +82,8 @@
     cursor: pointer;
 
     & > svg {
-      inline-size: 10px;
-      block-size: 10px;
+      inline-size: 12px;
+      block-size: 12px;
     }
 
     @media (hover: hover) {

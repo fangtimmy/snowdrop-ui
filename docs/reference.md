@@ -16,16 +16,16 @@
 
 | 变量 | 浅色或固定值 | 深色 |
 | --- | --- | --- |
-| `--color-canvas` | `oklch(0.968 0.002 265)` | `oklch(0.185 0.004 265)` |
-| `--color-surface` | `oklch(1 0 0)` | `oklch(0.225 0.005 265)` |
+| `--color-canvas` | `oklch(0.978 0.0015 265)` | `oklch(0.163 0.004 265)` |
+| `--color-surface` | `oklch(1 0 0)` | `oklch(0.215 0.005 265)` |
 | `--color-subtle` | `color-mix(in srgb, oklch(0.245 0.004 265) 7%, transparent)` | `color-mix(in srgb, oklch(0.955 0.003 265) 5%, transparent)` |
 | `--color-hover` | `color-mix(in srgb, oklch(0.245 0.004 265) 10%, transparent)` | `color-mix(in srgb, oklch(0.955 0.003 265) 8%, transparent)` |
 | `--color-pressed` | `color-mix(in srgb, oklch(0.245 0.004 265) 14%, transparent)` | `color-mix(in srgb, oklch(0.955 0.003 265) 12%, transparent)` |
-| `--color-sunken` | `oklch(0.955 0.003 265)` | `oklch(0.16 0.004 265)` |
-| `--color-line` | `oklch(0.906 0.004 265)` | `oklch(0.30 0.005 265)` |
-| `--color-control-line` | `oklch(0.865 0.005 265)` | `oklch(0.36 0.006 265)` |
+| `--color-sunken` | `oklch(0.962 0.002 265)` | `oklch(0.148 0.004 265)` |
+| `--color-line` | `oklch(0.912 0.004 265)` | `oklch(0.288 0.005 265)` |
+| `--color-control-line` | `oklch(0.868 0.005 265)` | `oklch(0.345 0.006 265)` |
 | `--color-control-line-hover` | `color-mix(in srgb, var(--color-control-line) 66%, var(--color-icon))` | — |
-| `--color-divider` | `oklch(0.945 0.003 265)` | `oklch(0.26 0.005 265)` |
+| `--color-divider` | `oklch(0.952 0.003 265)` | `oklch(0.242 0.005 265)` |
 | `--color-text` | `oklch(0.245 0.004 265)` | `oklch(0.955 0.003 265)` |
 | `--color-muted` | `oklch(0.49 0.007 265)` | `oklch(0.735 0.007 265)` |
 | `--color-faint` | `oklch(0.54 0.007 265)` | `oklch(0.68 0.007 265)` |
@@ -34,17 +34,17 @@
 | `--color-frame` | `transparent` | — |
 | `--color-overlay-line` | `transparent` | — |
 | `--color-segmented-line` | `transparent` | — |
-| `--color-segmented-selected` | `oklch(1 0 0)` | `oklch(0.34 0.006 265)` |
+| `--color-segmented-selected` | `oklch(1 0 0)` | `oklch(0.325 0.006 265)` |
 | `--color-segmented-selected-hover` | `color-mix(in srgb, var(--color-segmented-selected) 80%, var(--color-hover))` | — |
-| `--color-button-fill` | `oklch(0.945 0.003 265)` | `oklch(0.255 0.005 265)` |
-| `--color-button-fill-hover` | `oklch(0.918 0.004 265)` | `oklch(0.29 0.006 265)` |
+| `--color-button-fill` | `oklch(0.955 0.002 265)` | `oklch(0.246 0.005 265)` |
+| `--color-button-fill-hover` | `oklch(0.932 0.003 265)` | `oklch(0.278 0.006 265)` |
 | `--color-button-line` | `transparent` | — |
 | `--color-button-line-hover` | `transparent` | — |
 | `--color-field-fill` | `var(--color-surface)` | — |
-| `--color-field-fill-hover` | `oklch(0.985 0.002 265)` | `oklch(0.245 0.005 265)` |
+| `--color-field-fill-hover` | `oklch(0.966 0.002 265)` | `oklch(0.235 0.005 265)` |
 | `--color-field-line` | `var(--color-control-line)` | — |
 | `--color-field-line-hover` | `var(--color-control-line-hover)` | — |
-| `--color-switch-track` | `oklch(0.88 0.005 265)` | `oklch(0.42 0.006 265)` |
+| `--color-switch-track` | `oklch(0.888 0.005 265)` | `oklch(0.42 0.006 265)` |
 | `--color-switch-track-hover` | `oklch(0.84 0.006 265)` | `oklch(0.47 0.007 265)` |
 | `--color-accent` | `oklch(0.55 0.185 262)` | `oklch(0.74 0.14 262)` |
 | `--color-accent-text` | `var(--color-accent)` | — |
@@ -71,7 +71,6 @@
 | `--shadow-tooltip` | `0 4px 12px -4px rgb(0 0 0 / .35)` | — |
 | `--font-sans` | `'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', Arial, sans-serif` | — |
 | `--font-mono` | `'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` | — |
-| `--text-2xs` | `0.6875rem` | — |
 | `--text-xs` | `0.75rem` | — |
 | `--text-sm` | `0.8125rem` | — |
 | `--text-md` | `0.875rem` | — |
@@ -99,6 +98,13 @@
 | `--control-sm` | `28px` | — |
 | `--control-md` | `32px` | — |
 | `--control-lg` | `36px` | — |
+| `--row-xs` | `30px` | — |
+| `--row-sm` | `32px` | — |
+| `--row-md` | `34px` | — |
+| `--row-lg` | `38px` | — |
+| `--icon-sm` | `14px` | — |
+| `--icon-md` | `16px` | — |
+| `--icon-lg` | `20px` | — |
 | `--opacity-disabled` | `0.45` | — |
 | `--motion-press` | `75ms` | — |
 | `--motion-fast` | `140ms` | — |

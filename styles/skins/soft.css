@@ -1,10 +1,14 @@
-/* Soft skin: bordered frames, surface-colored controls and a lifted neutral ramp.
+/* Soft skin: bordered frames, surface-colored controls and a deeper canvas.
    Import after snowdrop-ui/styles.css. A skin only declares custom properties on
    :root, so geometry, layering and every component rule stay in the base theme.
-   Neutral hue stays at 265 so the skin matches the base temperature. */
+   Neutral hue stays at 265 so the skin matches the base temperature.
+
+   The canvas sits one step below the base theme's: with a frame on every panel
+   the fill no longer has to carry the layers, so the ground can recede and the
+   white surfaces read as cards. */
 :root {
-  --color-canvas: light-dark(oklch(0.985 0.002 265), oklch(0.175 0.004 265));
-  --color-surface: light-dark(oklch(1 0 0), oklch(0.215 0.005 265));
+  --color-canvas: light-dark(oklch(0.972 0.002 265), oklch(0.172 0.004 265));
+  --color-surface: light-dark(oklch(1 0 0), oklch(0.212 0.005 265));
   --color-subtle: light-dark(
     color-mix(in srgb, oklch(0.245 0.004 265) 4%, transparent),
     color-mix(in srgb, oklch(0.955 0.003 265) 3%, transparent)
@@ -17,7 +21,7 @@
     color-mix(in srgb, oklch(0.245 0.004 265) 11%, transparent),
     color-mix(in srgb, oklch(0.955 0.003 265) 10%, transparent)
   );
-  --color-sunken: light-dark(oklch(0.972 0.002 265), oklch(0.155 0.004 265));
+  --color-sunken: light-dark(oklch(0.958 0.002 265), oklch(0.155 0.004 265));
 
   --color-frame: var(--color-line);
   --color-button-fill: var(--color-surface);
@@ -28,8 +32,8 @@
   --color-field-fill-hover: var(--color-field-fill);
   --color-field-line: var(--color-control-line);
   --color-field-line-hover: var(--color-control-line-hover);
-  --color-switch-track: light-dark(oklch(0.9 0.004 265), oklch(0.4 0.006 265));
-  --color-switch-track-hover: light-dark(oklch(0.86 0.005 265), oklch(0.45 0.007 265));
+  --color-switch-track: light-dark(oklch(0.905 0.004 265), oklch(0.40 0.006 265));
+  --color-switch-track-hover: light-dark(oklch(0.865 0.005 265), oklch(0.45 0.007 265));
 
   --shadow-small: 0 1px 2px light-dark(oklch(0.18 0.01 265 / 0.05), rgb(0 0 0 / 0.3));
 }

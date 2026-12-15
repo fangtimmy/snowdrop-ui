@@ -15,8 +15,8 @@
 
     & > svg {
       /* The field's own glyph size, the same as the leading icon in a field. */
-      inline-size: 15px;
-      block-size: 15px;
+      inline-size: var(--icon-md);
+      block-size: var(--icon-md);
       flex: none;
       color: var(--color-icon);
       transition: rotate var(--motion-fast) var(--motion-ease);
@@ -33,12 +33,12 @@
   [data-slot='select-item-icon'] {
     display: inline-grid;
     place-items: center;
-    inline-size: 15px;
-    block-size: 15px;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
     flex: none;
     color: var(--color-muted);
 
-    & > svg { inline-size: 15px; block-size: 15px; flex: none; }
+    & > svg { inline-size: var(--icon-md); block-size: var(--icon-md); flex: none; }
   }
 
   [data-slot='select-value'] {
