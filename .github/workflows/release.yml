@@ -1,6 +1,6 @@
 name: Release
 
-# Publishing is a tag, not a branch. `v0.1.1` has to equal `package.json` version, the
+# Publishing is a tag, not a branch. The tag `vX.Y.Z` has to equal `package.json` version, the
 # same checks as CI have to pass, and then the tarball goes up with a provenance
 # statement: npm links the npm page to the commit and the workflow run that built it,
 # which is the closest thing to "this is the code in this repository" that a registry
