@@ -2392,6 +2392,10 @@ test('exact search results reveal the SDK part or token and preserve the preview
       const target = docs.locator(`[id="${name}"][data-anchor]`);
       await assertVisible(target);
       await waitFor(() => target.evaluate((node) => node === document.activeElement), Boolean);
+      // WebKit can apply the scroll a frame or two after focus lands; the offset
+      // is the assertion, not the timing, so wait for it instead of sampling
+      // once. A target that never arrives still fails, by timeout.
+      await waitFor(() => target.boundingBox(), (box) => !!box && box.y < 620);
       const top = (await target.boundingBox())!.y;
       expect(top).toBeGreaterThanOrEqual(44);
       expect(top).toBeLessThan(620);
