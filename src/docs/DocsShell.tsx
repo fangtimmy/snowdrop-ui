@@ -305,6 +305,9 @@ export function DocsShell() {
     previous.current = { narrow, open };
   }, [open, narrow, drawer]);
 
+  // Closing the drawer on navigation is a response to an external event (the
+  // route changing), not state that could be derived from this render.
+  // oxlint-disable-next-line react/set-state-in-effect
   useEffect(() => setDrawer(false), [pathname, narrow]);
 
   function handleDrawerKey(event: React.KeyboardEvent<HTMLDivElement>) {

@@ -1,5 +1,4 @@
 import { Button } from '@ui-sdk/react/button';
-import { Toast } from '@ui-sdk/react/toast';
 import { CircleCheck, CircleX, Info, TriangleAlert } from 'lucide-react';
 import { Demo, Snippet } from './parts';
 

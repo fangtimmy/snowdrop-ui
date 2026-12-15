@@ -15,6 +15,9 @@ export const meta = {
 function ResizableExample() {
   const panel = useRef<HTMLDivElement>(null);
   const [controller] = useState(createResizableController);
+  // The closure captures the ref; it is called by the motion library on later
+  // frames, never during render. Same pattern as src/docs/useDock.ts.
+  // oxlint-disable-next-line react/refs
   const [motion] = useState(() => createResizableSidebarMotion(() => panel.current));
   const [open, setOpen] = useState(true);
   return (

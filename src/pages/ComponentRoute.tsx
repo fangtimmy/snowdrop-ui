@@ -25,7 +25,11 @@ const pages = new Map(SECTIONS.map((section) => [section.id, lazy(async () => {
 export function ComponentRoute() {
   const { id = '' } = useParams();
   const search = usePreviewSearch();
+  // A lookup in a lazy cache built once per section, not a component created
+  // during this render: the map is created at module scope above.
+  // oxlint-disable-next-line react/static-components
   const Page = pages.get(id);
+  // oxlint-disable-next-line react/static-components
   if (Page) return <Page />;
   return (
     <main className="page">

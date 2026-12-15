@@ -4,12 +4,11 @@ import './search.css';
 
 /** True on Apple platforms, where the shortcut is ⌘K rather than Ctrl-K. */
 export function useModifier() {
-  const [modifier, setModifier] = useState('Ctrl');
-  useEffect(() => {
-    if (typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)) {
-      setModifier('⌘');
-    }
-  }, []);
+  // Read the platform while initialising state rather than in an effect: an
+  // effect would render the hint as "Ctrl" first and correct it a frame later.
+  const [modifier] = useState(() =>
+    typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl',
+  );
   return modifier;
 }
 

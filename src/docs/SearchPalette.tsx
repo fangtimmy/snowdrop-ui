@@ -60,8 +60,12 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
   const host = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
 
+  // The palette owns a query that only exists while it is open, so closing it
+  // is synchronising with an external system (the dialog's open state), not
+  // derivable state: there is no event that closes the dialog.
   useEffect(() => {
     if (!open) {
+      // oxlint-disable-next-line react/set-state-in-effect
       setQuery('');
       return;
     }

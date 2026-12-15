@@ -1,6 +1,6 @@
 {
   "name": "snowdrop-ui",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "A flat-by-default theme layer for UI SDK on React 19, with swappable skins.",
   "license": "MIT",
   "author": "Timmy Fang (https://github.com/fangtimmy)",
@@ -47,6 +47,7 @@
     "build:pages": "bun run build && bun scripts/pages.ts",
     "preview": "bun --bun vite preview",
     "typecheck": "bun run tsc --noEmit",
+    "lint": "oxlint --deny-warnings",
     "docs": "bun scripts/docs.ts",
     "props": "bun scripts/props.ts",
     "test": "bun run build && bun run test:built",
@@ -74,6 +75,7 @@
     "@vitejs/plugin-react": "^5.1.4",
     "kubai-icons-react": "^0.24.0",
     "lucide-react": "^0.548.0",
+    "oxlint": "^1.98.0",
     "playwright": "^1.61.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

@@ -59,7 +59,7 @@ test('every relative documentation link resolves', () => {
 
 test('every documented package entry resolves through package.json exports', () => {
   const resolveExport = (specifier: string) => {
-    const subpath = `.${specifier.slice(packageName.length)}` || '.';
+    const subpath = `.${specifier.slice(packageName.length)}`;
     for (const [key, target] of Object.entries(packageJson.exports)) {
       const targetPath = typeof target === 'string' ? target : target.default;
       if (!targetPath) continue;
