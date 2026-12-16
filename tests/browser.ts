@@ -500,6 +500,32 @@ test('alert dialog needs an explicit answer and returns focus', async () => {
   await assertVisible(example.getByText('上一次：确认删除工作区'));
 });
 
+test('the agenda places events by time, switches windows, and says when a day is empty', async () => {
+  await open('agenda');
+  const block = page.locator('#example-agenda-week .agenda');
+  await assertVisible(block);
+
+  // A week is seven columns and one of them is today.
+  expect(await block.locator('.agenda-day').count()).toBe(7);
+  expect(await block.locator('[data-today]').count()).toBeGreaterThan(0);
+
+  // An event is a button named by its time range, not by a tooltip: a reader
+  // hears when it starts before it hears what it is.
+  const review = block.getByRole('button', { name: /10:30 到 12:00，\s*发布评审/ });
+  await assertVisible(review);
+
+  // The 日 control narrows the same data to one column instead of hiding it.
+  await block.getByText('日', { exact: true }).click();
+  await waitFor(() => block.locator('.agenda-day').count(), (count) => count === 1);
+  expect(await block.locator('.agenda-range').textContent()).toContain('周四');
+
+  // An empty day keeps the grid and offers one way out.
+  const empty = page.locator('#example-agenda-empty .agenda');
+  await assertVisible(empty.getByText('这一天没有安排'));
+  await assertVisible(empty.getByRole('button', { name: '新建日程' }));
+  expect(await empty.locator('.agenda-event').count()).toBe(0);
+});
+
 test('tabs select panels and follow arrow keys', async () => {
   await open('tabs');
   const tabs = page.locator('#tabs [data-slot="tabs-tab"]');
