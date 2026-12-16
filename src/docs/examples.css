@@ -59,7 +59,10 @@
     border-radius: var(--radius-panel);
     background: var(--color-surface);
     min-inline-size: 0;
-    overflow: clip;
+    /* No `overflow: clip` here: an example that opens a menu, a select or a
+       combobox paints its panel outside this box, and clipping the frame cut the
+       panel in half. Wide examples make themselves the scroll container
+       (.table-frame, .scroll-area) instead of relying on the frame. */
   }
 
   /* Keep the height a preview is about to occupy, so a slow chunk cannot move
