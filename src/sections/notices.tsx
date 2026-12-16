@@ -1,9 +1,5 @@
-import { Button } from '@ui-sdk/react/button';
-import { CircleCheck, CircleX, Info, TriangleAlert } from 'lucide-react';
-import { Demo, Snippet } from './parts';
-
-/** The `notices` demo. The section frame, the note and the order come
- *  from `meta`; the gallery and the single-component page render the same code. */
+/** The `notices` page declaration. The examples are files in
+ *  `src/examples/notices/`; the card wall photographs the first one. */
 export const meta = {
   id: 'notices',
   group: '反馈与数据',
@@ -11,61 +7,3 @@ export const meta = {
   title: '提示条',
   note: '页面内的持久说明；比 Toast 更适合需要停留、带操作或和表单并排的反馈。',
 };
-
-export default function Demo_notices() {
-  return (
-    <>
-          <Demo label="状态">
-            <div className="notice-stack">
-              <div className="notice" data-tone="info" role="status">
-                <Info className="notice-icon" aria-hidden="true" />
-                <div className="notice-body">
-                  <p className="notice-title">有新版本可用</p>
-                  <p className="notice-description">刷新页面即可使用 0.8.0。</p>
-                </div>
-              </div>
-              <div className="notice" data-tone="success">
-                <CircleCheck className="notice-icon" aria-hidden="true" />
-                <div className="notice-body">
-                  <p className="notice-title">成员邀请已发送</p>
-                  <p className="notice-description">对方接受后会出现在成员列表。</p>
-                </div>
-              </div>
-              <div className="notice" data-tone="warning">
-                <TriangleAlert className="notice-icon" aria-hidden="true" />
-                <div className="notice-body">
-                  <p className="notice-title">存储空间接近上限</p>
-                  <p className="notice-description">已使用 92%，建议清理历史版本。</p>
-                </div>
-              </div>
-              <div className="notice" data-tone="danger">
-                <CircleX className="notice-icon" aria-hidden="true" />
-                <div className="notice-body">
-                  <p className="notice-title">同步失败</p>
-                  <p className="notice-description">网络连接中断，稍后会自动重试。</p>
-                </div>
-              </div>
-            </div>
-          </Demo>
-          <Demo label="带操作">
-            <div className="notice" data-tone="warning">
-              <TriangleAlert className="notice-icon" aria-hidden="true" />
-              <div className="notice-body">
-                <p className="notice-title">上传被暂停</p>
-                <p className="notice-description">一次最多上传 20 个文件。</p>
-              </div>
-              <Button data-size="sm" data-variant="ghost">查看限制</Button>
-            </div>
-          </Demo>
-          <Snippet code={`export const StorageWarning = () => (
-  <div className="notice" data-tone="warning" role="status">
-    <div className="notice-body">
-      <p className="notice-title">存储空间接近上限</p>
-      <p className="notice-description">已使用 92%，建议清理历史版本。</p>
-    </div>
-  </div>
-);`} />
-        
-    </>
-  );
-}
