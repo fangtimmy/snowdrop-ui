@@ -7,20 +7,39 @@
 ```sh
 bun install
 bun run typecheck          # tsc --noEmit
+bun run lint               # oxlint --deny-warnings
+bun run tokens             # 每个 var() 都有声明，颜色只在色板层
 bun run docs               # 从 styles/ 重新生成 docs/reference.md
 bun run build              # vite 构建手册，输出到 dist/
 bun run props              # 从 SDK 声明生成 src/generated/props/
 bun run test               # 构建后检查交互、皮肤、文档和独立示例
 ```
 
+## 测试
+
+三层，各管一件事。细则和浏览器下限见 [docs/browser-baseline.md](docs/browser-baseline.md)。
+
+| 层 | 文件 | 断言什么 | 跑在哪 |
+| --- | --- | --- | --- |
+| 契约 | `tests/docs.ts`、`scripts/tokens.ts` | 文档与样式一致、`var()` 都能解析、颜色只在 `styles/tokens.css` 和 `styles/skins/`、尺寸读 token | 不需要浏览器 |
+| 状态 | `tests/browser.ts` | 属性、焦点、取值、可见性、键盘、axe | Chromium + Firefox + WebKit |
+| 外观 | `tests/visual.ts` | 每个示例的像素 | 仅 Linux Chromium |
+
 浏览器测试用 Playwright 自带的 Chromium，第一次运行前需要 `bunx playwright install chromium`。要换引擎用 `BROWSER`（`chromium` | `firefox` | `webkit`），给出可执行文件路径用 `CHROMIUM_PATH`：
 
 ```sh
-BROWSER=firefox bun test --timeout 60000 ./tests/browser.ts
+BROWSER=webkit bun run test:built
 CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 ```
 
-`webkit` 下按下态无法测量：Playwright 自带的 WebKit 会对合成指针报告 `:active`，却不应用按下声明，读到的颜色和缩放仍是未按下时的值。真 Safari 27.3 应用这些声明（用 safaridriver 发真实按下量过：图标按钮 透明 → hover `rgba(31, 32, 34, 0.1)` → 按下 `rgba(31, 32, 34, 0.14)`，即 `--color-pressed`，同时 `scale: 0.97`），所以 `pressAndMeasure` 只在能表达按下态的引擎上测量，WebKit 跑其余的交互与可访问性检查。
+写测试只有四条规矩：
+
+1. **不写 `waitForTimeout`。** 等状态，等不到就失败。用时间当条件，等于把测试绑在这台机器的速度上。
+2. **断言终态，不断言中途。** 过渡、折叠、指示条移动的中间帧不测。
+3. **数字要么和 token 比，要么 `toBeCloseTo`。** 写死 `toBe(32)` 在下次调阶梯时就成了改数字的活。
+4. **不在状态测试里顺手量颜色。** 外观归截图；跨引擎的颜色字符串、亚像素盒子、过渡帧一律不断言。
+
+`tests/browser.ts` 里打开自己页面的测试用 `heavy(...)` 声明，它们会进一个小并发池（3 路）——整条腿因此从 90 秒降到 40 秒左右。共用同一个页面的测试必须留在 `test(...)`。
 
 CI 的 `browsers` 矩阵跑 firefox 和 webkit；`visual` 只在有 Linux 基线时比较，基线由 `visual-baselines.yml` 生成（`workflow_dispatch`，下载 artifact 放进 `tests/visual.ts-snapshots/`，再提交）。
 
@@ -96,11 +115,13 @@ motion/
   resizable-sidebar    可选的分栏裁切动效
 scripts/
   docs.ts              从样式生成 docs/reference.md
+  tokens.ts            检查 var() 声明与颜色字面量
 src/                   手册（不随包发布）
 templates/             可复制的页面骨架（不随包发布）
-tests/                 browser.ts 视觉与交互，docs.ts 文档契约
+tests/                 browser.ts 状态与交互，visual.ts 像素，docs.ts 文档契约
 docs/
   components.md        组件用法
+  browser-baseline.md  浏览器下限与测试契约
   reference.md         生成的样式参考
   design-rules.md      设计规则
   history/             重建计划与工作日志

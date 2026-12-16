@@ -49,6 +49,7 @@
     "typecheck": "bun run tsc --noEmit",
     "lint": "oxlint --deny-warnings",
     "docs": "bun scripts/docs.ts",
+    "tokens": "bun scripts/tokens.ts",
     "props": "bun scripts/props.ts",
     "test": "bun run build && bun run test:built",
     "test:built": "bun test --timeout 30000 ./tests/browser.ts ./tests/docs.ts ./tests/snippets.ts ./tests/skins.ts",
