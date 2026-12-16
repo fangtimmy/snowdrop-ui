@@ -11,7 +11,7 @@ export default function MenubarLong() {
   return (
     <div className="row">
       <Menubar aria-label="设计系统菜单">
-        <Menu defaultOpen>
+        <Menu>
           <MenuTrigger>文件</MenuTrigger>
           <MenuContent>
             <MenuItem value="new">

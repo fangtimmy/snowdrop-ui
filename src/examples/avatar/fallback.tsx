@@ -19,11 +19,9 @@ export default function AvatarFallbackExample() {
             <AvatarFallback>林</AvatarFallback>
           </Avatar>
           <Avatar>
-            <AvatarImage src={portrait} alt="陈默" />
             <AvatarFallback>陈</AvatarFallback>
           </Avatar>
           <Avatar>
-            <AvatarImage src={portrait} alt="周野" />
             <AvatarFallback>周</AvatarFallback>
           </Avatar>
           <Avatar>

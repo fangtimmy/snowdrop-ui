@@ -55,11 +55,11 @@ export default function MenubarPanel() {
           </Menubar>
         </div>
       </div>
-      <div className="panel-body">
-        <p style={{ margin: 0, fontSize: 'var(--text-md)' }}>
+      <div className="panel-body stack">
+        <p>
           0.2.0 替换了导航菜单与菜单栏两块外观，陈默在 2026-11-12 完成审阅。
         </p>
-        <p className="field-hint" style={{ margin: 0 }}>周野：回滚前先确认 0.1.3 的 token 快照还在。</p>
+        <p className="field-hint">周野：回滚前先确认 0.1.3 的 token 快照还在。</p>
       </div>
     </div>
   );
