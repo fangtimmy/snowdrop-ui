@@ -14,7 +14,7 @@ import { Check, ChevronDown } from 'lucide-react';
 export const meta = {
   order: 1,
   label: '选择负责人',
-  note: '列表用 defaultOpen 摊开、modal={false} 让旁边的东西照样能点；勾号是已选值，指针经过的行是灰底高亮，未分配的成员禁用。',
+  note: '勾号标记已选成员，指针或方向键高亮候选行；「未分配」不可选。',
 };
 
 const members = [
@@ -29,14 +29,19 @@ export default function SelectOwner() {
   return (
     <div className="field">
       <Select name="owner" value={owner} onValueChange={(next) => setOwner(next ?? '')} defaultOpen modal={false}>
-        <SelectLabel>负责人</SelectLabel>
+        <div className="row">
+          <SelectLabel>负责人</SelectLabel>
+          <span className="field-hint">
+            当前：{members.find((member) => member.value === owner)?.label ?? '未分配'}
+          </span>
+        </div>
         <div className="row">
           <SelectTrigger>
             <SelectValue placeholder="选择成员" />
             <ChevronDown aria-hidden="true" />
           </SelectTrigger>
         </div>
-        <SelectContent side="bottom" align="start">
+        <SelectContent side="bottom" align="start" sideOffset={8}>
           {members.map((member) => (
             <SelectItem key={member.value} value={member.value}>
               {member.label}
@@ -47,9 +52,6 @@ export default function SelectOwner() {
           <SelectItem value="none" disabled>未分配</SelectItem>
         </SelectContent>
       </Select>
-      <span className="field-hint">
-        当前：{members.find((member) => member.value === owner)?.label ?? '未分配'}
-      </span>
     </div>
   );
 }

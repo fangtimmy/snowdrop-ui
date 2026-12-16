@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Autocomplete,
   AutocompleteClear,
@@ -36,11 +37,13 @@ const recent = members.filter((member) => recentValues.includes(member.value));
 const others = members.filter((member) => !recentValues.includes(member.value));
 
 export default function AutocompleteGroups() {
+  const [field, setField] = useState<HTMLDivElement | null>(null);
+
   return (
     <Autocomplete name="assignee" defaultOpen>
       <div className="field" style={{ maxInlineSize: '20rem', alignSelf: 'start' }}>
         <AutocompleteLabel>指派给</AutocompleteLabel>
-        <div className="input-group">
+        <div className="input-group" ref={setField}>
           <AutocompleteInput className="input" placeholder="搜索成员…" />
           <AutocompleteClear className="input-action" aria-label="清除负责人">
             <X aria-hidden="true" />
@@ -49,7 +52,7 @@ export default function AutocompleteGroups() {
             <ChevronDown aria-hidden="true" />
           </AutocompleteTrigger>
         </div>
-        <AutocompleteContent>
+        <AutocompleteContent anchor={field} sideOffset={8}>
           <AutocompleteEmpty>没有匹配的成员。</AutocompleteEmpty>
           <AutocompleteList>
             <AutocompleteGroup>

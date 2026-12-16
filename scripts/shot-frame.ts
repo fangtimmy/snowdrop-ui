@@ -107,6 +107,14 @@ export function framePlate(): ShotFrame | null {
   const frameY = block ? 0 : frame.y;
   const x = (720 - frameWidth * scale) / 2 - frameX * scale;
   const y = (480 - frameHeight * scale) / 2 - frameY * scale;
-  root.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  if (root.querySelector(':popover-open')) {
+    // Top-layer descendants escape transforms. For this Chromium-only photo,
+    // scale the layout instead so the trigger and popup share the same lens.
+    root.style.zoom = String(scale);
+    root.style.left = `${x / scale}px`;
+    root.style.top = `${y / scale}px`;
+  } else {
+    root.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  }
   return { scale, width: frameWidth, height: frameHeight, layout: block ? 640 : layout };
 }

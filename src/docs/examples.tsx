@@ -60,6 +60,28 @@ export function examplesOf(section: string): ExampleEntry[] {
   return bySection.get(section) ?? [];
 }
 
+// Only reserve space for popups already open when the lazy example mounts.
+// Moving the trigger after a click breaks pointer placement and keyboard focus.
+// Keep the last measurement through dismissal, so the next example stays put.
+function reservePopupSpace(frame: HTMLDivElement) {
+  const observer = new ResizeObserver(entries => {
+    for (const entry of entries) {
+      const height = entry.borderBoxSize[0]?.blockSize;
+      if (height) frame.style.setProperty('--preview-popup', `${Math.ceil(height)}px`);
+    }
+  });
+  const id = requestAnimationFrame(() => {
+    const panel = frame.querySelector('[data-slot][popover]:popover-open');
+    if (!panel || panel.matches('[role="tooltip"]')) return;
+    frame.dataset.popup = '';
+    observer.observe(panel);
+  });
+  return () => {
+    cancelAnimationFrame(id);
+    observer.disconnect();
+  };
+}
+
 function Example({ entry, code, head }: { entry: ExampleEntry; code: boolean; head: boolean }) {
   const [open, setOpen] = useState(false);
   const { section, slug, meta, Preview, Code } = entry;
@@ -86,11 +108,11 @@ function Example({ entry, code, head }: { entry: ExampleEntry; code: boolean; he
           )}
         </header>
       )}
-      <div className="example-preview">
-        <Suspense fallback={<div className="example-pending" aria-hidden="true" />}>
+      <Suspense fallback={<div className="example-preview example-pending" aria-hidden="true" />}>
+        <div className="example-preview" ref={reservePopupSpace}>
           <Preview />
-        </Suspense>
-      </div>
+        </div>
+      </Suspense>
       {code && open && (
         <div className="example-source" id={codeId}>
           {/* The picture above and this block are the same file: the demo is the

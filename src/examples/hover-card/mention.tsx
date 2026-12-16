@@ -16,9 +16,6 @@ export const meta = {
 const portrait = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#4b5bd6"/><circle cx="20" cy="15" r="7" fill="#dfe3ff"/><path d="M6 40c1-9 7-13 14-13s13 4 14 13" fill="#dfe3ff"/></svg>');
 
 const line: CSSProperties = { margin: 0, fontSize: 'var(--text-md)', lineHeight: 1.8 };
-// The card is painted over the page below the mention, so the example keeps room
-// for it; without the space the open card would cover the next example's title.
-const frame: CSSProperties = { minBlockSize: '176px' };
 const body: CSSProperties = { alignItems: 'flex-start' };
 const column: CSSProperties = { gap: 'var(--space-1)', minInlineSize: 0 };
 const name: CSSProperties = { color: 'var(--color-text)', fontSize: 'var(--text-sm)', fontWeight: 500 };
@@ -27,7 +24,7 @@ const caption: CSSProperties = { color: 'var(--color-muted)', fontSize: 'var(--t
 
 export default function HoverCardMention() {
   return (
-    <div className="stack" style={frame}>
+    <div className="stack">
       <p style={line}>
         支付链路的表单改动由{' '}
         <HoverCard defaultOpen>

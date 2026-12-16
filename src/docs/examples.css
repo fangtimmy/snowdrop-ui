@@ -59,10 +59,14 @@
     border-radius: var(--radius-panel);
     background: var(--color-surface);
     min-inline-size: 0;
-    /* No `overflow: clip` here: an example that opens a menu, a select or a
-       combobox paints its panel outside this box, and clipping the frame cut the
-       panel in half. Wide examples make themselves the scroll container
-       (.table-frame, .scroll-area) instead of relying on the frame. */
+  }
+
+  /* Default-open examples are anchored below. Never move a trigger to
+     accommodate a transient flip above it, e.g. while scrolling the page. */
+  .example-preview[data-popup] {
+    background: var(--color-canvas);
+    border-color: var(--color-line);
+    padding-block-end: calc(var(--space-6) + var(--space-2) + var(--preview-popup, 0px));
   }
 
   /* Keep the height a preview is about to occupy, so a slow chunk cannot move

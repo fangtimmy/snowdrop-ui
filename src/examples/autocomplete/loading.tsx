@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Autocomplete,
   AutocompleteClear,
@@ -28,11 +29,13 @@ const members = [
 ];
 
 export default function AutocompleteLoading() {
+  const [field, setField] = useState<HTMLDivElement | null>(null);
+
   return (
-    <Autocomplete defaultOpen defaultValue="周" status="loading">
+    <Autocomplete openOnFocus defaultValue="周" status="loading">
       <div className="field" style={{ maxInlineSize: '20rem' }}>
         <AutocompleteLabel>指派给</AutocompleteLabel>
-        <div className="input-group">
+        <div className="input-group" ref={setField}>
           <AutocompleteInput className="input" />
           <AutocompleteClear className="input-action" aria-label="清除负责人">
             <X aria-hidden="true" />
@@ -41,7 +44,7 @@ export default function AutocompleteLoading() {
             <ChevronDown aria-hidden="true" />
           </AutocompleteTrigger>
         </div>
-        <AutocompleteContent>
+        <AutocompleteContent anchor={field} sideOffset={8}>
           <AutocompleteStatus>
             {(state) => (state.loading ? '正在搜索成员…' : state.count ? `${state.count} 位成员` : null)}
           </AutocompleteStatus>

@@ -11,7 +11,7 @@ import {
 import { Check, SlidersHorizontal } from 'lucide-react';
 
 export const meta = {
-  order: 2,
+  order: 1,
   label: '弹出面板',
   note: '面板一开始就打开；按下「紧凑行高」时勾随之出现，面板不会因此移动。',
 };
@@ -21,6 +21,7 @@ export default function OverlayViewOptions() {
 
   return (
     <div className="stack">
+      <span className="field-hint">当前：{dense ? '紧凑' : '舒适'}</span>
       <span className="popover-anchor" id="view-options-anchor">
         <Popover defaultOpen>
           <PopoverTrigger
@@ -53,7 +54,6 @@ export default function OverlayViewOptions() {
           </PopoverContent>
         </Popover>
       </span>
-      <span className="field-hint">当前：{dense ? '紧凑' : '舒适'}</span>
     </div>
   );
 }

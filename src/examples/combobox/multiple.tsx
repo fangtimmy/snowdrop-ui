@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Combobox, ComboboxChip, ComboboxChipRemove, ComboboxChips, ComboboxContent, ComboboxEmpty,
   ComboboxInput, ComboboxItem, ComboboxItemIndicator, ComboboxItemText, ComboboxLabel, ComboboxList,
@@ -22,12 +23,14 @@ const tags = [
 const labelOf = (value: string) => tags.find((tag) => tag.value === value)?.label ?? value;
 
 export default function ComboboxMultiple() {
+  const [field, setField] = useState<HTMLDivElement | null>(null);
+
   return (
     <div className="row">
       <Combobox multiple name="tags" defaultValue={['design', 'docs']} itemToLabel={labelOf}>
         <div className="field">
           <ComboboxLabel className="field-label">标签</ComboboxLabel>
-          <ComboboxChips>
+          <ComboboxChips ref={setField}>
             <ComboboxValue>
               {(state) => (state.value as string[]).map((value) => (
                 <ComboboxChip key={value} value={value}>
@@ -42,7 +45,7 @@ export default function ComboboxMultiple() {
           </ComboboxChips>
           <span className="field-hint">选择后继续留在列表；Backspace 删除最后一个。</span>
         </div>
-        <ComboboxContent>
+        <ComboboxContent anchor={field} sideOffset={8}>
           <ComboboxEmpty>没有匹配的标签。</ComboboxEmpty>
           <ComboboxList>
             {tags.map((tag) => (

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxItemIndicator,
   ComboboxItemText, ComboboxLabel, ComboboxList, ComboboxTrigger,
@@ -19,13 +20,15 @@ const members = [
 const labelOf = (value: string) => members.find((member) => member.value === value)?.label ?? value;
 
 export default function ComboboxSingle() {
+  const [field, setField] = useState<HTMLDivElement | null>(null);
+
   return (
     <div className="row">
       {/* The card wall photographs this example, so the list starts open. */}
       <Combobox name="assignee" defaultValue="lin" defaultOpen itemToLabel={labelOf}>
         <div className="field">
           <ComboboxLabel className="field-label">负责人</ComboboxLabel>
-          <div className="input-group">
+          <div className="input-group" ref={setField}>
             <Search aria-hidden="true" />
             <ComboboxInput className="input" placeholder="搜索成员…" />
             <ComboboxTrigger className="input-action" aria-label="显示成员">
@@ -33,7 +36,7 @@ export default function ComboboxSingle() {
             </ComboboxTrigger>
           </div>
         </div>
-        <ComboboxContent side="bottom" collisionPadding={0}>
+        <ComboboxContent anchor={field} side="bottom" sideOffset={8}>
           <ComboboxEmpty>没有匹配的成员。</ComboboxEmpty>
           <ComboboxList>
             {members.map((member) => (
