@@ -82,6 +82,14 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 
 滑块轨道 5px，把手 8 × 16px，控件区高 24px；区间用两个 `SliderThumb`，`SliderValue` 自动用短横线连接。隐藏的原生范围输入负责键盘、步长和表单提交。
 
+**字段族。** `@ui-sdk/react/field` 提供 `Field`、`FieldLabel`、`FieldControl`、`FieldDescription`、`FieldError`，以及分组的 `FieldSet` / `FieldLegend` / `FieldGroup`。手写 `.field` 的标记仍然可用，两者外观相同；区别在关联：`Field` 把标签、说明和错误绑到控件上，`data-invalid` 挂在外层时整条字段的标签、说明和边界一起变色，而不是只红一个框。
+
+- `NumberInput`、`PasswordInput`、`OTPInput` 都长在同一个字段壳里：高度读 `--control-md`，步进按钮和密码的眼睛在壳的内边距里，不额外长出一个盒子。
+- 验证码的每一格是画出来的，只有一层透明原生输入持有值和选区；所以粘贴、退格和方向键仍是浏览器行为。
+- `Autocomplete` 是「把选择器的弹层挂在输入框上」：字段和输入框是 `.input` 那一套，建议行的几何和 `Select` 完全一致，只是键盘高亮行用 `--color-subtle`，鼠标停留行用 `--color-hover`。
+- `Listbox` 是选择器弹层「常驻」的形态：行还是那些行，外框换成字段的，因为它在文档流里，没有阴影来说明它是一层。
+- `ColorPicker` 是一台仪器：色板、色相与透明度轨道、十六进制字段和预设方块，形状分别借自滑块、开关和复选框，没有第二套皮肤。
+
 ## 按钮与标签
 
 按钮和触发器来自 `@ui-sdk/react/button`、`@ui-sdk/react/toggle`，分段控制来自 `@ui-sdk/react/segmented-control`；标签是 `.badge` 类名，不引入 SDK 模块。
@@ -256,9 +264,23 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </AlertDialog>
 ```
 
+**导航类浮层。**
+
+- `NavigationMenu` 是一行触发器加一块共享面板：触发器读 `--control-md`，面板最小 `320px`，当前页或展开项用 2px 底边线标记，面板切换时两个面板叠放在同一个网格里，所以高度变化不推着页面动。
+- `Menubar` 是一条工具栏形状的菜单座，里面的触发器和下拉沿用 `menu.css` 的行。
+- `HoverCard` 用指针停留打开、键盘聚焦也能开：浮层是标准表面，触发器是一段行内链接，只在悬停、聚焦或展开时加下划线。
+
 ## 数据展示
 
 头像和进度来自 `@ui-sdk/react/avatar`、`@ui-sdk/react/progress`；表格是原生 `<table>` 加 `.table-frame`、`.table` 类名，不引入 SDK 模块。
+
+**其余展示部件。**
+
+- `Meter` 回答「现在是多少」，`Progress` 回答「做到哪一步」。阈值不在组件里：调用方按自己的规则给 `data-tone="warning"` 或 `data-tone="danger"`。
+- `Rating` 的星用 `--icon-lg`，只读状态写 `data-readonly`，不靠灰色暗示。
+- `Timeline` 是一条 `--color-line` 竖线加压在它上面的圆点；线穿过每个条目的内边距，所以条目之间没有断口。
+- `Waterfall` 是表格形状的耗时条：整段淡色表示等待，实心尾巴是自己的时间，时间和量都用等宽数字。
+- `ImageCropper` 的视口是页面上唯一的下沉面，裁剪框是一条强调色线加遮罩（遮罩不是阴影）；旋转、翻转和缩放是工具条上的小控件。
 
 ```tsx
 <Avatar data-size="lg">
@@ -495,6 +517,15 @@ function Workspace() {
 大小限制、拖拽阈值、方向键、Enter 折叠/恢复和 Escape 取消都由 SDK 管理；分隔线视觉上只有 1px，保留 SDK 的指针和触屏命中区。动效是可选的：宽度随指针即时变化，只在进入或退出 0 宽度时过渡，动画期间裁切内容。使用不带 `defaultSize` 的主区吸收剩余空间；`onLayoutCommit` 可用于保存偏好。右侧栏在面板上加 `data-resizable-sidebar-edge="end"`，使内容固定在行尾并从靠近分隔线的一侧裁切。窄屏何时换成抽屉由应用决定。
 
 - `.toolbar-region` + `.toolbar` + `.toolbar-group`：把图标按钮、分段控制和浮层放在一起。`toolbar-group` 内的控件不会被换行拆开，把 `.toolbar-separator` 放在相邻组的边缘，让竖线随组一起换行。外层 `.toolbar-region` 在自身不超过 380px 时隐藏分隔线，即使视口很宽也生效。`data-block` 撑满可用宽度，`.toolbar-spacer` 把后面的主操作推到右侧。分隔线高 18px。
+
+**其余结构部件。**
+
+- `Drawer` 的遮罩颜色归样式，`data-slot` 的位置和尺寸归 SDK；抽屉头是一条与工具栏当高的行，动作靠右。
+- `Tree` 的缩进只有一个 `calc()`：SDK 把层级写成 `--tree-level`，行高统一读 `--row-*`，所以第三层和第一层的行高一样。
+- `FileInput` 的投递区是字段形状的虚线框，文件名和大小各自一行，过长的名字换行而不是截断。
+- `Carousel` 在文档里是一张卡片而不是满屏主图：舞台固定宽高比，页码与箭头在同一行，不动画高度。
+- `ScrollArea` 不接管滚动：浏览器仍然是滚动者（滚轮、键盘、页内查找都不过这里），样式只画一根细滚动条。
+- `Separator` 是一条线、两个方向、没有外边距：空白属于两侧的块，不属于线。
 
 ## 模板与组合
 
