@@ -7,7 +7,8 @@ const out = resolve(root, 'test-results/compare');
 const hero = resolve(import.meta.dir, 'hero');
 const font = Bun.file(resolve(root, 'node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'));
 const width = Number(process.argv[2] || 1200);
-const height = 830;
+const menus = process.argv[3] === 'menu';
+const height = menus ? 370 : 830;
 if (!Number.isInteger(width) || width < 320) throw new Error('Expected a viewport width ≥ 320');
 
 async function bundle(path) {
@@ -19,13 +20,13 @@ async function bundle(path) {
 }
 
 const [reference, candidate, css] = await Promise.all([
-  bundle(resolve(hero, 'reference.jsx')),
-  bundle(resolve(import.meta.dir, 'snowdrop.jsx')),
+  bundle(resolve(hero, menus ? 'menu.jsx' : 'reference.jsx')),
+  bundle(resolve(import.meta.dir, menus ? 'menu.jsx' : 'snowdrop.jsx')),
   bundle(resolve(root, 'styles/index.css')),
 ]);
 const styles = await Bun.file(resolve(hero, 'node_modules/@heroui/styles/dist/heroui.min.css')).text();
 const browser = await chromium.launch();
-async function render(theme, isHero) {
+async function render(theme, isHero, view) {
   const name = isHero ? 'HeroUI' : 'Snowdrop';
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', colorScheme: theme });
   const errors = [];
@@ -41,6 +42,7 @@ async function render(theme, isHero) {
       section {display:flex;align-items:center;gap:clamp(4px, calc(10vw - 27px), 12px);flex-wrap:wrap}
       #field > *, #progress > *, #accordion > * {width:100%}
       #accordion {align-items:start;padding-top:8px}
+      ${menus ? 'main {display:block;padding:32px;min-height:370px}' : ''}
     </style>
     <body><main></main><script src="/app.js"></script></body></html>`;
   await page.route('https://compare.test/**', route => {
@@ -49,14 +51,33 @@ async function render(theme, isHero) {
     if (path === '/app.js') return route.fulfill({ body: isHero ? reference : candidate, contentType: 'text/javascript' });
     return route.fulfill({ body: html, contentType: 'text/html' });
   });
-  await page.goto('https://compare.test/');
-  await page.locator('#accordion button').first().waitFor({ timeout: 4000 });
+  await page.goto('https://compare.test/' + view);
+  if (menus) {
+    await page.evaluate(() => document.fonts.ready);
+    await page.getByRole('button', {name:'Actions'}).click();
+    await page.getByRole('menuitem', {name:'Open file'}).hover();
+  } else {
+    await page.locator('#accordion button').first().waitFor({ timeout: 4000 });
+  }
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
   });
   const measure = () => page.evaluate(() => {
     const result = {};
+    const menu = document.querySelector('[role=menu]');
+    if (menu) {
+      const trigger = document.querySelector('main button');
+      const panel = menu.closest('[data-slot="dropdown-popover"]') || menu;
+      const { left, top, width, height } = panel.getBoundingClientRect();
+      result.panel = { left, top, width, height, offset: top - trigger.getBoundingClientRect().bottom };
+      result.items = [...menu.querySelectorAll('[role=menuitem]')].map(item => {
+        const { x, y, width, height } = item.getBoundingClientRect();
+        const { fontSize, fontWeight, borderRadius, backgroundColor } = getComputedStyle(item);
+        return { x, y, width, height, fontSize, fontWeight, borderRadius, backgroundColor };
+      });
+      return result;
+    }
     for (const group of document.querySelectorAll('section')) {
       result[group.id] = [...group.querySelectorAll('*')].flatMap(node => {
         const { width, height } = node.getBoundingClientRect();
@@ -68,7 +89,7 @@ async function render(theme, isHero) {
     }
     return result;
   });
-  const file = `${out}/${name}-${theme}-${width}`;
+  const file = `${out}/${name}-${theme}-${width}${view && '-' + view}`;
   async function capture(state) {
     const stem = file + state;
     await Bun.write(stem + '.json', JSON.stringify(await measure(), null, 2));
@@ -76,11 +97,15 @@ async function render(theme, isHero) {
   }
 
   const rest = await capture('');
-  await page.locator('#accordion button').nth(1).click();
-  await page.locator('#tabs').getByText('成员').click();
-  await page.locator('#segmented').getByText('成员').click();
-  await page.locator('#field input').focus();
-  await page.locator('#actions button').first().hover();
+  if (menus) {
+    await page.getByRole('menuitem', {name:'Delete file'}).hover();
+  } else {
+    await page.locator('#accordion button').nth(1).click();
+    await page.locator('#tabs').getByText('成员').click();
+    await page.locator('#segmented').getByText('成员').click();
+    await page.locator('#field input').focus();
+    await page.locator('#actions button').first().hover();
+  }
   const changed = await capture('-changed');
   await page.close();
   if (errors.length) throw new AggregateError(errors);
@@ -89,12 +114,14 @@ async function render(theme, isHero) {
 
 try {
   for (const theme of ['light', 'dark']) {
-    const pair = await Promise.all([render(theme, true), render(theme, false)]);
+    const views = menus ? ['plain', 'icons', 'description'] : [''];
+    const pairs = await Promise.all(views.map(view =>
+      Promise.all([render(theme, true, view), render(theme, false, view)])));
     const sheet = await browser.newPage({viewport:{width:2 * Math.min(width, 420),height}});
     for (const state of ['rest', 'changed']) {
-      await sheet.setContent('<style>body{margin:0;display:flex;align-items:start}img{display:block;flex:none}</style>' +
-        pair.map(item => `<img src="data:image/png;base64,${item[state].toString('base64')}">`).join(''));
-      const path = `${out}/pair-${theme}-${width}${state === 'rest' ? '' : '-changed'}.png`;
+      await sheet.setContent('<style>body{margin:0;display:grid;grid-template-columns:1fr 1fr;align-items:start}img{display:block}</style>' +
+        pairs.flat().map(item => `<img src="data:image/png;base64,${item[state].toString('base64')}">`).join(''));
+      const path = `${out}/pair-${menus ? 'menu-' : ''}${theme}-${width}${state === 'rest' ? '' : '-changed'}.png`;
       await sheet.locator('body').screenshot({ path });
       console.log('HeroUI | Snowdrop:', path);
     }
