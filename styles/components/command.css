@@ -29,18 +29,35 @@
     box-shadow: var(--shadow-small);
   }
 
-  /* The search row is a control's height; only its divider answers the edit. */
+  /* The search row reads like a field, not like a header: the field ladder's
+     height and type, so the row is the same 36 with 14 as every other field on
+     a desktop, and a 40 with 16 below 40rem where a smaller field would make an
+     iOS browser zoom into it. The row owns the type and the field inherits it. */
   .command-search {
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    block-size: var(--control-lg);
+    block-size: var(--control-md);
     padding-inline: var(--space-3);
     border-block-end: 1px solid var(--color-divider);
+    font-size: var(--text-md);
     transition: border-color var(--motion-fast);
+
+    @media (width < 40rem) {
+      block-size: var(--control-lg);
+      font-size: var(--text-lg);
+    }
 
     &:has(> input:focus:where(:not(:disabled, [readonly], [data-disabled], [aria-disabled='true']))) {
       border-block-end-color: var(--color-accent);
+
+      /* Forced colours flatten the divider and the accent into the same system
+         ink, so the caret's row would keep a line that looks untouched. The
+         focus becomes an inset line, as it does on a row elsewhere. */
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
     }
 
     & > svg {
@@ -59,29 +76,37 @@
       background: transparent;
       color: var(--color-text);
       font: inherit;
-      font-size: var(--text-md);
       outline: none;
 
       &::placeholder { color: var(--color-faint); }
     }
   }
 
-  /* Six rows scroll inside the panel; the seventh is what tells the reader
-     there are more, so the cap is a row count, not a pixel guess. */
+  /* Six results and the headings above them: a heading is content, not a row,
+     so a cap of six rows hid a grouped palette's sixth result behind a scroll
+     the panel never showed. Nine row-heights is six results and three group
+     headings; the seventh result is what scrolls. */
   [data-slot='command-list'] {
-    max-block-size: calc(var(--row-md) * 6);
+    max-block-size: calc(var(--row-md) * 9);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--overlay-inset);
     outline: none;
   }
 
+  /* A shortcut reads at the row's own size, one step lighter than the row's
+     text — the same recipe as the menu's shortcut, so a key hint is the same
+     fact in both families. Tracking adds space after the last glyph too; the
+     end inset is reduced to keep it symmetric. */
   [data-slot='command-shortcut'] {
+    flex: none;
     margin-inline-start: auto;
-    padding-inline-start: var(--space-2);
+    padding-inline: var(--space-2);
+    padding-inline-end: calc(var(--space-2) - var(--space-1) / 2);
     /* a shortcut sits on the item's hover/selected fill, not the canvas */
     color: var(--color-muted);
-    font-size: var(--text-xs);
+    font: 500 var(--text-md)/1 var(--font-sans);
+    letter-spacing: calc(var(--space-1) / 2);
     white-space: nowrap;
   }
 
