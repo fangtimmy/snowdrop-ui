@@ -79,14 +79,18 @@ for (const skin of ['flat', 'soft']) {
       const note = await page.locator('.skins-output-note').innerText();
       expect(note.includes('snowdrop-ui/skins/soft.css')).toBe(skin === 'soft');
       await page.getByRole('button', { name: '青瓷' }).click();
-      await page.getByRole('radio', { name: '圆润' }).click();
-      await page.getByRole('radio', { name: '紧凑' }).click();
+      await page.getByRole('slider', { name: '通用圆角' }).fill('1.6');
+      await page.getByRole('slider', { name: '间距密度' }).fill('0.75');
+      await page.getByRole('slider', { name: '整体缩放' }).fill('1.1');
+      await page.getByRole('radio', { name: '跟随圆角' }).click();
       await page.getByRole('checkbox', { name: '给面板和浮层描边' }).press('Space');
       await page.getByRole('checkbox', { name: '保留日常浅阴影' }).press('Space');
       const code = page.locator('.skins-output .code-highlighted code');
       const css = await code.filter({ hasText: '--shadow-small: 0' }).innerText();
-      expect(css).toContain('--radius-control: 10px;');
-      expect(css).toContain('--control-md: 30px;');
+      expect(css).toContain('--ui-roundness: 1.6;');
+      expect(css).toContain('--ui-density: 0.75;');
+      expect(css).toContain('--ui-scale: 1.1;');
+      expect(css).toContain('--radius-button: var(--radius-control);');
       expect(css).toContain('--color-overlay-line: var(--color-line);');
       const light = await previewStyles(page);
       await page.getByRole('radio', { name: '深色' }).click();
@@ -97,6 +101,7 @@ for (const skin of ['flat', 'soft']) {
       // Replay without the inline overrides or locally rebound accent roles.
       await page.locator('[data-skin-preview]').evaluate((el) => {
         el.removeAttribute('style');
+        el.removeAttribute('data-ui-theme');
         el.classList.remove('skins-preview');
       });
       await page.addStyleTag({ content: css });
@@ -108,6 +113,39 @@ for (const skin of ['flat', 'soft']) {
     }
   });
 }
+
+test('density changes padding, not type; roundness leaves the choice mark alone', async () => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  try {
+    await page.goto(`${server.url.origin}/skins`);
+    const panel = page.locator('[data-skin-preview]');
+    const measure = () => panel.evaluate((root) => {
+      const input = root.querySelector('[data-slot="input"]')!;
+      const check = root.querySelector('[data-slot="checkbox"]')!;
+      return {
+        height: input.getBoundingClientRect().height,
+        font: parseFloat(getComputedStyle(input).fontSize),
+        radius: parseFloat(getComputedStyle(check).borderRadius),
+      };
+    });
+    await panel.waitFor();
+    const normal = await measure();
+    await page.getByRole('slider', { name: '间距密度' }).fill('0.75');
+    await page.getByRole('slider', { name: '通用圆角' }).fill('0');
+    const dense = await measure();
+    expect(dense.height).toBeLessThan(normal.height);
+    expect(dense.font).toBeCloseTo(normal.font);
+    expect(dense.radius).toBeCloseTo(normal.radius);
+    await page.getByRole('slider', { name: '整体缩放' }).fill('1.25');
+    const larger = await measure();
+    expect(larger.height).toBeCloseTo(dense.height * 1.25);
+    expect(larger.font).toBeCloseTo(dense.font * 1.25);
+    await page.getByRole('slider', { name: '复选框圆角' }).fill('2');
+    expect((await measure()).radius).toBeCloseTo(2 * 1.25);
+  } finally {
+    await page.close();
+  }
+});
 
 test('Skins sliders keep exact steps, keyboard focus and reset values on mobile', async () => {
   const page = await browser.newPage({ viewport: { width: 320, height: 800 }, reducedMotion: 'reduce' });
@@ -145,12 +183,12 @@ test('Skins sliders keep exact steps, keyboard focus and reset values on mobile'
     await hue.press('Home');
     expect(await hue.inputValue()).toBe('0');
     await hue.press('End');
-    await page.getByRole('radio', { name: '紧凑' }).press('Space');
-    expect(await code.filter({ hasText: '--control-md: 30px' }).innerText()).toContain('0.26 360)');
+    await page.getByRole('slider', { name: '间距密度' }).press('ArrowLeft');
+    expect(await code.filter({ hasText: '--ui-density: 0.99' }).innerText()).toContain('0.26 360)');
     expect(await page.locator('.docs-scroll').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     await page.getByRole('button', { name: '恢复默认' }).press('Enter');
     expect(await code.filter({ hasText: '0.185 262' }).innerText()).toBe(initial);
-    expect(await page.getByRole('textbox', { name: /项目名称/ }).evaluate((el) => getComputedStyle(el).height)).toBe('32px');
+    expect(await page.getByRole('textbox', { name: /项目名称/ }).evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(36);
     expect(await chroma.inputValue()).toBe('0.185');
     expect(await hue.inputValue()).toBe('262');
   } finally {

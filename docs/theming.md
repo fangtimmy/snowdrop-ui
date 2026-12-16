@@ -30,13 +30,28 @@
 | `--color-overlay-line` | 菜单、选择器、Popover、对话框、Toast 等的外框。默认透明，靠阴影区分层级；如需描边，可单独设置。 |
 | `--color-segmented-line`、`--color-segmented-selected`、`--color-segmented-selected-hover` | 分段控件的边线、已选块底色和已选块的悬停底色。 |
 | `--color-button-fill`、`--color-button-line` | 普通按钮及沿用普通按钮样式的触发器；悬停可独立覆盖 `--color-button-fill-hover`、`--color-button-line-hover`。主按钮、危险和幽灵变体保留原有语义。 |
-| `--color-field-fill`、`--color-field-line` | 原生及 SDK 文本字段、组合输入和分段日期时间；对应的 `-hover` 变量只改悬停。编辑和错误状态仍用原有 1px 边框着色。 |
+| `--color-field-fill`、`--color-field-line` | 原生及 SDK 文本字段、组合输入和分段日期时间；对应的 `-hover` 变量只改悬停。编辑时填充变为 `--color-field-editing`，预留的 2px 边界着色，错误优先。 |
 | `--color-switch-track`、`--color-switch-track-hover` | 未开启开关的轨道，与复选框、单选框和输入边线独立；开启状态仍用强调色。 |
 | `--shadow-small`、`--shadow-overlay` | 分别控制日常浅阴影与浮层深度。 |
-| `--shadow-button-solid` | 着色按钮（主操作、危险操作）共用的底部内嵌细线，与普通按钮阴影独立。 |
+| `--shadow-button-solid` | 主操作、危险操作共用的阴影，默认关闭。 |
 
 全部变量的当前值见 [Token 参考](reference.md#token)。
 
 ## 尺寸与圆角
 
-控件高度、圆角和字号是档位制：改 token 会同时改变所有用到该档位的部件。当前值和档位用途见 [设计规则](https://github.com/fangtimmy/snowdrop-ui/blob/main/docs/design-rules.md#3-尺寸与节奏)。
+密度只调留白，缩放同时影响文字、图标和几何，通用圆角不改变复选框、单选框和开关的识别形态。下面的设置会收紧行距但放大字号，按钮改为跟随控件圆角，侧栏与选中行都用中性色。
+
+```css
+:root {
+  --ui-scale: 1.05;
+  --ui-density: .8;
+  --ui-roundness: .75;
+  --radius-button: var(--radius-control);
+  --radius-checkbox: calc(3 * var(--ui-unit));
+  --color-selection: var(--color-current-neutral);
+}
+```
+
+默认按钮为胶囊，复选框圆角为 4 个设计单位，上限为 5。当前导航读 `--color-current`，选中行独立读 `--color-selection`。局部调整基础参数时，在该元素上加 `data-ui-theme` 重新计算派生变量；可用 `data-ui-theme="dark"` 或 `"light"` 指定配色。这个边界会按默认公式重算派生值，直接覆盖的派生角色需在边界上再声明。Portal 若挂到区域外不会继承局部值，请选择同主题挂载点。
+
+更多角色见 [设计规则](https://github.com/fangtimmy/snowdrop-ui/blob/main/docs/design-rules.md)。

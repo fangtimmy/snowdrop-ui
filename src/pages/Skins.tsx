@@ -22,27 +22,37 @@ const ACCENTS: Array<{ label: string; hue: number; chroma: number }> = [
   { label: '砖红', hue: 25, chroma: 0.16 },
 ];
 
-const RADII: Array<{ label: string; scale: number }> = [
-  { label: '方正', scale: 0.4 },
-  { label: '标准', scale: 1 },
-  { label: '圆润', scale: 1.6 },
-];
+const GEOMETRY = [
+  { key: 'scale', label: '整体缩放', min: 0.85, max: 1.25 },
+  { key: 'density', label: '间距密度', min: 0.65, max: 1.4 },
+  { key: 'radius', label: '通用圆角', min: 0, max: 1.8 },
+  { key: 'checkbox', label: '复选框圆角', min: 0, max: 5 },
+] as const;
 
-const DENSITIES: Array<{ label: string; delta: number }> = [
-  { label: '紧凑', delta: -2 },
-  { label: '标准', delta: 0 },
-];
+const OPTIONS = [
+  { key: 'pill', label: '按钮', values: ['跟随圆角', '胶囊'] },
+  { key: 'nav', label: '当前导航', values: ['中性', '主题色'] },
+  { key: 'selection', label: '选中行', values: ['中性', '主题色'] },
+] as const;
 
 type Skin = {
   hue: number;
   chroma: number;
   radius: number;
   density: number;
+  scale: number;
+  checkbox: number;
+  pill: boolean;
+  nav: boolean;
+  selection: boolean;
   framed: boolean;
   shadowed: boolean;
 };
 
-const DEFAULT: Skin = { hue: 262, chroma: 0.185, radius: 1, density: 0, framed: false, shadowed: false };
+const DEFAULT: Skin = {
+  hue: 262, chroma: 0.185, radius: 1, density: 1, scale: 1, checkbox: 4,
+  pill: true, nav: false, selection: true, framed: false, shadowed: false,
+};
 
 function accent({ hue, chroma }: Pick<Skin, 'hue' | 'chroma'>) {
   // Bright cyans lose contrast against white when mapped to sRGB. Taper the
@@ -56,20 +66,16 @@ function accent({ hue, chroma }: Pick<Skin, 'hue' | 'chroma'>) {
 }
 
 function declarations(skin: Skin) {
-  const radius = (base: number) => `${Math.round(base * skin.radius)}px`;
   const frame = skin.framed ? 'var(--color-line)' : 'transparent';
   return {
     '--color-accent': accent(skin),
-    '--radius-control': radius(6),
-    '--radius-panel': radius(8),
-    '--radius-overlay': radius(12),
-    '--radius-dialog': radius(14),
-    ...(skin.density !== 0 && {
-      '--control-xs': `${24 + skin.density}px`,
-      '--control-sm': `${28 + skin.density}px`,
-      '--control-md': `${32 + skin.density}px`,
-      '--control-lg': `${36 + skin.density}px`,
-    }),
+    '--ui-scale': skin.scale,
+    '--ui-density': skin.density,
+    '--ui-roundness': skin.radius,
+    '--radius-checkbox': `calc(${skin.checkbox} * var(--ui-unit))`,
+    '--radius-button': skin.pill ? 'var(--radius-pill)' : 'var(--radius-control)',
+    ...(skin.nav && { '--color-current': 'var(--color-accent-soft)' }),
+    ...(!skin.selection && { '--color-selection': 'var(--color-current-neutral)' }),
     '--color-frame': frame,
     '--color-overlay-line': frame,
     '--shadow-small': skin.shadowed ? '0 1px 2px light-dark(oklch(0.18 0.01 265 / 0.05), rgb(0 0 0 / 0.3))' : 'none',
@@ -149,36 +155,28 @@ export default function SkinsPage() {
           </Row>
 
           <div className="skins-panel-head">形状</div>
-          <Row label="圆角" hint={`控件 ${tokens['--radius-control']}`}>
-            <SegmentedControl
-              data-block
-              value={String(skin.radius)}
-              onValueChange={(next) => next && setSkin({ ...skin, radius: Number(next) })}
-              aria-label="圆角"
-            >
-              <SegmentedControlIndicator />
-              {RADII.map((item) => (
-                <SegmentedControlItem key={item.scale} value={String(item.scale)}>
-                  {item.label}
-                </SegmentedControlItem>
-              ))}
-            </SegmentedControl>
-          </Row>
-          <Row label="密度" hint={`控件高度 ${tokens['--control-md'] ?? '32px'}`}>
-            <SegmentedControl
-              data-block
-              value={String(skin.density)}
-              onValueChange={(next) => next && setSkin({ ...skin, density: Number(next) })}
-              aria-label="密度"
-            >
-              <SegmentedControlIndicator />
-              {DENSITIES.map((item) => (
-                <SegmentedControlItem key={item.delta} value={String(item.delta)}>
-                  {item.label}
-                </SegmentedControlItem>
-              ))}
-            </SegmentedControl>
-          </Row>
+          {GEOMETRY.map(({ key, label, min, max }) => (
+            <Row key={key} label={label} hint={key === 'checkbox' ? `${skin[key]} / 16` : `${Math.round(skin[key] * 100)}%`}>
+              <input
+                className="skin-range" type="range" aria-label={label}
+                min={min} max={max} step={key === 'checkbox' ? 0.5 : 0.01} value={skin[key]}
+                onChange={(event) => setSkin({ ...skin, [key]: event.currentTarget.valueAsNumber })}
+              />
+            </Row>
+          ))}
+          {OPTIONS.map(({ key, label, values }) => (
+            <Row key={key} label={label} hint={values[Number(skin[key])]!}>
+              <SegmentedControl
+                data-block aria-label={label} value={String(skin[key])}
+                onValueChange={(next) => next && setSkin({ ...skin, [key]: next === 'true' })}
+              >
+                <SegmentedControlIndicator />
+                {values.map((value, i) => (
+                  <SegmentedControlItem key={value} value={String(Boolean(i))}>{value}</SegmentedControlItem>
+                ))}
+              </SegmentedControl>
+            </Row>
+          ))}
 
           <div className="skins-panel-head">层次</div>
           <label className="skin-check">
@@ -207,7 +205,7 @@ export default function SkinsPage() {
           </div>
         </div>
 
-        <div className="skins-preview" style={tokens as React.CSSProperties} data-skin-preview>
+        <div className="skins-preview" style={tokens as React.CSSProperties} data-skin-preview data-ui-theme="">
           <div className="skins-preview-head">
             <span>预览</span>
             <span className="skin-hint">{softSkin ? '基于柔和皮肤' : '基于默认皮肤'}</span>
@@ -249,6 +247,22 @@ export default function SkinsPage() {
                 <SegmentedControlItem value="month">月</SegmentedControlItem>
               </SegmentedControl>
             </div>
+          </div>
+
+          <div className="skin-current" aria-current="page">发布面板</div>
+          <div className="table-frame">
+            <table className="table" aria-label="项目选择">
+              <tbody>
+                {['设计系统', '手册改版'].map((name, i) => (
+                  <tr key={name}>
+                    <td className="table-check">
+                      <Checkbox aria-label={`选择${name}`} defaultChecked={i === 0}><CheckboxIndicator /></Checkbox>
+                    </td>
+                    <td>{name}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
 
           <div className="panel skin-panel">
