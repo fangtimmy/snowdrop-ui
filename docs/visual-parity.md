@@ -45,7 +45,12 @@ PARITY_THEMES=light bun run parity
 
 ## 本轮：滑块、对话框、表格、分页（2026-12-16 夜）
 
-四组新的对照，每组都有自己的套件文件（`scripts/compare/suites/<名字>.mjs`），两份 fixture 同文案、同值、同状态。修掉的一处工具缺陷：`radius` / `padding` / `gap` 之前被 `flatten()` 写成 `radius[0]` 这种键，而容差表写的是 `radius`，于是这三个字段一直在被静默跳过。现在按每一侧逐项比较，下面几条差异就是修好之后才露出来的。
+四组新的对照，每组都有自己的套件文件（`scripts/compare/suites/<名字>.mjs`），两份 fixture 同文案、同值、同状态。修掉的两处工具缺陷：
+
+1. `radius` / `padding` / `gap` 之前被 `flatten()` 写成 `radius[0]` 这种键，而容差表写的是 `radius`，于是这三个字段一直在被静默跳过。现在按每一侧逐项比较。
+2. **颜色从来没有被比较过。** 每个颜色在探针里是 `[r, g, b, a]`，而“逐侧展开数组”的分支把它拆成四个标量，`deltaE(113, 100)` 拿到的不是数组、返回 `Infinity`，循环里那句 `continue` 就把两侧所有的 `color.*` 都吞掉了——于是任何颜色都不可能出现在报告里。现在按字段名区分：几何按侧展开，颜色整组交给 `deltaE`；无法比较的一对记成 `diff`，不再静默通过。
+
+修好之后冒出的东西分两类。三处主动压深的色调（`--color-muted`、`--color-accent-solid`、`--color-danger-solid`，理由见下文「为了让小字可读」）会在报告里以 `kept` 出现并列出是哪条 token，不算待看；其余任何颜色偏移都重新变成 `diff`。这些差异都是修好之后才露出来的。
 
 ### 滑块
 

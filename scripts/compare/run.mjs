@@ -61,6 +61,20 @@ function deltaE(a, b) {
   return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) * 100;
 }
 
+// Three tones are deliberately deeper than HeroUI's, because small text has to
+// clear 4.5:1 on them; docs/visual-parity.md argues each one. They are matched
+// by value, not forgiven by field name: a kept tone says "this is the documented
+// deviation", so any other colour that drifts still fails. The pairs are per
+// theme where the two libraries differ there.
+const keptTones = [
+  { token: '--color-muted', hero: [113, 113, 122, 1], ours: [100, 100, 109, 1] },
+  { token: '--color-accent-solid', hero: [4, 133, 247, 1], ours: [21, 109, 200, 1] },
+  { token: '--color-danger-solid', hero: [255, 56, 60, 1], ours: [219, 36, 44, 1] },
+  { token: '--color-danger-solid', hero: [219, 59, 62, 1], ours: [204, 39, 44, 1] },
+];
+const near1 = (a, b) => Array.isArray(a) && a.length === 4 && a.every((v, i) => Math.abs(v - b[i]) < 1.5);
+const keptTone = (a, b) => keptTones.find((tone) => near1(a, tone.hero) && near1(b, tone.ours));
+
 function flatten(probe) {
   const flat = {};
   if (!probe) return flat;
@@ -98,19 +112,31 @@ function compareProbe(key, reference, candidate, accept = []) {
     const unpainted = (side) => side.borderWidth === 0 || deltaE(side.colors.border, side.colors.fill) < 1;
     if (field === 'color.border' && unpainted(reference) && unpainted(candidate)) continue;
     // One row per side for the array fields, so a padding of 24/16/24/16 cannot
-    // hide behind a matched average.
-    const pairs = Array.isArray(hero[field])
+    // hide behind a matched average. A colour is also an array — four channels —
+    // but it is one value: expanding it produced four scalar comparisons whose
+    // deltaE was Infinity, and the `continue` below then dropped every colour on
+    // both sides without a word. Geometry is per side; colour is whole.
+    const perSide = Array.isArray(hero[field]) && !field.startsWith('color.');
+    const pairs = perSide
       ? hero[field].map((value, i) => [value, ours[field]?.[i], field + '[' + i + ']'])
       : [[hero[field], ours[field], field]];
     for (const [a, b, name] of pairs) {
       if (a === undefined || b === undefined) continue;
       const delta = name.startsWith('color.') ? deltaE(a, b) : Math.abs(a - b);
-      if (!Number.isFinite(delta)) continue;
+      // A pair that cannot be compared is a fact about the probe, not a pass.
+      if (!Number.isFinite(delta)) {
+        rows.push({ key, field: name, hero: a, ours: b, delta: '-', verdict: 'diff', note: 'not comparable' });
+        continue;
+      }
       // Line height never moves a glyph inside a fixed, centred control; the pair
       // image is the evidence for text position. It is reported, never failed.
       const cap = name === 'font.lineHeight' ? 'near' : 'diff';
-      const verdict = delta === 0 ? 'ok' : delta <= limit ? 'ok' : delta <= limit * 2 || cap === 'near' ? 'near' : 'diff';
-      rows.push({ key, field: name, hero: a, ours: b, delta: Math.round(delta * 100) / 100, verdict });
+      const tone = name.startsWith('color.') ? keptTone(a, b) : undefined;
+      const verdict = tone ? 'kept' : delta === 0 ? 'ok' : delta <= limit ? 'ok' : delta <= limit * 2 || cap === 'near' ? 'near' : 'diff';
+      rows.push({
+        key, field: name, hero: a, ours: b, delta: Math.round(delta * 100) / 100, verdict,
+        ...(tone ? { note: tone.token + ' 的取舍' } : {}),
+      });
     }
   }
   if (hero.shadow !== ours.shadow && !accept.includes('shadow')) {
@@ -350,6 +376,9 @@ const problems = results.flatMap((result) => result.rows
   .filter((row) => row.verdict === 'diff' || row.verdict === 'missing')
   .map((row) => ({ result, row })));
 const near = results.flatMap((result) => result.rows.filter((row) => row.verdict === 'near'));
+const kept = results.flatMap((result) => result.rows
+  .filter((row) => row.verdict === 'kept')
+  .map((row) => ({ result, row })));
 
 console.log('');
 for (const { result, row } of problems) {
@@ -366,7 +395,8 @@ if (process.env.PARITY_VERBOSE) {
   }
 }
 console.log('');
-console.log('pairs: ' + results.length + '  probes 未取到: ' + failed + '  near: ' + near.length + '  待看: ' + problems.length);
+console.log('pairs: ' + results.length + '  probes 未取到: ' + failed + '  near: ' + near.length
+  + '  保留: ' + kept.length + '  待看: ' + problems.length);
 
 // A component with no suite has not been compared, and saying so here is the
 // only thing that keeps a page of unverified styles from reading as aligned.
@@ -393,6 +423,16 @@ const markdown = [
     '| --- | --- | --- | --- |',
     ...problems.map(({ result, row }) => '| ' + result.suite + (result.view ? ':' + result.view : '') + ' · ' + row.key + ' · ' + row.field
       + ' ' + result.theme + '@' + result.viewport + ' | ' + show(row.hero) + ' | ' + show(row.ours) + ' | ' + row.verdict + ' |'),
+  ]),
+  '',
+  ...(kept.length === 0 ? [] : [
+    '超出容差、但已经写进保留差异的色调：',
+    '',
+    '| 位置 | HeroUI | Snowdrop | 哪一条 token |',
+    '| --- | --- | --- | --- |',
+    ...kept.map(({ result, row }) => '| ' + result.suite + (result.view ? ':' + result.view : '') + ' · ' + row.key + ' · ' + row.field
+      + ' ' + result.theme + '@' + result.viewport + ' | ' + show(row.hero) + ' | ' + show(row.ours) + ' | ' + row.note + ' |'),
+    '',
   ]),
   '',
 ];

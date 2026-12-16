@@ -40,6 +40,10 @@
 
   .app-shell-content {
     display: grid;
+    /* One column that may shrink: without it the implicit `auto` track is sized
+       to the widest row's max-content, and a long table row pushes the panel
+       past the shell at 390 instead of letting its name ellipsize. */
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--space-3);
     grid-area: content;
