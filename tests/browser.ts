@@ -414,11 +414,25 @@ test('a native form collects the settings and resets', async () => {
   expect(await form.locator('input[name="compact"]').isChecked()).toBe(true);
 });
 
+test('the open example is a real dialog, drawn in the flow', async () => {
+  await open('dialog');
+  const stage = page.locator('#example-dialog-open .dialog-stage');
+  const dialog = stage.getByRole('dialog', { name: '删除「设计系统」？' });
+  await assertVisible(dialog);
+  // It is not in the top layer, so it cannot cover the page that documents it.
+  expect(await dialog.evaluate((node) => node.matches(':popover-open'))).toBe(false);
+  const stageBox = await stage.boundingBox();
+  const dialogBox = await dialog.boundingBox();
+  expect(dialogBox.width).toBeLessThan(stageBox.width);
+  await assertVisible(dialog.getByRole('button', { name: '确认删除' }));
+});
+
 test('dialog traps initial focus, closes on Escape, and restores focus', async () => {
   await open('dialog');
-  const trigger = page.getByRole('button', { name: '删除项目' });
+  const example = page.locator('#example-dialog-confirm');
+  const trigger = example.getByRole('button', { name: '删除项目' });
   await trigger.click();
-  const dialog = page.locator('[data-slot="dialog-content"]');
+  const dialog = example.locator('[data-slot="dialog-content"]');
   await assertVisible(dialog);
   expect(await dialog.getAttribute('role')).toBe('dialog');
   await waitFor(() => page.evaluate(() => document.activeElement?.textContent?.trim()), (value) => value === '取消');
@@ -435,10 +449,11 @@ test('dialog traps initial focus, closes on Escape, and restores focus', async (
 
 test('alert dialog needs an explicit answer and returns focus', async () => {
   await open('dialog');
-  const trigger = page.getByRole('button', { name: '删除工作区' });
+  const example = page.locator('#example-dialog-alert');
+  const trigger = example.getByRole('button', { name: '删除工作区' });
   await trigger.scrollIntoViewIfNeeded();
   await trigger.click();
-  const dialog = page.locator('[data-slot="alert-dialog-content"]');
+  const dialog = example.locator('[data-slot="alert-dialog-content"]');
   await assertVisible(dialog);
   expect(await dialog.getAttribute('role')).toBe('alertdialog');
   await waitFor(() => page.evaluate(() => document.activeElement?.textContent?.trim()), (value) => value === '取消');
@@ -456,7 +471,7 @@ test('alert dialog needs an explicit answer and returns focus', async () => {
   await assertVisible(dialog);
   await dialog.getByRole('button', { name: '确认删除' }).click();
   await assertHidden(dialog);
-  await assertVisible(page.locator('#dialog').getByText('上一次：确认删除工作区'));
+  await assertVisible(example.getByText('上一次：确认删除工作区'));
 });
 
 test('tabs select panels and follow arrow keys', async () => {

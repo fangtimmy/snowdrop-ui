@@ -18,7 +18,9 @@
     z-index: var(--z-dialog);
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    /* HeroUI's dialog reads in three beats: the title, the sentence under it a
+       step closer, then the answers a full step further down. */
+    gap: var(--space-2);
     inline-size: min(
       calc(400 * var(--ui-unit)),
       calc(100vw - var(--space-8) - env(safe-area-inset-left) - env(safe-area-inset-right))
@@ -121,7 +123,35 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--space-2);
-    margin-block-start: var(--space-2);
+    margin-block-start: var(--space-3);
+  }
+
+  /* An inline dialog is drawn where it is written rather than above the page:
+     the SDK keeps it out of the top layer, so it is a popover that never opens.
+     It stays in flow, which makes the stage exactly as tall as the dialog, and
+     the backdrop covers that stage. Any positioned ancestor works; the stage
+     here is only the convenient one. */
+  .dialog-stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    padding: var(--space-6);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface-secondary);
+  }
+
+  :where([data-slot='dialog-content'], [data-slot='alert-dialog-content']):not(:popover-open) {
+    position: relative;
+    inset: auto;
+    margin: 0;
+    max-block-size: none;
+    max-inline-size: 100%;
+  }
+
+  :where([data-slot='dialog-backdrop'], [data-slot='alert-dialog-backdrop']):not(:popover-open) {
+    position: absolute;
+    inset: 0;
   }
 
   /* The shared confirm() builds its buttons in an unclassed row; it is the one
@@ -130,6 +160,6 @@
     display: flex;
     justify-content: flex-end;
     gap: var(--space-2);
-    margin-block-start: var(--space-2);
+    margin-block-start: var(--space-3);
   }
 }
