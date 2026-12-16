@@ -52,6 +52,10 @@
     padding: var(--space-3) var(--space-4) var(--space-4);
   }
 
+  /* Keyboard focus on a scrolling region is a line inside its edge, like every
+     other focus in this library. The shell joins the two regions because in
+     `page` mode it is the scroller, not the content row. */
+  .app-shell:focus-visible,
   .app-shell-content:focus-visible,
   .app-shell-aside:focus-visible {
     outline: 1px solid var(--color-focus-line);

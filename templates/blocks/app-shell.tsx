@@ -164,6 +164,9 @@ export default function AppShell({
       data-sidebar={sidebarVariant}
       data-scroll={scrollMode}
       data-sidebar-open={open || undefined}
+      /* The scroller moves with `scrollMode`: in `page` the shell itself scrolls,
+         so the shell is the region that has to be reachable from the keyboard. */
+      tabIndex={scrollMode === 'page' ? 0 : undefined}
       onKeyDown={(event) => { if (event.key === 'Escape') close(); }}
     >
       <div className="app-shell-navbar">
@@ -197,8 +200,7 @@ export default function AppShell({
       <div className="app-shell-sidebar">{sidebar ?? <DefaultSidebar onClose={close} />}</div>
 
       {/* Both scrolling regions take focus: a reader who cannot use a pointer
-          still has to be able to scroll them from the keyboard. */}
-      <div className="app-shell-content" tabIndex={scrollMode === 'content' ? 0 : undefined}>
+          still has to be able to scroll them from the keyboard. */}      <div className="app-shell-content" tabIndex={scrollMode === 'content' ? 0 : undefined}>
         {children ?? <DefaultContent />}
       </div>
 
