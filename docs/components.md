@@ -69,7 +69,7 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 </CalendarGrid>
 ```
 
-日历日期格以 `--row-xs` 为上限，翻页按钮用 `--control-sm`。这些部件分别从 `@ui-sdk/react/calendar` 或 `@ui-sdk/react/date-picker` 导入。
+日历日期格以 `--row-xs` 为上限，翻页按钮用 `--control-sm`；月份标题是格的标签而不是页标题——14/500，和日期数字同档，免得月份压过它自己的内容。相邻月份的日期用与星期名相同的 muted 色（参照把它们淡到 50%，那在仍可点击的文字上低于 AA），不可选的日期只取本库统一的禁用透明度，不再叠一层浅色。七列轨道加上两侧 1px 边框正好等于 `--row-xs` 的整数倍，所以整块最大宽度比只有内边距时多 2px。这些部件分别从 `@ui-sdk/react/calendar` 或 `@ui-sdk/react/date-picker` 导入。
 
 ```tsx
 <Slider defaultValue={42} min={0} max={100} thumbAlignment="edge" aria-label="发布面板灰度">
@@ -286,7 +286,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Command>
 ```
 
-常驻的搜索框加动作列表；放进对话框就是命令面板。`.command-search` 是 `--control-lg` 的搜索行，列表超过六行后内部滚动，条目最小高度 `--row-sm`（和菜单行同一条阶梯）。`CommandShortcut` 会按平台格式化快捷键，匹配到的文字用强调色标出；没有结果时 `CommandEmpty` 显示说明，有结果时不占高度。
+常驻的搜索框加动作列表；放进对话框就是命令面板。`.command-search` 是字段阶梯上的搜索行：桌面 36 高、14 号字，窄于 40rem 升到 40/16（否则 iOS 会放大小字号输入框）；它只画一条底部分隔线，聚焦时这条线换成强调色，强制颜色下换成行内 1px `CanvasText` 描边。条目最小高度 `--row-sm`，和菜单行同一条阶梯（动作是 400，比选择项轻一档）；`CommandShortcut` 和 `menu-shortcut` 同一配方——14/500、muted、半格字距，并按平台格式化快捷键。列表的高度上限按「六条结果 + 它们的三个分组标题」算成九行高，第七条结果才开始滚动，所以带分组的面板不会把最后一条藏在一个看不见的滚动条后面。没有结果时 `CommandEmpty` 占据列表的位置（20/12 内边距、居中、一句说明，可带一个清除查询的按钮），有结果时不占高度。第一条默认就高亮，回车执行它。
 
 ```tsx
 <Dialog>
@@ -474,6 +474,8 @@ import { ChevronRight } from 'lucide-react';
 
 Toast 来自 `@ui-sdk/react/toast`；提示条和空状态是 `compositions/` 里的类名，不引入 SDK 模块。
 
+一张通知是 460 宽（窄于约 492 时由视口决定），上下 12、左右 16，内部按「类型标记 — 消息 — 操作」三栏排；窄于 48rem 时操作落到消息下面，消息就不必按一个字一行去折。类型标记占参照里图标的 24 槽位，所以标题在两边的缩进相同；本库不发图标集，标记是一颗 6 的点，靠给槽位留透明内边距把它放到图标中心，强制颜色下改画 `CanvasText`，否则那个槽位会是一圈 24 的边框。后面的卡片按索引缩小 5%（是形状，不是动效），键盘焦点用 1px 内描边。
+
 ```tsx
 import {
   Toast,
@@ -596,7 +598,7 @@ function Workspace() {
 
 **其余结构部件。**
 
-- `Drawer` 的遮罩颜色归样式，`data-slot` 的位置和尺寸归 SDK；抽屉头是一条与工具栏当高的行，动作靠右。
+- `Drawer` 的遮罩颜色归样式，`data-slot` 的位置和尺寸归 SDK。抽屉是对话框的一种摆法：`side` 为 `start`/`end` 时是贴边的整高抽屉（≥48rem 384 宽、窄屏 320，朝页面的那条边不收角），`bottom`/`top` 是带圆角的纵向抽屉。头是一行：标题 16/500 over 24，关闭钮是 24 的实心圆盘（低于 48rem 升到 36）。内容超过一屏时把中间那段放进 `.drawer-body`，只有它滚，标题和 `.drawer-actions` 留在原处；它需要 `tabIndex={0}` 才能从键盘滚动。改一小块、可以中途收回的场景用它，必须回答的问题用对话框。
 - `Tree` 的缩进只有一个 `calc()`：SDK 把层级写成 `--tree-level`，行高统一读 `--row-*`，所以第三层和第一层的行高一样。
 - `FileInput` 的投递区是字段形状的虚线框，文件名和大小各自一行，过长的名字换行而不是截断。
 - `Carousel` 在文档里是一张卡片而不是满屏主图：舞台固定宽高比，页码与箭头在同一行，不动画高度。
@@ -649,7 +651,7 @@ function Workspace() {
 - `.settings-list` + `.settings-row` + `.settings-copy`：设置行的标签在左、控件在右，列表模式自动加分隔线。
 - `.notice` + `.notice-icon` + `.notice-body`：页面内的持久提示，用 `data-tone` 选择语义色。
 - `.empty-state` + `.empty-state-icon`/`-title`/`-description`/`-actions`：居中的空状态，给出原因和下一步。
-- `.command-search`：命令面板的 `--control-lg` 搜索行，和 SDK 的 `CommandInput` 搭配。
+- `.command-search`：命令面板的字段级搜索行（桌面 36/14，窄于 40rem 40/16），和 SDK 的 `CommandInput` 搭配。
 - `.input-group`：图标、输入框和清除按钮共用一层边界。
 - `.avatar-group`：同组头像叠放，保留回退和边界。
 

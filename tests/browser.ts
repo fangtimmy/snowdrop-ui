@@ -1622,6 +1622,115 @@ heavy('long prop names wrap and a narrow prop table can scroll from the keyboard
   }
 });
 
+test('a drawer names itself, dims the page, and gives the focus back to its trigger', async () => {
+  await open('drawer');
+  const example = page.locator('#example-drawer-members');
+  const trigger = example.getByRole('button', { name: '查看成员' });
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+
+  // The sheet is the same node the SDK positions, and the same role a dialog has.
+  const sheet = page.locator('[data-slot="drawer-content"]');
+  await assertVisible(sheet);
+  expect(await sheet.getAttribute('role')).toBe('dialog');
+  expect(await sheet.getAttribute('aria-modal')).toBe('true');
+  expect(await sheet.getAttribute('data-side')).toBe('right');
+  await assertVisible(page.locator('[data-slot="drawer-backdrop"]'));
+  await assertVisible(sheet.getByText('项目成员'));
+  expect(await sheet.getByText('吴桐').count()).toBe(1);
+
+  // A drawer is dismissed like a dialog, and the page gets its caret back.
+  await page.keyboard.press('Escape');
+  await assertHidden(sheet);
+  expect(await page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('查看成员');
+});
+
+test('a long drawer scrolls its body and keeps its answers on screen', async () => {
+  await open('drawer');
+  const example = page.locator('#example-drawer-long');
+  const trigger = example.getByRole('button', { name: '编辑项目' });
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const sheet = page.locator('[data-slot="drawer-content"]');
+  await assertVisible(sheet);
+
+  // One scroll container, and it is the middle: the sheet itself never scrolls,
+  // so the title and both answers stay while the fields move.
+  const overflow = await sheet.evaluate((node) => {
+    const body = node.querySelector('.drawer-body') as HTMLElement;
+    return { body: body.scrollHeight - body.clientHeight, sheet: node.scrollHeight - node.clientHeight };
+  });
+  expect(overflow.body).toBeGreaterThan(0);
+  expect(overflow.sheet).toBe(0);
+
+  const save = sheet.getByRole('button', { name: '保存修改' });
+  const before = await save.boundingBox();
+  await sheet.locator('.drawer-body').evaluate((node) => { (node as HTMLElement).scrollTop = node.scrollHeight; });
+  const after = await save.boundingBox();
+  expect(after!.y).toBeCloseTo(before!.y, 0);
+  await assertVisible(save);
+});
+
+test('a grouped palette keeps every result above the fold', async () => {
+  await open('command');
+  const grouped = page.locator('#example-command-grouped');
+  await grouped.scrollIntoViewIfNeeded();
+
+  const items = grouped.locator('[data-slot="command-item"]:visible');
+  expect(await items.count()).toBe(3);
+  expect(await grouped.locator('[data-slot="command-group-label"]:visible').allTextContents())
+    .toEqual(['项目', '成员', '文件']);
+
+  // The list's height budget counts the headings above the rows, so nothing
+  // sits below a scroll the panel never shows.
+  expect(
+    await grouped.locator('[data-slot="command-list"]').evaluate((list) => list.scrollHeight - list.clientHeight),
+  ).toBe(0);
+
+  // The top hit is what Enter would run, so it is highlighted before any key,
+  // and the caret belongs in the field rather than on a row.
+  expect(await grouped.locator('[data-slot="command-item"][data-highlighted]').count()).toBe(1);
+  await grouped.locator('[data-slot="command-input"]').focus();
+  expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('搜索命令');
+
+  // A shortcut is announced through the row, not read from the hint.
+  expect(await items.first().getAttribute('aria-keyshortcuts')).not.toBeNull();
+  expect(await items.first().locator('[data-slot="command-shortcut"]').getAttribute('aria-hidden')).toBe('true');
+});
+
+test('a month grid reads its own labels and moves by the keyboard', async () => {
+  await open('dates');
+  const example = page.locator('#example-dates-inline');
+  const grid = example.locator('[data-slot="calendar-grid"]');
+  await assertVisible(grid);
+
+  // The grid and the visible heading name the same month, in the reader's locale,
+  // and the selected day is the one the form would submit.
+  expect(await grid.getAttribute('role')).toBe('grid');
+  const heading = await example.locator('[data-slot="calendar-heading"]').textContent();
+  expect(await grid.getAttribute('aria-label')).toBe(heading?.trim());
+  const selected = example.locator('[data-slot="calendar-day"][data-selected]');
+  expect(await selected.getAttribute('data-value')).toBe('2026-11-12');
+  expect(await selected.getAttribute('aria-selected')).toBe('true');
+  expect(await selected.getAttribute('tabindex')).toBe('0');
+
+  // A day before the minimum is closed but still announced: disabling it must
+  // not remove it from the grid the arrow keys walk.
+  const closed = example.locator('[data-slot="calendar-day"][data-value="2026-11-09"]');
+  expect(await closed.getAttribute('aria-disabled')).toBe('true');
+  expect(await closed.getAttribute('aria-label')).toBe('2026年11月9日星期一');
+
+  // Outside days are off in this example, so every cell belongs to the month.
+  expect(await example.locator('[data-slot="calendar-day"][data-outside]').count()).toBe(0);
+
+  await grid.click();
+  await page.keyboard.press('ArrowRight');
+  await waitFor(
+    () => page.evaluate(() => document.activeElement?.getAttribute('aria-label')),
+    (label) => label === '2026年11月13日星期五',
+  );
+});
+
 test('a reference table stays inside its column instead of widening the page', async () => {
   await page.setViewportSize({ width: 900, height: 900 });
   await page.goto(`${server.url.origin}/reference`);
