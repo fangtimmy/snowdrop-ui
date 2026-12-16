@@ -43,23 +43,25 @@
     place-items: center;
     inline-size: var(--control-xs);
     block-size: var(--control-xs);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-xs);
     background: var(--color-accent-soft);
     color: var(--color-accent-text);
 
     & > svg {
-      inline-size: var(--icon-sm);
-      block-size: var(--icon-sm);
+      inline-size: var(--icon-md);
+      block-size: var(--icon-md);
     }
   }
 
+  /* The brand sits between the two body sizes: bigger than a row label,
+     smaller than a page title. 15 is their midpoint, not a new step. */
   .sidebar-workspace {
     display: var(--_labels);
     overflow: hidden;
     flex: 1;
     min-inline-size: 0;
     color: var(--color-text);
-    font-size: var(--text-sm);
+    font-size: calc((var(--text-md) + var(--text-lg)) / 2);
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -83,7 +85,8 @@
 
   .sidebar-group {
     display: grid;
-    gap: 2px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--space-1) / 2);
     min-inline-size: 0;
   }
 
@@ -99,16 +102,18 @@
     white-space: nowrap;
   }
 
+  /* A row is a place, not a piece of text: every label keeps the body colour
+     and only the icon steps back, so an unselected rail is still readable. */
   .sidebar-item {
     display: flex;
     align-items: center;
     justify-content: var(--_item-justify);
     gap: var(--space-2);
-    block-size: var(--control-sm);
+    block-size: var(--control-md);
     padding-inline: var(--_item-padding);
-    border-radius: var(--radius-control);
-    color: var(--color-muted);
-    font-size: var(--text-sm);
+    border-radius: var(--radius-panel);
+    color: var(--color-text);
+    font-size: var(--text-md);
     text-decoration: none;
     transition:
       background var(--motion-fast),
@@ -123,26 +128,27 @@
   }
 
   @media (hover: hover) {
-    .sidebar-item:not([aria-current='page']):hover {
-      background: var(--color-hover);
-      color: var(--color-text);
-    }
+    .sidebar-item:not([aria-current='page']):hover { background: var(--color-hover); }
   }
 
   .sidebar-item:not([aria-current='page']):active {
     background: var(--color-pressed);
-    color: var(--color-text);
     transition-duration: var(--motion-press);
   }
 
-  /* The open item is a fill, like the current page in pagination: the accent is
-     a place marker, not a highlighter drawn around the row. */
+  /* The open item is a neutral fill, the same weight as a pressed row: it says
+     where you are, so the brand colour is left to the mark and to selection. */
   .sidebar-item[aria-current='page'] {
-    background: var(--color-accent-soft);
+    background: var(--color-current);
     color: var(--color-text);
     font-weight: 500;
+  }
 
-    & > svg { color: var(--color-accent-text); }
+  /* Rows are links after a copy; the fill is one field, so the ring stays inside
+     it instead of growing the row. */
+  .sidebar-item:focus-visible {
+    outline: 1px solid var(--color-focus-line);
+    outline-offset: -1px;
   }
 
   .sidebar-item-label {

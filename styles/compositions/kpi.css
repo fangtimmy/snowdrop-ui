@@ -1,52 +1,7 @@
 @scope ([data-ui]) {
-  /* KPI: a panel that holds readings. The four data blocks share one shell —
-     frame, heading with a divider, body, quiet foot — so a dashboard built from
-     them reads as one grid of panels and not four kinds of card. A block fills
-     the column it is put in: the dashboard sets the width once, on the grid. */
-  .kpi {
-    display: grid;
-    box-sizing: border-box;
-    inline-size: 100%;
-    /* The block fills the column it is put in and never grows to fit its
-       contents; that is what keeps a panel from widening the page on a phone. */
-    contain: inline-size;
-    align-content: start;
-    overflow: clip;
-    border: 1px solid var(--color-frame);
-    border-radius: var(--radius-panel);
-    background: var(--color-surface);
-  }
-
-  .kpi-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    border-block-end: 1px solid var(--color-divider);
-  }
-
-  .kpi-heading {
-    display: grid;
-    gap: 2px;
-    min-inline-size: 0;
-  }
-
-  .kpi-title {
-    margin: 0;
-    font-size: var(--text-md);
-    font-weight: 600;
-    line-height: 1.35;
-  }
-
-  .kpi-note {
-    margin: 0;
-    color: var(--color-muted);
-    font-size: var(--text-xs);
-    line-height: 1.45;
-  }
-
-  .kpi-stats {
+  /* Share the panel shell and keep loading columns aligned with data. */
+  .kpi-stats,
+  .kpi-skeletons {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
     gap: var(--space-3) var(--space-5);
@@ -190,31 +145,20 @@
 
   /* Loading keeps the panel's shape so the page does not jump when the numbers
      land; the bars are the same height as the reading they stand in for. */
-  .kpi-skeletons {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
-    gap: var(--space-3) var(--space-5);
-    padding: var(--space-4);
-  }
-
   .kpi-skeleton {
     display: grid;
     gap: var(--space-2);
   }
 
   .kpi-skeleton > span {
-    block-size: 10px;
-    border-radius: var(--radius-xs);
-    background: var(--color-subtle);
+    block-size: calc(10 * var(--ui-unit));
 
     &:first-child { inline-size: 52%; }
-    &:nth-child(2) { block-size: 20px; inline-size: 72%; }
+    &:nth-child(2) { block-size: var(--icon-lg); inline-size: 72%; }
     &:last-child { inline-size: 38%; }
   }
 
   @media (forced-colors: active) {
-    .kpi { border: 1px solid CanvasText; }
-    .kpi-skeleton > span { background: GrayText; }
     .kpi-spark polyline { stroke: CanvasText; }
   }
 }

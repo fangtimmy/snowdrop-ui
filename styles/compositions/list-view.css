@@ -47,9 +47,9 @@
     line-height: 1.45;
   }
 
-  /* A toolbar is a row of controls, so every one of them is 28px and the strip
-     is one band: the search field takes the slack, the two buttons keep their
-     text width, and the whole row wraps rather than pushing the panel wide. */
+  /* A toolbar is a row of controls on one band: the search field takes the
+     slack, the buttons keep their text width, and the whole row wraps rather
+     than pushing the panel wide. */
   .list-view-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -100,6 +100,18 @@
 
     @media (hover: hover) {
       &:hover:where(:not([aria-pressed='true'])) { background: var(--color-hover); }
+
+      /* A selected row is still selected under the pointer: hover deepens the
+         selection instead of replacing it with the neutral tint. */
+      &[aria-pressed='true']:hover {
+        background: color-mix(in srgb, var(--color-selection) 95%, var(--color-text));
+      }
+    }
+
+    /* A row only changes colour when pressed; nothing moves on a line. */
+    &:active:where(:not([aria-pressed='true'])) {
+      background: var(--color-pressed);
+      transition-duration: var(--motion-press);
     }
 
     &:focus-visible {
@@ -108,9 +120,10 @@
     }
 
     /* Selected is a fill, not an outline: the panel already has a border, and a
-       second line inside it would read as a field. */
+       second line inside it would read as a field. The fill is the data
+       selection colour, so the accent stays on the panel's primary action. */
     &[aria-pressed='true'] {
-      background: var(--color-accent-soft);
+      background: var(--color-selection);
     }
   }
 
@@ -142,15 +155,15 @@
   }
 
   .list-view-name {
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
     font-weight: 500;
     line-height: 1.35;
   }
 
   .list-view-detail {
     color: var(--color-muted);
-    font-size: var(--text-xs);
-    line-height: 1.35;
+    font-size: var(--text-sm);
+    line-height: 1.4;
   }
 
   /* The badge and the time travel together, so a row without one of them still

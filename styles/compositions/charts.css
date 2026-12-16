@@ -11,18 +11,6 @@
     --charts-series-1: var(--color-accent);
     --charts-series-2: color-mix(in srgb, var(--color-accent) 58%, var(--color-text));
     --charts-series-3: color-mix(in srgb, var(--color-accent) 34%, var(--color-surface));
-
-    display: grid;
-    box-sizing: border-box;
-    inline-size: 100%;
-    /* The block fills the column it is put in and never grows to fit its
-       contents; that is what keeps a panel from widening the page on a phone. */
-    contain: inline-size;
-    align-content: start;
-    overflow: clip;
-    border: 1px solid var(--color-frame);
-    border-radius: var(--radius-panel);
-    background: var(--color-surface);
   }
 
   .charts [data-series='1'],
@@ -31,35 +19,6 @@
   .charts [data-slice='2'] { --_series: var(--charts-series-2); }
   .charts [data-series='3'],
   .charts [data-slice='3'] { --_series: var(--charts-series-3); }
-
-  .charts-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    border-block-end: 1px solid var(--color-divider);
-  }
-
-  .charts-heading {
-    display: grid;
-    gap: 2px;
-    min-inline-size: 0;
-  }
-
-  .charts-title {
-    margin: 0;
-    font-size: var(--text-md);
-    font-weight: 600;
-    line-height: 1.35;
-  }
-
-  .charts-note {
-    margin: 0;
-    color: var(--color-muted);
-    font-size: var(--text-xs);
-    line-height: 1.45;
-  }
 
   /* The summary is the figure the panel exists for: it takes the right edge and
      the largest type in the head, the same seat the KPI value has. */
@@ -227,7 +186,6 @@
   }
 
   @media (forced-colors: active) {
-    .charts { border: 1px solid CanvasText; }
     .charts rect,
     .charts-dot,
     .charts-swatch { fill: CanvasText; background: CanvasText; }

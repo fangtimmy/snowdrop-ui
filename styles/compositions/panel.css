@@ -1,53 +1,72 @@
 @scope ([data-ui]) {
-  .panel {
+  /* A data block fills its column independently of long labels. Standalone
+     panels share its surface, but let their contents determine the width. */
+  :where(.kpi, .widget, .charts) {
+    display: grid;
+    inline-size: 100%;
+    contain: inline-size;
+    align-content: start;
+  }
+
+  :where(.panel, .kpi, .widget, .charts) {
     overflow: clip;
     border: 1px solid var(--color-frame);
     border-radius: var(--radius-panel);
     background: var(--color-surface);
   }
 
-  .panel-head {
+  :where(.panel-head, .kpi-head, .widget-head, .charts-head) {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 16px;
-    padding: 14px 16px;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: var(--space-4);
     border-block-end: 1px solid var(--color-divider);
   }
 
-  .panel-title {
+  :where(.kpi-heading, .widget-heading, .charts-heading) {
+    display: grid;
+    gap: var(--space-1);
+    min-inline-size: 0;
+  }
+
+  :where(.panel-title, .kpi-title, .widget-title, .charts-title) {
     margin: 0;
-    font-size: var(--text-md);
+    font-size: var(--text-lg);
     font-weight: 600;
     line-height: 1.35;
+    overflow-wrap: anywhere;
   }
 
-  .panel-description {
-    margin: 3px 0 0;
+  :where(.panel-description, .kpi-note, .widget-note, .charts-note) {
+    margin: 0;
     color: var(--color-muted);
-    font-size: var(--text-xs);
-    line-height: 1.5;
+    font-size: var(--text-sm);
+    line-height: var(--leading);
+    overflow-wrap: anywhere;
   }
 
-  .panel-actions {
+  .panel-description { margin-block-start: var(--space-1); }
+
+  :where(.panel-actions, .panel-footer) {
     display: flex;
-    flex: none;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-2);
   }
+
+  .panel-actions { flex: none; max-inline-size: 100%; }
 
   .panel-body {
     display: grid;
-    gap: 14px;
-    padding: 16px;
+    gap: var(--space-4);
+    padding: var(--space-4);
   }
 
   .panel-footer {
-    display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 8px;
-    padding: 10px 16px;
+    padding: var(--space-3) var(--space-4);
     border-block-start: 1px solid var(--color-divider);
     background: var(--color-subtle);
   }
@@ -56,14 +75,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: var(--space-4);
 
     &:is(label) { cursor: pointer; }
   }
 
   .settings-copy {
     display: grid;
-    gap: 2px;
+    gap: calc(var(--space-1) / 2);
     min-inline-size: 0;
   }
 
@@ -71,7 +90,7 @@
     display: grid;
 
     & > .settings-row {
-      padding-block: 12px;
+      padding-block: var(--space-3);
       border-block-start: 1px solid var(--color-divider);
     }
 
@@ -83,7 +102,14 @@
     & > .settings-row:last-child { padding-block-end: 0; }
   }
 
+  :where(.widget-skeleton, .kpi-skeleton) > span {
+    block-size: var(--space-2);
+    border-radius: var(--radius-xs);
+    background: var(--color-subtle);
+  }
+
   @media (forced-colors: active) {
-    .panel { border: 1px solid CanvasText; }
+    :where(.panel, .widget, .kpi, .charts) { border: 1px solid CanvasText; }
+    :where(.widget-skeleton, .kpi-skeleton) > span { background: GrayText; }
   }
 }

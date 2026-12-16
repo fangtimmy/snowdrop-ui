@@ -27,6 +27,9 @@
     list-style: none;
   }
 
+  /* A row is one line at the row-lg step: the checkbox and the title share the
+     growing end, and the two facts on the right keep their width, so a long title
+     is what truncates rather than the date being pushed out of the panel. */
   .action-bar-row {
     display: flex;
     align-items: center;
@@ -66,7 +69,12 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .action-bar-due { inline-size: 56px; text-align: end; }
+  /* One date width at every scale, so the column stays a column instead of
+     shifting with each row's numbers. */
+  .action-bar-due {
+    inline-size: calc(56 * var(--ui-unit));
+    text-align: end;
+  }
 
   /* A phone keeps the title and the date; the project it belongs to is the
      first thing to go, because the bar underneath already answers "which". */
@@ -74,6 +82,9 @@
     .action-bar-project { display: none; }
   }
 
+  /* The dock is the panel's last row, so it is one shade off the list and takes
+     the same inline padding as a row: the count sits on the rows' left edge and
+     the actions on their right edge. */
   .action-bar-dock {
     display: flex;
     align-items: center;
@@ -93,6 +104,7 @@
 
   .action-bar-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1);
     margin-inline-start: auto;

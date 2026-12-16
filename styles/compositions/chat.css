@@ -1,15 +1,17 @@
 @scope ([data-ui]) {
   /* The log takes the room, the typing line and the composer take what they
-     need. 264px is the tallest frame that still fits a card plate at 1.5×; raise
-     --chat-block-size to fill a column. */
+     need. The panel takes the height of the column it is placed in and the log
+     scrolls inside that; where nothing gives a height, the thread sets it.
+     `--chat-block-size` is the one knob: `auto` for a panel that only needs its
+     thread, a length for a side panel. */
   .chat {
-    --chat-block-size: 264px;
+    --chat-block-size: 100%;
 
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto auto;
     block-size: var(--chat-block-size);
     inline-size: 100%;
-    max-inline-size: 720px;
+    max-inline-size: calc(720 * var(--ui-unit));
     overflow: clip;
     border: 1px solid var(--color-frame);
     border-radius: var(--radius-panel);

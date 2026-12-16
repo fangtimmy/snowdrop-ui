@@ -1,51 +1,5 @@
 @scope ([data-ui]) {
-  /* Widget: the same shell as the other data blocks — frame, heading with a
-     divider, body, quiet foot — with a list of rows in the middle. It fills the
-     column it is put in, as every block does. */
-  .widget {
-    display: grid;
-    box-sizing: border-box;
-    inline-size: 100%;
-    /* The block fills the column it is put in and never grows to fit its
-       contents: a long row title truncates inside the row instead of widening
-       the panel, which is what would push a phone sideways. */
-    contain: inline-size;
-    align-content: start;
-    overflow: clip;
-    border: 1px solid var(--color-frame);
-    border-radius: var(--radius-panel);
-    background: var(--color-surface);
-  }
-
-  .widget-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    border-block-end: 1px solid var(--color-divider);
-  }
-
-  .widget-heading {
-    display: grid;
-    gap: 2px;
-    min-inline-size: 0;
-  }
-
-  .widget-title {
-    margin: 0;
-    font-size: var(--text-md);
-    font-weight: 600;
-    line-height: 1.35;
-  }
-
-  .widget-note {
-    margin: 0;
-    color: var(--color-muted);
-    font-size: var(--text-xs);
-    line-height: 1.45;
-  }
-
+  /* Frame, heading and loading bars are shared in panel.css. */
   .widget-actions {
     display: flex;
     flex: none;
@@ -173,7 +127,7 @@
     box-sizing: border-box;
     block-size: var(--row-lg);
     align-content: center;
-    gap: 6px;
+    gap: var(--space-1);
     border-block-start: 1px solid var(--color-divider);
   }
 
@@ -182,16 +136,8 @@
   }
 
   .widget-skeleton > span {
-    block-size: 8px;
-    border-radius: var(--radius-xs);
-    background: var(--color-subtle);
-
     &:first-child { inline-size: 38%; }
     &:last-child { inline-size: 62%; }
   }
 
-  @media (forced-colors: active) {
-    .widget { border: 1px solid CanvasText; }
-    .widget-skeleton > span { background: GrayText; }
-  }
 }

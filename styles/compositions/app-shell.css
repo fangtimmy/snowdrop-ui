@@ -7,6 +7,8 @@
    `sidebar.css` uses for its own `data-collapsed` state. */
 @scope ([data-ui]) {
   .app-shell {
+    --app-shell-aside: calc(240 * var(--ui-unit));
+
     container: app-shell / inline-size;
     position: relative;
     display: grid;
@@ -57,7 +59,7 @@
     align-content: start;
     gap: var(--space-3);
     grid-area: aside;
-    inline-size: 240px;
+    inline-size: var(--app-shell-aside);
     min-block-size: 0;
     padding: var(--space-3) var(--space-4) var(--space-4);
     border-inline-start: 1px solid var(--color-line);
@@ -109,7 +111,7 @@
   }
 
   .app-shell-note {
-    margin: 2px 0 0;
+    margin: calc(var(--space-1) / 2) 0 0;
     color: var(--color-muted);
     font-size: var(--text-xs);
     line-height: 1.5;
@@ -188,15 +190,11 @@
   }
 
   /* The rail no longer fits beside the content: it becomes a drawer over it.
-     Width comes from the rail, not from a breakpoint table in JS. */
+     Width comes from the rail, not from a breakpoint table in JS. The rail
+     leaves the flow with `position: absolute`, so its `auto` column collapses
+     on its own and the content already keeps the full row; a second grid
+     template here would be a rule the shell could not query itself with. */
   @container app-shell (inline-size < 400px) {
-    .app-shell {
-      grid-template-areas:
-        'navbar'
-        'content';
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .app-shell-sidebar {
       position: absolute;
       z-index: 2;
