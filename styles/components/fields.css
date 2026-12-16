@@ -127,11 +127,23 @@
   }
 
   :where(.textarea, [data-slot='textarea']) {
+    /* The line the text grows by, so the floor and the leading cannot drift
+       apart: 20 for the desktop 14, 24 for the 16 a narrow viewport switches
+       the field to. */
+    --_textarea-line: calc(20 * var(--ui-unit));
     block-size: auto;
-    min-block-size: 72px;
-    padding: var(--space-2) calc(var(--space-3) - var(--field-border));
-    line-height: 1.55;
+    /* Three rows and the block inset, at any scale: a `rows={3}` textarea is 76
+       on a wide viewport and 88 on a narrow one. */
+    min-block-size: calc(3 * var(--_textarea-line) + var(--space-2) * 2);
+    /* The reserved 2px line counts as inset, not as extra: the first row starts
+       one step in, and three rows plus the insets land on the reference's box. */
+    padding: calc(var(--space-2) - var(--field-border)) calc(var(--space-3) - var(--field-border));
+    line-height: var(--_textarea-line);
     resize: vertical;
+
+    @media (width < 40rem) {
+      --_textarea-line: calc(24 * var(--ui-unit));
+    }
   }
 
   :where(.input-group, [data-slot='input-group'], [data-slot='combobox-chips'], [data-slot='date-input'], [data-slot='time-input']) {

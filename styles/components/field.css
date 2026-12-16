@@ -16,12 +16,16 @@
     border: 0;
   }
 
+  /* The legend names the group, so it sits one step above the field labels it
+     heads: 16/24 against their 14/20. Same size as the labels made it read as
+     one more row of the group. */
   [data-slot='field-legend'] {
     margin: 0;
     padding: 0;
     color: var(--color-text);
-    font-size: var(--text-sm);
+    font-size: var(--text-lg);
     font-weight: 500;
+    line-height: calc(24 * var(--ui-unit));
   }
 
   [data-slot='field-group'] {
@@ -36,6 +40,13 @@
   [data-slot='field']:is([data-invalid], [aria-invalid='true']) :is([data-slot='field-label'], [data-slot='field-description']),
   :is([data-slot='field-label'], [data-slot='field-description']):is([data-invalid], [aria-invalid='true']) {
     color: var(--color-danger);
+  }
+
+  /* A disabled control dims its own ink; the label and the description above it
+     have to follow, or the caption promises a field that will not take a value. */
+  :is([data-slot='field-label'], [data-slot='field-description']):where([data-disabled]),
+  [data-slot='field']:where([data-disabled]) :is([data-slot='field-label'], [data-slot='field-description']) {
+    opacity: var(--opacity-disabled);
   }
 
   [data-slot='field-error'] {
