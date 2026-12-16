@@ -65,7 +65,10 @@ jobs:
         run: bun run build
 
       - name: Install Chromium
-        run: bunx playwright install --with-deps chromium
+        # `--with-deps` pulls the system libraries from apt; the ubuntu image already
+        # carries them, and the Microsoft apt repo it also queries returns 403 often
+        # enough that a red job would be about a mirror rather than about the CSS.
+        run: bunx playwright install --with-deps chromium || bunx playwright install chromium
 
       - name: Browser tests
         run: bun run test:built

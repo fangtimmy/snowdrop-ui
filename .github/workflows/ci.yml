@@ -72,7 +72,10 @@ jobs:
       # The browser tests render every component and run axe against it. They need
       # a real Chromium, which is the only heavy dependency in this workflow.
       - name: Install Chromium
-        run: bunx playwright install --with-deps chromium
+        # `--with-deps` pulls the system libraries from apt; the ubuntu image already
+        # carries them, and the Microsoft apt repo it also queries returns 403 often
+        # enough that a red job would be about a mirror rather than about the CSS.
+        run: bunx playwright install --with-deps chromium || bunx playwright install chromium
 
       - name: Browser tests
         run: bun run test:built
@@ -104,7 +107,7 @@ jobs:
         run: bun run build
 
       - name: Install ${{ matrix.browser }}
-        run: bunx playwright install --with-deps ${{ matrix.browser }}
+        run: bunx playwright install --with-deps ${{ matrix.browser }} || bunx playwright install ${{ matrix.browser }}
 
       - name: Browser tests (${{ matrix.browser }})
         env:
@@ -146,7 +149,10 @@ jobs:
 
       - name: Install Chromium
         if: steps.baselines.outputs.present == 'yes'
-        run: bunx playwright install --with-deps chromium
+        # `--with-deps` pulls the system libraries from apt; the ubuntu image already
+        # carries them, and the Microsoft apt repo it also queries returns 403 often
+        # enough that a red job would be about a mirror rather than about the CSS.
+        run: bunx playwright install --with-deps chromium || bunx playwright install chromium
 
       - name: Screenshot regression
         if: steps.baselines.outputs.present == 'yes'

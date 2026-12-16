@@ -8,27 +8,8 @@ type Lang = 'tsx' | 'css';
 export function Code({ code, lang = 'tsx', plain = false }: { code: string; lang?: Lang; plain?: boolean }) {
   const [html, setHtml] = useState<string | null>(null);
   const [feedback, setFeedback] = useState('');
-  const [scrollable, setScrollable] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const body = useRef<HTMLDivElement>(null);
-
-  // A horizontally scrolling region has to be reachable from the keyboard —
-  // otherwise a long line is visible but the end of it cannot be scrolled to
-  // without a pointer. Either axis counts: a block file taller than its frame
-  // scrolls too, and axe reports that as the same violation. Only a block that
-  // actually overflows becomes a stop, so the page does not fill up with empty
-  // tab stops.
-  useEffect(() => {
-    const element = body.current;
-    if (!element) return;
-    const measure = () => setScrollable(
-      element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1,
-    );
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [html, code]);
 
   useEffect(() => {
     if (plain) return;
@@ -63,12 +44,17 @@ export function Code({ code, lang = 'tsx', plain = false }: { code: string; lang
 
   return (
     <div className="code" data-plain={plain ? 'true' : undefined}>
+      {/* A block of code is a scroll region by construction: the long line is
+          the common case, and "does it overflow yet" cannot be answered before
+          layout, so the block is a tab stop always rather than a frame after it
+          is painted. A reader who cannot use a pointer can reach the end of a
+          line; nobody else notices one more stop. */}
       <div
         className="code-body"
         ref={body}
-        tabIndex={scrollable ? 0 : undefined}
-        role={scrollable ? 'group' : undefined}
-        aria-label={scrollable ? '代码，可滚动' : undefined}
+        tabIndex={0}
+        role="group"
+        aria-label="代码"
       >
         {html ? (
           // The markup is the highlighter's own output for a string we passed in;
