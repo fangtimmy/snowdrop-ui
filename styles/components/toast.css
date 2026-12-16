@@ -3,10 +3,14 @@
     /* The collapsed stack and the height the expanded region reserves are the
        same distance; declaring it once here keeps the two in step, because the
        SDK measures rows and never the gap. */
-    --_toast-gap: calc(10 * var(--ui-unit));
+    --_toast-gap: var(--space-3);
 
+    /* One width for every placement, the same one the reference uses: the
+       message is the same sentence in both libraries, so it has to break on the
+       same words for the two cards to be compared at all. Below ~492 the viewport
+       decides instead, and both sides land on the same 358. */
     inline-size: min(
-      calc(360 * var(--ui-unit)),
+      calc(460 * var(--ui-unit)),
       calc(100vw - 2 * var(--space-4) - env(safe-area-inset-left) - env(safe-area-inset-right))
     );
     /* A region can sit on any edge, so every side clears its safe area. */
@@ -32,12 +36,19 @@
     inset-inline: 0;
     inset-block-end: 0;
     z-index: calc(100 - var(--toast-index));
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-2);
+    /* A mark, the message, then the controls. The reference's grid says the
+       same thing; ours names the tracks so the action can move under the
+       message when the card is narrow. */
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--space-2);
+    row-gap: var(--space-2);
     box-sizing: border-box;
     block-size: var(--toast-height);
-    padding: var(--space-3);
+    /* 12 down the card, 16 across it: the message reads as a column of text,
+       and the wider inline inset is what the type marker's slot measures from. */
+    padding: var(--space-3) var(--space-4);
     overflow: hidden;
     border: 1px solid var(--color-overlay-line);
     border-radius: var(--radius-overlay);
@@ -46,10 +57,14 @@
     box-shadow: var(--shadow-overlay);
     font-size: var(--text-md);
     translate: var(--toast-swipe-x, 0px) calc(var(--_y) + var(--toast-swipe-y, 0px));
+    /* The taper is the stack's shape, not its animation: a toast two rows back
+       is smaller whether or not the reader asked for motion. Only the
+       transitions below are switched off by that preference. 5% a row is the
+       reference's step, so the two back cards are the same width. */
+    scale: calc(1 - var(--toast-index) * .05);
     user-select: none;
 
     @media (prefers-reduced-motion: no-preference) {
-      scale: calc(1 - var(--toast-index) * .04);
       transition:
         translate var(--motion-slow) var(--motion-ease),
         scale var(--motion-slow) var(--motion-ease),
@@ -58,27 +73,43 @@
     }
   }
 
-  /* The dot carries the toast type; the text stays neutral. It is centred on
-     the title's first line, which the title's own line box decides. */
+  /* The dot carries the toast type; the text stays neutral. It occupies the
+     slot the reference spends on a type glyph — 24 units, a 16 icon inside 4 of
+     padding — so the title starts on the same inset on both sides, and the dot
+     lands where that glyph's centre is. This library ships no icon set, so the
+     mark is a 6-unit dot; the rest of the slot is transparent padding and the
+     fill is clipped to the content box, which keeps the dot a circle of 3 —
+     half of 6 — while the box is 24. Padding rather than a transparent border:
+     forced colours repaint borders and the slot would become a 24 ring. */
   [data-slot='toast']::before {
+    --_dot: var(--color-muted);
+
     content: '';
-    flex: none;
+    grid-column: 1;
+    grid-row: 1;
+    box-sizing: content-box;
     inline-size: calc(6 * var(--ui-unit));
     block-size: calc(6 * var(--ui-unit));
-    margin-block-start: calc((1.45 * var(--text-md) - 6 * var(--ui-unit)) / 2);
+    padding: calc(9 * var(--ui-unit));
     border-radius: 50%;
-    background: var(--color-muted);
+    background: var(--_dot) content-box;
   }
 
-  [data-slot='toast'][data-type='success']::before { background: var(--color-success); }
-  [data-slot='toast'][data-type='info']::before { background: var(--color-info); }
-  [data-slot='toast'][data-type='warning']::before { background: var(--color-warning); }
-  [data-slot='toast'][data-type='error']::before { background: var(--color-danger); }
-  [data-slot='toast'][data-type='loading']::before { background: var(--color-accent); }
+  [data-slot='toast'][data-type='success']::before { --_dot: var(--color-success); }
+  [data-slot='toast'][data-type='info']::before { --_dot: var(--color-info); }
+  [data-slot='toast'][data-type='warning']::before { --_dot: var(--color-warning); }
+  [data-slot='toast'][data-type='error']::before { --_dot: var(--color-danger); }
+  [data-slot='toast'][data-type='loading']::before { --_dot: var(--color-accent); }
+
+  /* Everything that is not a control is the message: one track, second from
+     the left, however many parts the caller put in it. */
+  [data-slot='toast'] > *:not([data-slot='toast-action'], [data-slot='toast-close']) {
+    grid-column: 2;
+    grid-row: 1;
+  }
 
   .toast-copy {
     display: grid;
-    flex: 1;
     gap: var(--space-1);
     min-inline-size: 0;
   }
@@ -97,13 +128,42 @@
     overflow-wrap: break-word;
   }
 
-  /* The action and the close sit beside two lines of text, not in a toolbar:
-     they stay compact so a toast keeps its own height, and the close is a
-     square instead of a button whose padding decides its width. Both line up
-     with the middle of the message. */
+  /* The action and the close sit beside the message, not in a toolbar: they
+     stay compact so a toast keeps its own height, and the close is a square
+     instead of a button whose padding decides its width. Both line up with the
+     middle of the message. */
   [data-slot='toast'] :where([data-slot='toast-action'], [data-slot='toast-close']) {
-    flex: none;
+    grid-row: 1;
     align-self: center;
+  }
+
+  [data-slot='toast'] [data-slot='toast-action'] { grid-column: 3; justify-self: start; }
+  [data-slot='toast'] [data-slot='toast-close'] { grid-column: 3; justify-self: end; }
+
+  /* With both controls there are four tracks; with one, three (it takes the
+     third); with neither, two — an empty track of its own would still spend its
+     gap on the card's right edge. */
+  [data-slot='toast']:has(> [data-slot='toast-action']):has(> [data-slot='toast-close']) {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+
+    & > [data-slot='toast-close'] { grid-column: 4; }
+  }
+
+  [data-slot='toast']:not(:has(> :is([data-slot='toast-action'], [data-slot='toast-close']))) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  /* A 358-wide card cannot hold the message, its action and its close on one
+     line: the action drops under the message — the same move the reference
+     makes on its narrow layout — so the message keeps the width it needs to
+     break on words instead of in the middle of one. */
+  @media (width < 48rem) {
+    [data-slot='toast']:has(> [data-slot='toast-action']) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+
+      & > [data-slot='toast-action'] { grid-column: 2; grid-row: 2; }
+      & > [data-slot='toast-close'] { grid-column: 3; }
+    }
   }
 
   [data-slot='toast'] [data-slot='toast-action']:not([data-size]) {
@@ -123,9 +183,17 @@
     block-size: var(--toast-front-height);
   }
 
+  /* F6 puts the keyboard on the newest toast, and Escape closes it from there.
+     The line says where the keyboard is, inside the card: the reference draws
+     its ring outside, which this library does not do. */
+  [data-slot='toast']:focus-visible {
+    outline: 1px solid var(--color-focus-line);
+    outline-offset: -1px;
+  }
+
   [data-slot='toast'][data-expanded] {
     --_y: calc(-1 * (var(--toast-offset) + var(--toast-index) * var(--_toast-gap)));
-    @media (prefers-reduced-motion: no-preference) { scale: 1; }
+    scale: 1;
   }
 
   [data-slot='toast'][data-starting-style] { transition: none; }
@@ -144,5 +212,19 @@
 
   @media (forced-colors: active) {
     [data-slot='toast'] { border: 1px solid CanvasText; }
+
+    /* The type is a colour and forced colours have none, so the mark becomes a
+       plain dot: present, and no longer pretending to say which type it is.
+       Without this the slot keeps its 24 of space and paints nothing, because
+       the fill was forced to Canvas. */
+    [data-slot='toast']::before { background: CanvasText content-box; }
+
+    /* A 1px line inside a 1px border is the same colour as the border under
+       forced colours, so the keyboard would have no visible place; the focus
+       line thickens and takes the system's selection colour instead. */
+    [data-slot='toast']:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 }
