@@ -1,0 +1,37 @@
+import { Listbox, ListboxItem, ListboxItemIndicator } from '@ui-sdk/react/listbox';
+import { Check } from 'lucide-react';
+import type { CSSProperties } from 'react';
+
+export const meta = {
+  order: 1,
+  label: '单选',
+  note: '一直摊开的选项：一行一个，选中的那行走指示器，禁用的那行看得见但选不动。',
+};
+
+const frame: CSSProperties = { maxInlineSize: '320px' };
+
+export default function ListboxSingle() {
+  return (
+    <div className="stack" style={frame}>
+      <span className="field-label" id="listbox-frequency-label">通知频率</span>
+      <Listbox aria-labelledby="listbox-frequency-label" defaultValue="hourly">
+        <ListboxItem value="realtime">
+          实时推送
+          <ListboxItemIndicator><Check /></ListboxItemIndicator>
+        </ListboxItem>
+        <ListboxItem value="hourly">
+          每小时汇总
+          <ListboxItemIndicator><Check /></ListboxItemIndicator>
+        </ListboxItem>
+        <ListboxItem value="daily">
+          每天汇总
+          <ListboxItemIndicator><Check /></ListboxItemIndicator>
+        </ListboxItem>
+        <ListboxItem value="off" disabled>
+          不通知
+          <ListboxItemIndicator><Check /></ListboxItemIndicator>
+        </ListboxItem>
+      </Listbox>
+    </div>
+  );
+}
