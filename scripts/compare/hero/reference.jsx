@@ -41,6 +41,7 @@ createRoot(document.querySelector('main')).render(<>
       </Tabs.List></Tabs.ListContainer>
     </Tabs>
   </section>)}
+  <section id="tabs-primary"><Tabs variant="primary"><Tabs.ListContainer><Tabs.List aria-label="分组"><Tabs.Tab id="概览">概览<Tabs.Indicator /></Tabs.Tab><Tabs.Tab id="成员">成员<Tabs.Indicator /></Tabs.Tab></Tabs.List></Tabs.ListContainer></Tabs></section>
   <section id="accordion">
     <Accordion defaultExpandedKeys={[titles[0]]}>
       {titles.map(title => <Accordion.Item key={title} id={title}>

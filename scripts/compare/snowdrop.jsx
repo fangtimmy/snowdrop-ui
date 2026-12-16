@@ -52,6 +52,7 @@ createRoot(document.querySelector('main')).render(<>
       {labels.map(label => <TabsTab key={label} value={label}>{label}</TabsTab>)}
     </TabsList></Tabs>
   </section>
+  <section id="tabs-primary"><Tabs data-variant="primary" defaultValue={labels[0]}><TabsList aria-label="分组"><TabsIndicator />{labels.slice(0, 2).map(label => <TabsTab key={label} value={label}>{label}</TabsTab>)}</TabsList></Tabs></section>
   <section id="accordion">
     <Accordion defaultValue={[titles[0]]} collapsible>
       {titles.map(title => <AccordionItem key={title} value={title}>

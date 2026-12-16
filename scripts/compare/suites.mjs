@@ -36,6 +36,10 @@ export const suites = {
       { key: 'segmented/item', within: '#segmented', selector: '[role=radio], [role=tab]', index: 0 },
       { key: 'tabs/root', within: '#tabs', selector: '[role=tablist]' },
       { key: 'tabs/active', within: '#tabs', selector: '[role=tab][aria-selected=true], [role=tab][data-selected]' },
+      // The track is painted on the list container on HeroUI's side and on the
+      // tablist itself on ours; the surface is the same layer, one node apart.
+      { key: 'tabs/pill', within: '#tabs-primary', selector: '[role=tablist]', accept: ['color.background'] },
+      { key: 'tabs/pill-active', within: '#tabs-primary', selector: '[role=tab][aria-selected=true]', accept: ['color.background'] },
       { key: 'accordion/trigger', within: '#accordion', selector: 'button', index: 0 },
       { key: 'accordion/panel', within: '#accordion', selector: '[role=region], [data-slot=accordion-panel]' },
     ],
