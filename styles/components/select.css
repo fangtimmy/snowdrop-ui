@@ -9,7 +9,9 @@
     min-inline-size: 168px;
     padding-inline: calc(var(--space-3) - var(--field-border));
     font-size: var(--text-md);
-    font-weight: 400;
+    /* A trigger shows the chosen value, so it reads like the row it came from
+       (500), not like an empty input (400). */
+    font-weight: 500;
 
     @media (hover: hover) {
       &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {

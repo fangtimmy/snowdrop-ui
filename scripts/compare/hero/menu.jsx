@@ -4,7 +4,7 @@ import { actions, view } from '../menu-data';
 
 createRoot(document.querySelector('main')).render(
   <Dropdown>
-    <Button variant="secondary">Actions</Button>
+    <Button variant="tertiary">Actions</Button>
     <Dropdown.Popover placement="bottom start">
       <Dropdown.Menu aria-label="Actions">
         {actions.map(({ title, keys, Icon, description, danger }) => (

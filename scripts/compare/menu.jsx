@@ -3,8 +3,9 @@ import { Menu, MenuContent, MenuItem, MenuShortcut, MenuTrigger } from '@ui-sdk/
 import { actions, view } from './menu-data';
 
 createRoot(document.querySelector('main')).render(
-  <Menu>
-    <MenuTrigger data-tone="accent">Actions</MenuTrigger>
+  <div>
+    <Menu>
+      <MenuTrigger>Actions</MenuTrigger>
     <MenuContent side="bottom" align="start" sideOffset={8}>
       {actions.map(({ title, keys, Icon, description, danger }) => (
         <MenuItem key={title} value={title} label={title} destructive={danger}>
@@ -16,5 +17,6 @@ createRoot(document.querySelector('main')).render(
         </MenuItem>
       ))}
     </MenuContent>
-  </Menu>,
+    </Menu>
+  </div>,
 );

@@ -112,7 +112,7 @@ const show = (value) => {
   return typeof value === 'number' ? String(Math.round(value * 10) / 10) : String(value);
 };
 
-async function runSteps(page, steps, side = 'ours') {
+async function runSteps(page, steps, side = 'ours', { strict = false } = {}) {
   // A step selector may name a different element per side when the markup differs;
   // the step itself is the same interaction.
   const resolve = (value) => (value && typeof value === 'object' ? value[side] : value);
@@ -126,6 +126,9 @@ async function runSteps(page, steps, side = 'ours') {
       if (op === 'clickRole') await page.getByRole(a, { name: b }).click({ timeout: 3000 });
       if (op === 'hoverRole') await page.getByRole(a, { name: b }).hover({ timeout: 3000 });
     } catch (error) {
+      // An open step is evidence, not convenience: if it does not run, every
+      // crop below shows a closed control and the comparison is fiction.
+      if (strict) throw new Error('open step failed: ' + op + ' ' + a + ' — ' + error.message.split(String.fromCharCode(10))[0]);
       console.error('step failed', op, a, b, error.message.split(String.fromCharCode(10))[0]);
     }
   }
@@ -174,19 +177,30 @@ async function render(theme, isHero, suite, view, bundles, sheets) {
   });
   const openSteps = suite.opens?.[view] ?? suite.open;
   if (openSteps) {
-    await runSteps(page, openSteps, isHero ? 'hero' : 'ours');
+    // Also wait for the panel the open step is supposed to reveal. Without this
+    // the click can register while the popover is still mounting, and the sheet
+    // silently compares a closed trigger with an open one.
+    await runSteps(page, openSteps, isHero ? 'hero' : 'ours', { strict: true });
+    if (suite.opened) await page.locator(suite.opened).first().waitFor({ timeout: 4000 });
     await page.evaluate(async () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   }
   const stem = out + '/' + name + '-' + theme + '-' + widths[0] + (view ? '-' + view : '');
   await page.locator('main').screenshot({ path: stem + '.png', animations: 'disabled', scale: 'css' });
-  const measured = await page.evaluate(measureInPage, { probes: suite.probes, side: isHero ? 'hero' : 'ours' });
+  const probes = suite.probes.filter((probe) => !probe.views || probe.views.includes(view));
+  const measured = await page.evaluate(measureInPage, { probes, side: isHero ? 'hero' : 'ours' });
+
+  // A probe that resolves on only one side is not a difference to judge; it is
+  // a broken comparison. Report it here and fail the run, so a half-empty
+  // sheet can never be read as "aligned".
+  const unresolved = probes.filter((probe) => !measured[probe.key]?.rect);
+  for (const probe of unresolved) errors.push(new Error('probe did not resolve on ' + name + ': ' + probe.key));
 
   // One crop per part at 2x, so a 1px border or a 12px caption can be judged by
   // eye rather than inferred from numbers.
   const crops = async (suffix) => {
     const folder = out + '/crops/' + name.toLowerCase();
     const paths = {};
-    for (const probe of suite.probes) {
+    for (const probe of probes) {
       const rect = measured[probe.key]?.rect;
       if (!rect) continue;
       const path = folder + '/' + probe.key.replace(/[^a-z0-9]+/gi, '-') + suffix + '.png';
@@ -241,7 +255,7 @@ async function compose(name, heroPath, oursPath) {
 async function composeSheet(name, probes, hero, ours, changed) {
   const data = async (path) => path ? 'data:image/png;base64,' + Buffer.from(await Bun.file(path).arrayBuffer()).toString('base64') : '';
   const cell = async (part, measured, key) => {
-    if (!part) return '<td class="none">no crop</td>';
+    if (!part) return '<td class="none">NO CROP</td>';
     const width = Math.min(340, Math.max(60, measured[key]?.rect?.width ?? 120));
     return '<td><img style="width:' + width + 'px" src="' + await data(part) + '"></td>';
   };
@@ -255,7 +269,7 @@ async function composeSheet(name, probes, hero, ours, changed) {
   await page.setContent('<style>body{margin:0;font:12px/1.4 ui-sans-serif,system-ui;background:#fff;color:#18181b}'
     + 'table{border-collapse:collapse}thead th{font-weight:500;color:#6b6b74;text-align:left;padding:8px 12px;border-bottom:1px solid #d4d4d8}'
     + 'tbody th{text-align:left;font-weight:500;color:#3f3f46;padding:8px 12px;vertical-align:middle;white-space:nowrap}'
-    + 'td{padding:8px;vertical-align:middle}td.none{color:#a1a1aa}img{display:block}'
+    + 'td{padding:8px;vertical-align:middle}td.none{color:#b91c1c;font-weight:600}img{display:block}'
     + 'tr+tr td,tr+tr th{border-top:1px solid #f1f1f2}</style>'
     + '<table><thead><tr><th>部件</th><th>HeroUI 3.2.9</th><th>Snowdrop</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>');
   await page.locator('body').screenshot({ path: out + '/sheet-' + name + (changed ? '-changed' : '') + '.png' });
@@ -281,23 +295,31 @@ try {
           const pair = await Promise.all([
             render(theme, true, suite, view, bundles[key], { hero: heroCss, ours: ourCss }),
             render(theme, false, suite, view, bundles[key], { hero: heroCss, ours: ourCss }),
-          ]).catch((error) => { console.error(key, theme, viewport, error.message); return null; });
+          ]).catch((error) => { console.error(key, theme, viewport, view, error.message || error.errors?.[0]?.message || error); return null; });
           if (!pair) {
             results.push({ suite: key, theme, viewport, view, rows: [{ key: '-', field: '-', verdict: 'missing', note: 'render failed' }] });
             failed += 1;
             continue;
           }
-          const rows = suite.probes.flatMap((probe) => compareProbe(probe.key, pair[0].measured[probe.key], pair[1].measured[probe.key], probe.accept));
+          const probes = suite.probes.filter((probe) => !probe.views || probe.views.includes(view));
+          const rows = probes.flatMap((probe) => compareProbe(probe.key, pair[0].measured[probe.key], pair[1].measured[probe.key], probe.accept));
+          // Both crops are the evidence. A sheet with one side empty cannot be
+          // judged by eye, so it fails even when every number happens to match.
+          const uncropped = probes.filter((probe) => !pair[0].parts[probe.key] || !pair[1].parts[probe.key]);
+          for (const probe of uncropped) {
+            rows.push({ key: probe.key, field: '-', verdict: 'missing', note: 'no crop on ' + (!pair[0].parts[probe.key] ? 'HeroUI' : 'Snowdrop') });
+          }
           // A numeric difference is a place to look, not a verdict: the design
           // rules allow a simpler structure to land a pixel or two elsewhere.
           // Only a probe that failed to resolve breaks the run.
           if (rows.some((row) => row.verdict === 'missing')) failed += 1;
+          if (!pair[0].measured || !pair[1].measured) failed += 1;
           results.push({ suite: key, theme, viewport, view, rows });
           const pairName = key + '-' + theme + '-' + viewport + (view ? '-' + view : '');
           await compose(pairName, pair[0].stem + '.png', pair[1].stem + '.png');
-          await composeSheet(pairName, suite.probes, pair[0], pair[1], false);
+          await composeSheet(pairName, probes, pair[0], pair[1], false);
           await compose(pairName + '-changed', pair[0].stem + '-changed.png', pair[1].stem + '-changed.png').catch(() => {});
-          await composeSheet(pairName, suite.probes, pair[0], pair[1], true).catch(() => {});
+          await composeSheet(pairName, probes, pair[0], pair[1], true).catch(() => {});
           await Bun.write(out + '/measured-' + key + (view ? '-' + view : '') + '-' + theme + '-' + viewport + '.json',
             JSON.stringify({ hero: pair[0].measured, ours: pair[1].measured }, null, 2));
         }

@@ -67,6 +67,13 @@
       border-color: var(--color-danger);
     }
 
+    /* An open popup is a choice in progress, not typing. Keep the resting fill
+       so the trigger and the panel below it stay two surfaces; the focus line
+       still says which control is being operated. */
+    &:where(.input-group, [data-slot='input-group'], [data-slot='combobox-chips']):has([aria-expanded='true']) {
+      background: var(--_field-rest, var(--color-field-fill));
+    }
+
     &:where([readonly], [data-readonly], [aria-readonly='true']) { background: var(--color-sunken); }
 
     &:where(:disabled, [data-disabled], [aria-disabled='true'], :has(> input:not([type='hidden']):is(:disabled, [aria-disabled='true']))) {
@@ -82,8 +89,7 @@
     }
   }
 
-  :where(.input, .textarea, [data-slot='input'], [data-slot='textarea'], [data-slot='field-control']) {
-    inline-size: 100%;
+  :where(.input, .textarea, [data-slot='input'], [data-slot='textarea'], [data-slot='field-control']) {    inline-size: 100%;
     min-inline-size: 0;
     block-size: var(--control-md);
     padding: 0 calc(var(--space-3) - var(--field-border));

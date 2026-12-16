@@ -58,10 +58,9 @@ export const suites = {
     // The panel only exists once the real trigger is pressed, on both sides.
     open: [['click', 'main button', 0]],
     probes: [
-      // HeroUI wraps the trigger in its Dropdown container, so the button is not
-      // the grid item and keeps its content width; ours is the item itself and
-      // fills the column. Same button, different wrapper — width is not the fact.
-      { key: 'trigger', role: 'button', name: 'Actions', accept: ['width'] },
+      // Both fixtures put the trigger inside a wrapper, as an app would, so the
+      // button hugs its label on both sides and the width is a fact.
+      { key: 'trigger', role: 'button', name: 'Actions' },
       // The painted surface and the inner list are different elements on the two
       // sides: rounding lives on the wrapper for HeroUI, on [role=menu] for us.
       { key: 'panel', selector: '[role=menu]', accept: ['radius', 'color.background'] },
@@ -78,20 +77,35 @@ export const suites = {
   pickers: {
     title: '选择器',
     height: 340,
-    views: ['select', 'combobox', 'suggest', 'search', 'listbox'],
+    // `search` is not here: our search field lives inside a Select panel while
+    // HeroUI's is an Autocomplete popover, so a shared probe would compare two
+    // different components. It is tracked as a feature gap, not as parity.
+    views: ['select', 'combobox', 'suggest', 'listbox'],
     fixtures: { hero: 'pickers.jsx', ours: 'pickers.jsx' },
     // A picker is closed until its trigger is pressed; the panel only exists then.
-    // The suggest view opens from a button inside the field on our side.
+    // HeroUI exposes the popup contract on a button with aria-haspopup, not on a
+    // role=combobox node, so the selector names the contract both sides share.
     opens: {
-      select: [['click', '[role=combobox]', 0]],
-      search: [['click', '[role=combobox]', 0]],
-      combobox: [['click', '[role=combobox]', 0]],
-      suggest: [['click', { hero: '[role=combobox]', ours: '[aria-label="展开"]' }, 0]],
+      select: [['click', '[aria-haspopup=listbox], [role=combobox]', 0]],
+      search: [['click', '[aria-haspopup=listbox], [role=combobox]', 0]],
+      combobox: [['click', '[aria-haspopup=listbox], [role=combobox]', 0]],
+      suggest: [['click', { hero: 'button[aria-haspopup=listbox]', ours: '[aria-label="展开"]' }, 0]],
     },
+    opened: '[role=listbox]',
     probes: [
-      // HeroUI's combobox trigger is the whole field; ours is the input inside the
-      // group. Width and height describe the wrapper, not the control.
-      { key: 'trigger', selector: '[role=combobox], [role=listbox]', accept: ['width', 'height'] },
+      // The visible box differs by implementation: HeroUI paints the trigger
+      // button, ours paints the field wrapper around the input. Measure the box
+      // the reader sees on each side, not a node with the same tag.
+      { key: 'trigger', views: ['select'], selector: '[aria-haspopup=listbox]', accept: ['width', 'height'] },
+      { key: 'trigger', views: ['combobox', 'suggest'],
+        selector: { hero: '[data-slot=combo-box-input-group]', ours: '.input-group' },
+        // The group inherits the page's text size while the input inside it
+        // carries the control's; the group is here for surface and box facts.
+        // HeroUI paints the field fill on the input, ours on the group, so the
+        // fill is a node away — the crop shows it and the size still compares.
+        // The 2px inner line and its colour are our focus rule (an inset line
+        // instead of an outer ring), recorded as a deliberate difference.
+        accept: ['width', 'height', 'font.size', 'borderWidth', 'color.border', 'color.background'] },
       { key: 'option/first', within: '[role=listbox]', selector: '[role=option]', index: 0 },
       { key: 'option/disabled', within: '[role=listbox]', selector: '[role=option]', index: 3 },
     ],
