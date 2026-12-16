@@ -53,6 +53,14 @@ async function open(id: string, example = 1) {
   // a test that samples a state in that gap reads an empty page — which on a slow
   // runner is the difference between "the accordion has three items" and zero.
   await page.locator(`#${id} .example-preview > *`).nth(example - 1).waitFor();
+  // And until the lazy chunks have landed: the skeleton is a frame with a class of
+  // its own, and on a slow runner the difference between "the slider has marks"
+  // and an empty array is whether that frame is still on the page.
+  await page.locator(`#${id} .example-pending`).first().waitFor({ state: 'detached' }).catch(() => {});
+  // The webfont arrives after the first paint, and every box measured before it
+  // lands is a box from the fallback face: a caption that wraps at a different
+  // word is a 20px difference in a rail's height.
+  await page.evaluate(() => document.fonts.ready);
 }
 
 /**
@@ -1251,9 +1259,16 @@ test('a vertical slider runs bottom-up and takes its column, not the page', asyn
   expect(await column.locator('[data-slot="slider-value"]').textContent()).toBe('20');
 
   // Bottom is the minimum: a fifth of the rail is filled, measured from the end
-  // the fill grows from, and the rail is taller than it is wide.
-  const rail = (await column.locator('[data-slot="slider-track"]').boundingBox())!;
-  const fill = (await column.locator('[data-slot="slider-indicator"]').boundingBox())!;
+  // the fill grows from, and the rail is taller than it is wide. Both boxes come
+  // from one frame: two `boundingBox()` calls can straddle a reflow and compare a
+  // box with a box that has already moved.
+  const { rail, fill } = await column.evaluate((el) => {
+    const box = (selector: string) => {
+      const rect = el.querySelector(selector)!.getBoundingClientRect();
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+    };
+    return { rail: box('[data-slot="slider-track"]'), fill: box('[data-slot="slider-indicator"]') };
+  });
   expect(rail.width).toBeLessThan(rail.height);
   expect(fill.y + fill.height).toBeCloseTo(rail.y + rail.height, 0);
   expect(fill.height / rail.height).toBeCloseTo(0.2, 1);
@@ -1267,8 +1282,14 @@ test('a vertical slider runs bottom-up and takes its column, not the page', asyn
 
   // The rail keeps the horizontal slider's width, so the family still reads as
   // one set of shapes; the thumb turns with it.
-  const thumb = (await column.locator('[data-slot="slider-thumb"]').boundingBox())!;
-  expect(thumb.width).toBeCloseTo(rail.width, 0);
+  const { rail: turnedRail, thumb } = await column.evaluate((el) => {
+    const box = (selector: string) => {
+      const rect = el.querySelector(selector)!.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    };
+    return { rail: box('[data-slot="slider-track"]'), thumb: box('[data-slot="slider-thumb"]') };
+  });
+  expect(thumb.width).toBeCloseTo(turnedRail.width, 0);
   expect(thumb.height).toBeGreaterThan(thumb.width);
 });
 
