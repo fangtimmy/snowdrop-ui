@@ -86,13 +86,11 @@ jobs:
     # dismissal and keyboard handling are exactly the kind of difference that
     # should gate a merge. Appearance is not asserted here — a colour string or a
     # subpixel box differs per engine and the screenshots already cover it.
-    #
-    # Firefox gates. WebKit on this runner does not: the same file takes 2 minutes
-    # one run and 9 the next, and panels that open and close on a laptop stay
-    # mounted there. Every one of those assertions also runs — and gates — on
-    # Chromium and Firefox, so the leg still reports what it saw, as an advisory.
+    # Both legs gate. WebKit on this runner was red for a week on tests that were
+    # racing the page rather than the engine: once `open()` waited for the lazy
+    # chunk, the skeleton and the webfont, the same file went green without a
+    # single assertion changed.
     runs-on: ubuntu-latest
-    continue-on-error: ${{ matrix.browser == 'webkit' }}
     strategy:
       fail-fast: false
       matrix:
