@@ -5,7 +5,10 @@
   [data-slot='calendar'] {
     display: block;
     inline-size: 100%;
-    max-inline-size: calc(7 * var(--row-xs) + 6 * 2px + 2 * var(--space-3));
+    /* Seven day tracks, the air between them, the panel's own padding, and the
+       1px rim on each side. Leaving the rim out made every track 0.3 short of
+       --row-xs, which is a ladder value going missing, not a rounding detail. */
+    max-inline-size: calc(7 * var(--row-xs) + 6 * 2px + 2 * var(--space-3) + 2px);
     padding: var(--space-3);
     border: 1px solid var(--color-frame);
     border-radius: var(--radius-overlay);
@@ -22,15 +25,21 @@
     grid-template-columns: auto 1fr auto;
     align-items: center;
     min-block-size: var(--control-sm);
+    /* The month and the weekday row are two lines of one block, not a title
+       and a table: the step buttons' 32 alone would leave the heading sitting
+       on the weekday labels. */
+    padding-block-end: var(--space-3);
   }
 
   [data-slot='calendar-heading'] {
     min-inline-size: 0;
     margin: 0;
     overflow: hidden;
-    font-size: var(--text-lg);
-    font-weight: 600;
-    line-height: 1.2;
+    /* A label for the grid, not a page title: the day numbers below are the
+       content, so the month reads at the same size and weight as a field label. */
+    font-size: var(--text-md);
+    font-weight: 500;
+    line-height: 1.5;
     text-align: center;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -79,7 +88,9 @@
 
   [data-slot='calendar-weekday'] {
     min-inline-size: 0;
-    padding: 0 0 var(--space-1);
+    /* 8, not 4: the weekday row is read as a header band, and the first week's
+       fill needs air above it before the grid's own 2px gap. */
+    padding: 0 0 var(--space-2);
     overflow: hidden;
     color: var(--color-muted);
     font-size: var(--text-xs);
@@ -97,7 +108,7 @@
     padding: 0;
     border-radius: var(--radius-pill);
     color: var(--color-text);
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     line-height: 1;
@@ -116,7 +127,11 @@
       outline-offset: -1px;
     }
 
-    &[data-outside] { color: var(--color-faint); }
+    /* The neighbouring month's days are quiet text, so they take the same
+       muted tone as the weekday labels instead of a fourth grey. The reference
+       also fades them to 50%; a day here is still clickable, so it keeps its
+       contrast and carries "another month" as tone alone. */
+    &[data-outside] { color: var(--color-muted); }
 
     /* Today is the month's anchor, not a second selection: a soft fill that the
        selected day replaces without ever reading as two choices. */
@@ -148,10 +163,12 @@
 
     &:active:where([data-selected]) { background: var(--color-accent-active); }
 
+    /* One fade, not two: a faint colour at half opacity lands near 1.9:1 and
+       reads as a rendering gap. Every other disabled part in this library
+       keeps its own colour and takes the shared disabled opacity. */
     &[data-disabled],
     &[data-unavailable],
     &[aria-disabled='true'] {
-      color: var(--color-faint);
       opacity: var(--opacity-disabled);
       cursor: not-allowed;
     }
@@ -165,7 +182,7 @@
     flex-direction: column;
     gap: var(--space-2);
     inline-size: min(
-      calc(7 * var(--row-xs) + 6 * 2px + 2 * var(--space-3)),
+      calc(7 * var(--row-xs) + 6 * 2px + 2 * var(--space-3) + 2px),
       calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))
     );
     padding: var(--space-3);
@@ -185,7 +202,11 @@
     [data-slot='calendar-day'] {
       &[data-today]:not([data-selected]) { outline: 1px dashed CanvasText; outline-offset: -2px; }
 
+      /* Opted out of the system palette because both colours are given: left on
+         `auto`, Chromium repaints the day number as a solid block and the date
+         inside the selected day is lost. The checked box takes the same route. */
       &[data-selected] {
+        forced-color-adjust: none;
         background: Highlight;
         color: HighlightText;
 
