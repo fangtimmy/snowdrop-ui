@@ -1,101 +1,155 @@
 @scope ([data-ui]) {
+  /* An inline calendar is its own light surface. In a date picker the popover
+     already draws that surface (overlay.css), so the panel rules below belong to
+     the inline case and the picker only contributes its own padding. */
   [data-slot='calendar'] {
-    display: inline-block;
-    padding: 10px;
+    display: block;
+    inline-size: 100%;
+    max-inline-size: calc(7 * var(--row-xs) + 6 * 2px + 2 * var(--space-3));
+    padding: var(--space-3);
     border: 1px solid var(--color-frame);
     border-radius: var(--radius-overlay);
     background: var(--color-surface);
+    color: var(--color-text);
     box-shadow: var(--shadow-small);
+    font-size: var(--text-sm);
   }
 
+  /* Month, and the two steps that change it. Both steps are square targets so
+     the heading stays centred whichever month label is longest. */
   .calendar-head {
     display: grid;
-    grid-template-columns: 26px 1fr 26px;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
-    gap: 4px;
-    margin-block-end: 8px;
+    min-block-size: var(--control-sm);
   }
 
   [data-slot='calendar-heading'] {
+    min-inline-size: 0;
     margin: 0;
-    font-size: var(--text-sm);
+    overflow: hidden;
+    font-size: var(--text-lg);
     font-weight: 600;
+    line-height: 1.2;
     text-align: center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   [data-slot='calendar-previous'],
   [data-slot='calendar-next'] {
-    --_height: 26px;
+    --_height: var(--control-sm);
     --_padding: 0;
-    --_radius: var(--radius-xs);
-    --_fg: var(--color-muted);
+    --_radius: var(--radius-button);
+    --_fg: var(--color-icon);
     --_line: transparent;
     --_bg: transparent;
     --_hover: var(--color-hover);
     --_hover-line: transparent;
     --_shadow: none;
-    inline-size: 26px;
+    inline-size: var(--_height);
     padding: 0;
-    font-size: var(--text-md);
+
+    & > :where(svg) {
+      inline-size: var(--icon-md);
+      block-size: var(--icon-md);
+    }
+
+    /* The fill alone is too quiet against a surface this light: the glyph
+       darkens with it so the step reads as pressable. */
+    @media (hover: hover) {
+      &:hover:where(:not([data-disabled], [aria-disabled='true'])) { color: var(--color-text); }
+    }
   }
 
+  /* One 7-column grid for the whole month: weekday headers and dates share the
+     same tracks, so a squeezed calendar keeps rows and columns aligned instead
+     of letting the widest label set the column. Tracks stop at a day cell's
+     height (--row-xs) and shrink below it on a narrow screen, which is what
+     keeps seven columns inside the panel at 320 with scale and density raised. */
   [data-slot='calendar-grid'] {
-    border-collapse: separate;
-    border-spacing: 2px;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, var(--row-xs)));
+    gap: 2px;
     inline-size: 100%;
+
+    & > :where(thead, tbody) { display: contents; }
+    & > :where(thead, tbody) > tr { display: contents; }
   }
 
   [data-slot='calendar-weekday'] {
-    padding: 2px 0 4px;
-    color: var(--color-faint);
+    min-inline-size: 0;
+    padding: 0 0 var(--space-1);
+    overflow: hidden;
+    color: var(--color-muted);
     font-size: var(--text-xs);
     font-weight: 500;
+    line-height: 1.5;
     text-align: center;
+    white-space: nowrap;
   }
 
   [data-slot='calendar-day'] {
-    inline-size: var(--row-xs);
-    block-size: var(--row-xs);
+    display: grid;
+    aspect-ratio: 1;
+    min-inline-size: 0;
+    place-items: center;
     padding: 0;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-pill);
     color: var(--color-text);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
+    line-height: 1;
     text-align: center;
     cursor: pointer;
+    -webkit-touch-callout: none;
+    user-select: none;
     transition:
-      background var(--motion-fast),
+      background-color var(--motion-fast),
       color var(--motion-fast);
 
-    --_day-hover: var(--color-hover);
-    --_day-active: var(--color-pressed);
-
+    /* Focus is an inset line: no halo, no shift, and it survives the solid fill
+       of a selected day by inverting. */
     &:focus-visible {
       outline: 1px solid var(--color-focus-line);
       outline-offset: -1px;
     }
+
     &[data-outside] { color: var(--color-faint); }
-    &[data-today] { box-shadow: inset 0 0 0 1px var(--color-control-line); }
+
+    /* Today is the month's anchor, not a second selection: a soft fill that the
+       selected day replaces without ever reading as two choices. */
+    &[data-today] {
+      background: var(--color-accent-soft);
+      color: var(--color-accent-text);
+    }
+
     &[data-selected] {
       background: var(--color-accent);
       color: var(--color-on-accent);
-      box-shadow: none;
-      --_day-hover: var(--color-accent-hover);
-      --_day-active: var(--color-accent-active);
 
       &:focus-visible {
         outline-color: var(--color-on-accent);
         outline-offset: -2px;
       }
     }
+
     @media (hover: hover) {
-      &:hover:where(:not([data-disabled], [aria-disabled='true'])) { background: var(--_day-hover); }
+      &:hover:where(:not([data-selected], [data-disabled], [data-unavailable], [aria-disabled='true'])) {
+        background: var(--color-hover);
+      }
     }
-    &:active:where(:not([data-disabled], [aria-disabled='true'])) {
-      background: var(--_day-active);
+
+    &:active:where(:not([data-selected], [data-disabled], [data-unavailable], [aria-disabled='true'])) {
+      background: var(--color-pressed);
       transition-duration: var(--motion-press);
     }
+
+    &:active:where([data-selected]) { background: var(--color-accent-active); }
+
     &[data-disabled],
+    &[data-unavailable],
     &[aria-disabled='true'] {
       color: var(--color-faint);
       opacity: var(--opacity-disabled);
@@ -103,33 +157,51 @@
     }
   }
 
-  /* Date picker: the input group is ours, the calendar is the SDK's. */
-  [data-slot='date-picker'] {
-    display: contents;
-  }
-
+  /* Date picker: the input group is ours, the calendar inside is the SDK's.
+     The panel is as wide as one calendar and never wider than the viewport,
+     so seven columns still fit while the day numbers stay square. */
   [data-slot='date-picker-content'] {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 10px;
-    font-size: var(--text-md);
+    gap: var(--space-2);
+    inline-size: min(
+      calc(7 * var(--row-xs) + 6 * 2px + 2 * var(--space-3)),
+      calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))
+    );
+    padding: var(--space-3);
+    font-size: var(--text-sm);
 
-    & > .calendar-head { margin-block-end: 0; }
+    max-block-size: min(var(--available-height, 100dvh), calc(100dvh - var(--space-6)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
 
-    & > [data-slot='calendar-grid'] { inline-size: 100%; }
-  }
-
-  [data-slot='date-picker-content'] [data-slot='calendar-heading'] {
-    padding-inline: 4px;
+    & > .calendar-head { margin-block-end: 0; flex: none; }
+    & > [data-slot='calendar-grid'] { inline-size: 100%; flex: none; }
   }
 
   @media (forced-colors: active) {
     [data-slot='calendar'] { border: 1px solid CanvasText; }
-    [data-slot='calendar-day'][data-selected] {
-      background: Highlight;
-      color: HighlightText;
-      &:focus-visible { outline-color: HighlightText; }
+
+    [data-slot='calendar-day'] {
+      &[data-today]:not([data-selected]) { outline: 1px dashed CanvasText; outline-offset: -2px; }
+
+      &[data-selected] {
+        background: Highlight;
+        color: HighlightText;
+
+        &:focus-visible { outline-color: HighlightText; }
+      }
+
+      &[data-disabled],
+      &[data-unavailable] {
+        color: GrayText;
+        opacity: 1;
+        text-decoration: line-through;
+      }
     }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='calendar-day'] { transition: none; }
   }
 }

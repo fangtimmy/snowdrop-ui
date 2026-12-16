@@ -30,13 +30,13 @@ export default function SelectOwner() {
     <div className="field">
       <Select name="owner" value={owner} onValueChange={(next) => setOwner(next ?? '')} defaultOpen modal={false}>
         <SelectLabel>负责人</SelectLabel>
-        <span className="popover-anchor" id="owner-anchor">
+        <div className="row">
           <SelectTrigger>
             <SelectValue placeholder="选择成员" />
             <ChevronDown aria-hidden="true" />
           </SelectTrigger>
-        </span>
-        <SelectContent anchor="#owner-anchor" side="bottom" align="start">
+        </div>
+        <SelectContent side="bottom" align="start">
           {members.map((member) => (
             <SelectItem key={member.value} value={member.value}>
               {member.label}

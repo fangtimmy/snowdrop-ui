@@ -1,13 +1,19 @@
 @scope ([data-ui]) {
+  /* Inverse ink on the smallest floating surface: one step of padding around a
+     single line of 12px text, so the bubble stays under a two-line height. The
+     panel is anchored, not interactive; the SDK keeps it out of the pointer. */
   [data-slot='tooltip-content'] {
     z-index: var(--z-tooltip);
-    max-inline-size: 20rem;
-    padding: 4px 7px;
+    max-inline-size: min(calc(320 * var(--ui-unit)), calc(100vw - var(--space-6) - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-control);
     background: var(--color-text);
     color: var(--color-surface);
     font-size: var(--text-xs);
     line-height: 1.35;
+    /* A token, a path or a command has no break opportunity: wrap it rather
+       than overflow the bubble. */
+    overflow-wrap: anywhere;
     box-shadow: var(--shadow-tooltip);
     transform-origin: var(--transform-origin, center);
     transition:
@@ -22,6 +28,8 @@
 
     &[data-instant] { transition: none; }
 
+    /* The bubble is ink-coloured, which flattens into the page in forced
+       colours; the border is what still tells it apart from its trigger. */
     @media (forced-colors: active) {
       border: 1px solid CanvasText;
     }

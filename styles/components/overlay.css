@@ -5,6 +5,8 @@
     [data-slot='trigger-menu-content'],
     [data-slot='select-content'],
     [data-slot='combobox-content'],
+    [data-slot='autocomplete-content'],
+    [data-slot='hover-card-content'],
     [data-slot='popover-content'],
     [data-slot='date-picker-content']
   ) {
@@ -30,7 +32,7 @@
     }
   }
 
-  /* Command rows: menu, select, combobox, and command parts. */
+  /* Inline and floating collections share the same rows. Only the surface floats. */
   :where(
     [data-slot='menu-content'] [data-slot='menu-trigger'],
     [data-slot='menu-item'],
@@ -39,18 +41,20 @@
     [data-slot='menu-radio-item'],
     [data-slot='select-item'],
     [data-slot='combobox-item'],
+    [data-slot='autocomplete-item'],
+    [data-slot='listbox-item'],
     [data-slot='command-item']
   ) {
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-block-size: var(--control-sm);
-    padding-inline: 8px;
-    border-radius: var(--radius-control);
+    gap: var(--space-2);
+    min-block-size: var(--row-md);
+    padding-inline: var(--space-2);
+    border-radius: max(0px, calc(var(--radius-overlay) - var(--overlay-inset)));
     background: transparent;
     color: var(--color-text);
-    font-size: var(--text-sm);
-    line-height: 1;
+    font-size: var(--text-md);
+    line-height: 1.3;
     cursor: default;
     user-select: none;
     -webkit-touch-callout: none;
@@ -77,57 +81,89 @@
     &[data-destructive] { color: var(--color-danger); }
 
     & > svg {
-      inline-size: 14px;
-      block-size: 14px;
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
       flex: none;
       color: var(--color-icon);
     }
   }
 
   :where(
+    [data-slot='listbox-item-icon'],
+    [data-slot='autocomplete-item-icon'],
+    [data-slot='command-item-icon'],
+    [data-slot='menu-item-icon'],
+    [data-slot='trigger-menu-item-icon']
+  ) {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
+    flex: none;
+    color: var(--color-icon);
+
+    & > svg { inline-size: 100%; block-size: 100%; }
+  }
+
+  /* Selection indicators may contain an SVG or a text glyph. */
+  :where(
+    [data-slot='listbox-item-indicator'],
     [data-slot='menu-item-indicator'],
     [data-slot='select-item-indicator'],
     [data-slot='combobox-item-indicator']
   ) {
     display: inline-grid;
+    color: var(--color-accent);
     margin-inline-start: auto;
     place-items: center;
-    inline-size: 14px;
-    block-size: 14px;
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
     flex: none;
 
     & > svg {
-      inline-size: 14px;
-      block-size: 14px;
-      color: var(--color-accent);
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
+      color: inherit;
     }
+
+    @media (forced-colors: active) { color: CanvasText; }
   }
 
+  /* A divider runs to the panel's edge: its inline margin is the panel's own
+     padding, negated, so the two stay equal at every density. */
   :where(
+    [data-slot='listbox-separator'],
+    [data-slot='autocomplete-separator'],
     [data-slot='menu-separator'],
     [data-slot='select-separator'],
     [data-slot='combobox-separator'],
     [data-slot='command-separator']
   ) {
     block-size: 1px;
-    margin: 4px -4px;
+    margin: var(--space-1) calc(var(--overlay-inset) * -1);
     background: var(--color-divider);
     flex: none;
+
+    /* A background line is flattened to Canvas in forced colours; a divider
+       between a group and a destructive action still has to be drawn. */
+    @media (forced-colors: active) { background: CanvasText; }
   }
 
   :where(
+    [data-slot='listbox-group-label'],
+    [data-slot='autocomplete-group-label'],
     [data-slot='menu-group-label'],
     [data-slot='select-group-label'],
     [data-slot='combobox-group-label'],
     [data-slot='command-group-label']
   ) {
-    padding: 6px 8px 3px;
+    padding: var(--space-2) var(--space-2) var(--space-1);
     color: var(--color-faint);
     font-size: var(--text-xs);
     font-weight: 600;
   }
 
-  :where([data-slot='combobox-item-text'], [data-slot='command-item-text']) mark {
+  :where([data-slot='combobox-item-text'], [data-slot='autocomplete-item-text'], [data-slot='command-item-text']) mark {
     background: transparent;
     color: var(--color-accent-text);
     font-weight: 600;

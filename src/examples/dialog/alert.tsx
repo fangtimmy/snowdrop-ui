@@ -8,7 +8,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@ui-sdk/react/alert-dialog';
-import { Trash2 } from 'lucide-react';
+import { CircleAlert, Trash2, X } from 'lucide-react';
 
 export const meta = {
   order: 3,
@@ -29,12 +29,15 @@ export default function DialogAlert() {
           </AlertDialogTrigger>
           <AlertDialogBackdrop />
           <AlertDialogContent>
-            <div>
+            <span className="dialog-icon">
+              <CircleAlert aria-hidden="true" />
+            </span>
+            <div className="stack">
               <AlertDialogTitle>删除「设计系统」工作区？</AlertDialogTitle>
               <AlertDialogDescription>所有项目、成员和集成会永久删除。此操作无法撤销。</AlertDialogDescription>
             </div>
             <div className="dialog-actions">
-              <AlertDialogClose data-variant="ghost">取消</AlertDialogClose>
+              <AlertDialogClose>取消</AlertDialogClose>
               <AlertDialogClose
                 data-variant="danger"
                 value="confirm"
@@ -43,6 +46,9 @@ export default function DialogAlert() {
                 确认删除
               </AlertDialogClose>
             </div>
+            <AlertDialogClose data-size="icon-sm" data-variant="ghost" aria-label="关闭对话框">
+              <X aria-hidden="true" />
+            </AlertDialogClose>
           </AlertDialogContent>
         </AlertDialog>
       </div>

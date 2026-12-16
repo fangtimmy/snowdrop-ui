@@ -5,12 +5,13 @@
     min-inline-size: 184px;
     max-inline-size: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
     max-block-size: var(--available-height, 320px);
-    padding: 4px;
+    padding: var(--overlay-inset);
     overflow-y: auto;
     overscroll-behavior: contain;
     font-size: var(--text-sm);
 
-    /* Menu triggers inside a menu open submenus, not standalone buttons. */
+    /* Menu triggers inside a menu open submenus, not standalone buttons. The
+       submenu's panel is a menu-content too, so it takes the same inset. */
     & [data-slot='menu-trigger'] {
       box-sizing: border-box;
       justify-content: space-between;
@@ -23,18 +24,10 @@
 
   [data-slot='menu-shortcut'] {
     margin-inline-start: auto;
+    padding-inline-start: var(--space-2);
     color: var(--color-faint);
     font-size: var(--text-xs);
     letter-spacing: .02em;
     white-space: nowrap;
-  }
-
-  [data-slot='menu-item-icon'] {
-    display: inline-grid;
-    place-items: center;
-    inline-size: 14px;
-    block-size: 14px;
-    flex: none;
-    color: var(--color-icon);
   }
 }

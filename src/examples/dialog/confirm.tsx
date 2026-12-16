@@ -7,12 +7,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@ui-sdk/react/dialog';
-import { Trash2 } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 
 export const meta = {
   order: 2,
   label: '危险操作确认',
-  note: '点触发按钮才开；Esc 或点击遮罩关闭，焦点回到触发按钮，按钮只有一个图标。',
+  note: '取消、Esc、遮罩或右上角关闭按钮均可退出，随后焦点回到触发按钮。',
 };
 
 export default function DialogConfirm() {
@@ -26,14 +26,17 @@ export default function DialogConfirm() {
           </DialogTrigger>
           <DialogBackdrop />
           <DialogContent>
-            <div>
+            <div className="stack">
               <DialogTitle>删除「设计系统」？</DialogTitle>
               <DialogDescription>项目会移入回收站，30 天后永久删除。此操作无法撤销。</DialogDescription>
             </div>
             <div className="dialog-actions">
-              <DialogClose data-variant="ghost">取消</DialogClose>
+              <DialogClose>取消</DialogClose>
               <DialogClose data-variant="danger">确认删除</DialogClose>
             </div>
+            <DialogClose data-size="icon-sm" data-variant="ghost" aria-label="关闭对话框">
+              <X aria-hidden="true" />
+            </DialogClose>
           </DialogContent>
         </Dialog>
       </div>

@@ -1,8 +1,8 @@
 @scope ([data-ui]) {
-  /* The trigger is a link inside running text: it reads as a link by colour, and
-     only underlines while it is hovered, focused, or showing its card. */
-  [data-slot='hover-card-trigger'] {
-    border-radius: var(--radius-xs);
+  /* A link inside running text reads as a link by colour, and underlines only
+     while it is hovered, focused, or showing its card. A link inside the card
+     follows the same rule as the trigger. */
+  :where([data-slot='hover-card-trigger'], [data-slot='hover-card-content'] a[href]) {
     color: var(--color-accent-text);
     text-decoration: none;
 
@@ -13,41 +13,14 @@
     }
   }
 
-  /* The same surface as the other anchored overlays (overlay.css), narrowed to a
-     preview: it has to fit beside a word without covering the sentence. */
+  [data-slot='hover-card-trigger'] { border-radius: var(--radius-xs); }
+
   [data-slot='hover-card-content'] {
-    z-index: var(--z-overlay);
     inline-size: max-content;
-    max-inline-size: min(320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
-    padding: var(--space-3);
-    border: 1px solid var(--color-overlay-line);
-    border-radius: var(--radius-overlay);
-    background: var(--color-surface);
-    color: var(--color-text);
-    box-shadow: var(--shadow-overlay);
+    max-inline-size: min(calc(320 * var(--ui-unit)), calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    padding: var(--space-4);
     font-size: var(--text-sm);
     line-height: var(--leading);
-    transform-origin: var(--transform-origin, center);
-    transition:
-      opacity var(--motion-fast) var(--motion-ease),
-      scale var(--motion-fast) var(--motion-ease);
-
-    &[data-starting-style],
-    &[data-ending-style] {
-      opacity: 0;
-      @media (prefers-reduced-motion: no-preference) { scale: .98; }
-    }
-
-    @media (forced-colors: active) { border-color: CanvasText; }
-
-    /* A link inside the card follows the same rule as the trigger. */
-    & a[href] {
-      color: var(--color-accent-text);
-      text-decoration: none;
-
-      &:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
-      @media (hover: hover) { &:hover { text-decoration: underline; text-underline-offset: .2em; } }
-    }
   }
 
   /* The arrow is a square turned 45°, sitting half outside the card: the two
@@ -58,8 +31,8 @@
      one), so the perpendicular half — and the physical side names — are set here. */
   [data-slot='hover-card-arrow'] {
     position: absolute;
-    inline-size: 10px;
-    block-size: 10px;
+    inline-size: calc(10 * var(--ui-unit));
+    block-size: calc(10 * var(--ui-unit));
     background: var(--color-surface);
     rotate: 45deg;
 
@@ -91,9 +64,5 @@
       border-block-start: 1px solid var(--color-overlay-line);
       border-inline-start: 1px solid var(--color-overlay-line);
     }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-slot='hover-card-content'] { transition: none; }
   }
 }

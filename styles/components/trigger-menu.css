@@ -1,13 +1,16 @@
 @scope ([data-ui]) {
+  /* The trigger is a field, not a capsule: fields.css owns that box, and nothing
+     here restyles it. This file only adds the attached list. */
   [data-slot='trigger-menu-content'] {
     inline-size: max-content;
     min-inline-size: 180px;
     max-inline-size: min(320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    /* The menu family's cap, narrowed to the room the anchor has: the list
+       scrolls inside it instead of leaving the viewport. */
     max-block-size: min(320px, var(--available-height, 320px));
-    padding: 4px;
+    padding: var(--overlay-inset);
     overflow-y: auto;
     overscroll-behavior: contain;
-    font-size: var(--text-sm);
   }
 
   [data-slot='trigger-menu-list'] {
@@ -15,25 +18,19 @@
     flex-direction: column;
   }
 
+  /* One line per item: the list is anchored to a field, so a wrapped item would
+     read as a second result. */
   [data-slot='trigger-menu-item'] {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  [data-slot='trigger-menu-item-icon'] {
-    display: inline-grid;
-    place-items: center;
-    inline-size: 14px;
-    block-size: 14px;
-    flex: none;
-    color: var(--color-icon);
-  }
-
+  /* Lines above the items, not banners: a count or a load reads at hint size. */
   :where([data-slot='trigger-menu-status'], [data-slot='trigger-menu-empty']) {
-    padding: 6px 8px;
+    padding: var(--space-1) var(--space-2);
     color: var(--color-muted);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     line-height: 1.5;
   }
 

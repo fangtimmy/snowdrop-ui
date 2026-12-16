@@ -1,22 +1,23 @@
 @scope ([data-ui]) {
-  /* The drawer writes the sheet's dim onto the backdrop each frame, so this rule
-     owns the colour and nothing else. */
+  /* No blur and no transition here: the sheet driver writes the dim onto the
+     backdrop every frame and animates it in and out, and a constant full-viewport
+     backdrop-filter is a paint this rule has no reason to buy. */
   [data-slot='drawer-backdrop'] {
     position: fixed;
     inset: 0;
     z-index: var(--z-backdrop);
     background: var(--color-overlay);
-    backdrop-filter: blur(2px);
   }
 
   /* The drawer places the sheet inside a fixed viewport and moves it with
-     `translate`; size, surface and the two corners that face the page are ours. */
+     `translate`; the surface, the type and the inner step are the dialog's, and
+     the corners only round on the edges that face the page. */
   [data-slot='drawer-content'] {
     z-index: var(--z-dialog);
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    padding: var(--space-4) var(--space-5) var(--space-5);
+    padding: var(--space-6);
     border: 1px solid var(--color-overlay-line);
     background: var(--color-surface);
     color: var(--color-text);
@@ -29,32 +30,39 @@
        closer to it than two blocks of text sit from each other. */
     &:has(> [data-slot='drawer-handle']) { padding-block-start: var(--space-2); }
 
+    /* A sheet runs to its edge, so the safe area becomes padding on the side
+       that faces the page instead of a gap around the sheet, and a keyboard or a
+       shrinking viewport caps the sheet rather than pushing it off screen. */
     &[data-side='bottom'] {
       inline-size: 100%;
-      max-block-size: calc(100dvh - var(--space-8));
+      max-block-size: calc(var(--available-height, 100dvh) - var(--space-8));
+      padding-block-end: calc(var(--space-6) + env(safe-area-inset-bottom));
       border-start-start-radius: var(--radius-dialog);
       border-start-end-radius: var(--radius-dialog);
     }
 
     &[data-side='top'] {
       inline-size: 100%;
-      max-block-size: calc(100dvh - var(--space-8));
+      max-block-size: calc(var(--available-height, 100dvh) - var(--space-8));
+      padding-block-start: calc(var(--space-6) + env(safe-area-inset-top));
       border-end-start-radius: var(--radius-dialog);
       border-end-end-radius: var(--radius-dialog);
     }
 
     &[data-side='left'],
     &[data-side='right'] {
-      inline-size: min(320px, calc(100vw - var(--space-8)));
+      inline-size: min(calc(320 * var(--ui-unit)), calc(100vw - var(--space-8)));
       block-size: 100%;
     }
 
     &[data-side='left'] {
+      padding-inline-start: calc(var(--space-6) + env(safe-area-inset-left));
       border-start-end-radius: var(--radius-dialog);
       border-end-end-radius: var(--radius-dialog);
     }
 
     &[data-side='right'] {
+      padding-inline-end: calc(var(--space-6) + env(safe-area-inset-right));
       border-start-start-radius: var(--radius-dialog);
       border-end-start-radius: var(--radius-dialog);
     }
@@ -85,7 +93,7 @@
     align-self: center;
     display: grid;
     place-items: center;
-    inline-size: 36px;
+    inline-size: calc(36 * var(--ui-unit));
     block-size: var(--control-xs);
     padding: 0;
     border: 0;

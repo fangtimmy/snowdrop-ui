@@ -5,13 +5,29 @@
     font-weight: 500;
   }
 
+  /* The trigger's box is a field's — that shell, its 12px radius and its focus
+     border live in fields.css. What is added here is the open state, which is a
+     deeper fill of that same field (not a button's), and it holds while the
+     panel is open instead of returning to the resting fill on hover. */
   [data-slot='select-trigger'] {
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--space-2);
     min-inline-size: 168px;
-    padding-inline: 10px;
+    padding-inline: calc(var(--space-3) - var(--field-border));
     font-size: var(--text-md);
     font-weight: 400;
+
+    /* A field darkens its own fill on hover. Left to the button ramp — which is
+       mixed from a darker base — a hovered trigger would read deeper than an
+       open one, and the control would stop looking like the input beside it. */
+    @media (hover: hover) {
+      &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+        border-color: var(--color-field-line-hover);
+        background: var(--color-field-fill-hover);
+      }
+    }
+
+    &[data-open] { background: var(--color-field-fill-hover); }
 
     & > svg {
       /* The field's own glyph size, the same as the leading icon in a field. */
@@ -58,7 +74,7 @@
     min-inline-size: var(--anchor-width);
     max-inline-size: min(320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
     max-block-size: var(--available-height, 320px);
-    padding: 4px;
+    padding: var(--overlay-inset);
     overflow-y: auto;
     overscroll-behavior: contain;
     font-size: var(--text-sm);
