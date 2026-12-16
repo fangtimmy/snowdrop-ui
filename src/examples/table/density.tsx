@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Avatar, AvatarFallback } from '@ui-sdk/react/avatar';
+import { Button } from '@ui-sdk/react/button';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu';
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
 import { Ellipsis } from 'lucide-react';
@@ -30,15 +31,18 @@ export default function TableDensity() {
     <div className="stack">
       <div className="spread">
         <span className="field-hint">行尾菜单提供行操作；合计落在表尾。</span>
-        <SegmentedControl
-          value={density}
-          onValueChange={(next) => next && setDensity(next)}
-          aria-label="表格密度"
-        >
-          <SegmentedControlIndicator />
-          <SegmentedControlItem value="comfortable">舒适</SegmentedControlItem>
-          <SegmentedControlItem value="compact">紧凑</SegmentedControlItem>
-        </SegmentedControl>
+        <div className="row">
+          <Button data-variant="outline" data-size="sm">导出</Button>
+          <SegmentedControl
+            value={density}
+            onValueChange={(next) => next && setDensity(next)}
+            aria-label="表格密度"
+          >
+            <SegmentedControlIndicator />
+            <SegmentedControlItem value="comfortable">舒适</SegmentedControlItem>
+            <SegmentedControlItem value="compact">紧凑</SegmentedControlItem>
+          </SegmentedControl>
+        </div>
       </div>
       <div className="table-frame">
         <table className="table" data-density={density === 'compact' ? 'compact' : undefined} data-sticky>

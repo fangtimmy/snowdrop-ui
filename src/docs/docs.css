@@ -98,6 +98,13 @@
     padding-block: 1px;
   }
 
+  /* At 390 with --ui-scale 1.25 the three labels no longer fit beside the
+     search field, so the switcher drops to its icons instead of being clipped
+     by the bar. The label stays in the accessible name. */
+  @container bar (max-width: 470px) {
+    .docs-theme-label { display: none; }
+  }
+
   .docs-crumbs {
     display: flex;
     min-inline-size: 0;

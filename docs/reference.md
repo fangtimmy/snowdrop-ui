@@ -189,6 +189,7 @@
 | `.popover-anchor` | `components/popover.css` |
 | `.table-frame` | `components/table.css` |
 | `.table` | `components/table.css` |
+| `.row` | `components/table.css` |
 | `.table-check` | `components/table.css` |
 | `.table-num` | `components/table.css` |
 | `.table-actions` | `components/table.css` |

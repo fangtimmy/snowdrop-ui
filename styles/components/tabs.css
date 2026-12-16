@@ -106,22 +106,25 @@
   }
 
   [data-slot='tabs'][data-variant='primary'] {
-    --_inset: calc(var(--space-1) / 2 + 1px);
+    /* The segmented control's track, not a lookalike: same inset, radius and
+       fill, so a boxed choice reads the same whether it switches a panel or
+       a value. Only the semantics and the equal widths differ. */
+    --_inset: var(--space-1);
 
     & [data-slot='tabs-list'] {
       display: inline-flex;
       inline-size: fit-content;
-      gap: calc(var(--space-1) / 2);
+      gap: 0;
       padding: calc(var(--_inset) - 1px);
       border: 1px solid var(--color-segmented-line);
       border-block-end: 1px solid var(--color-segmented-line);
-      border-radius: var(--radius-panel);
-      background: var(--color-subtle);
+      border-radius: var(--radius-overlay);
+      background: var(--color-fill);
       overflow: visible;
     }
 
     & [data-slot='tabs-tab'] {
-      border-radius: max(0px, calc(var(--radius-panel) - var(--_inset)));
+      border-radius: max(0px, calc(var(--radius-overlay) - var(--_inset)));
 
       &[data-selected] {
         background: var(--color-segmented-selected);

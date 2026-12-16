@@ -32,6 +32,11 @@
       vertical-align: middle;
     }
 
+    /* An inline row inside a cell is a person or a tag cluster: kept on one
+       line so the avatar never ends up above its own name in a narrow column.
+       The frame scrolls instead. */
+    & :where(td) :where(.row) { flex-wrap: nowrap; }
+
     & thead th {
       position: relative;
       block-size: var(--row-sm);

@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Button } from '@ui-sdk/react/button';
 import { Resizable, ResizableHandle, ResizablePanel } from '@ui-sdk/react/resizable';
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
+import { Monitor, Moon, Sun } from 'lucide-react';
 import { Sidebar as SidebarIcon } from 'kubai-icons-react/duotone';
 import { PAGES, siblings } from './nav';
 import { sectionById } from '../sections';
@@ -187,8 +188,9 @@ function TopBar({
       >
         <SegmentedControlIndicator />
         {themes.map((item) => (
-          <SegmentedControlItem key={item.value} value={item.value}>
-            {item.label}
+          <SegmentedControlItem key={item.value} value={item.value} aria-label={item.label} title={item.label}>
+            {item.value === 'light' ? <Sun size={15} aria-hidden /> : item.value === 'dark' ? <Moon size={15} aria-hidden /> : <Monitor size={15} aria-hidden />}
+            <span className="docs-theme-label">{item.label}</span>
           </SegmentedControlItem>
         ))}
       </SegmentedControl>
