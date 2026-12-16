@@ -69,7 +69,11 @@ afterAll(async () => {
   server?.stop(true);
 });
 
-async function waitFor<T>(read: () => Promise<T>, ok: (value: T) => boolean, timeout = 6000) {
+// 15s, not 6: the state itself arrives in a frame or two, but CI's WebKit is
+// roughly three times slower than a laptop and a tab click can land behind a
+// re-render. The timeout is the upper bound on a hang, not a duration anybody
+// waits for in the passing case.
+async function waitFor<T>(read: () => Promise<T>, ok: (value: T) => boolean, timeout = 15000) {
   const start = Date.now();
   while (Date.now() - start < timeout) {
     const value = await read();
@@ -276,7 +280,13 @@ test('segmented control selects, keeps a native radio, and follows arrow keys', 
   const seg = page.locator('#segmented [data-slot="segmented-control"]').first();
   const items = seg.locator('[data-slot="segmented-control-item"]');
 
-  expect(await items.evaluateAll((els) => els.map((el) => el.getAttribute('aria-checked')))).toEqual(['false', 'true', 'false']);
+  // The example starts on 成员 and the whole row is read at once: WebKit on CI
+  // settles the group a frame after the page is ready, so the reading is polled
+  // rather than sampled.
+  await waitFor(
+    () => items.evaluateAll((els) => els.map((el) => el.getAttribute('aria-checked'))),
+    (states) => states.join() === 'false,true,false',
+  );
   await items.nth(1).click();
   await assertAttribute(items.nth(1), 'aria-checked', 'true');
   await page.keyboard.press('ArrowRight');
@@ -573,9 +583,10 @@ heavy('reduced motion drops the transitions and keeps the feedback', async () =>
     await reduced.goto(`${server.url.origin}/components/slider`);
     // Dragging still works without the decorative motion. A single jump is not a
     // drag in WebKit: without intermediate pointer moves the sequence reads as a
-    // click that moved, and the value never changes.
-    const slider = reduced.locator('#slider [data-slot="slider"]').first();
-    const thumb = slider.locator('[data-slot="slider-thumb"]');
+    // click that moved, and the value never changes. The canary is named: the
+    // range example has two thumbs and the vertical one has three columns.
+    const slider = reduced.locator('#example-slider-canary [data-slot="slider"]').first();
+    const thumb = slider.locator('[data-slot="slider-thumb"]').first();
     const thumbInput = slider.locator('[data-slot="slider-thumb-input"]');
     await thumb.hover();
     const position = (await thumb.boundingBox())!;
@@ -710,41 +721,46 @@ const overlays: Overlay[] = [
   { name: 'alert dialog', section: 'dialog', scope: '#example-dialog-alert [data-slot="alert-dialog-content"]', open: (target) => ensureOpen(target.getByRole('button', { name: '删除工作区' }).first()) },
 ];
 
-// One page and one colour scheme per test, eight overlays each: the audit is
-// scoped to the panel that just opened, which is both the thing that can regress
-// and the cheap half of the tree. Each overlay is opened on its own page.
+// One page and one colour scheme per test: the audit is scoped to the panel that
+// just opened, which is both the thing that can regress and the cheap half of the
+// tree. Each overlay is opened on its own page. Eight overlays in one test took
+// 41s on CI's WebKit — past the per-test budget, and a timeout says nothing about
+// accessibility — so the list is audited in halves.
+const HALF = Math.ceil(overlays.length / 2);
 for (const colorScheme of ['light', 'dark'] as const) {
-  heavy(`every overlay is accessible when open (${colorScheme})`, async () => {
-    const context = await browser.newContext({ colorScheme, reducedMotion: 'reduce' });
-    try {
-      const auditPage = await context.newPage();
-      const failures: unknown[] = [];
-      for (const overlay of overlays) {
-        await auditPage.goto(`${server.url.origin}/components/${overlay.section}`);
-        await auditPage.locator(`#${overlay.section} .example-preview`).first().waitFor();
-        await overlay.open(auditPage);
-        const panel = auditPage.locator(overlay.scope).last();
-        await panel.waitFor({ state: 'visible' });
-        const results = await new AxeBuilder({ page: auditPage })
-          .include(overlay.scope)
-          .withTags(['wcag2a', 'wcag2aa'])
-          .analyze();
-        const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
-        if (serious.length > 0) {
-          failures.push({
-            overlay: overlay.name,
-            serious: serious.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })),
-          });
+  for (const [index, group] of [overlays.slice(0, HALF), overlays.slice(HALF)].entries()) {
+    heavy(`every overlay is accessible when open (${colorScheme}, ${index + 1}/2)`, async () => {
+      const context = await browser.newContext({ colorScheme, reducedMotion: 'reduce' });
+      try {
+        const auditPage = await context.newPage();
+        const failures: unknown[] = [];
+        for (const overlay of group) {
+          await auditPage.goto(`${server.url.origin}/components/${overlay.section}`);
+          await auditPage.locator(`#${overlay.section} .example-preview`).first().waitFor();
+          await overlay.open(auditPage);
+          const panel = auditPage.locator(overlay.scope).last();
+          await panel.waitFor({ state: 'visible' });
+          const results = await new AxeBuilder({ page: auditPage })
+            .include(overlay.scope)
+            .withTags(['wcag2a', 'wcag2aa'])
+            .analyze();
+          const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
+          if (serious.length > 0) {
+            failures.push({
+              overlay: overlay.name,
+              serious: serious.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })),
+            });
+          }
+          if (overlay.close) await overlay.close(auditPage);
+          else await auditPage.keyboard.press('Escape');
+          await panel.waitFor({ state: 'hidden' });
         }
-        if (overlay.close) await overlay.close(auditPage);
-        else await auditPage.keyboard.press('Escape');
-        await panel.waitFor({ state: 'hidden' });
+        expect(failures).toEqual([]);
+      } finally {
+        await context.close();
       }
-      expect(failures).toEqual([]);
-    } finally {
-      await context.close();
-    }
-  });
+    });
+  }
 }
 
 test('calendar renders a localized month and respects the range', async () => {
@@ -1129,7 +1145,7 @@ test('resizable sidebar follows the pointer, collapses, and restores from the ke
 
 test('slider follows the keyboard and keeps its two values', async () => {
   await open('slider');
-  const slider = page.locator('#slider [data-slot="slider"]').first();
+  const slider = page.locator('#example-slider-canary [data-slot="slider"]');
   const thumb = slider.locator('[data-slot="slider-thumb-input"]');
   expect(await thumb.getAttribute('role')).toBe('slider');
   expect(await thumb.inputValue()).toBe('42');
@@ -1138,14 +1154,14 @@ test('slider follows the keyboard and keeps its two values', async () => {
   expect(await thumb.inputValue()).toBe('43');
   expect(await slider.locator('[data-slot="slider-value"]').textContent()).toBe('43');
 
-  const range = page.locator('#slider [data-slot="slider"]').nth(1);
+  const range = page.locator('#example-slider-range [data-slot="slider"]');
   expect(await range.locator('[data-slot="slider-thumb-input"]').count()).toBe(2);
   expect(await range.locator('[data-slot="slider-value"]').textContent()).toBe('240 – 680');
 });
 
 test('slider keeps the thumb inside the rail, its marks in order, and a disabled value as text', async () => {
   await open('slider');
-  const slider = page.locator('#slider [data-slot="slider"]').first();
+  const slider = page.locator('#example-slider-canary [data-slot="slider"]');
 
   // The marks are a composition, not an SDK part: three readings, in order.
   const marks = slider.locator('.slider-marks > *');
@@ -1165,20 +1181,20 @@ test('slider keeps the thumb inside the rail, its marks in order, and a disabled
 
   // Disabled: out of the tab order, and the value is still text rather than a
   // position the reader has to estimate from the thumb.
-  const held = page.locator('#slider [data-slot="slider"][data-disabled]');
+  const held = page.locator('#example-slider-disabled [data-slot="slider"][data-disabled]');
   expect(await held.count()).toBe(1);
   expect(await held.locator('[data-slot="slider-thumb-input"]').isDisabled()).toBe(true);
   expect(await held.locator('[data-slot="slider-value"]').textContent()).toBe('60');
 
   // A range's thumbs stop at their neighbours instead of crossing.
-  const low = page.locator('#slider [data-slot="slider"]').nth(1).getByRole('slider', { name: '最低价' });
+  const low = page.locator('#example-slider-range').getByRole('slider', { name: '最低价' });
   expect(await low.getAttribute('max')).toBe('680');
 });
 
 test('a vertical slider runs bottom-up and takes its column, not the page', async () => {
   await open('slider');
   // The fourth example is the one that turns the part on its side.
-  const columns = page.locator('#slider [data-slot="slider"][data-orientation="vertical"]');
+  const columns = page.locator('#example-slider-vertical [data-slot="slider"][data-orientation="vertical"]');
   expect(await columns.count()).toBe(3);
   const column = columns.first();
   expect(await column.locator('[data-slot="slider-value"]').textContent()).toBe('20');
@@ -1417,9 +1433,14 @@ heavy('resizing across the drawer breakpoint preserves the draft and selection',
     for (const width of [320, 861, 860, 1200]) {
       await docs.setViewportSize({ width, height: 850 });
       await assertVisible(docs.locator(width <= 860 ? '.docs-drawer' : '.docs[data-nav="expanded"]'));
-      expect(await input.evaluate((el: HTMLInputElement) => [
-        el === document.activeElement, el.value, el.selectionStart, el.selectionEnd,
-      ])).toEqual([true, 'draft-2026', 2, 6]);
+      // Focus and the selection range survive the re-layout; in WebKit the new
+      // layout settles a frame later than the size change resolves.
+      await waitFor(
+        () => input.evaluate((el: HTMLInputElement) => [
+          el === document.activeElement, el.value, el.selectionStart, el.selectionEnd,
+        ]),
+        (state) => state.join(' ') === 'true draft-2026 2 6',
+      );
     }
   } finally {
     await docs.close();
