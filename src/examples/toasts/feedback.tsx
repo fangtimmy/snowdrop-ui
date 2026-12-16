@@ -1,0 +1,55 @@
+import { useEffect, useState } from 'react';
+import { Button } from '@ui-sdk/react/button';
+import { X } from 'lucide-react';
+import { createToaster, Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTitle } from '@ui-sdk/react/toast';
+
+export const meta = {
+  order: 1,
+  label: '反馈类型',
+  note: '通知贴在视口右下角、不占示例框：四个按钮对应四类语气，最多同时显示 3 条，悬停时暂停计时。',
+};
+
+type Kind = 'success' | 'info' | 'warning' | 'error';
+
+const copy: Record<Kind, { title: string; description: string }> = {
+  success: { title: '设置已保存', description: '工作区设置已同步给 3 位成员。' },
+  info: { title: '有新版本可用', description: '刷新页面即可使用 0.8.0。' },
+  warning: { title: '存储空间接近上限', description: '已使用 92%，建议清理历史版本。' },
+  error: { title: '同步失败', description: '网络连接中断，稍后会自动重试。' },
+};
+
+export default function ToastKinds() {
+  const [toaster] = useState(() => createToaster());
+  useEffect(() => () => toaster.dismiss(), [toaster]);
+
+  const notify = (kind: Kind) => {
+    const { title, description } = copy[kind];
+    toaster(title, { type: kind, description });
+  };
+
+  return (
+    <div className="stack">
+      <div className="row">
+        <Button data-size="sm" onClick={() => notify('success')}>保存成功</Button>
+        <Button data-size="sm" onClick={() => notify('info')}>新版本</Button>
+        <Button data-size="sm" onClick={() => notify('warning')}>空间不足</Button>
+        <Button data-size="sm" onClick={() => notify('error')}>同步失败</Button>
+        <span className="field-hint">悬停或聚焦时暂停计时，划动可以提前关掉。</span>
+      </div>
+      <ToastRegion toaster={toaster} side="bottom" align="end" aria-label="通知">
+        {() => (
+          <Toast>
+            <div className="toast-copy">
+              <ToastTitle />
+              <ToastDescription />
+            </div>
+            <ToastAction data-variant="ghost" data-size="sm" />
+            <ToastClose data-variant="ghost" data-size="icon-sm" aria-label="关闭通知">
+              <X aria-hidden="true" />
+            </ToastClose>
+          </Toast>
+        )}
+      </ToastRegion>
+    </div>
+  );
+}
