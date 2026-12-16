@@ -1,0 +1,56 @@
+import {
+  Autocomplete,
+  AutocompleteClear,
+  AutocompleteContent,
+  AutocompleteEmpty,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteItemText,
+  AutocompleteLabel,
+  AutocompleteList,
+  AutocompleteTrigger,
+} from '@ui-sdk/react/autocomplete';
+import { ChevronDown, X } from 'lucide-react';
+
+export const meta = {
+  order: 3,
+  label: '没有匹配',
+  note: '空态只解释列表，不动字段：这个名字照样能提交，所以没有「新建」这一步。',
+};
+
+const members = [
+  { value: 'lin', label: '林知' },
+  { value: 'chen', label: '陈默' },
+  { value: 'zhou', label: '周野' },
+  { value: 'wu', label: '吴桐' },
+  { value: 'zhao', label: '赵岚' },
+];
+
+export default function AutocompleteNoMatch() {
+  return (
+    <Autocomplete defaultOpen defaultValue="钱">
+      <div className="field" style={{ maxInlineSize: '20rem' }}>
+        <AutocompleteLabel>指派给</AutocompleteLabel>
+        <div className="input-group">
+          <AutocompleteInput className="input" />
+          <AutocompleteClear className="input-action" aria-label="清除负责人">
+            <X aria-hidden="true" />
+          </AutocompleteClear>
+          <AutocompleteTrigger className="input-action" aria-label="显示成员">
+            <ChevronDown aria-hidden="true" />
+          </AutocompleteTrigger>
+        </div>
+        <AutocompleteContent>
+          <AutocompleteEmpty>没有匹配的成员。</AutocompleteEmpty>
+          <AutocompleteList>
+            {members.map((member) => (
+              <AutocompleteItem key={member.value} value={member.label}>
+                <AutocompleteItemText />
+              </AutocompleteItem>
+            ))}
+          </AutocompleteList>
+        </AutocompleteContent>
+      </div>
+    </Autocomplete>
+  );
+}
