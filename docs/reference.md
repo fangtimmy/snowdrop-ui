@@ -27,7 +27,7 @@
 | `--color-divider` | `oklch(0.92 0.004 286.32)` | `oklch(0.25 0.006 286.033)` |
 | `--color-control-line` | `oklch(0.81 0.005 265)` | `oklch(0.49 0.006 265)` |
 | `--color-text` | `oklch(0.2103 0.0059 285.89)` | `oklch(0.9911 0 0)` |
-| `--color-muted` | `oklch(0.5517 0.0138 285.94)` | `oklch(0.705 0.015 286.067)` |
+| `--color-muted` | `oklch(0.508 0.0138 285.94)` | `oklch(0.705 0.015 286.067)` |
 | `--color-faint` | `oklch(0.51 0.007 265)` | `oklch(0.7 0.007 265)` |
 | `--color-icon` | `oklch(0.58 0.007 265)` | `oklch(0.66 0.007 265)` |
 | `--color-inverse` | `white` | `oklch(0.16 0.004 265)` |
@@ -52,7 +52,8 @@
 | `--color-on-accent` | `white` | — |
 | `--color-success` | `oklch(0.7329 0.1935 150.81)` | — |
 | `--color-warning` | `oklch(0.7819 0.1585 72.33)` | `oklch(0.8203 0.1388 76.34)` |
-| `--color-danger` | `oklch(0.6532 0.2328 25.74)` | `oklch(0.594 0.1967 24.63)` |
+| `--color-danger` | `oklch(0.556 0.2 25.74)` | `oklch(0.72 0.17 25.74)` |
+| `--color-danger-solid` | `oklch(0.575 0.215 25.74)` | `oklch(0.55 0.2 25.74)` |
 | `--color-on-danger` | `white` | — |
 | `--color-info` | `oklch(0.49 0.13 255)` | `oklch(0.75 0.11 255)` |
 | `--color-overlay` | `oklch(0.18 0.01 265 / .42)` | `rgb(0 0 0 / .62)` |
@@ -90,11 +91,10 @@
 | `--color-segmented-selected-hover` | `color-mix(in srgb, var(--color-segmented-selected) 80%, var(--color-hover))` | — |
 | `--color-button-fill-hover` | `color-mix(in oklab, var(--color-button-fill) 96%, var(--color-text))` | — |
 | `--color-button-open` | `var(--color-button-fill-hover)` | — |
-| `--color-accent-solid` | `var(--color-accent)` | — |
-| `--color-danger-solid` | `var(--color-danger)` | — |
+| `--color-accent-solid` | `color-mix(in oklab, var(--color-accent) 82%, oklch(0.16 0.004 265))` | — |
 | `--color-accent-text` | `color-mix(in oklab, var(--color-accent) 70%, var(--color-text))` | — |
-| `--color-accent-hover` | `color-mix(in oklab, var(--color-accent) 90%, var(--color-on-accent))` | — |
-| `--color-accent-active` | `var(--color-accent-hover)` | — |
+| `--color-accent-hover` | `color-mix(in oklab, var(--color-accent-solid) 90%, var(--color-on-accent))` | — |
+| `--color-accent-active` | `var(--color-accent-solid)` | — |
 | `--color-accent-soft` | `color-mix(in srgb, var(--color-accent) 10%, transparent)` | — |
 | `--color-accent-line` | `color-mix(in srgb, var(--color-accent) 38%, transparent)` | — |
 | `--color-focus-line` | `var(--color-accent)` | — |

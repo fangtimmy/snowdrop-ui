@@ -26,7 +26,9 @@
   :where(.badge)[data-tone='info'] { --_tone: var(--color-info); }
 
   :where(.badge)[data-tone] {
-    --_strength-light: 70%;
+    /* Mixed until the 12px label clears 4.5:1 on the default fill; the raw
+       success and warning tones are fills, not text. */
+    --_strength-light: 56%;
     --_strength-dark: 80%;
 
     color: light-dark(
@@ -34,6 +36,9 @@
       color-mix(in oklab, var(--_tone) var(--_strength-dark), var(--color-text))
     );
   }
+
+  /* Bright yellow needs a deeper mix than green before it clears 4.5:1. */
+  :where(.badge)[data-tone='warning'] { --_strength-light: 52%; }
 
 
   :where(.badge)[data-variant='outline'] {

@@ -12,7 +12,9 @@
   --color-divider: light-dark(oklch(0.92 0.004 286.32), oklch(0.25 0.006 286.033));
   --color-control-line: light-dark(oklch(0.81 0.005 265), oklch(0.49 0.006 265));
   --color-text: light-dark(oklch(0.2103 0.0059 285.89), oklch(0.9911 0 0));
-  --color-muted: light-dark(oklch(0.5517 0.0138 285.94), oklch(0.705 0.015 286.067));
+  /* Muted is read at 12–13px, so it is darker than the tone HeroUI ships;
+     at 0.5517 the small captions sat at 4.43 on the canvas. */
+  --color-muted: light-dark(oklch(0.508 0.0138 285.94), oklch(0.705 0.015 286.067));
   --color-faint: light-dark(oklch(0.51 0.007 265), oklch(0.7 0.007 265));
   --color-icon: light-dark(oklch(0.58 0.007 265), oklch(0.66 0.007 265));
   --color-inverse: light-dark(white, oklch(0.16 0.004 265));
@@ -35,14 +37,18 @@
   --color-field-line-hover: transparent;
   --color-thumb: white;
 
+  /* `--color-accent` is the line and icon tone; `--color-accent-solid` is the
+     fill under white text. They differ on purpose: HeroUI's raw blue is 3.68:1
+     against white, which no amount of token discipline fixes. Skins move the
+     hue and chroma of the accent, so the fill is derived, not duplicated. */
   --color-accent: oklch(0.6204 0.195 254);
   --color-on-accent: white;
-  /* HeroUI keeps success and warning bright in both themes and darkens them
-     only when they become text (badge, notice); the solid fills are the raw
-     tones. */
   --color-success: oklch(0.7329 0.1935 150.81);
   --color-warning: light-dark(oklch(0.7819 0.1585 72.33), oklch(0.8203 0.1388 76.34));
-  --color-danger: light-dark(oklch(0.6532 0.2328 25.74), oklch(0.594 0.1967 24.63));
+  /* Danger is also 14px text (field errors, ghost buttons, due dates), so it
+     carries the text-safe lightness; the solid fill is a separate, darker tone. */
+  --color-danger: light-dark(oklch(0.556 0.2 25.74), oklch(0.72 0.17 25.74));
+  --color-danger-solid: light-dark(oklch(0.575 0.215 25.74), oklch(0.55 0.2 25.74));
   --color-on-danger: white;
   --color-info: light-dark(oklch(0.49 0.13 255), oklch(0.75 0.11 255));
 
@@ -96,11 +102,10 @@
   --color-segmented-selected-hover: color-mix(in srgb, var(--color-segmented-selected) 80%, var(--color-hover));
   --color-button-fill-hover: color-mix(in oklab, var(--color-button-fill) 96%, var(--color-text));
   --color-button-open: var(--color-button-fill-hover);
-  --color-accent-solid: var(--color-accent);
-  --color-danger-solid: var(--color-danger);
+  --color-accent-solid: color-mix(in oklab, var(--color-accent) 82%, oklch(0.16 0.004 265));
   --color-accent-text: color-mix(in oklab, var(--color-accent) 70%, var(--color-text));
-  --color-accent-hover: color-mix(in oklab, var(--color-accent) 90%, var(--color-on-accent));
-  --color-accent-active: var(--color-accent-hover);
+  --color-accent-hover: color-mix(in oklab, var(--color-accent-solid) 90%, var(--color-on-accent));
+  --color-accent-active: var(--color-accent-solid);
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 10%, transparent);
   --color-accent-line: color-mix(in srgb, var(--color-accent) 38%, transparent);
   --color-focus-line: var(--color-accent);

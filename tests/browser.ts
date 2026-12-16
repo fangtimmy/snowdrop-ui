@@ -355,7 +355,7 @@ test('input group clears text and returns focus to the field', async () => {
 
 test('a composite date control reports invalid input', async () => {
   await open('dates');
-  const group = page.locator('#dates .input-group');
+  const group = page.locator('#example-dates-picker .input-group').first();
   const input = group.getByRole('textbox');
   const initial = await input.inputValue();
   try {
@@ -696,10 +696,10 @@ test('calendar renders a localized month and respects the range', async () => {
 
 test('date picker writes the ISO value and closes on select', async () => {
   await open('dates');
-  const trigger = page.getByRole('button', { name: '打开日历' });
+  const trigger = page.locator('#example-dates-picker').getByRole('button', { name: '打开日历' });
   await trigger.scrollIntoViewIfNeeded();
   await trigger.click();
-  const content = page.locator('[data-slot="date-picker-content"]');
+  const content = page.locator('#example-dates-picker [data-slot="date-picker-content"]');
   await assertVisible(content);
   expect(await content.getAttribute('aria-label')).toBe('选择日期');
 
@@ -708,17 +708,17 @@ test('date picker writes the ISO value and closes on select', async () => {
   expect(await day.getAttribute('aria-label')).toContain('2026年11月25日');
   await day.click();
   await assertHidden(content);
-  expect(await page.locator('[data-slot="date-picker-input"]').inputValue()).toBe('2026/11/25');
+  expect(await page.locator('#example-dates-picker [data-slot="date-picker-input"]').inputValue()).toBe('2026/11/25');
   expect(await page.locator('input[name="due"]').inputValue()).toBe('2026-11-25');
   await assertVisible(page.getByText('当前：2026-11-25'));
 });
 
 test('date picker opens from the keyboard', async () => {
   await open('dates');
-  const trigger = page.getByRole('button', { name: '打开日历' });
+  const trigger = page.locator('#example-dates-picker').getByRole('button', { name: '打开日历' });
   await trigger.focus();
   await page.keyboard.press('Enter');
-  const content = page.locator('[data-slot="date-picker-content"]');
+  const content = page.locator('#example-dates-picker [data-slot="date-picker-content"]');
   await assertVisible(content);
   await page.keyboard.press('Escape');
   await assertHidden(content);
@@ -930,7 +930,7 @@ test('combobox chips add and remove multiple values', async () => {
 
 test('command filters, runs an action, and reports no matches', async () => {
   await open('command');
-  const command = page.locator('#command');
+  const command = page.locator('#example-command-project');
   await command.scrollIntoViewIfNeeded();
   const input = command.locator('[data-slot="command-input"]');
   await input.fill('复制');
@@ -950,7 +950,7 @@ test('command filters, runs an action, and reports no matches', async () => {
 
 test('pagination follows page changes', async () => {
   await open('pagination');
-  const pagination = page.locator('#pagination [data-slot="pagination"]');
+  const pagination = page.locator('#example-pagination-pages [data-slot="pagination"]');
   await pagination.scrollIntoViewIfNeeded();
   expect(await pagination.locator('[data-current]').textContent()).toBe('3');
 
@@ -964,7 +964,7 @@ test('pagination follows page changes', async () => {
 
 test('accordion opens one section at a time', async () => {
   await open('accordion');
-  const triggers = page.locator('#accordion [data-slot="accordion-trigger"]');
+  const triggers = page.locator('#example-accordion-basics [data-slot="accordion-trigger"]');
   expect(await triggers.count()).toBe(3);
   await assertAttribute(triggers.nth(0), 'aria-expanded', 'true');
   await assertAttribute(triggers.nth(1), 'aria-expanded', 'false');
@@ -1580,7 +1580,7 @@ test('touch baseline drops the native tap flash and keeps gestures native', asyn
   expect(readFileSync(join(root, 'styles/components/dialog.css'), 'utf8'))
     .toContain('env(safe-area-inset-bottom)');
   expect(readFileSync(join(root, 'styles/components/toast.css'), 'utf8'))
-    .toContain('max(16px, env(safe-area-inset-top))');
+    .toContain('max(var(--space-4), env(safe-area-inset-top))');
   expect(readFileSync(join(root, 'styles/components/tabs.css'), 'utf8'))
     .toContain('overflow-x: auto');
 });
@@ -1670,23 +1670,23 @@ for (const colorScheme of ['light', 'dark'] as const) {
     try {
       // The canvas colour comes from the calendar, one page at a time.
       await target.goto(`${server.url.origin}/components/dates`);
-      const calendar = target.locator('#dates [data-slot="calendar"]');
+      const calendar = target.locator('#example-dates-inline [data-slot="calendar"]');
       await calendar.waitFor();
       const canvas = await computed(calendar, 'background-color');
-      const selected = target.locator('#dates [data-slot="calendar-day"][data-selected]');
+      const selected = calendar.locator('[data-slot="calendar-day"][data-selected]').first();
       expect(await computed(selected, 'background-color')).not.toBe(canvas);
 
       await target.goto(`${server.url.origin}/components/choices`);
-      const choices = target.locator('#choices');
-      await choices.locator('.example-preview').first().waitFor();
+      const choices = target.locator('#choices .example-preview');
+      await choices.first().waitFor();
       for (const selector of ['.radio:checked', '.checkbox:indeterminate', '[data-slot="checkbox-indicator"][data-indeterminate]']) {
-        const mark = choices.locator(selector);
+        const mark = choices.filter({ has: target.locator(selector) }).first().locator(selector).first();
         const fill = await mark.evaluate((el) => getComputedStyle(el, '::after').backgroundColor);
         expect(fill).not.toBe(canvas);
       }
 
       await target.goto(`${server.url.origin}/components/tabs`);
-      const indicator = target.locator('#tabs [data-slot="tabs-indicator"]');
+      const indicator = target.locator('#tabs [data-slot="tabs-indicator"]').first();
       await indicator.waitFor();
       expect(await computed(indicator, 'background-color')).not.toBe(canvas);
 
