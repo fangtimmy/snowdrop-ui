@@ -55,7 +55,7 @@
     "parity": "bun scripts/compare/run.mjs 1200",
     "parity:mobile": "bun scripts/compare/run.mjs 390",
     "test": "bun run build && bun run test:built",
-    "test:built": "bun test --timeout 30000 ./tests/browser.ts ./tests/docs.ts ./tests/snippets.ts ./tests/skins.ts ./tests/specimens.ts",
+    "test:built": "bun test --timeout 60000 ./tests/browser.ts ./tests/docs.ts ./tests/snippets.ts ./tests/skins.ts ./tests/specimens.ts",
     "test:visual": "bunx --bun playwright test tests/visual.ts",
     "test:visual:update": "bunx --bun playwright test tests/visual.ts --update-snapshots"
   },

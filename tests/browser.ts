@@ -653,7 +653,16 @@ heavy('no serious automated accessibility violations in the pages that hold the 
         await auditPage.emulateMedia({ colorScheme });
         const results = await new AxeBuilder({ page: auditPage }).withTags(['wcag2a', 'wcag2aa']).analyze();
         const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
-        if (serious.length) failures.push({ section, colorScheme, ids: serious.map((violation) => violation.id) });
+        // The element is part of the failure: `scrollable-region-focusable` on a
+        // page with five frames says nothing about which frame, and the answer
+        // has to be readable from the log rather than reproduced by hand.
+        if (serious.length) {
+          failures.push({
+            section,
+            colorScheme,
+            ids: serious.map((violation) => `${violation.id} → ${violation.nodes.map((node) => node.target.join(' ')).join(' | ')}`),
+          });
+        }
       }
     }
     expect(failures).toEqual([]);
@@ -1164,6 +1173,36 @@ test('slider keeps the thumb inside the rail, its marks in order, and a disabled
   // A range's thumbs stop at their neighbours instead of crossing.
   const low = page.locator('#slider [data-slot="slider"]').nth(1).getByRole('slider', { name: '最低价' });
   expect(await low.getAttribute('max')).toBe('680');
+});
+
+test('a vertical slider runs bottom-up and takes its column, not the page', async () => {
+  await open('slider');
+  // The fourth example is the one that turns the part on its side.
+  const columns = page.locator('#slider [data-slot="slider"][data-orientation="vertical"]');
+  expect(await columns.count()).toBe(3);
+  const column = columns.first();
+  expect(await column.locator('[data-slot="slider-value"]').textContent()).toBe('20');
+
+  // Bottom is the minimum: a fifth of the rail is filled, measured from the end
+  // the fill grows from, and the rail is taller than it is wide.
+  const rail = (await column.locator('[data-slot="slider-track"]').boundingBox())!;
+  const fill = (await column.locator('[data-slot="slider-indicator"]').boundingBox())!;
+  expect(rail.width).toBeLessThan(rail.height);
+  expect(fill.y + fill.height).toBeCloseTo(rail.y + rail.height, 0);
+  expect(fill.height / rail.height).toBeCloseTo(0.2, 1);
+
+  // Up is more, which is the only thing that tells a reader the axis is turned.
+  const input = column.locator('[data-slot="slider-thumb-input"]');
+  await input.focus();
+  await page.keyboard.press('ArrowUp');
+  expect(await input.inputValue()).toBe('21');
+  expect(await column.locator('[data-slot="slider-value"]').textContent()).toBe('21');
+
+  // The rail keeps the horizontal slider's width, so the family still reads as
+  // one set of shapes; the thumb turns with it.
+  const thumb = (await column.locator('[data-slot="slider-thumb"]').boundingBox())!;
+  expect(thumb.width).toBeCloseTo(rail.width, 0);
+  expect(thumb.height).toBeGreaterThan(thumb.width);
 });
 
 test('progress exposes its value', async () => {
