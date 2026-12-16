@@ -13,7 +13,7 @@ const frame: CSSProperties = { maxInlineSize: '320px' };
 export default function ListboxSingle() {
   return (
     <div className="stack" style={frame}>
-      <span className="field-label" id="listbox-frequency-label">通知频率</span>
+      <span className="listbox-label" id="listbox-frequency-label">通知频率</span>
       <Listbox aria-labelledby="listbox-frequency-label" defaultValue="hourly">
         <ListboxItem value="realtime">
           实时推送

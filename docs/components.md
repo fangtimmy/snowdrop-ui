@@ -86,8 +86,8 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 
 - `NumberInput`、`PasswordInput` 用 `--control-md`，`OTPInput` 的方格用 `--control-lg`，步进按钮和密码的眼睛在壳的内边距里，不额外长出一个盒子。
 - 验证码的每一格是画出来的，只有一层透明原生输入持有值和选区；所以粘贴、退格和方向键仍是浏览器行为。
-- `Autocomplete` 是「把选择器的弹层挂在输入框上」：字段和输入框是 `.input` 那一套，建议行的几何和 `Select` 完全一致，键盘与指针高亮都用 `--color-hover`。
-- `Listbox` 是选择器弹层「常驻」的形态：行还是那些行，外框换成字段的，因为它在文档流里，没有阴影来说明它是一层。
+- `Autocomplete` 是「把选择器的弹层挂在输入框上」：字段和输入框是 `.input` 那一套，建议行的几何和 `Select` 完全一致；指针悬停和键盘所在行用 `--color-default` 的灰底，已选行只留勾号，不把灰底带出弹层。
+- `Listbox` 是选择器弹层「常驻」的形态：行还是那些行，但不加外框；它在文档流里，表面由所在的卡片或面板提供，行距 4 个设计单位，指针悬停才出现灰底。
 - `ColorPicker` 是一台仪器：色板、色相与透明度轨道、十六进制字段和预设方块，形状分别借自滑块、开关和复选框，没有第二套皮肤。
 
 ## 按钮与标签
@@ -207,7 +207,26 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Select>
 ```
 
-选择器触发器复用字段外框，宽 168px 起；展开时内部箭头旋转 180°。面板最小宽度跟随 `--anchor-width`，选项最小高度 `--row-md`，禁用项降低透明度。灰底标记 SDK 当前高亮，右侧勾号标记已选。选择值通过隐藏的 `textarea` 参与表单提交。
+选择器触发器复用字段外框，宽 168px 起；展开时内部箭头旋转 180°。面板宽度跟随 `--anchor-width`，但不超过 320px 或视口，选项最小高度 `--row-md`，禁用项降低透明度。灰底标记指针或键盘当前所在的行，右侧勾号标记已选；已选行不带灰底。选择值通过隐藏的 `textarea` 参与表单提交。
+
+选项多时，把 `SelectInput` 放进 `SelectContent`、把选项包进 `SelectList`：筛选框占面板顶部 12 个设计单位的边距，是 `.input-group` 加 `data-variant="secondary"` 的填充字段，列表在它下方滚动，`SelectEmpty` 在没有匹配时出现。`SelectInput` 也可以不加外壳直接写，样式相同。
+
+```tsx
+<SelectContent sideOffset={8}>
+  <div className="input-group" data-variant="secondary">
+    <Search aria-hidden="true" />
+    <SelectInput className="input" aria-label="查找成员" placeholder="查找成员" />
+  </div>
+  <SelectEmpty>没有匹配的成员。</SelectEmpty>
+  <SelectList>
+    <SelectItem value="lin" label="林知">
+      林知
+      <span className="field-hint">设计系统</span>
+      <SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator>
+    </SelectItem>
+  </SelectList>
+</SelectContent>
+```
 
 ```tsx
 <Combobox name="assignee" defaultValue="lin" itemToLabel={labelOf}>
@@ -231,7 +250,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Combobox>
 ```
 
-单选复用 `.input-group` 的字段外框；多选把 `ComboboxInput` 放进 `ComboboxChips`，输入位与标签高度均取 `--control-xs`，并用 `ComboboxChipRemove` 提供移除按钮。面板宽 220px 起，列表最多约六行，按浮层可用高度收缩，选项行最小高度 `--row-md`。输入即筛选；选中后，值是列表里的选项，不是临时输入的文本。表单提交的是选项值，查询文本不会提交。
+单选复用 `.input-group` 的字段外框；多选把 `ComboboxInput` 放进 `ComboboxChips`，输入位与标签高度均取 `--control-xs`，并用 `ComboboxChipRemove` 提供移除按钮。面板宽 220px 起、320px 止，列表最多约六行，按浮层可用高度收缩，选项行最小高度 `--row-md`。输入即筛选；选中后，值是列表里的选项，不是临时输入的文本。表单提交的是选项值，查询文本不会提交。
 
 ```tsx
 <Command onAction={run}>

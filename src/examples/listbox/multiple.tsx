@@ -19,7 +19,7 @@ const caption: CSSProperties = { color: 'var(--color-muted)', fontSize: 'var(--t
 export default function ListboxMultiple() {
   return (
     <div className="stack" style={frame}>
-      <span className="field-label" id="listbox-email-label">邮件通知范围</span>
+      <span className="listbox-label" id="listbox-email-label">邮件通知范围</span>
       <Listbox
         multiple
         activation="automatic"

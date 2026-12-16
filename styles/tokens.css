@@ -118,6 +118,7 @@
   --text-2xl: calc(23 * var(--ui-unit));
   --text-3xl: calc(29 * var(--ui-unit));
 
+  --icon-xs: calc(12 * var(--ui-unit));
   --icon-sm: calc(14 * var(--ui-unit));
   --icon-md: calc(16 * var(--ui-unit));
   --icon-lg: calc(20 * var(--ui-unit));

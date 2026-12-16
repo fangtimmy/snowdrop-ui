@@ -1,14 +1,8 @@
 @scope ([data-ui]) {
-  [data-slot='select-label'] {
-    color: var(--color-text);
-    font-size: var(--text-sm);
-    font-weight: 500;
-  }
-
   /* The trigger's box is a field's — that shell, its 12px radius and its focus
-     border live in fields.css. What is added here is the open state, which is a
-     deeper fill of that same field (not a button's), and it holds while the
-     panel is open instead of returning to the resting fill on hover. */
+     border live in fields.css. What is added here is the open state: it keeps
+     the field's fill and only turns its chevron, because the panel below is
+     already the sign that the list is open. */
   [data-slot='select-trigger'] {
     justify-content: space-between;
     gap: var(--space-2);
@@ -17,17 +11,12 @@
     font-size: var(--text-md);
     font-weight: 400;
 
-    /* A field darkens its own fill on hover. Left to the button ramp — which is
-       mixed from a darker base — a hovered trigger would read deeper than an
-       open one, and the control would stop looking like the input beside it. */
     @media (hover: hover) {
       &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
         border-color: var(--color-field-line-hover);
         background: var(--_field-hover, var(--color-field-fill-hover));
       }
     }
-
-    &[data-open] { background: var(--_field-hover, var(--color-field-fill-hover)); }
 
     & > svg {
       /* The field's own glyph size, the same as the leading icon in a field. */
@@ -71,12 +60,64 @@
   [data-slot='select-content'] {
     display: flex;
     flex-direction: column;
-    min-inline-size: var(--anchor-width);
-    max-inline-size: min(320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    gap: var(--space-1);
+    /* Width follows the trigger but stops at 320, and never outgrows the
+       viewport; `inline-size` works because a minimum would beat the cap. */
+    inline-size: min(var(--anchor-width, 100%), 320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
     max-block-size: var(--available-height, 320px);
     padding: var(--overlay-inset);
     overflow-y: auto;
     overscroll-behavior: contain;
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
+  }
+
+  /* A searchable select puts a finder above the rows. The finder is inset by
+     the popover's own 12px gutter and is the fill variant, so it reads as part
+     of the panel instead of a field inside a field; the rows keep their 6px
+     inset in the list below it. */
+  [data-slot='select-content']:has(> :where(.input-group, [data-slot='input-group'], [data-slot='select-input'])) {
+    gap: 0;
+    padding: 0;
+
+    & > :where(.input-group, [data-slot='input-group']) {
+      margin: calc(var(--space-2) + var(--space-1) - 1px) calc(var(--space-3) - 1px) var(--space-1);
+    }
+
+    /* A bare `SelectInput` is the same finder without an icon slot: it owns its
+       box instead of sitting inside a field's. */
+    & > [data-slot='select-input'] {
+      box-sizing: border-box;
+      block-size: var(--control-md);
+      margin: calc(var(--space-2) + var(--space-1) - 1px) calc(var(--space-3) - 1px) var(--space-1);
+      padding-inline: calc(var(--space-3) - var(--field-border));
+      border: var(--field-border) solid transparent;
+      border-radius: var(--radius-control);
+      background: var(--color-field-fill);
+      color: var(--color-text);
+      font: inherit;
+      font-size: var(--text-md);
+      outline: none;
+
+      &::placeholder { color: var(--color-faint); }
+      &:focus { border-color: var(--color-accent); }
+    }
+
+    & > [data-slot='select-list'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      padding-block: var(--overlay-inset) calc(var(--overlay-inset) + 1px);
+      padding-inline: var(--overlay-inset);
+      outline: none;
+    }
+  }
+
+  [data-slot='select-empty'] {
+    padding: var(--space-2);
+    color: var(--color-muted);
+    font-size: var(--text-md);
+    text-align: center;
+
+    &:empty { display: none; }
   }
 }

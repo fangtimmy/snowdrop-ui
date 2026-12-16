@@ -802,8 +802,9 @@ test('menu checkbox and radio items stay open', async () => {
 
 test('select changes its value and submits it', async () => {
   await open('select');
-  const trigger = page.locator('#select [data-slot="select-trigger"]');
-  const content = page.locator('[data-slot="select-content"]');
+  const owner = page.locator('#example-select-owner');
+  const trigger = owner.locator('[data-slot="select-trigger"]');
+  const content = owner.locator('[data-slot="select-content"]');
   // The example starts open for the card wall; close it, then open it by hand.
   await page.keyboard.press('Escape');
   await assertHidden(content);
@@ -812,7 +813,7 @@ test('select changes its value and submits it', async () => {
   await assertVisible(content);
   await waitFor(() => content.getAttribute('role'), (role) => role === 'listbox');
 
-  const items = page.locator('[data-slot="select-item"]');
+  const items = owner.locator('[data-slot="select-item"]');
   expect(await items.nth(0).getAttribute('aria-selected')).toBe('true');
   expect(await items.nth(3).getAttribute('aria-disabled')).toBe('true');
   await items.nth(1).hover();
@@ -821,15 +822,16 @@ test('select changes its value and submits it', async () => {
   await assertHidden(items.nth(1).locator('[data-slot="select-item-indicator"]'));
   await items.nth(1).click();
   await assertHidden(content);
-  expect(await page.locator('#select [data-slot="select-value"]').textContent()).toBe('陈默');
-  await assertVisible(page.getByText('当前：陈默'));
-  expect(await page.evaluate(() => document.querySelector<HTMLTextAreaElement>('#select textarea[name="owner"]')?.value)).toBe('chen');
+  expect(await owner.locator('[data-slot="select-value"]').textContent()).toBe('陈默');
+  await assertVisible(owner.getByText('当前：陈默'));
+  expect(await page.evaluate(() => document.querySelector<HTMLTextAreaElement>('#example-select-owner textarea[name="owner"]')?.value)).toBe('chen');
 });
 
 test('select works from the keyboard', async () => {
   await open('select');
-  const trigger = page.locator('#select [data-slot="select-trigger"]');
-  const content = page.locator('[data-slot="select-content"]');
+  const owner = page.locator('#example-select-owner');
+  const trigger = owner.locator('[data-slot="select-trigger"]');
+  const content = owner.locator('[data-slot="select-content"]');
   // The example starts open, so close it and let the keyboard open it again.
   await page.keyboard.press('Escape');
   await assertHidden(content);
@@ -840,8 +842,36 @@ test('select works from the keyboard', async () => {
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await assertHidden(content);
-  expect(await page.locator('#select [data-slot="select-value"]').textContent()).toBe('陈默');
-  expect(await page.evaluate(() => document.querySelector<HTMLTextAreaElement>('#select textarea[name="owner"]')?.value)).toBe('chen');
+  expect(await owner.locator('[data-slot="select-value"]').textContent()).toBe('陈默');
+  expect(await page.evaluate(() => document.querySelector<HTMLTextAreaElement>('#example-select-owner textarea[name="owner"]')?.value)).toBe('chen');
+});
+
+test('searchable select filters in the panel and reports an empty list', async () => {
+  await open('select', 2);
+  const figure = page.locator('#example-select-searchable');
+  const trigger = figure.locator('[data-slot="select-trigger"]');
+  const content = figure.locator('[data-slot="select-content"]');
+  const input = figure.locator('[data-slot="select-input"]');
+  await trigger.scrollIntoViewIfNeeded();
+  await ensureOpen(trigger);
+  await assertVisible(content);
+
+  await input.fill('陈');
+  await waitFor(() => figure.locator('[data-slot="select-item"]:visible').count(), (count) => count === 1);
+  expect(await figure.locator('[data-slot="select-item"]:visible').textContent()).toContain('陈默');
+
+  await input.fill('zzz');
+  await assertVisible(figure.locator('[data-slot="select-empty"]'));
+  expect(await figure.locator('[data-slot="select-item"]:visible').count()).toBe(0);
+
+  // The field keeps focus; Arrow keys move the highlight, Enter chooses.
+  await input.fill('陈');
+  await waitFor(() => figure.locator('[data-slot="select-item"]:visible').count(), (count) => count === 1);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await assertHidden(content);
+  expect(await trigger.textContent()).toContain('陈默');
+  expect(await page.evaluate(() => document.querySelector<HTMLTextAreaElement>('#example-select-searchable textarea[name="owner"]')?.value)).toBe('chen');
 });
 
 test('combobox filters, restores on Escape, and submits the value', async () => {
@@ -1663,12 +1693,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
       // The select example starts open for the card wall: close it so the
       // keyboard still gets to open the listbox.
       await target.goto(`${server.url.origin}/components/select`);
-      const selectTrigger = target.locator('#select [data-slot="select-trigger"]');
+      const owner = target.locator('#example-select-owner');
+      const selectTrigger = owner.locator('[data-slot="select-trigger"]');
       await selectTrigger.waitFor();
       await target.keyboard.press('Escape');
-      await assertHidden(target.locator('#select [data-slot="select-content"]'));
+      await assertHidden(owner.locator('[data-slot="select-content"]'));
       await selectTrigger.press('Enter');
-      const items = target.locator('#select [data-slot="select-item"]');
+      const items = owner.locator('[data-slot="select-item"]');
       await assertStyle(items.first(), 'outline-style', 'solid');
       await target.keyboard.press('ArrowDown');
       await assertStyle(items.nth(1), 'outline-style', 'solid');

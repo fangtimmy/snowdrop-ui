@@ -2,13 +2,16 @@
   /* The popup's surface is overlay.css's; what is set here is the anchor width
      and the inset its rows nest inside. */
   [data-slot='combobox-content'] {
-    inline-size: var(--anchor-width);
+    inline-size: min(var(--anchor-width, 100%), 320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
     min-inline-size: 220px;
-    max-inline-size: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
     padding: var(--overlay-inset);
+    font-size: var(--text-md);
   }
 
   [data-slot='combobox-list'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
     max-block-size: min(calc(var(--row-md) * 6), calc(var(--available-height, 100dvh) - 2 * var(--overlay-inset)));
     overflow-y: auto;
     overscroll-behavior: contain;

@@ -62,7 +62,7 @@
     background: transparent;
     color: var(--color-text);
     font-size: var(--text-md);
-    font-weight: 500;
+    font-weight: 400;
     line-height: calc(20 * var(--ui-unit));
     overflow-wrap: anywhere;
     cursor: pointer;
@@ -84,7 +84,6 @@
     }
     &:is([data-disabled], [aria-disabled='true']):not([data-pending], [aria-busy='true']) {
       opacity: var(--opacity-disabled);
-      cursor: not-allowed;
       cursor: not-allowed;
     }
     &:is([data-pending], [aria-busy='true']) { background: var(--color-subtle); cursor: progress; }
@@ -126,16 +125,18 @@
     [data-slot='combobox-item-indicator']
   ) {
     display: inline-grid;
-    color: var(--color-accent);
+    color: inherit;
     margin-inline-start: auto;
     place-items: center;
-    inline-size: var(--icon-sm);
-    block-size: var(--icon-sm);
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
     flex: none;
 
+    /* The tick is drawn inside a 16px hit box, at the same size as a small
+       action glyph: a 14px mark reads as a second icon rather than a state. */
     & > svg {
-      inline-size: var(--icon-sm);
-      block-size: var(--icon-sm);
+      inline-size: var(--icon-xs);
+      block-size: var(--icon-xs);
       color: inherit;
     }
 
@@ -175,9 +176,27 @@
     font-weight: 600;
   }
 
+  /* Inside a picker the gray band means "under the pointer" or "the keyboard is
+     here", not "this option was highlighted once". A picked row keeps only its
+     tick, so it cannot be mistaken for a hovered one. */
+  :where(
+    [data-slot='select-item'], [data-slot='combobox-item'],
+    [data-slot='autocomplete-item'], [data-slot='listbox-item']
+  )[data-highlighted] {
+    background: transparent;
+
+    &[data-disabled], &[aria-disabled='true'] { background: transparent; }
+
+    @media (hover: hover) {
+      &:hover:where(:not(:active, [data-disabled], [aria-disabled='true'])) { background: var(--color-default); }
+    }
+
+    &:focus-visible { background: var(--color-default); }
+  }
+
   :where([data-slot='combobox-item-text'], [data-slot='autocomplete-item-text'], [data-slot='command-item-text']) mark {
     background: transparent;
-    color: var(--color-accent-text);
-    font-weight: 600;
+    color: inherit;
+    font-weight: inherit;
   }
 }

@@ -1,24 +1,21 @@
 @scope ([data-ui]) {
-  /* The field itself is `.input` (or a `.input-group`); only the label and the
-     popup belong to this file. */
-  [data-slot='autocomplete-label'] {
-    color: var(--color-text);
-    font-size: var(--text-sm);
-    font-weight: 500;
-  }
-
+  /* The field itself is `.input` (or a `.input-group`); only the popup belongs
+     to this file. The label is fields.css's. */
   [data-slot='autocomplete-content'] {
-    min-inline-size: var(--anchor-width);
-    max-inline-size: min(320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    inline-size: min(var(--anchor-width, 100%), 320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
     max-block-size: var(--available-height, 320px);
     padding: var(--overlay-inset);
     overflow-y: auto;
     overscroll-behavior: contain;
+    font-size: var(--text-md);
   }
 
   /* The list never takes focus: the field keeps it and points at a row, so a
      focus ring here would draw a second target. */
   [data-slot='autocomplete-list'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
     outline: none;
   }
 

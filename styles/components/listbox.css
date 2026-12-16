@@ -1,13 +1,17 @@
 @scope ([data-ui]) {
-  /* The collection rows live in overlay.css; this list remains in the flow. */
+  /* A collection in the flow is bare: it is the rows a card or a panel already
+     supplies, not a second surface with its own rim. */
   [data-slot='listbox'] {
     display: flex;
     flex-direction: column;
-    padding: var(--overlay-inset);
-    border: 1px solid var(--color-field-line);
-    border-radius: var(--radius-overlay);
-    background: var(--_field-rest, var(--color-field-fill));
+    gap: var(--space-1);
+    padding: var(--space-1);
+    overflow: clip;
+    font-size: inherit;
     outline: none;
+
+    /* Inside a popover the panel's own inset applies, not this one. */
+    & :where([data-slot='listbox-item']) { font-size: inherit; }
 
     &:focus-visible { outline: 1px solid var(--color-focus-line); outline-offset: -1px; }
     &[data-disabled] {
@@ -18,18 +22,30 @@
     }
 
     @media (forced-colors: active) {
-      border-color: CanvasText;
       &:focus-visible { outline-color: CanvasText; }
     }
   }
 
-  /* Selection persists when keyboard focus moves to another option. */
+  /* Rows are 10px inset in a popover and 8px in the flow. */
+  [data-slot='listbox'] > [data-slot='listbox-item'] { padding-inline: var(--space-2); }
+
+  /* A caption above an inline collection starts on the rows' text column, not
+     on the list's rim, so the label and the first row read as one block. */
+  .listbox-label {
+    padding-inline-start: var(--space-3);
+    color: var(--color-text);
+    font-size: var(--text-md);
+    font-weight: 500;
+    line-height: calc(20 * var(--ui-unit));
+  }
+
+  /* A selected row is marked by its tick, not by a tint: the fill means hover
+     and keyboard focus, and a selected row that stays tinted cannot show them. */
   [data-slot='listbox-item'] {
-    &[data-selected] { background: var(--color-selection); }
     &:focus-visible { outline: 1px solid var(--color-focus-line); outline-offset: -1px; }
 
     @media (hover: hover) {
-      &:hover:where(:not(:active, [data-disabled], [data-selected])) { background: var(--color-hover); }
+      &:hover:where(:not(:active, [data-disabled], [aria-disabled='true'])) { background: var(--color-default); }
     }
 
     @media (forced-colors: active) {
