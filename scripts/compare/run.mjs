@@ -66,8 +66,12 @@ function flatten(probe) {
   if (!probe) return flat;
   flat.width = probe.box.width;
   flat.height = probe.box.height;
+  // Corner radii, padding and gaps are arrays because a box can have one value
+  // per side. They stay arrays under their own names: emitting `radius[0]` was
+  // how every one of these fields silently fell out of the comparison, because
+  // the tolerance table names `radius`, not `radius[0]`.
   for (const field of ['radius', 'padding', 'gap']) {
-    if (Array.isArray(probe[field])) probe[field].forEach((value, i) => { flat[field + '[' + i + ']'] = value; });
+    if (Array.isArray(probe[field])) flat[field] = probe[field];
   }
   for (const [key, value] of Object.entries(probe.font)) flat['font.' + key] = value;
   for (const [key, value] of Object.entries(probe.colors)) flat['color.' + key] = value;
@@ -85,8 +89,6 @@ function compareProbe(key, reference, candidate, accept = []) {
   const rows = [];
   for (const [field, limit] of Object.entries(tolerance)) {
     if (accept.includes(field)) continue;
-    const [a, b] = [hero[field], ours[field]];
-    if (a === undefined || b === undefined) continue;
     // A border colour only means something when a border is drawn; measure.mjs
     // already folds the border's alpha into its width, so an invisible 1px
     // border counts as no border here.
@@ -95,12 +97,21 @@ function compareProbe(key, reference, candidate, accept = []) {
     // not a fact about the design either.
     const unpainted = (side) => side.borderWidth === 0 || deltaE(side.colors.border, side.colors.fill) < 1;
     if (field === 'color.border' && unpainted(reference) && unpainted(candidate)) continue;
-    const delta = field.startsWith('color.') ? deltaE(a, b) : Math.abs(a - b);
-    // Line height never moves a glyph inside a fixed, centred control; the pair
-    // image is the evidence for text position. It is reported, never failed.
-    const cap = field === 'font.lineHeight' ? 'near' : 'diff';
-    const verdict = delta === 0 ? 'ok' : delta <= limit ? 'ok' : delta <= limit * 2 || cap === 'near' ? 'near' : 'diff';
-    rows.push({ key, field, hero: a, ours: b, delta: Math.round(delta * 100) / 100, verdict });
+    // One row per side for the array fields, so a padding of 24/16/24/16 cannot
+    // hide behind a matched average.
+    const pairs = Array.isArray(hero[field])
+      ? hero[field].map((value, i) => [value, ours[field]?.[i], field + '[' + i + ']'])
+      : [[hero[field], ours[field], field]];
+    for (const [a, b, name] of pairs) {
+      if (a === undefined || b === undefined) continue;
+      const delta = name.startsWith('color.') ? deltaE(a, b) : Math.abs(a - b);
+      if (!Number.isFinite(delta)) continue;
+      // Line height never moves a glyph inside a fixed, centred control; the pair
+      // image is the evidence for text position. It is reported, never failed.
+      const cap = name === 'font.lineHeight' ? 'near' : 'diff';
+      const verdict = delta === 0 ? 'ok' : delta <= limit ? 'ok' : delta <= limit * 2 || cap === 'near' ? 'near' : 'diff';
+      rows.push({ key, field: name, hero: a, ours: b, delta: Math.round(delta * 100) / 100, verdict });
+    }
   }
   if (hero.shadow !== ours.shadow && !accept.includes('shadow')) {
     rows.push({ key, field: 'shadow', hero: hero.shadow, ours: ours.shadow, delta: '-', verdict: 'near' });
@@ -158,7 +169,7 @@ async function render(theme, isHero, suite, view, bundles, sheets) {
     // transition: a selected checkbox is still painting its start colour 30ms in.
     + '*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;animation-delay:0s!important}'
     + 'main {box-sizing:border-box;margin:auto;width:min(100%,420px);padding:16px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(9, 64px) auto;min-height:830px}'
-    + 'section {display:flex;align-items:center;gap:clamp(4px, calc(10vw - 27px), 12px);flex-wrap:wrap}'
+    + 'main > section {display:flex;align-items:center;gap:clamp(4px, calc(10vw - 27px), 12px);flex-wrap:wrap}'
     + '#field > *, #progress > *, #accordion > * {width:100%}'
     + '#accordion {align-items:start;padding-top:8px}'
     + (suite.views ? 'main {display:block;padding:24px 32px;min-height:' + suite.height + 'px}main > * {max-width:300px;margin:auto}' : '')
