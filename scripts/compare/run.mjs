@@ -7,8 +7,16 @@ const out = resolve(root, 'test-results/compare');
 const hero = resolve(import.meta.dir, 'hero');
 const font = Bun.file(resolve(root, 'node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'));
 const width = Number(process.argv[2] || 1200);
-const menus = process.argv[3] === 'menu';
-const height = menus ? 370 : 830;
+const suite = process.argv[3] || 'controls';
+const views = {
+  controls: [''],
+  menu: ['plain', 'icons', 'description'],
+  pickers: ['select', 'combobox', 'suggest', 'search', 'listbox'],
+}[suite];
+if (!Array.isArray(views)) throw new Error('Expected controls, menu or pickers');
+const menus = suite === 'menu';
+const pickers = suite === 'pickers';
+const height = menus ? 370 : pickers ? 340 : 830;
 if (!Number.isInteger(width) || width < 320) throw new Error('Expected a viewport width ≥ 320');
 
 async function bundle(path) {
@@ -20,8 +28,8 @@ async function bundle(path) {
 }
 
 const [reference, candidate, css] = await Promise.all([
-  bundle(resolve(hero, menus ? 'menu.jsx' : 'reference.jsx')),
-  bundle(resolve(import.meta.dir, menus ? 'menu.jsx' : 'snowdrop.jsx')),
+  bundle(resolve(hero, suite === 'controls' ? 'reference.jsx' : suite + '.jsx')),
+  bundle(resolve(import.meta.dir, suite === 'controls' ? 'snowdrop.jsx' : suite + '.jsx')),
   bundle(resolve(root, 'styles/index.css')),
 ]);
 const styles = await Bun.file(resolve(hero, 'node_modules/@heroui/styles/dist/heroui.min.css')).text();
@@ -31,7 +39,10 @@ async function render(theme, isHero, view) {
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', colorScheme: theme });
   const errors = [];
   page.setDefaultTimeout(5000);
-  page.on('pageerror', error => errors.push(error));
+  page.on('pageerror', error => {
+    console.error(name, view, error.message);
+    errors.push(error);
+  });
   const html = `<!doctype html><html lang="zh" class="${theme}" data-theme="${theme}" ${isHero ? '' : 'data-ui'}>
     <meta charset="utf-8"><style>${isHero ? styles : css}</style>
     <style>
@@ -42,9 +53,10 @@ async function render(theme, isHero, view) {
       section {display:flex;align-items:center;gap:clamp(4px, calc(10vw - 27px), 12px);flex-wrap:wrap}
       #field > *, #progress > *, #accordion > * {width:100%}
       #accordion {align-items:start;padding-top:8px}
-      ${menus ? 'main {display:block;padding:32px;min-height:370px}' : ''}
+      ${menus || pickers ? `main {display:block;padding:24px 32px;min-height:${height}px}` : ''}
+      ${pickers ? 'main > * {max-width:300px;margin:auto}' : ''}
     </style>
-    <body><main></main><script src="/app.js"></script></body></html>`;
+    <body><main></main><script type="module" src="/app.js"></script></body></html>`;
   await page.route('https://compare.test/**', route => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/font.woff2') return font.arrayBuffer().then(data => route.fulfill({ body: Buffer.from(data), contentType: 'font/woff2' }));
@@ -52,7 +64,12 @@ async function render(theme, isHero, view) {
     return route.fulfill({ body: html, contentType: 'text/html' });
   });
   await page.goto('https://compare.test/' + view);
-  if (menus) {
+  if (pickers) {
+    await page.locator('main [data-slot]:visible').first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    if (view !== 'listbox') await page.locator('main [data-slot$="-trigger"]').first().click();
+    await page.getByRole('option', { name: '陈默' }).hover();
+  } else if (menus) {
     await page.evaluate(() => document.fonts.ready);
     await page.getByRole('button', {name:'Actions'}).click();
     await page.getByRole('menuitem', {name:'Open file'}).hover();
@@ -65,13 +82,16 @@ async function render(theme, isHero, view) {
   });
   const measure = () => page.evaluate(() => {
     const result = {};
-    const menu = document.querySelector('[role=menu]');
-    if (menu) {
-      const trigger = document.querySelector('main button');
-      const panel = menu.closest('[data-slot="dropdown-popover"]') || menu;
+    const collection = document.querySelector('[role=menu], [role=listbox]');
+    if (!collection && !document.querySelector('section')) return { value: document.querySelector('main input[placeholder]')?.value ?? document.querySelector('main [data-slot$="-value"]')?.textContent };
+    if (collection) {
+      const trigger = document.querySelector('main :is(.input-group,[data-slot=combo-box-input-group],[data-slot$="-trigger"])');
+      const panel = collection.closest('[data-slot$="-popover"], [data-slot$="-content"]') || collection;
       const { left, top, width, height } = panel.getBoundingClientRect();
-      result.panel = { left, top, width, height, offset: top - trigger.getBoundingClientRect().bottom };
-      result.items = [...menu.querySelectorAll('[role=menuitem]')].map(item => {
+      const anchor = trigger?.getBoundingClientRect();
+      result.panel = { left, top, width, height, offset: anchor && top - anchor.bottom };
+      if (anchor) result.trigger = { left: anchor.left, width: anchor.width, height: anchor.height };
+      result.items = [...collection.querySelectorAll('[role=menuitem], [role=option]')].map(item => {
         const { x, y, width, height } = item.getBoundingClientRect();
         const { fontSize, fontWeight, borderRadius, backgroundColor } = getComputedStyle(item);
         return { x, y, width, height, fontSize, fontWeight, borderRadius, backgroundColor };
@@ -97,7 +117,16 @@ async function render(theme, isHero, view) {
   }
 
   const rest = await capture('');
-  if (menus) {
+  if (pickers) {
+    if (view === 'search' || view === 'suggest') {
+      await page.locator('input[placeholder]:visible').first().fill('周');
+      await page.getByRole('option', {name:'周野'}).waitFor();
+    } else {
+      await page.getByRole('option', {name:'陈默'}).click();
+      if (view !== 'listbox') await page.getByRole('listbox').waitFor({state:'hidden'});
+    }
+    await page.mouse.move(0, 0);
+  } else if (menus) {
     await page.getByRole('menuitem', {name:'Delete file'}).hover();
   } else {
     await page.locator('#accordion button').nth(1).click();
@@ -114,14 +143,13 @@ async function render(theme, isHero, view) {
 
 try {
   for (const theme of ['light', 'dark']) {
-    const views = menus ? ['plain', 'icons', 'description'] : [''];
     const pairs = await Promise.all(views.map(view =>
       Promise.all([render(theme, true, view), render(theme, false, view)])));
     const sheet = await browser.newPage({viewport:{width:2 * Math.min(width, 420),height}});
     for (const state of ['rest', 'changed']) {
       await sheet.setContent('<style>body{margin:0;display:grid;grid-template-columns:1fr 1fr;align-items:start}img{display:block}</style>' +
         pairs.flat().map(item => `<img src="data:image/png;base64,${item[state].toString('base64')}">`).join(''));
-      const path = `${out}/pair-${menus ? 'menu-' : ''}${theme}-${width}${state === 'rest' ? '' : '-changed'}.png`;
+      const path = `${out}/pair-${suite === 'controls' ? '' : suite + '-'}${theme}-${width}${state === 'rest' ? '' : '-changed'}.png`;
       await sheet.locator('body').screenshot({ path });
       console.log('HeroUI | Snowdrop:', path);
     }
