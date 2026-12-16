@@ -4,6 +4,40 @@
      the keyboard and find-in-page never pass through here. */
   [data-slot='scroll-area'] {
     min-inline-size: 0;
+    /* One fade length for both edges. 40 is the reference's `--scroll-shadow-size`
+       and a rung of the space ladder here; the mask spends it on whichever edge
+       still has content behind it. */
+    --_fade: var(--space-10);
+  }
+
+  /* The reference draws this as `scroll-shadow--fade`: a list cut off mid-row
+     reads as "keep scrolling" rather than as a row somebody forgot to finish.
+     The mask goes on the viewport, not on the root, because the scrollbar is the
+     viewport's sibling — so the bar never fades with the content under it, and
+     no extra opaque lane is needed to hold it back. Which edge fades is the
+     SDK's own reading (`data-at-y-start` / `data-at-y-end`, present when the view
+     is parked at that end): a list scrolled to its end has no mask there, and a
+     list that fits has no mask at all. */
+  [data-slot='scroll-area'][data-overflow-y]:not([data-at-y-start]) > [data-slot='scroll-area-viewport'] {
+    --_fade-start: var(--_fade);
+  }
+
+  [data-slot='scroll-area'][data-overflow-y]:not([data-at-y-end]) > [data-slot='scroll-area-viewport'] {
+    --_fade-end: var(--_fade);
+  }
+
+  /* Both stops collapse to a hard edge when that side has nothing behind it, so
+     one gradient covers the three cases. `currentColor` is the opaque stop: a
+     mask reads alpha only, and no theme colour belongs in it. */
+  [data-slot='scroll-area'][data-overflow-y]:where(:not([data-at-y-start]), :not([data-at-y-end]))
+    > [data-slot='scroll-area-viewport'] {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      currentColor var(--_fade-start, 0px),
+      currentColor calc(100% - var(--_fade-end, 0px)),
+      transparent
+    );
   }
 
   [data-slot='scroll-area-viewport'] {
@@ -132,6 +166,14 @@
   /* Forced colours paints a transparent thumb as the canvas, which is the same
      colour as the content underneath: the bar would vanish rather than fade. */
   @media (forced-colors: active) {
+    /* A mask is invisible to the forced palette, so the fade would silently eat
+       the first and last row with nothing to explain it. The edge affordance is
+       dropped rather than approximated: the scrollbar and the platform's own
+       scrolling cues still say there is more. */
+    [data-slot='scroll-area'] > [data-slot='scroll-area-viewport'] {
+      mask-image: none;
+    }
+
     [data-slot='scroll-area-thumb'] {
       forced-color-adjust: none;
       background: CanvasText;

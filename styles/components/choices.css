@@ -164,12 +164,14 @@
   }
 
   /* The thumb stretches towards the free end while pressed. Logical offsets
-     keep its outer edge pinned in both writing directions. */
+     keep its outer edge pinned in both writing directions. The 4-unit gap on
+     every side is the reference's: at 2 the 22 × 16 thumb sat against the track
+     edge and read as clipped rather than as a knob with air around it. */
   :where(.switch, [data-slot='switch']) {
     --_track-inline: calc(40 * var(--ui-unit));
     --_thumb: calc(16 * var(--ui-unit));
     --_thumb-inline: calc(22 * var(--ui-unit));
-    --_thumb-gap: calc(2 * var(--ui-unit));
+    --_thumb-gap: calc(4 * var(--ui-unit));
     --_thumb-start: var(--_thumb-gap);
     --_thumb-motion: var(--motion-button);
 

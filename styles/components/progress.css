@@ -10,10 +10,24 @@
   }
 
   [data-slot='progress'] {
-    --_ring: var(--control-lg);
-    --_stroke: calc(4 * var(--ui-unit));
+    /* The ring's diameter, and the rail as a tenth of it — the reference's 4 over
+       36. Declared here so a block can set one property for a gauge larger than a
+       control; the default is this library's control rung. */
+    --progress-size: calc(36 * var(--ui-unit));
+    --_ring: var(--progress-size);
+    --_stroke: calc(var(--_ring) * .1);
     --_sweep: 1;
   }
+
+  /* The reference's own ladder, because a ring is a diameter and not a control
+     height: 20 / 28 / 36 are the sizes its sm, md and lg name, and a ring beside
+     a 20 mark lands on the same size as one. No `data-size` is the lg rung, so a
+     ring without an attribute is the size every ring in the handbook used; a
+     block that wants a dashboard gauge sets `--progress-size` on its own. */
+  [data-slot='progress'][data-shape='circle'][data-size='sm'] { --_ring: calc(20 * var(--ui-unit)); }
+  [data-slot='progress'][data-shape='circle'][data-size='md'] { --_ring: calc(28 * var(--ui-unit)); }
+  [data-slot='progress'][data-shape='circle'][data-size='lg'],
+  [data-slot='progress'][data-shape='circle']:not([data-size]) { --_ring: calc(36 * var(--ui-unit)); }
 
   /* Complete is a state of the task, so it recolours either shape through one
      variable instead of one rule per shape. */
@@ -97,22 +111,26 @@
     & [data-slot='progress-value'] { grid-area: value; }
   }
 
-  /* The hole in the middle is what makes a ring. The mask is geometry, not a
-     colour, and it applies to the track and to the fill inside it at once. */
+  /* The hole in the middle is what makes a ring, and it is the rail's own shape:
+     the track's background is cut to an annulus instead of masking the whole box,
+     so a reading can sit in the hole (a mask would eat it as it ate the fill). */
   [data-slot='progress'][data-shape='circle'] [data-slot='progress-track'] {
+    display: grid;
+    place-items: center;
     inline-size: var(--_ring);
     block-size: var(--_ring);
     border-radius: 50%;
-    mask: radial-gradient(
+    background: radial-gradient(
       closest-side,
       transparent calc(100% - var(--_stroke)),
-      currentColor calc(100% - var(--_stroke))
+      var(--color-default) calc(100% - var(--_stroke))
     );
   }
 
   /* Along a bar the value is a length, which the SDK writes as the fill's inline
      width. Around a ring it is an angle, so the fill is pinned to the track and
-     the arc is drawn from the same `--progress-value`. */
+     the arc is drawn from the same `--progress-value`. The arc keeps the rail's
+     gauge here, because it is the layer that must not cover the hole. */
   [data-slot='progress'][data-shape='circle'] [data-slot='progress-indicator'] {
     inset: 0;
     min-inline-size: 100%;
@@ -121,7 +139,29 @@
       var(--_fill) var(--progress-value, 0%),
       transparent 0
     );
+    mask: radial-gradient(
+      closest-side,
+      transparent calc(100% - var(--_stroke)),
+      currentColor calc(100% - var(--_stroke))
+    );
     transition: none;
+  }
+
+  /* A reading in the hole, for a gauge where the number is the point. The
+     reference has no such part — it puts a label beside the ring — so this is
+     the one piece of the ring that has nothing to be compared with. It is
+     deliberately the same 14/500 tabular step as the bar's value: the number is
+     a reading in both shapes, and a block that wants it larger changes the
+     font-size on its own gauge, not a fourth size on the component. */
+  [data-slot='progress'][data-shape='circle'] .progress-ring-text {
+    position: relative;
+    grid-area: 1 / 1;
+    color: var(--color-text);
+    font-size: var(--text-md);
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
   }
 
   /* An unknown value has no angle to draw, so the ring becomes the loading circle:
@@ -148,7 +188,7 @@
   @media (forced-colors: active) {
     /* Both shapes are backgrounds, and forced colours repaint those as the canvas:
        the rail keeps a CanvasText edge and the fill a Highlight one. */
-    /* Inset, so the ring's mask does not cut the edge that traces it. */
+    /* Inset, so the ring's rail is not cut by the edge that traces it. */
     :is([data-slot='progress-track'], [data-slot='meter-track']) {
       forced-color-adjust: none;
       outline: 1px solid CanvasText;
@@ -163,6 +203,14 @@
 
     /* The ring keeps the rail as Canvas and paints only the value, so the arc is
        the one thing that carries a colour in either shape. */
+    [data-slot='progress'][data-shape='circle'] [data-slot='progress-track'] {
+      background: radial-gradient(
+        closest-side,
+        transparent calc(100% - var(--_stroke)),
+        CanvasText calc(100% - var(--_stroke))
+      );
+    }
+
     [data-slot='progress'][data-shape='circle'] [data-slot='progress-indicator'] {
       background: conic-gradient(
         Highlight var(--progress-value, 0%),
