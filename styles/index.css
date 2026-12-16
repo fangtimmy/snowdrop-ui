@@ -71,3 +71,4 @@
 @import './compositions/charts.css' layer(compositions);
 @import './compositions/chat.css' layer(compositions);
 @import './compositions/release-panel.css' layer(compositions);
+@import './compositions/agenda.css' layer(compositions);
