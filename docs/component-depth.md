@@ -74,9 +74,11 @@ HeroUI：`primary`（下划线）与 `secondary`（胶囊轨道）两种形态�
 
 我们有：只有下划线。
 
+查 HeroUI 源码时发现命名和直觉相反：它的 `tabs--primary` 才是胶囊轨道（我们对照里 188×40 那一条），`tabs--secondary` 是下划线（180×33），和我们的 SegmentedControl / Tabs 正好一一对应。所以这一条不是缺样式，是缺词汇：
+
 | 缺 | 决定 |
 | --- | --- |
-| `secondary` | **加**。它和 segmented 是同一个视觉原语，两种语义各留各的行为：tabs 关联面板，segmented 是表单值 |
+| 变体词汇 | **加** `data-variant`：默认 `secondary`（下划线，我们现在的 Tabs），`primary` 用胶囊轨道（复用 segmented 的轨道与内嵌胶囊半径）。行为各留各的：tabs 关联面板，segmented 是表单值 |
 
 ### 卡片、表面
 
