@@ -64,10 +64,12 @@ export default function MeterCapacity() {
 
 ## 样式规则（会被审查）
 
+视觉迁移按 `docs/design-rules.md` 的家族规格，默认参照 HeroUI v3.2.9；参考视觉而非导出表，Pro 场景优先组合。只改分配的文件，不改共享 token 或补第二套架构。
+
 - **只用 token**：`var(--color-…)`、`var(--control-…)`、`var(--row-…)`、`var(--text-…)`、`var(--radius-…)`、`var(--space-…)`、`var(--motion-…)`。不写十六进制、`oklch()`、`rgb()`；不写 `32px` 这类档位值，控件高度读 `--control-sm/md/lg`，行高读 `--row-*`。
 - 只匹配 SDK 公开的 `data-slot`、状态属性和变量。不写 SDK 内部类名，不复制它的 DOM。
-- 不画焦点环：不加 `box-shadow` 光晕、不加外扩 `outline`；焦点由 1px 内描边或底色变化表达。
-- `:hover` 必须包在 `@media (hover: hover)` 里；`:active` 用 `scale(.97)`，不用 `translateY`。
+- 不画焦点环：不加 `box-shadow` 光晕、不加外扩 `outline`；键盘焦点由内描边或底色变化表达；字段编辑用预留的 2px 内边界。
+- `:hover` 必须包在 `@media (hover: hover)` 里；按钮按下用 `button.css` 的分尺寸曲线（.98/.97/.96），不用 `translateY`，行只变色。
 - `prefers-reduced-motion: reduce` 下把新增的 `transition`/`animation` 关掉；`forced-colors: active` 下确保选中、勾选、焦点仍可见（用 `CanvasText`/`Highlight` 或 `outline`）。
 - 同一个决定出现两次以上才升 token；只出现一次的尺寸直接写。
 - 文件顺序就是层内级联顺序：靠后的文件可以覆盖靠前的，但不要靠覆盖别人来修自己的问题。
@@ -137,7 +139,7 @@ export default function AppShellInset() {
 - **每个块至少三种状态**：数据齐全的常态、空态或加载态、一个边界（长标题、溢出、禁用、错误）。只有常态的块不算做完。
 - **不发明图标**。一个动作最多一个图标，`--icon-sm` 起，用 kubai duotone 或 lucide，和已有示例同风格。
 - **不加装饰**：不要渐变、毛玻璃、额外的阴影或圆角自拍；阴影只有 `--shadow-*`，圆角只有 `--radius-*`。
-- **对齐阶梯**：栏与控制 28/32/36，行 30/32/34/38，间距 `--space-*`。任何 `13px` 这种「看着差不多」的数都是错的。
+- **对齐阶梯**：控件 24/32/36/40，行 34/36/38/44，间距 `--space-*`。任何 `13px` 这种「看着差不多」的数都是错的。
 - **一个块一个职责**。块之间不互相 import；重复的结构宁可各写一遍，也不要为一个块加抽象层。
 
 ## 常见坑
