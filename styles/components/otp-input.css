@@ -30,7 +30,9 @@
     color: var(--color-text);
     font-size: var(--text-lg);
     font-variant-numeric: tabular-nums;
-    font-weight: 500;
+    /* The digit is the cell's only content, so it carries the emphasis a value
+       has: semibold, the weight the reference uses for the same character. */
+    font-weight: 600;
     line-height: 1;
     transition: border-color var(--motion-fast), background var(--motion-fast);
 
@@ -49,10 +51,14 @@
 
     @media (forced-colors: active) {
       border-color: CanvasText;
-      &[data-filled] { border-color: Highlight; }
       &[data-active] { outline: 1px solid Highlight; outline-offset: -1px; }
     }
   }
+
+  /* The native input holds the value but paints nothing: in forced-colors the
+     browser overrides a text colour that was set to transparent and the code
+     would show a second time, over the first cell. */
+  [data-slot='otp-input-control'] { forced-color-adjust: none; }
 
   /* Invalid is one state across the run of slots, from the field that owns the
      code as much as from `aria-invalid` written on the input itself. */

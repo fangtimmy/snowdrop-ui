@@ -19,22 +19,27 @@
     border: 0;
     background: transparent;
     color: var(--color-text);
+    /* The value takes the shell's type, not a size of its own: the shell is
+       `--text-md` normally and `--text-lg` under 40rem (fields.css), and a 40
+       high box with 14px text inside it is the one state the family does not
+       have. */
     font: inherit;
-    font-size: var(--text-md);
     font-variant-numeric: tabular-nums;
     line-height: 1.4;
 
     &::placeholder { color: var(--color-faint); }
   }
 
-  /* Icon buttons that belong to the field: one 24px box each, the glyph at the
-     small icon size, quiet until the pointer is on them. */
+  /* Icon buttons that belong to the field: one square 24 box each, the glyph at
+     the small icon size, quiet until the pointer is on them. Both sides read
+     `--control-xs` rather than a spacing step, so the hit area stays square when
+     a skin changes the density. */
   [data-slot='number-input-increment'],
   [data-slot='number-input-decrement'] {
     box-sizing: border-box;
     display: inline-grid;
     place-items: center;
-    inline-size: var(--space-6);
+    inline-size: var(--control-xs);
     block-size: var(--control-xs);
     flex: none;
     padding: 0;
