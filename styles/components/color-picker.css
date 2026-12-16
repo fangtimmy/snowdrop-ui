@@ -1,8 +1,10 @@
 @scope ([data-ui]) {
-  /* A colour picker is one instrument: a plate, a slider per channel and the
-     value in a field. The parts stack in one 240-unit column so the plate keeps a
-     3:2 shape in a popover, a panel and a 390px screen alike; the column scales
-     with --ui-scale, the gaps with --ui-density. */
+  /* A colour picker is one instrument: a plate, a bar per channel and the value
+     in a field. The parts stack in one 240-unit column so the plate stays square
+     in a popover, a panel and a 390px screen alike; the column scales with
+     --ui-scale, the gaps with --ui-density. The column is content, not a
+     surface: the popover that holds it draws the fill, the radius and the
+     shadow. */
   [data-slot='color-picker'] {
     /* Written by the SDK on the root and inherited into every part that shows
        the colour. The fallback keeps a part rendered on its own from painting
@@ -22,12 +24,15 @@
 
   /* The two-channel plate. The gradient or canvas is the SDK's; ours is the
      surface: a rounded plate with one inset line, because a plate dragged to
-     zero saturation is white and a white plate on a white surface has no edge. */
+     zero saturation is white and a white plate on a white surface has no edge.
+     It is square because its axes are two independent channels dragging at one
+     rate — an oblong plate moves them at two, and there is no reason for
+     brightness to have fewer steps than saturation. */
   [data-slot='color-picker-area'] {
     --color-area-background: none;
     inline-size: 100%;
-    aspect-ratio: 3 / 2;
-    border-radius: var(--radius-control);
+    aspect-ratio: 1;
+    border-radius: var(--radius-panel);
     background: var(--color-area-background);
     box-shadow: inset 0 0 0 1px var(--color-control-line);
     cursor: crosshair;
@@ -39,19 +44,17 @@
     & > [data-slot='color-picker-area-canvas'] { border-radius: inherit; }
   }
 
-  /* Both handles are the same object: the picked colour inside a ring of
-     surface, with one shadow to lift it off the plate. The inner line is what
-     keeps the handle visible in the plate's corners, where its own colour is
-     the same white or black as the plate behind it. They are centred with
-     `translate` rather than `transform` so `scale` stays free for the press. */
+  /* Both handles are the same object: the picked colour inside a rim of surface,
+     with one shadow to lift it off what it sits on. The rim is what keeps a
+     handle readable where its own colour matches the plate or the channel under
+     it; the hairline inside the rim is what keeps the colour core from merging
+     with the rim when the two are the same white or black. */
   :where([data-slot='color-picker-area-thumb'], [data-slot='color-picker-slider-thumb']) {
-    inline-size: calc(12 * var(--ui-unit));
-    block-size: calc(12 * var(--ui-unit));
     border-radius: var(--radius-pill);
-    background: var(--color-picker-color);
+    background: none;
     box-shadow:
-      0 0 0 calc(2 * var(--ui-unit)) var(--color-surface),
-      inset 0 0 0 1px var(--color-control-line),
+      inset 0 0 0 calc(2 * var(--ui-unit)) var(--color-surface),
+      inset 0 0 0 calc(3 * var(--ui-unit)) var(--color-control-line),
       var(--shadow-thumb);
     cursor: grab;
     transition: scale var(--motion-fast) var(--motion-spring);
@@ -70,14 +73,23 @@
     &[data-disabled] { cursor: not-allowed; }
   }
 
-  [data-slot='color-picker-area-thumb'] { translate: -50% -50%; }
+  /* 16 across, with a 3 thick rim: the reference's disc, so the colour core and
+     the rim are the same two widths on both sides. */
+  [data-slot='color-picker-area-thumb'] {
+    inline-size: calc(16 * var(--ui-unit));
+    block-size: calc(16 * var(--ui-unit));
+    translate: -50% -50%;
+  }
 
-  /* One channel as a slim track, the same 6 as the slider, progress and meter:
-     one thickness for every value that moves along a line. The gradient through
-     the channel is the SDK's. */
+  /* One channel as a 20 high rail: the same thickness as the slider's, because
+     both are rails a handle is dragged along. The 8 the bar draws and the 6 the
+     meter draws are readings you only look at. A 20 rail is also 20 of pointer
+     target instead of the 6 the hairline gave.
+
+     The gradient through the channel is the SDK's. */
   [data-slot='color-picker-slider'] {
     --color-slider-background: none;
-    block-size: calc(6 * var(--ui-unit));
+    block-size: calc(20 * var(--ui-unit));
     border-radius: var(--radius-pill);
     background: var(--color-slider-background);
 
@@ -91,17 +103,31 @@
       background-size: auto, var(--_checker-tile) var(--_checker-tile);
     }
 
-    /* A vertical slider is as wide as the track is tall; its length is the
+    /* A vertical slider is as wide as the rail is thick; its length is the
        layout's job, since only the caller knows the row it stands in. */
     &[data-orientation='vertical'] {
-      inline-size: calc(6 * var(--ui-unit));
+      inline-size: calc(20 * var(--ui-unit));
       block-size: 100%;
     }
   }
 
+  /* The handle is the slider's 28 by 20 capsule, carrying the channel's colour
+     where the slider carries its white knob: the two rows of a panel read as the
+     same control, and a 28 wide handle is a 28 wide target to grab.
+
+     It travels *inside* the rail. The SDK puts the handle's centre on the value,
+     which would hang half a handle over each end of a rail this thick; the
+     translate moves it back by its own share of the value, the same edge
+     alignment `thumbAlignment="edge"` gives the slider. The rail is therefore
+     under the whole handle at 0 and at 100, and the channel's ends stay visible
+     instead of being covered by the handle's own half. */
   [data-slot='color-picker-slider-thumb'] {
+    inline-size: calc(28 * var(--ui-unit));
+    block-size: calc(20 * var(--ui-unit));
     top: 50%;
-    translate: -50% -50%;
+    translate: calc(var(--color-slider-thumb-position, 0%) * -1) -50%;
+
+    &:dir(rtl) { translate: var(--color-slider-thumb-position, 0%) -50%; }
 
     &[data-orientation='vertical'] {
       top: auto;
@@ -112,7 +138,8 @@
 
   /* The current colour, over the same checkerboard: a translucent value has to
      look translucent here, not like the colour composited onto whatever is
-     behind the picker. */
+     behind the picker. It is icon-sized, not control-sized: inside a 36 field it
+     is a mark beside the digits, not a button. */
   [data-slot='color-picker-swatch'] {
     inline-size: calc(20 * var(--ui-unit));
     block-size: calc(20 * var(--ui-unit));
@@ -126,17 +153,27 @@
     flex: none;
   }
 
-  /* Presets are 20-unit squares of their own colour. The square is the answer, so
-     the only mark it can carry is a tick, drawn the way the checkbox draws its
-     own: the SDK renders no icon inside a preset and one shape is enough. */
+  /* A preset is a button, so it is on the control ladder: 32 square, the same
+     size as the reference's and the smallest comfortable thing to hit. Six of
+     them fit the 240 column, so eight saved colours make two rows; the same
+     column width at 390 keeps those two rows rather than re-flowing them.
+
+     The square is the answer, so the only mark it can carry is a tick, drawn the
+     way the checkbox draws its own: the SDK renders no icon inside a preset and
+     one shape is enough. The tick takes the inverse tone and a halo in the text
+     tone, because the chip behind it is any colour at all — without the halo a
+     near-black tick on a near-black preset disappears in one theme and a white
+     one on a white preset disappears in the other. The reference switches the
+     tick's tone by each colour's luminance in JavaScript; two tones and a halo
+     is the same guarantee without the script. */
   [data-slot='color-picker-swatch-item'] {
     display: grid;
     place-items: center;
-    inline-size: calc(20 * var(--ui-unit));
-    block-size: calc(20 * var(--ui-unit));
+    inline-size: calc(32 * var(--ui-unit));
+    block-size: calc(32 * var(--ui-unit));
     padding: 0;
     border: 0;
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-control);
     background: var(--color-picker-color);
     box-shadow: inset 0 0 0 1px var(--color-control-line);
     color: var(--color-inverse);
@@ -147,12 +184,13 @@
     &[data-selected]::after {
       content: '';
       display: block;
-      inline-size: calc(4 * var(--ui-unit));
-      block-size: calc(8 * var(--ui-unit));
-      margin-block-start: -2px;
+      inline-size: calc(6 * var(--ui-unit));
+      block-size: calc(12 * var(--ui-unit));
+      margin-block-start: calc(-2 * var(--ui-unit));
       border: solid currentColor;
       border-width: 0 1.5px 1.5px 0;
       rotate: 45deg;
+      filter: drop-shadow(0 0 1px var(--color-text));
     }
 
     @media (hover: hover) {
@@ -193,6 +231,12 @@
     [data-slot='color-picker-slider-thumb'],
     [data-slot='color-picker-swatch-item'] {
       border: 1px solid CanvasText;
+    }
+
+    /* The tick is a border on a pseudo-element, which forced colours keep; its
+       halo is not a colour the system sets, so drop it. */
+    [data-slot='color-picker-swatch-item'][data-selected]::after {
+      filter: none;
     }
 
     [data-slot='color-picker-swatch-item'][data-selected] {
