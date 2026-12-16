@@ -1,0 +1,76 @@
+# 给协作者与 agent 的工作说明
+
+这个仓库是 `@ui-sdk` 之上的**纯 CSS 主题层**：交互、状态、焦点和浮层定位由 SDK 提供，我们只提供外观。发布物是 `styles/`（原样进包），`src/` 是手册（不发布），`docs/` 是文档。
+
+先读 `docs/design-rules.md`（设计与 token 规则）和 `docs/browser-baseline.md`（浏览器下限与测试契约）。改样式前先读一个同类文件，照着它的形状写，不要发明第二套。
+
+## 加一个组件（标准流程）
+
+一个组件 = 两个新文件，**不要改任何共享文件**：
+
+1. `styles/components/<id>.css`——文件已经在，填内容。整体包在 `@scope ([data-ui]) { … }` 里。
+2. `src/sections/<id>.tsx`——手册示例。文件由 `import.meta.glob('./*.tsx')` 自动注册，不需要改索引。
+
+`meta` 的四个字段：
+
+```tsx
+export const meta = {
+  id: 'meter',            // 与文件名一致，也是 /components/meter 的路由和截图锚点
+  group: '反馈与数据',      // 只能是既有分组之一（见下）
+  order: 41,              // 由计划指定，不要自己编号
+  title: '度量条',         // 侧栏与卡片墙上的名字
+  note: '容量和配额用它；和进度条的区别是它描述“现在是多少”，不是“做到哪一步”。', // 一句话，说清和邻居的区别
+};
+```
+
+示例正文用 `./parts` 的 `<Demo label>` 与 `<Snippet code>`：每个组件给 2–4 个 `<Demo>`（常态 / 紧凑或极端值 / 禁用或错误），再加一个 `<Snippet>` 说明最小用法。文案要具体（`存储空间 · 92%`），不要「示例 1」。
+
+分组只有五个，插入位置由 `order` 决定：
+
+| group | 内容 |
+| --- | --- |
+| `基础` | 颜色与尺度、排版 |
+| `动作` | 按钮、标签、分段、工具栏、菜单、开关按钮 |
+| `输入` | 表单、字段、选择、日期、命令、文件 |
+| `结构` | 浮层、对话框、抽屉、标签页、折叠、树、分栏、面板、时间线、导航、轮播、滚动区、分隔线 |
+| `反馈与数据` | 通知、提示条、空状态、进度、度量、评分、头像、表格、分页 |
+| `模板` | 页面模板 |
+
+## 样式规则（会被审查）
+
+- **只用 token**：`var(--color-…)`、`var(--control-…)`、`var(--row-…)`、`var(--text-…)`、`var(--radius-…)`、`var(--space-…)`、`var(--motion-…)`。不写十六进制、`oklch()`、`rgb()`；不写 `32px` 这类档位值，控件高度读 `--control-sm/md/lg`，行高读 `--row-*`。
+- 只匹配 SDK 公开的 `data-slot`、状态属性和变量。不写 SDK 内部类名，不复制它的 DOM。
+- 不画焦点环：不加 `box-shadow` 光晕、不加外扩 `outline`；焦点由 1px 内描边或底色变化表达。
+- `:hover` 必须包在 `@media (hover: hover)` 里；`:active` 用 `scale(.97)`，不用 `translateY`。
+- `prefers-reduced-motion: reduce` 下把新增的 `transition`/`animation` 关掉；`forced-colors: active` 下确保选中、勾选、焦点仍可见（用 `CanvasText`/`Highlight` 或 `outline`）。
+- 同一个决定出现两次以上才升 token；只出现一次的尺寸直接写。
+- 文件顺序就是层内级联顺序：靠后的文件可以覆盖靠前的，但不要靠覆盖别人来修自己的问题。
+
+## 验证（全绿才算完成）
+
+```sh
+bun run build          # 手册必须能构建，示例必须能渲染
+bun run lint
+bun run typecheck
+bun run tokens         # var() 都有声明；颜色只在 tokens.css / skins
+bun run props          # 用了新 SDK 模块时，生成属性表（新文件，安全）
+```
+
+自己另写一个 `/tmp/probe-<id>.mjs`（Playwright + `tests/handbook.ts` 的 `serveHandbook`）截图并量几个数，确认：示例在 1200 和 390 宽都不溢出、控件高度落在档位上、深色和浅色都读得出来、`forced-colors` 下选中态可见。把探针的结论贴进汇报。
+
+**不要**跑这些：`bun run docs`（重写 `docs/reference.md`，由集成方统一跑）、`bun run test:visual`（基线是 Linux 的，本机必红）。
+
+## 汇报格式
+
+交付时给出：改了哪些文件、一句设计说明、`bun run build/lint/typecheck/tokens` 的结果、探针测量的数字、以及下面两段**等你集成**的内容：
+
+1. `docs/components.md` 的段落（放进对应大节的末尾，含最小代码块和一句「什么时候用它」）。
+2. `tests/browser.ts` 的一个 `test(...)` 块：只断言状态（属性、焦点、取值、可见性），不测颜色和像素；不写 `waitForTimeout`；数字和 token 比或 `toBeCloseTo`。
+
+## 常见坑
+
+- 忘记 `bun run props`：`tests/docs.ts` 会因为「示例里的 SDK 组件没有属性表」失败。
+- 在 `styles/components/*.css` 里写颜色字面量：`bun run tokens` 会失败，这是故意的。
+- 用 `123px` 之类的实测值当尺寸：下次调阶梯就漂了，读 token。
+- 在示例里自己维护打开/选中状态：SDK 已经给了，自己写的状态会和键盘行为打架。
+- `@scope` 外的规则在 SDK 默认层之上不生效，任何新规则都要在 scope 里。

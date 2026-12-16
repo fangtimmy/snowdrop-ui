@@ -16,7 +16,7 @@ import { Demo, Snippet } from './parts';
 export const meta = {
   id: 'pagination',
   group: '反馈与数据',
-  order: 26,
+  order: 45,
   title: '分页',
   note: '页面链接保持 28px 方形节奏；两端的步骤仍可获得焦点，只是标记为禁用。',
 };

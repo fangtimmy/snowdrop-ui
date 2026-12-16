@@ -17,7 +17,7 @@ import { Demo, Snippet } from './parts';
 export const meta = {
   id: 'select',
   group: '输入',
-  order: 10,
+  order: 12,
   title: '选择器',
   note: '灰底是当前高亮，勾号是已选值；输入首字母可跳到相应选项。',
 };

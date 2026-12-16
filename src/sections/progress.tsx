@@ -6,7 +6,7 @@ import { Demo, Snippet } from './parts';
 export const meta = {
   id: 'progress',
   group: '反馈与数据',
-  order: 23,
+  order: 40,
   title: '进度',
   note: '轨道 6px 高，数值用等宽数字；完成时自动换成成功色。',
 };

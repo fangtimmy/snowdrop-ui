@@ -8,7 +8,7 @@ import { Demo, Snippet } from './parts';
 export const meta = {
   id: 'accordion',
   group: '结构',
-  order: 17,
+  order: 28,
   title: '折叠',
   note: 'Accordion 管理一组折叠项；Collapsible 用于单独展开一段内容。两者共用箭头和高度动效。',
 };

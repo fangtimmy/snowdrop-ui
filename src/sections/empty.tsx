@@ -7,7 +7,7 @@ import { Demo, Snippet } from './parts';
 export const meta = {
   id: 'empty',
   group: '反馈与数据',
-  order: 22,
+  order: 39,
   title: '空状态',
   note: '没有内容时给出原因和下一步，不只留一片空白。',
 };

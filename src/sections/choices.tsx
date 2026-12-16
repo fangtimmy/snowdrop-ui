@@ -8,7 +8,7 @@ import { Demo, Snippet } from './parts';
 export const meta = {
   id: 'choices',
   group: '输入',
-  order: 8,
+  order: 10,
   title: '选择控件',
   note: '原生与 SDK 的复选框和开关共用外观：复选框按住微缩，开关滑块向内拉长。',
 };

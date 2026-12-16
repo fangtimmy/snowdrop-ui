@@ -10,7 +10,7 @@ import { Demo, Snippet } from './parts';
 export const meta = {
   id: 'overlays',
   group: '结构',
-  order: 14,
+  order: 23,
   title: '浮层',
   note: '提示和面板都由 UI SDK 定位；按钮、焦点返回和关闭逻辑不再自己实现。',
 };

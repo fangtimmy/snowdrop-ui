@@ -7,7 +7,7 @@ import { Demo, Snippet } from './parts';
 export const meta = {
   id: 'templates',
   group: '模板',
-  order: 27,
+  order: 46,
   title: '页面模板',
   note: '两套可直接复制的页面骨架：导航、页头、数据区和设置面板都由现有类和 SDK 组件组成。',
 };
