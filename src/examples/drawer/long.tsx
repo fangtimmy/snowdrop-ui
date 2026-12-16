@@ -6,9 +6,9 @@ import {
 import { X } from 'lucide-react';
 
 export const meta = {
-  order: 3,
+  order: 4,
   label: '长表单',
-  note: '12 个字段装不下一屏：抽屉自己滚动，页面停在原地，关闭后回到触发按钮。',
+  note: '12 个字段长过一屏：只有中间那段滚动，标题和两个动作留在原处，关闭后焦点回到触发按钮。',
 };
 
 const fields = [
@@ -39,26 +39,28 @@ export default function DrawerLong() {
                 <DrawerTitle>编辑「设计系统」</DrawerTitle>
                 <DrawerDescription>12 个字段，改完一起提交。</DrawerDescription>
               </div>
-              <DrawerClose render={<Button data-size="icon-sm" data-variant="ghost" aria-label="关闭抽屉" />}>
+              <DrawerClose render={<Button data-size="icon-sm" aria-label="关闭抽屉" />}>
                 <X aria-hidden="true" />
               </DrawerClose>
             </div>
-            <div className="stack">
-              {fields.map((field) => (
-                <label className="field" key={field.label}>
-                  <span className="field-label">{field.label}</span>
-                  <input className="input" defaultValue={field.value} />
-                </label>
-              ))}
+            <div className="drawer-body" tabIndex={0}>
+              <div className="stack">
+                {fields.map((field) => (
+                  <label className="field" key={field.label}>
+                    <span className="field-label">{field.label}</span>
+                    <input className="input" defaultValue={field.value} />
+                  </label>
+                ))}
+              </div>
             </div>
             <div className="drawer-actions">
-              <DrawerClose render={<Button data-variant="ghost" />}>取消</DrawerClose>
+              <DrawerClose render={<Button />}>取消</DrawerClose>
               <DrawerClose render={<Button data-variant="primary" />}>保存修改</DrawerClose>
             </div>
           </DrawerContent>
         </Drawer>
       </div>
-      <p className="field-hint">12 个字段 · 抽屉内部滚动，页面不动；底部两个动作跟着内容一起滚。</p>
+      <p className="field-hint">12 个字段 · 抽屉自己滚动，页面停在原地；两个动作一直可见。</p>
     </div>
   );
 }

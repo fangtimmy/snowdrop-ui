@@ -20,28 +20,39 @@ const members = [
 
 export default function DrawerMembers() {
   return (
-    <Drawer side="end">
-      <DrawerTrigger render={<Button data-size="sm" data-variant="ghost" />}>查看成员</DrawerTrigger>
-      <DrawerBackdrop />
-      <DrawerContent>
-        <div className="drawer-head">
-          <div>
-            <DrawerTitle>项目成员</DrawerTitle>
-            <DrawerDescription>4 位成员 · 2 位可以发布</DrawerDescription>
-          </div>
-          <DrawerClose render={<Button data-size="icon-sm" data-variant="ghost" aria-label="关闭抽屉" />}>
-            <X aria-hidden="true" />
-          </DrawerClose>
-        </div>
-        <div className="settings-list">
-          {members.map((member) => (
-            <div className="settings-row" key={member.name}>
-              <span>{member.name}</span>
-              <span>{member.role}</span>
+    <div className="stack">
+      <div className="row">
+        <Drawer side="end">
+          <DrawerTrigger render={<Button data-size="sm" data-variant="ghost" />}>查看成员</DrawerTrigger>
+          <DrawerBackdrop />
+          <DrawerContent>
+            <div className="drawer-head">
+              <div>
+                <DrawerTitle>项目成员</DrawerTitle>
+                <DrawerDescription>4 位成员 · 2 位可以发布</DrawerDescription>
+              </div>
+              <DrawerClose render={<Button data-size="icon-sm" aria-label="关闭抽屉" />}>
+                <X aria-hidden="true" />
+              </DrawerClose>
             </div>
-          ))}
-        </div>
-      </DrawerContent>
-    </Drawer>
+            <div className="drawer-body">
+              <div className="settings-list">
+                {members.map((member) => (
+                  <div className="settings-row" key={member.name}>
+                    <span>{member.name}</span>
+                    <span>{member.role}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="drawer-actions">
+              <DrawerClose render={<Button />}>关闭</DrawerClose>
+              <DrawerClose render={<Button data-variant="primary" />}>邀请成员</DrawerClose>
+            </div>
+          </DrawerContent>
+        </Drawer>
+      </div>
+      <p className="field-hint">4 位成员，其中 2 位有发布权；邀请会把邮件发到工作区。</p>
+    </div>
   );
 }
