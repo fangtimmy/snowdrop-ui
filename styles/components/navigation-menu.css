@@ -53,28 +53,30 @@
     align-items: center;
     gap: var(--space-2);
     block-size: var(--control-md);
+
+    /* Below 48rem a bar label is a thumb target, and the reference's own bar
+       rises one rung there (40 against 36). The desktop stays at control-md so
+       a chrome strip does not grow taller than the title beside it. */
+    @media (width < 48rem) { block-size: var(--control-lg); }
     padding-inline: var(--space-3);
     border: 0;
     border-radius: var(--radius-control);
     background: transparent;
-    color: var(--color-muted);
+    /* A resting label is body ink, as in the sidebar and the ghost button: the
+       fill and the indicator say which item is open, not a lighter type colour. */
+    color: var(--color-text);
     font: inherit;
     font-size: var(--text-md);
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
     cursor: pointer;
-    transition:
-      background-color var(--motion-fast),
-      color var(--motion-fast);
+    transition: background-color var(--motion-fast);
 
     /* Where the open panel hangs from: the fill says "this one" and the bar
        itself stays put. No accent pill and no press scale — a pill here would
        read as a selected tab, and a moving anchor would drag the panel. */
-    &[data-open] {
-      background: var(--color-current);
-      color: var(--color-text);
-    }
+    &[data-open] { background: var(--color-current); }
 
     &:focus-visible {
       outline: 1px solid var(--color-focus-line);
@@ -82,15 +84,11 @@
     }
 
     @media (hover: hover) {
-      &:hover:where(:not([data-open], [data-disabled], :disabled)) {
-        background: var(--color-hover);
-        color: var(--color-text);
-      }
+      &:hover:where(:not([data-open], [data-disabled], :disabled)) { background: var(--color-hover); }
     }
 
     &:active:where(:not([data-disabled], :disabled)) {
       background: var(--color-pressed);
-      color: var(--color-text);
       transition-duration: var(--motion-press);
     }
 
@@ -141,14 +139,15 @@
   /* The panel surface. With a viewport there is one popup for every panel, so
      the surface is the viewport's; without one each panel is its own popup.
      Same border, radius, shadow and inset as a menu, so the two read as one
-     floating layer. */
+     floating layer: the corner is the menu's outer corner (the row radius plus
+     the inset), not a second value. */
   :where(
     [data-slot='navigation-menu-viewport'],
     [data-slot='navigation-menu-content']:not([data-slot='navigation-menu-viewport'] *)
   ) {
     z-index: var(--z-overlay);
     border: 1px solid var(--color-overlay-line);
-    border-radius: var(--radius-overlay);
+    border-radius: calc(var(--radius-panel) + var(--radius-xs));
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-overlay);
@@ -183,7 +182,10 @@
   }
 
   [data-slot='navigation-menu-content'] {
-    min-inline-size: 320px;
+    /* A floor, not a target: 320 made every panel wider than its own copy, so a
+       three-link panel carried 80 of empty surface on the right. 200 still keeps
+       a one-word panel from collapsing to the width of that word. */
+    min-inline-size: calc(200 * var(--ui-unit));
     max-inline-size: min(560px, calc(100vw - var(--space-6) - env(safe-area-inset-left) - env(safe-area-inset-right)));
     padding: var(--overlay-inset);
     /* A panel taller than the space under its trigger scrolls inside the same
@@ -206,13 +208,16 @@
     }
   }
 
-  /* A row one inset inside the panel, so its radius is the panel's minus that
-     inset — the same nested corner a menu row gets. */
+  /* A row with the geometry of a menu row: one inset inside the panel, the same
+     padding, the same radius, so a panel and a menu row are interchangeable at
+     a glance. */
   [data-slot='navigation-menu-link'] {
     display: grid;
+    align-content: center;
     gap: calc(var(--space-1) / 2) var(--space-2);
-    padding: var(--space-2);
-    border-radius: max(0px, calc(var(--radius-overlay) - var(--overlay-inset)));
+    min-block-size: var(--row-sm);
+    padding: calc(var(--overlay-inset) + 1px) calc(var(--space-2) + var(--space-1) / 2);
+    border-radius: var(--radius-panel);
     color: var(--color-text);
     font-size: var(--text-md);
     font-weight: 500;
@@ -277,26 +282,32 @@
     block-size: var(--control-md);
     padding: 0 var(--space-3);
     border-radius: var(--radius-control);
-    color: var(--color-muted);
+    color: var(--color-text);
     font-size: var(--text-md);
     font-weight: 500;
     white-space: nowrap;
 
-    &[data-current] { background: var(--color-current); color: var(--color-text); }
+    &[data-current] { background: var(--color-current); }
 
     @media (hover: hover) {
-      &:hover:where(:not([data-current])) { background: var(--color-hover); color: var(--color-text); }
+      &:hover:where(:not([data-current])) { background: var(--color-hover); }
     }
 
     &:active:where(:not([data-current])) {
       background: var(--color-pressed);
-      color: var(--color-text);
       transition-duration: var(--motion-press);
     }
   }
 
   @media (forced-colors: active) {
     [data-slot='navigation-menu-indicator'] { background: Highlight; }
+
+    /* The open trigger's wash is flattened, and the indicator is hidden in a
+       vertical menu, so the open item needs its own line. */
+    [data-slot='navigation-menu-trigger'][data-open] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
 
     [data-slot='navigation-menu-link'][data-current] {
       outline: 1px solid Highlight;
@@ -306,6 +317,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     [data-slot='navigation-menu-indicator'],
-    [data-slot='navigation-menu-trigger'] { transition: none; }
+    [data-slot='navigation-menu-trigger'],
+    [data-slot='navigation-menu-link'] { transition: none; }
   }
 }

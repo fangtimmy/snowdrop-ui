@@ -56,7 +56,10 @@
 
   /* The label size, padding and press curve are the segmented control's too:
      two ways to pick one of a few, and they should read as one family rather
-     than as a bar and a box. */
+     than as a bar and a box. A tab is as wide as its label and never grows to
+     share the row equally: three labels in a page column must not become a
+     third each (HeroUI's tabs are `w-full`), and a long set scrolls instead of
+     squashing. */
   [data-slot='tabs-tab'] {
     display: inline-flex;
     align-items: center;
@@ -170,6 +173,10 @@
     &[data-activation-direction='none'] { transition: none; }
   }
 
+  /* The panel is the content column, so it carries no inline inset: its copy
+     lines up with the list's own edge, and the space between the rule and the
+     copy is this padding rather than a margin. The reference puts 8 of padding
+     and 8 of flex gap around the same first line. */
   [data-slot='tabs-panel'] {
     padding-block-start: var(--space-4);
     font-size: var(--text-md);
