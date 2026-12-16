@@ -96,10 +96,11 @@ const suite = {
       // why its radius and fill differ from ours here.
       { key: 'panel/chip-selected', views: ['panel', 'swatches', 'disabled'], selector: { hero: '[data-slot=color-swatch-picker-item][data-selected=true]', ours: '[data-slot=color-picker-swatch-item][data-selected]' }, accept: ['radius', ...oneNodeFill] },
     ],
-    // Keyboard focus on the hue thumb: the one state where the two differ on
-    // purpose (a ring outside vs a line inside the handle). The reference's
-    // thumb is not a focusable node, so only our side changes.
-    change: [['focus', hueThumb]],
+    // Keyboard focus on the hue thumb, in the two views that have one: the one
+    // state where the two differ on purpose (a ring outside vs a line inside the
+    // handle). The reference's thumb is not a focusable node, so the step says so
+    // instead of failing quietly and photographing an unfocused thumb twice.
+    change: [['focus', hueThumb, undefined, { views: ['panel', 'disabled'], only: 'ours' }]],
   },
 };
 

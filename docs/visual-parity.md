@@ -52,6 +52,8 @@ PARITY_THEMES=light bun run parity
 
 修好之后冒出的东西分两类。三处主动压深的色调（`--color-muted`、`--color-accent-solid`、`--color-danger-solid`，理由见下文「为了让小字可读」）会在报告里以 `kept` 出现并列出是哪条 token，不算待看；其余任何颜色偏移都重新变成 `diff`。这些差异都是修好之后才露出来的。
 
+第三处是同一类：**`change` 步骤（悬停、聚焦、点击）失败时只打一行 `step failed`，判图照常结束**——“看过选中态”于是变成了“拍了两张开着的图”。色相把手那一步一直是坏的：选择器把自身当成了后代（`[data-channel=hue] [data-slot=color-picker-slider-thumb]`，而把手自己就带这两个属性），两侧都没聚焦上。现在步骤是证据：失败就让这一对不出图（记 `render failed`），并且步骤可以声明它只在哪些视图、哪一侧存在（参照的把手根本不可聚焦），跳过是写下来的，不是猜出来的。
+
 ### 滑块
 
 改的：轨道 6 → 20，圆形把手 → 28 × 20 的强调色胶囊加 24 × 14 的内芯，读数 12/弱色 → 14/500/正文色，刻度改成发布类名 `.slider-marks` / `.slider-mark`。示例传 `thumbAlignment="edge"`，两端不出轨。竖向（`orientation="vertical"`）补了同一套部件转过来的那一份：轨道 20 宽、把手 20 × 28、内芯 14 × 24，列宽由容器给（示例给 96），底部是最小值，`ArrowUp` 加值。

@@ -157,12 +157,17 @@ const show = (value) => {
   return typeof value === 'number' ? String(Math.round(value * 10) / 10) : String(value);
 };
 
-async function runSteps(page, steps, side = 'ours', { strict = false } = {}) {
+async function runSteps(page, steps, side = 'ours', { strict = false, label = 'open', view } = {}) {
   // A step selector may name a different element per side when the markup differs;
-  // the step itself is the same interaction.
-  const resolve = (value) => (value && typeof value === 'object' ? value[side] : value);
+  // the step itself is the same interaction. A step may also narrow itself to the
+  // views that hold the part and to the side that has it at all — one thumb is
+  // focusable and the other is not — so that "skipped" is written down instead of
+  // arriving as a timeout that the run then forgives.
+  const resolve = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value[side] : value);
   for (const step of steps) {
-    const [op, raw, b] = step;
+    const [op, raw, b, options] = step;
+    if (options?.only && options.only !== side) continue;
+    if (options?.views && view && !options.views.includes(view)) continue;
     const a = resolve(raw);
     try {
       if (op === 'click') await page.locator(a).nth(b ?? 0).click({ timeout: 3000 });
@@ -171,9 +176,9 @@ async function runSteps(page, steps, side = 'ours', { strict = false } = {}) {
       if (op === 'clickRole') await page.getByRole(a, { name: b }).click({ timeout: 3000 });
       if (op === 'hoverRole') await page.getByRole(a, { name: b }).hover({ timeout: 3000 });
     } catch (error) {
-      // An open step is evidence, not convenience: if it does not run, every
-      // crop below shows a closed control and the comparison is fiction.
-      if (strict) throw new Error('open step failed: ' + op + ' ' + a + ' — ' + error.message.split(String.fromCharCode(10))[0]);
+      // A step is evidence, not convenience: if it does not run, every crop below
+      // shows a state nobody reached and the comparison is fiction.
+      if (strict) throw new Error(label + ' step failed: ' + op + ' ' + a + ' — ' + error.message.split(String.fromCharCode(10))[0]);
       console.error('step failed', op, a, b, error.message.split(String.fromCharCode(10))[0]);
     }
   }
@@ -264,7 +269,7 @@ async function render(theme, isHero, suite, view, bundles, sheets) {
   const parts = await crops('');
 
   if (suite.change) {
-    await runSteps(page, suite.change, isHero ? 'hero' : 'ours');
+    await runSteps(page, suite.change, isHero ? 'hero' : 'ours', { strict: true, label: 'change', view });
     await page.mouse.move(0, 0);
     await page.evaluate(async () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     await pairTarget.screenshot({ path: stem + '-changed.png', animations: 'disabled', scale: 'css' });
