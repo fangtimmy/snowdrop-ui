@@ -135,8 +135,12 @@
     position: relative;
     isolation: isolate;
     display: grid;
+    /* One track that may not grow past the stage: an auto track sizes to the
+       dialog's own 400, so a `max-inline-size: 100%` inside it would resolve
+       against the enlarged track and never clamp. */
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
-    padding: var(--space-6);
+    padding: var(--space-4);
     border-radius: var(--radius-panel);
     background: var(--color-surface-secondary);
   }
