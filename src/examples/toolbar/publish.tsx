@@ -2,7 +2,7 @@ import { Button } from '@ui-sdk/react/button';
 
 export const meta = {
   order: 2,
-  label: '撑满宽度并保留主操作',
+  label: '撑满宽度',
   note: '导航在左、主操作在右，中间的空隙吃满剩余宽度；放不下时整组换行，按钮本身不压缩。',
 };
 
