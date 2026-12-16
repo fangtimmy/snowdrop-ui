@@ -8,7 +8,7 @@ import { Ellipsis, PanelLeft, Plus, SlidersHorizontal } from 'lucide-react';
 export const meta = {
   order: 1,
   label: '工作台工具栏',
-  note: '图标按钮带提示、时间范围是分段控制、筛选和更多是浮层；一条 32px 高的操作带装下三组操作。',
+  note: '图标按钮带提示、时间范围是分段控制、筛选和更多是浮层；一条操作带装下三组操作。',
 };
 
 const views = [

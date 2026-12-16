@@ -1,13 +1,28 @@
 @scope ([data-ui]) {
   [data-slot='segmented-control'] {
+    /* What the checked block is inset by: the track's 2px of padding plus its
+       1px border. The item height and the inner radius are both cut from it,
+       so the block stays concentric with the track at every density. */
+    --_inset: 3px;
+    --_item-height: calc(var(--control-md) - 2 * var(--_inset));
+    --_item-radius: max(0px, calc(var(--radius-control) - var(--_inset)));
+
     position: relative;
     display: inline-flex;
+    box-sizing: border-box;
     gap: 2px;
-    padding: 2px;
+    padding: calc(var(--_inset) - 1px);
     border: 1px solid var(--color-segmented-line);
-    border-radius: var(--radius-panel);
-    background: var(--color-subtle);
+    border-radius: var(--radius-control);
+    /* The same resting track as a progress or slider rail. A lighter overlay
+       than this leaves the white block reading as the same plane in light
+       mode, and the drawn line is the only thing marking the choice. */
+    background: var(--color-hover);
     isolation: isolate;
+
+    /* One control-md outside and one row of items inside; a vertical control
+       stacks rows, so its own height has to follow the items instead. */
+    &:not([data-orientation='vertical']) { block-size: var(--control-md); }
 
     &[data-block] {
       display: flex;
@@ -24,6 +39,8 @@
     }
   }
 
+  /* Same label size and press curve as a tab: the segmented control is the
+     boxed form of the same choice. */
   [data-slot='segmented-control-item'] {
     position: relative;
     z-index: 1;
@@ -31,15 +48,15 @@
     flex: 1;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    block-size: var(--control-xs);
-    padding-inline: 11px;
+    gap: var(--space-2);
+    block-size: var(--_item-height);
+    padding-inline: var(--space-3);
     border: 0;
-    border-radius: var(--radius-control);
+    border-radius: var(--_item-radius);
     background: transparent;
     color: var(--color-muted);
     font: inherit;
-    font-size: var(--text-xs);
+    font-size: var(--text-md);
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
@@ -49,6 +66,11 @@
       background-color var(--motion-fast),
       color var(--motion-fast),
       scale var(--motion-fast) var(--motion-ease);
+
+    /* Horizontal items share one lane, so they grow to equal widths. Stacked
+       ones are rows: growing along the block axis would collapse each row to
+       its label instead of the row height. */
+    [data-orientation='vertical'] & { flex: none; }
 
     &[data-checked] { color: var(--color-text); }
     @media (hover: hover) {
@@ -60,7 +82,7 @@
       transition-duration: var(--motion-press);
 
       &:where(:not([data-checked])) { background: var(--color-pressed); }
-      @media (prefers-reduced-motion: no-preference) { scale: .96; }
+      @media (prefers-reduced-motion: no-preference) { scale: .97; }
     }
 
     &:is(:disabled, [data-disabled]) {
@@ -72,19 +94,21 @@
   [data-slot='segmented-control-indicator'] {
     position: absolute;
     /* The indicator's box is its border box: its geometry comes from the item it
-       covers (--control-xs), and a 1px border on each side must not make it 2px
-       taller and push it past the control's rounded edge. */
+       covers, and a 1px border on each side must not make it taller than the
+       row and push it past the track's rounded edge. */
     box-sizing: border-box;
     inset-block-start: var(--segmented-control-indicator-top);
-    inset-inline-start: var(--segmented-control-indicator-left);
+    /* The SDK measures --segmented-control-indicator-left from the physical
+       left in both directions, so this is `left`, not an inline inset. */
+    left: var(--segmented-control-indicator-left);
     inline-size: var(--segmented-control-indicator-width);
     block-size: var(--segmented-control-indicator-height);
     border: 1px solid var(--color-segmented-line);
-    border-radius: var(--radius-control);
+    border-radius: var(--_item-radius);
     background: var(--color-segmented-selected);
     box-shadow: var(--shadow-small);
     transition:
-      inset-inline-start var(--motion-base) var(--motion-ease),
+      left var(--motion-base) var(--motion-ease),
       inset-block-start var(--motion-base) var(--motion-ease),
       inline-size var(--motion-base) var(--motion-ease),
       block-size var(--motion-base) var(--motion-ease),
@@ -98,8 +122,9 @@
      pill is drawn a pixel high — the one position the operator then sees is
      the initial paint, because a later click re-measures at rest. Padding here
      is symmetric, so the padding-box centre is exactly the centre of the
-     control-xs row of items, and the vertical axis needs no measurement at all. A vertical
-     control stacks rows, so it keeps the offset that follows the selection. */
+     control-md row of items, and the vertical axis needs no measurement at all.
+     A vertical control stacks rows, so it keeps the offset that follows the
+     selection. */
   [data-slot='segmented-control']:not([data-orientation='vertical'])
     [data-slot='segmented-control-indicator'] {
     inset-block-start: 50%;
@@ -116,6 +141,11 @@
     [data-slot='segmented-control-indicator'] {
     background: var(--color-pressed);
   }
+
+  /* `none` is the first placement. Sliding in from an unset position on load
+     would read as a selection being made; the SDK names a direction after a
+     switch. */
+  [data-slot='segmented-control-indicator'][data-activation-direction='none'] { transition: none; }
 
   @media (prefers-reduced-motion: reduce) {
     [data-slot='segmented-control-indicator'] { transition: none; }

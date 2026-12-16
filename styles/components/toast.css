@@ -1,14 +1,22 @@
 @scope ([data-ui]) {
   [data-slot='toast-region'] {
-    inline-size: min(360px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    /* The collapsed stack and the height the expanded region reserves are the
+       same distance; declaring it once here keeps the two in step, because the
+       SDK measures rows and never the gap. */
+    --_toast-gap: calc(10 * var(--ui-unit));
+
+    inline-size: min(
+      calc(360 * var(--ui-unit)),
+      calc(100vw - 2 * var(--space-4) - env(safe-area-inset-left) - env(safe-area-inset-right))
+    );
     /* A region can sit on any edge, so every side clears its safe area. */
-    margin-block: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom));
-    margin-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+    margin-block: max(var(--space-4), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-bottom));
+    margin-inline: max(var(--space-4), env(safe-area-inset-left)) max(var(--space-4), env(safe-area-inset-right));
     block-size: var(--toast-front-height);
   }
 
   [data-slot='toast-region'][data-expanded] {
-    block-size: calc(var(--toast-stack-height) + (var(--toast-count) - 1) * 10px);
+    block-size: calc(var(--toast-stack-height) + (var(--toast-count) - 1) * var(--_toast-gap));
   }
 
   [data-slot='toast-list'] {
@@ -18,7 +26,6 @@
   }
 
   [data-slot='toast'] {
-    --_toast-gap: 10px;
     --_y: calc(var(--toast-index) * -1 * var(--_toast-gap));
 
     position: absolute;
@@ -27,17 +34,17 @@
     z-index: calc(100 - var(--toast-index));
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: var(--space-2);
     box-sizing: border-box;
     block-size: var(--toast-height);
-    padding: 11px 10px 11px 12px;
+    padding: var(--space-3);
     overflow: hidden;
     border: 1px solid var(--color-overlay-line);
     border-radius: var(--radius-overlay);
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-overlay);
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
     translate: var(--toast-swipe-x, 0px) calc(var(--_y) + var(--toast-swipe-y, 0px));
     user-select: none;
 
@@ -51,13 +58,14 @@
     }
   }
 
-  /* The dot carries the toast type; the text stays neutral. */
+  /* The dot carries the toast type; the text stays neutral. It is centred on
+     the title's first line, which the title's own line box decides. */
   [data-slot='toast']::before {
     content: '';
     flex: none;
-    inline-size: 6px;
-    block-size: 6px;
-    margin-block-start: 6px;
+    inline-size: calc(6 * var(--ui-unit));
+    block-size: calc(6 * var(--ui-unit));
+    margin-block-start: calc((1.45 * var(--text-md) - 6 * var(--ui-unit)) / 2);
     border-radius: 50%;
     background: var(--color-muted);
   }
@@ -71,12 +79,12 @@
   .toast-copy {
     display: grid;
     flex: 1;
-    gap: 2px;
+    gap: var(--space-1);
     min-inline-size: 0;
   }
 
   [data-slot='toast-title'] {
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
     font-weight: 500;
     line-height: 1.45;
   }
@@ -84,8 +92,31 @@
   [data-slot='toast-description'] {
     margin: 0;
     color: var(--color-muted);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+
+  /* The action and the close sit beside two lines of text, not in a toolbar:
+     they stay compact so a toast keeps its own height, and the close is a
+     square instead of a button whose padding decides its width. Both line up
+     with the middle of the message. */
+  [data-slot='toast'] :where([data-slot='toast-action'], [data-slot='toast-close']) {
+    flex: none;
+    align-self: center;
+  }
+
+  [data-slot='toast'] [data-slot='toast-action']:not([data-size]) {
+    --_height: var(--control-sm);
+    --_padding: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  [data-slot='toast'] [data-slot='toast-close'] {
+    inline-size: var(--_height);
+    padding: 0;
+
+    &:not([data-size]) { --_height: var(--control-sm); }
   }
 
   [data-slot='toast']:not([data-front], [data-expanded]) {

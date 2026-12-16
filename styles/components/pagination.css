@@ -1,4 +1,6 @@
 @scope ([data-ui]) {
+  /* The page set is a row of circles, so the list is only the box that lets the
+     numbers wrap on a narrow card; the gap is one space step at every density. */
   [data-slot='pagination'] {
     display: flex;
     flex: none;
@@ -8,7 +10,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2px;
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -16,6 +18,12 @@
 
   [data-slot='pagination-item'] { display: flex; }
 
+  /* A page link is a one-control-sm square target: a single- or two-digit page
+     fills it, so the pill radius draws a circle, while a step given a word (or a
+     three-digit page) grows into the same pill instead of clipping. The four
+     states are four fills; the press is a fill, never a scale (button.css leaves
+     page links out of the press curve), because a number that shrinks under the
+     pointer reads as the whole row moving, not as a page turning. */
   :where(
     [data-slot='pagination-link'],
     [data-slot='pagination-previous'],
@@ -23,42 +31,62 @@
     [data-slot='pagination-first'],
     [data-slot='pagination-last']
   ) {
-    --_page-hover: var(--color-hover);
-    --_page-active: var(--color-pressed);
+    --_fg: var(--color-muted);
+    --_bg: transparent;
+    --_hover: var(--color-hover);
+    --_active: var(--color-pressed);
+
+    box-sizing: border-box;
     display: inline-grid;
     place-items: center;
     min-inline-size: var(--control-sm);
     block-size: var(--control-sm);
-    padding-inline: 6px;
+    padding-inline: var(--space-2);
     border: 0;
-    border-radius: var(--radius-control);
-    background: transparent;
-    color: var(--color-muted);
+    border-radius: var(--radius-pill);
+    background: var(--_bg);
+    color: var(--_fg);
     font: inherit;
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;
     text-decoration: none;
     cursor: pointer;
+    transition:
+      background-color var(--motion-button-fill) cubic-bezier(0, 0, .2, 1),
+      color var(--motion-button-fill) cubic-bezier(0, 0, .2, 1);
 
+    /* The current page is a place, not a selection: a neutral disc in the body
+       ink. --color-current is the same marker the sidebar gives the open page,
+       and it keeps the accent for the actions that change data. */
     &[data-current] {
-      background: var(--color-accent-soft);
-      color: var(--color-accent-text);
+      --_bg: var(--color-current);
+      --_fg: var(--color-text);
+      --_hover: var(--color-pressed);
+      --_active: var(--color-pressed);
       font-weight: 500;
-      --_page-hover: color-mix(in srgb, var(--color-accent) 10%, var(--color-hover));
-      --_page-active: color-mix(in srgb, var(--color-accent) 10%, var(--color-pressed));
+    }
+
+    /* One inset line; the disc stays the same size, and the ring sits inside it. */
+    &:focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
     }
 
     @media (hover: hover) {
       &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
-        background: var(--_page-hover);
+        background: var(--_hover);
         color: var(--color-text);
       }
     }
+
     &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
-      background: var(--_page-active);
+      background: var(--_active);
       color: var(--color-text);
+      transition-duration: var(--motion-press);
     }
 
+    /* A step at either end stays reachable and focusable — the SDK marks it, it
+       does not remove it — so the disc keeps its place and only the ink fades. */
     &:is(:disabled, [data-disabled], [aria-disabled='true']) {
       background: transparent;
       color: var(--color-muted);
@@ -72,10 +100,12 @@
     }
   }
 
+  /* The gap between page numbers is the same disc, so the dots centre on the
+     same grid as the numbers they replace. */
   [data-slot='pagination-ellipsis'] {
     display: grid;
     place-items: center;
-    min-inline-size: 22px;
+    inline-size: var(--control-sm);
     block-size: var(--control-sm);
     color: var(--color-faint);
     font-size: var(--text-sm);

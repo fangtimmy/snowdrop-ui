@@ -97,7 +97,7 @@
     transition:
       opacity var(--motion-fast),
       background-color var(--motion-fast),
-      scale var(--motion-press);
+      scale var(--motion-button) ease;
 
     &[data-visible] {
       opacity: 1;
@@ -113,7 +113,10 @@
       &:hover { background: var(--color-hover); }
     }
 
-    &:active { background: var(--color-pressed); scale: .97; }
+    &:active {
+      background: var(--color-pressed);
+      @media (prefers-reduced-motion: no-preference) { scale: .98; }
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

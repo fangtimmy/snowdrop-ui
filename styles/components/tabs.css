@@ -61,18 +61,21 @@
     }
   }
 
+  /* The label size, padding and press curve are the segmented control's too:
+     two ways to pick one of a few, and they should read as one family rather
+     than as a bar and a box. */
   [data-slot='tabs-tab'] {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     block-size: var(--control-md);
-    padding-inline: 10px;
+    padding-inline: var(--space-3);
     border: 0;
     border-radius: var(--radius-control);
     background: transparent;
     color: var(--color-muted);
     font: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
@@ -92,11 +95,11 @@
       background: var(--color-pressed);
       color: var(--color-text);
       transition-duration: var(--motion-press);
-      /* A tab is a target, not a row: it takes the press. */
-      @media (prefers-reduced-motion: no-preference) { scale: .98; }
+      /* A tab is a target, not a row: it takes the md press, like a button. */
+      @media (prefers-reduced-motion: no-preference) { scale: .97; }
     }
-    /* Level with the tab's own label, and with a button's small icon. */
-    & > svg { inline-size: 16px; block-size: 16px; }
+    /* Level with the tab's own label, and with a button's icon. */
+    & > svg { inline-size: var(--icon-md); block-size: var(--icon-md); flex: none; }
     &:is(:disabled, [data-disabled], [aria-disabled='true']) { opacity: var(--opacity-disabled); cursor: not-allowed; }
   }
 
@@ -113,7 +116,9 @@
     inline-size: var(--active-tab-width);
     block-size: 2px;
     border-radius: 2px;
-    background: var(--color-accent);
+    /* A neutral rule under the label, not an accent marker: the tab is a place
+       in a page, and the accent belongs to the action that changes data. */
+    background: var(--color-text);
     translate: var(--active-tab-left) 0;
     transition:
       translate var(--motion-base) var(--motion-ease),
@@ -129,10 +134,14 @@
         translate var(--motion-base) var(--motion-ease),
         block-size var(--motion-base) var(--motion-ease);
     }
+
+    /* `none` is the first placement. Sliding in from 0px on load would read as
+       a selection being made; the SDK only names a direction after a switch. */
+    &[data-activation-direction='none'] { transition: none; }
   }
 
   [data-slot='tabs-panel'] {
-    padding-block-start: 14px;
+    padding-block-start: var(--space-4);
     font-size: var(--text-md);
 
     &[hidden] { display: none; }

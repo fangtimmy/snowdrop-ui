@@ -2,25 +2,22 @@
   .empty-state {
     display: grid;
     justify-items: center;
-    gap: 6px;
-    padding: 40px 24px;
+    gap: var(--space-1);
+    padding: var(--space-8) var(--space-6);
     text-align: center;
   }
 
+  /* A mark, not a tile: the empty state carries no frame of its own, so the
+     icon is a glyph in the muted ink and the title does the explaining. */
   .empty-state-icon {
     display: inline-grid;
     place-items: center;
-    inline-size: 36px;
-    block-size: 36px;
-    margin-block-end: 4px;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-panel);
-    background: var(--color-subtle);
+    margin-block-end: var(--space-2);
     color: var(--color-icon);
 
     & > svg {
-      inline-size: 17px;
-      block-size: 17px;
+      inline-size: var(--icon-lg);
+      block-size: var(--icon-lg);
     }
   }
 
@@ -28,21 +25,25 @@
     margin: 0;
     font-size: var(--text-md);
     font-weight: 600;
+    line-height: 1.35;
   }
 
   .empty-state-description {
     max-inline-size: 38ch;
     margin: 0;
     color: var(--color-muted);
-    font-size: var(--text-xs);
-    line-height: 1.55;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    overflow-wrap: break-word;
   }
 
+  /* One next step leads; the second is quieter and sits a step further out, so
+     the order is read from the row rather than from colour alone. */
   .empty-state-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 6px;
-    margin-block-start: 8px;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
   }
 }

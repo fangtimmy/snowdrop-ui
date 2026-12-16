@@ -13,8 +13,8 @@ export default function BadgeSemantics() {
       <span className="badge" data-tone="danger">失败</span>
       <span className="badge">同步中</span>
       <span className="badge" data-tone="info">只读副本</span>
-      <span className="badge" data-tone="success" data-variant="outline" data-shape="pill">稳定</span>
-      <span className="badge" data-tone="info" data-variant="solid" data-shape="pill">仅供参考</span>
+      <span className="badge" data-tone="success" data-variant="outline">稳定</span>
+      <span className="badge" data-tone="info" data-variant="solid">仅供参考</span>
     </div>
   );
 }

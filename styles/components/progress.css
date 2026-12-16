@@ -1,45 +1,185 @@
 @scope ([data-ui]) {
-  [data-slot='progress'] {
+  /* A task, not a measurement. The bar and the ring are one component: the shape
+     is a presentation choice (`data-shape`), while the value, the complete state
+     and the unknown state stay the SDK's. */
+  :is([data-slot='progress'], [data-slot='meter']) {
+    --_fill: var(--color-accent);
     display: grid;
-    gap: 6px;
+    gap: calc(1.5 * var(--space-1));
     inline-size: 100%;
   }
 
-  [data-slot='progress-label'] {
+  [data-slot='progress'] {
+    --_ring: var(--control-lg);
+    --_stroke: calc(4 * var(--ui-unit));
+    --_sweep: 1;
+  }
+
+  /* Complete is a state of the task, so it recolours either shape through one
+     variable instead of one rule per shape. */
+  [data-slot='progress'][data-complete] {
+    --_fill: var(--color-success);
+  }
+
+  /* The sweep runs toward the inline end. The SDK anchors the fill at the inline
+     start, which is the right edge under `dir="rtl"`. */
+  [data-slot='progress']:dir(rtl) {
+    --_sweep: -1;
+  }
+
+  :is([data-slot='progress-label'], [data-slot='meter-label']) {
     color: var(--color-text);
     font-size: var(--text-sm);
     font-weight: 500;
   }
 
-  [data-slot='progress-value'] {
+  :is([data-slot='progress-value'], [data-slot='meter-value']) {
     color: var(--color-faint);
     font-size: var(--text-xs);
     font-variant-numeric: tabular-nums;
   }
 
-  [data-slot='progress-track'] {
+  /* ---- Bar ---- */
+
+  :is([data-slot='progress-track'], [data-slot='meter-track']) {
     position: relative;
-    block-size: 6px;
+    block-size: calc(6 * var(--ui-unit));
     border-radius: var(--radius-pill);
     background: var(--color-hover);
     overflow: hidden;
   }
 
-  [data-slot='progress-indicator'] {
+  /* The SDK writes the fill as an inline `width`, so it is the width that
+     transitions: a rail that jumps between readings reads as a glitch. */
+  :is([data-slot='progress-indicator'], [data-slot='meter-indicator']) {
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
-    inline-size: var(--progress-value);
+    inline-size: var(--progress-value, auto);
     border-radius: inherit;
-    background: var(--color-accent);
-    transition: inline-size 240ms var(--motion-ease), background-color var(--motion-fast);
+    background: var(--_fill);
+    transition:
+      width var(--motion-base) var(--motion-ease),
+      background-color var(--motion-fast);
   }
 
-  [data-slot='progress'][data-complete] [data-slot='progress-indicator'] {
-    background: var(--color-success);
+  /* Unknown progress: the SDK leaves the fill unsized, so the bar carries a short
+     segment along the rail instead of sitting empty. */
+  [data-slot='progress'][data-indeterminate] [data-slot='progress-indicator'] {
+    inline-size: 40%;
+    animation: progress-sweep 1.6s cubic-bezier(.65, 0, .35, 1) infinite;
+  }
+
+  /* ---- Ring ---- */
+
+  /* A ring is often the whole component, so it hugs its parts. The label and the
+     value go beside it only when the caller renders them. */
+  [data-slot='progress'][data-shape='circle'] {
+    inline-size: fit-content;
+  }
+
+  [data-slot='progress'][data-shape='circle']:has(
+    [data-slot='progress-label'],
+    [data-slot='progress-value']
+  ) {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'track label'
+      'track value';
+    align-content: center;
+    align-items: center;
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
+
+    & [data-slot='progress-track'] { grid-area: track; }
+    & [data-slot='progress-label'] { grid-area: label; }
+    & [data-slot='progress-value'] { grid-area: value; }
+  }
+
+  /* The hole in the middle is what makes a ring. The mask is geometry, not a
+     colour, and it applies to the track and to the fill inside it at once. */
+  [data-slot='progress'][data-shape='circle'] [data-slot='progress-track'] {
+    inline-size: var(--_ring);
+    block-size: var(--_ring);
+    border-radius: 50%;
+    mask: radial-gradient(
+      closest-side,
+      transparent calc(100% - var(--_stroke)),
+      currentColor calc(100% - var(--_stroke))
+    );
+  }
+
+  /* Along a bar the value is a length, which the SDK writes as the fill's inline
+     width. Around a ring it is an angle, so the fill is pinned to the track and
+     the arc is drawn from the same `--progress-value`. */
+  [data-slot='progress'][data-shape='circle'] [data-slot='progress-indicator'] {
+    inset: 0;
+    min-inline-size: 100%;
+    border-radius: 50%;
+    background: conic-gradient(
+      var(--_fill) var(--progress-value, 0%),
+      transparent 0
+    );
+    transition: none;
+  }
+
+  /* An unknown value has no angle to draw, so the ring becomes the loading circle:
+     a task still has a shape before it starts reporting. */
+  [data-slot='progress'][data-shape='circle'][data-indeterminate] [data-slot='progress-indicator'] {
+    background: conic-gradient(var(--_fill) 0 25%, transparent 0);
+    animation: progress-ring 1s linear infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    [data-slot='progress-indicator'] { transition: none; }
+    :is([data-slot='progress-indicator'], [data-slot='meter-indicator']) { transition: none; }
+
+    /* A centred dash, never a full bar that could be mistaken for completion. */
+    [data-slot='progress']:not([data-shape='circle'])[data-indeterminate] [data-slot='progress-indicator'] {
+      inset-inline-start: 30%;
+      animation: none;
+    }
+
+    [data-slot='progress'][data-shape='circle'][data-indeterminate] [data-slot='progress-indicator'] {
+      animation: none;
+    }
   }
+
+  @media (forced-colors: active) {
+    /* Both shapes are backgrounds, and forced colours repaint those as the canvas:
+       the rail keeps a CanvasText edge and the fill a Highlight one. */
+    /* Inset, so the ring's mask does not cut the edge that traces it. */
+    :is([data-slot='progress-track'], [data-slot='meter-track']) {
+      forced-color-adjust: none;
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+      background: Canvas;
+    }
+
+    :is([data-slot='progress-indicator'], [data-slot='meter-indicator']) {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+
+    /* The ring keeps the rail as Canvas and paints only the value, so the arc is
+       the one thing that carries a colour in either shape. */
+    [data-slot='progress'][data-shape='circle'] [data-slot='progress-indicator'] {
+      background: conic-gradient(
+        Highlight var(--progress-value, 0%),
+        transparent 0
+      );
+    }
+
+    [data-slot='progress'][data-shape='circle'][data-indeterminate] [data-slot='progress-indicator'] {
+      background: conic-gradient(Highlight 0 25%, transparent 0);
+    }
+  }
+}
+
+@keyframes progress-sweep {
+  from { translate: calc(var(--_sweep, 1) * -100%) 0; }
+  to { translate: calc(var(--_sweep, 1) * 250%) 0; }
+}
+
+@keyframes progress-ring {
+  to { rotate: 1turn; }
 }

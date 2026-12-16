@@ -2,24 +2,25 @@
   /* One line, two orientations, no margin. Air belongs to the blocks on either
      side: the same 1px rule sits between two paragraphs, between two table
      sections and between two menu groups, and each of those needs a different
-     amount of space around it. */
+     amount of space around it. The hairline itself never scales with density —
+     a 1px rule that thickened would stop reading as a rule. */
   [data-slot='separator'] {
     flex: none;
     border: 0;
     background: var(--color-divider);
-  }
 
-  [data-slot='separator'][data-orientation='horizontal'] {
-    block-size: 1px;
-    inline-size: 100%;
-  }
+    &[data-orientation='horizontal'] {
+      block-size: 1px;
+      inline-size: 100%;
+    }
 
-  /* A vertical line divides items in a row, so it takes the row's height rather
-     than a height of its own. */
-  [data-slot='separator'][data-orientation='vertical'] {
-    inline-size: 1px;
-    block-size: auto;
-    align-self: stretch;
+    /* A vertical line divides items in a row, so it takes the row's height
+       rather than a height of its own. */
+    &[data-orientation='vertical'] {
+      inline-size: 1px;
+      block-size: auto;
+      align-self: stretch;
+    }
   }
 
   /* Forced colours repaint both the line and the surface it sits on to Canvas,

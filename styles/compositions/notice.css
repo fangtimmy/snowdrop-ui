@@ -5,17 +5,16 @@
 
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    padding: 10px 12px;
-    border: 1px solid color-mix(in srgb, var(--color-line) 80%, var(--_tone));
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-panel);
-    /* The tone's own tint token, at half strength. A badge is 60px wide and a
-       notice is 900px: the same alpha over that much area reads as a banner,
-       not as a hint. Deriving the wash from the tint keeps one authored value
-       per tone (the hue and the strength ratio) instead of adding four more
-       tokens to drift from it. */
+    /* Flat: the tone tints the plane and nothing else. A border plus a shadow
+       turns a 900px-wide hint into a banner, and the icon already names the
+       tone. The wash is derived from the tone's tint token at half strength,
+       so one authored value per tone holds the hue and the weight. */
     background: color-mix(in srgb, var(--_soft) 55%, transparent);
     color: var(--color-text);
+    font-size: var(--text-md);
 
     &[data-tone='info'] { --_tone: var(--color-info); --_soft: var(--color-info-soft); }
     &[data-tone='success'] { --_tone: var(--color-success); --_soft: var(--color-success-soft); }
@@ -32,20 +31,25 @@
     flex: none;
     inline-size: var(--icon-md);
     block-size: var(--icon-md);
-    margin-block-start: 1px;
+    /* Centred on the title's first line, so a two-line notice keeps the icon
+       up with the sentence that names the state. */
+    margin-block-start: calc((1.45 * var(--text-md) - var(--icon-md)) / 2);
     color: var(--_tone);
   }
 
   .notice-body {
     display: grid;
     flex: 1;
-    gap: 2px;
+    gap: var(--space-1);
     min-inline-size: 0;
+    /* A log path or a long sentence wraps inside the notice; the body is the
+       only thing allowed to grow. */
+    overflow-wrap: break-word;
   }
 
   .notice-title {
     margin: 0;
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
     font-weight: 500;
     line-height: 1.45;
   }
@@ -53,11 +57,13 @@
   .notice-description {
     margin: 0;
     color: var(--color-muted);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     line-height: 1.5;
   }
 
   @media (forced-colors: active) {
-    .notice { border: 1px solid CanvasText; }
+    /* No border to recolour, so the plane is drawn as an inset outline that
+       follows the same rounded box. */
+    .notice { outline: 1px solid CanvasText; outline-offset: -1px; }
   }
 }

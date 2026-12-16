@@ -7,7 +7,7 @@ import { Ellipsis } from 'lucide-react';
 export const meta = {
   order: 2,
   label: '密度与行操作',
-  note: '紧凑密度把行高压到 30px；行尾菜单是唯一放破坏性操作的地方，合计落在表尾。',
+  note: '紧凑密度减少行内留白；行尾菜单是唯一放破坏性操作的地方，合计落在表尾。',
 };
 
 const projects = [

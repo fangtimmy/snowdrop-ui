@@ -1,16 +1,22 @@
 @scope ([data-ui]) {
+  /* The region is the query container, not the viewport: the same toolbar is
+     copied into a side panel and into the page body, and it has to answer to the
+     width it is actually given. */
   .toolbar-region {
     container: toolbar / inline-size;
     min-inline-size: 0;
   }
 
+  /* One row of aligned controls. The padding is one space step minus the border,
+     so a row of control-sm controls still lands on the 40 step and nothing inside
+     moves when a skin draws the frame. */
   .toolbar {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-1);
     max-inline-size: 100%;
-    padding: 3px;
+    padding: calc(var(--space-1) - 1px);
     border: 1px solid var(--color-frame);
     border-radius: var(--radius-panel);
     background: var(--color-surface);
@@ -18,23 +24,31 @@
     &[data-block] { inline-size: 100%; }
   }
 
-  /* A group never breaks across rows; wrapping only happens between groups. */
+  /* A group is a ribbon of related controls. It wraps inside itself rather than
+     pushing the bar past its edge, which is what keeps the last action ("发布")
+     on screen at 390 instead of clipping it; the bar itself only wraps between
+     groups. min-inline-size: 0 is what lets the ribbon narrow at all. */
   .toolbar-group {
     display: inline-flex;
-    flex: none;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-1);
+    min-inline-size: 0;
   }
 
+  /* A rule between groups, shorter than the controls it separates: 18 units at
+     every scale, so it never becomes a full-height divider in a tall row. */
   .toolbar-separator {
-    inline-size: 1px;
-    block-size: 18px;
-    margin-inline: 3px;
-    background: var(--color-line);
     flex: none;
+    inline-size: 1px;
+    block-size: calc(18 * var(--ui-unit));
+    margin-inline: calc(var(--space-1) - 1px);
+    background: var(--color-line);
   }
 
-  .toolbar-spacer { flex: 1; min-inline-size: 8px; }
+  /* Empty by design: it takes the slack between the leading groups and the
+     trailing ones, and keeps a floor so the two ends never touch when they wrap. */
+  .toolbar-spacer { flex: 1; min-inline-size: var(--space-2); }
 
   /* Prefer the local width. Keep the viewport fallback for unwrapped toolbars. */
   @container toolbar (inline-size <= 380px) {
@@ -42,5 +56,12 @@
   }
   @media (width <= 380px) {
     .toolbar-separator:not(.toolbar-region *) { display: none; }
+  }
+
+  /* The frame and the rules are the only structure; in forced colours the fill
+     and the hairline are both system colours, so both have to be named. */
+  @media (forced-colors: active) {
+    .toolbar { border-color: CanvasText; }
+    .toolbar-separator { background: CanvasText; }
   }
 }

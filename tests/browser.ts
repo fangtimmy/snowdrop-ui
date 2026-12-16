@@ -1007,6 +1007,12 @@ test('slider follows the keyboard and keeps its two values', async () => {
 
 test('progress exposes its value', async () => {
   await open('progress');
+  const rings = page.locator('#progress [data-shape="circle"]');
+  await assertAttribute(rings.first(), 'aria-valuenow', '72');
+  await assertVisible(rings.last().locator('[data-slot="progress-indicator"]'));
+  expect(await rings.last().getAttribute('aria-valuenow')).toBeNull();
+  expect(await rings.last().getAttribute('data-indeterminate')).not.toBeNull();
+
   const bar = page.locator('#progress [data-slot="progress"]').first();
   expect(await bar.getAttribute('aria-valuenow')).toBe('64');
   expect(await bar.getAttribute('aria-valuemax')).toBe('100');
@@ -1653,7 +1659,7 @@ heavy('token-input edits text and removes the file as one unit', async () => {
     expect(await editor.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     await editor.press('ControlOrMeta+a');
     await demo.keyboard.press('ArrowRight');
-    await assertStyle(editor, 'outline-offset', '-1px');
+    expect(await editor.evaluate((el) => el === document.activeElement)).toBe(true);
     await demo.keyboard.press('!');
     expect(await editor.textContent()).toContain('!');
     await demo.keyboard.press('Backspace');

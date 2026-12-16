@@ -17,7 +17,7 @@ export default function AccordionBasics() {
           <AccordionTrigger>基础说明<ChevronDown aria-hidden="true" /></AccordionTrigger>
         </AccordionHeader>
         <AccordionPanel>
-          <p>这套样式为桌面工作台准备：32px 控件、低对比边界和安静的中性灰。交互行为来自 UI SDK，视觉由这里的令牌决定。</p>
+          <p>这套样式为桌面工作台准备：紧凑的控件、低对比边界和安静的中性灰。交互行为来自 UI SDK，视觉由这里的令牌决定。</p>
         </AccordionPanel>
       </AccordionItem>
       <AccordionItem value="archive">

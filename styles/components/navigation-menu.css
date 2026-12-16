@@ -35,7 +35,7 @@
   [data-slot='navigation-menu-list'] {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: calc(var(--space-1) / 2);
     min-inline-size: 0;
     margin: 0;
     padding: 0;
@@ -51,7 +51,7 @@
   [data-slot='navigation-menu-trigger'] {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     block-size: var(--control-md);
     padding-inline: var(--space-3);
     border: 0;
@@ -59,22 +59,20 @@
     background: transparent;
     color: var(--color-muted);
     font: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
     cursor: pointer;
-    user-select: none;
-    -webkit-touch-callout: none;
     transition:
       background-color var(--motion-fast),
-      color var(--motion-fast),
-      scale var(--motion-fast) var(--motion-ease);
+      color var(--motion-fast);
 
-    /* Open is a fill; the accent line under it is the indicator's job. An accent
-       pill here would read as a selected tab, which is a different control. */
+    /* Where the open panel hangs from: the fill says "this one" and the bar
+       itself stays put. No accent pill and no press scale — a pill here would
+       read as a selected tab, and a moving anchor would drag the panel. */
     &[data-open] {
-      background: var(--color-subtle);
+      background: var(--color-current);
       color: var(--color-text);
     }
 
@@ -84,20 +82,19 @@
     }
 
     @media (hover: hover) {
-      &:hover:where(:not([data-disabled])) {
+      &:hover:where(:not([data-open], [data-disabled], :disabled)) {
         background: var(--color-hover);
         color: var(--color-text);
       }
     }
 
-    &:active:where(:not([data-disabled])) {
+    &:active:where(:not([data-disabled], :disabled)) {
       background: var(--color-pressed);
       color: var(--color-text);
       transition-duration: var(--motion-press);
-      @media (prefers-reduced-motion: no-preference) { scale: .97; }
     }
 
-    &[data-disabled] {
+    &:is([data-disabled], :disabled) {
       opacity: var(--opacity-disabled);
       cursor: not-allowed;
     }
@@ -113,17 +110,19 @@
     &[data-open] > svg { rotate: 180deg; }
   }
 
-  /* A 2px accent rule under the open trigger, or under the current page's link
-     while every panel is closed. */
+  /* One rule under the open trigger, or under the current page's link while
+     every panel is closed. Ink, not accent: the brand colour is spent on the
+     page's primary action, so the bar only says where the pointer or the page
+     is. */
   [data-slot='navigation-menu-indicator'] {
     position: absolute;
     /* The SDK measures from the physical left in both directions. */
     left: 0;
     inset-block-end: var(--active-item-bottom);
     inline-size: var(--active-item-width);
-    block-size: 2px;
-    border-radius: 2px;
-    background: var(--color-accent);
+    block-size: calc(2 * var(--ui-unit));
+    border-radius: var(--radius-pill);
+    background: var(--color-text);
     opacity: 0;
     translate: var(--active-item-left) 0;
     pointer-events: none;
@@ -140,7 +139,9 @@
   }
 
   /* The panel surface. With a viewport there is one popup for every panel, so
-     the surface is the viewport's; without one each panel is its own popup. */
+     the surface is the viewport's; without one each panel is its own popup.
+     Same border, radius, shadow and inset as a menu, so the two read as one
+     floating layer. */
   :where(
     [data-slot='navigation-menu-viewport'],
     [data-slot='navigation-menu-content']:not([data-slot='navigation-menu-viewport'] *)
@@ -171,7 +172,7 @@
   [data-slot='navigation-menu-viewport'] {
     display: grid;
     inline-size: max-content;
-    max-inline-size: min(560px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    max-inline-size: min(560px, calc(100vw - var(--space-6) - env(safe-area-inset-left) - env(safe-area-inset-right)));
     overflow: clip;
     /* --available-height is registered without inheritance, so the panels read
        the copy the SDK's own recipe asks for. */
@@ -183,21 +184,21 @@
 
   [data-slot='navigation-menu-content'] {
     min-inline-size: 320px;
-    max-inline-size: min(560px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
-    padding: var(--space-4);
+    max-inline-size: min(560px, calc(100vw - var(--space-6) - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    padding: var(--overlay-inset);
     /* A panel taller than the space under its trigger scrolls inside the same
        cap the viewport clips to. */
     max-block-size: var(--panel-height, none);
     overflow-y: auto;
     overscroll-behavior: contain;
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
 
     /* The panel's own markup is the author's — the SDK's examples put a list of
        links in it — so the surface supplies the list reset and the link
        geometry, and a panel only has to render links. */
     & :where(ul, ol) {
       display: grid;
-      gap: 2px;
+      gap: calc(var(--space-1) / 2);
       min-inline-size: 0;
       margin: 0;
       padding: 0;
@@ -205,22 +206,22 @@
     }
   }
 
+  /* A row one inset inside the panel, so its radius is the panel's minus that
+     inset — the same nested corner a menu row gets. */
   [data-slot='navigation-menu-link'] {
     display: grid;
-    gap: 2px var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-control);
+    gap: calc(var(--space-1) / 2) var(--space-2);
+    padding: var(--space-2);
+    border-radius: max(0px, calc(var(--radius-overlay) - var(--overlay-inset)));
     color: var(--color-text);
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
     font-weight: 500;
     line-height: 1.35;
     text-decoration: none;
     outline: none;
     cursor: pointer;
     -webkit-touch-callout: none;
-    transition:
-      background-color var(--motion-fast),
-      color var(--motion-fast);
+    transition: background-color var(--motion-fast);
 
     /* A link with an icon puts the glyph beside both rows, so the title and the
        description keep one text column. */
@@ -248,7 +249,9 @@
       line-height: 1.5;
     }
 
-    &[data-current] { color: var(--color-accent-text); }
+    /* The page you are on is a position, not a selection: neutral fill, body
+       ink. */
+    &[data-current] { background: var(--color-current); }
 
     &:focus-visible {
       outline: 1px solid var(--color-focus-line);
@@ -256,10 +259,10 @@
     }
 
     @media (hover: hover) {
-      &:hover { background: var(--color-hover); }
+      &:hover:where(:not([data-current])) { background: var(--color-hover); }
     }
 
-    &:active {
+    &:active:where(:not([data-current])) {
       background: var(--color-pressed);
       transition-duration: var(--motion-press);
     }
@@ -270,23 +273,25 @@
   [data-slot='navigation-menu-list'] > [data-slot='navigation-menu-item'] > [data-slot='navigation-menu-link'] {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     block-size: var(--control-md);
     padding: 0 var(--space-3);
+    border-radius: var(--radius-control);
     color: var(--color-muted);
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
     font-weight: 500;
     white-space: nowrap;
 
-    &[data-current] { color: var(--color-text); }
+    &[data-current] { background: var(--color-current); color: var(--color-text); }
 
     @media (hover: hover) {
-      &:hover { background: var(--color-hover); color: var(--color-text); }
+      &:hover:where(:not([data-current])) { background: var(--color-hover); color: var(--color-text); }
     }
 
-    &:active {
+    &:active:where(:not([data-current])) {
       background: var(--color-pressed);
       color: var(--color-text);
+      transition-duration: var(--motion-press);
     }
   }
 

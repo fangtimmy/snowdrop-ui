@@ -53,8 +53,7 @@
     font-weight: 500;
   }
 
-  /* A surface over the slide at 80%: enough to read the glyph, enough to see
-     what it sits on. */
+  /* Keep the controls legible over any slide, without a backdrop filter. */
   :where([data-slot='carousel-previous'], [data-slot='carousel-next']) {
     position: absolute;
     inset-block-start: 50%;
@@ -66,14 +65,14 @@
     padding: 0;
     border: 1px solid var(--color-overlay-line);
     border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
-    backdrop-filter: blur(6px);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-small);
     color: var(--color-muted);
     cursor: pointer;
     transition:
       background var(--motion-fast),
       color var(--motion-fast),
-      scale var(--motion-fast) var(--motion-ease);
+      scale var(--motion-button) ease;
 
     & > :where(svg) { inline-size: var(--icon-md); block-size: var(--icon-md); }
 
@@ -81,13 +80,13 @@
 
     @media (hover: hover) {
       &:hover:where(:not([aria-disabled='true'], [data-disabled])) {
-        background: var(--color-surface);
+        background: var(--color-button-fill);
         color: var(--color-text);
       }
     }
 
     &:active:where(:not([aria-disabled='true'], [data-disabled])) {
-      @media (prefers-reduced-motion: no-preference) { scale: .97; }
+      @media (prefers-reduced-motion: no-preference) { scale: .98; }
     }
 
     &[aria-disabled='true'] { opacity: var(--opacity-disabled); cursor: not-allowed; }
@@ -125,8 +124,8 @@
 
     &::before {
       content: '';
-      inline-size: 6px;
-      block-size: 6px;
+      inline-size: calc(6 * var(--ui-unit));
+      block-size: calc(6 * var(--ui-unit));
       border-radius: var(--radius-pill);
       background: var(--color-line);
       transition: inline-size var(--motion-base) var(--motion-ease), background-color var(--motion-fast);

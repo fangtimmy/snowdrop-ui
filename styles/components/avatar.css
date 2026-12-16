@@ -1,25 +1,27 @@
 @scope ([data-ui]) {
-  /* Avatars are controls, not atoms: 24 / 28 / 36 is the control ladder, so an
-     avatar in a table row sits level with the badge and the row action next to
-     it. The initials are one size for every box (small avatars clip at 12px,
-     which is the point of a fallback), and the large box gets body text. */
+  /* 24 / 32 / 40 are --ui-scale sizes, not the control ladder: a face is
+     content, so a denser table shows the same faces with less padding around
+     them instead of shrinking the people in it. The initials follow the same
+     ladder one step behind the box. */
   [data-slot='avatar'] {
+    --_size: calc(32 * var(--ui-unit));
+
     display: inline-grid;
     flex: none;
     place-items: center;
-    inline-size: var(--control-sm);
-    block-size: var(--control-sm);
+    inline-size: var(--_size);
+    block-size: var(--_size);
     border-radius: var(--radius-pill);
     background: var(--color-subtle);
     box-shadow: inset 0 0 0 1px var(--color-line);
     color: var(--color-muted);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     font-weight: 600;
     line-height: 1;
     overflow: hidden;
 
-    &[data-size='sm'] { inline-size: var(--control-xs); block-size: var(--control-xs); }
-    &[data-size='lg'] { inline-size: var(--control-lg); block-size: var(--control-lg); font-size: var(--text-md); }
+    &[data-size='sm'] { --_size: calc(24 * var(--ui-unit)); font-size: var(--text-xs); }
+    &[data-size='lg'] { --_size: calc(40 * var(--ui-unit)); font-size: var(--text-md); }
   }
 
   [data-slot='avatar-image'] {
@@ -33,10 +35,12 @@
     align-items: center;
   }
 
+  /* The seam is the canvas colour the group stands on, so stacked faces stay
+     separate without an extra ring around the outermost one. */
   .avatar-group > [data-slot='avatar'] + [data-slot='avatar'] {
-    margin-inline-start: -7px;
+    margin-inline-start: calc(-7 * var(--ui-unit));
     box-shadow:
-      0 0 0 2px var(--color-surface),
+      0 0 0 2px var(--color-canvas),
       inset 0 0 0 1px var(--color-line);
   }
 

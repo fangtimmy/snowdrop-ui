@@ -97,20 +97,20 @@
 
     & + [data-slot='waterfall-row'] { border-block-start: 1px solid var(--color-divider); }
 
-    &[data-selected] { background: var(--color-accent-soft); }
+    &[data-selected] { background: var(--color-selection); }
 
     /* A row is content, not a control: focus is a fill change, one step above
        hover, and a selected row keeps its fill and takes an inset line. */
     &:focus-visible { background: var(--color-hover); }
     &[data-selected]:focus-visible {
-      background: var(--color-accent-soft);
-      outline: 1px solid var(--color-accent-line);
+      background: var(--color-selection);
+      outline: 1px solid var(--color-focus-line);
       outline-offset: -1px;
     }
 
     @media (hover: hover) {
       &:hover { background: var(--color-subtle); }
-      &[data-selected]:hover { background: color-mix(in srgb, var(--color-accent) 16%, transparent); }
+      &[data-selected]:hover { background: color-mix(in srgb, var(--color-selection) 95%, var(--color-text)); }
     }
 
     & > [data-slot='waterfall-row-header'] { flex: 0 1 196px; }
@@ -139,8 +139,8 @@
     translate: 0 -50%;
     display: grid;
     place-items: center;
-    inline-size: 14px;
-    block-size: 14px;
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
     color: var(--color-faint);
 
     & > svg {
