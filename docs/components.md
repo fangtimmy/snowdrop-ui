@@ -184,7 +184,7 @@ import {
 
 `.popover-anchor` 把定位和按压缩放分开：用 `anchor="#id"` 指向这个外层元素，触发按钮按下缩到 `.97` 时面板和 `--anchor-width` 都不移动。Popover、Menu 和 Select 都可以这样组合。Popover 的宽度在 240–320 个设计单位之间，并受视口限制。
 
-Tooltip 直接用 `Tooltip`、`TooltipTrigger`、`TooltipContent`，最宽 `20rem`。
+Tooltip 直接用 `Tooltip`、`TooltipTrigger`、`TooltipContent`，最宽 `20rem`。气泡和其他浮层一样是表面色加 `--shadow-popup`，不是反白的一块：反白在小页面上像“掉进来的另一套主题”。四边都是 8，一行气泡高 32；强制颜色下阴影会被丢掉，所以留一条内描边把气泡和触发器分开。
 
 ```tsx
 import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShortcut, MenuTrigger } from '@ui-sdk/react/menu';
@@ -330,6 +330,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 **其余展示部件。**
 
 - `Meter` 回答「现在是多少」，`Progress` 回答「做到哪一步」。阈值不在组件里：调用方按自己的规则给 `data-tone="warning"` 或 `data-tone="danger"`。
+- 环形进度跟参照同一组直径：`data-size="sm|md|lg"` 是 20 / 28 / 36，不写就是 36；环带是直径的十分之一。块里的仪表盘要在环心放读数，就把 `<span className="progress-ring-text" aria-hidden="true">72%</span>` 放进 `ProgressTrack`（轨道自己画环带，所以不会把字遮掉），并可用 `--progress-size` 把环放大到需要的尺寸。
 - `Rating` 的星用 `--icon-lg`，只读状态写 `data-readonly`，不靠灰色暗示。
 - `Timeline` 是一条 `--color-line` 竖线加压在它上面的圆点；线穿过每个条目的内边距，所以条目之间没有断口。
 - `Waterfall` 是表格形状的耗时条：整段淡色表示等待，实心尾巴是自己的时间，时间和量都用等宽数字。
@@ -602,7 +603,7 @@ function Workspace() {
 - `Tree` 的缩进只有一个 `calc()`：SDK 把层级写成 `--tree-level`，行高统一读 `--row-*`，所以第三层和第一层的行高一样。
 - `FileInput` 的投递区是字段形状的虚线框，文件名和大小各自一行，过长的名字换行而不是截断。
 - `Carousel` 在文档里是一张卡片而不是满屏主图：舞台固定宽高比，页码与箭头在同一行，不动画高度。
-- `ScrollArea` 不接管滚动：浏览器仍然是滚动者（滚轮、键盘、页内查找都不过这里），样式只画一根细滚动条。
+- `ScrollArea` 不接管滚动：浏览器仍然是滚动者（滚轮、键盘、页内查找都不过这里），样式只画一根细滚动条。SDK 会给出 `data-at-y-start` / `data-at-y-end`，哪一侧还有内容就在那一侧做淡出；强制颜色下这个遮罩关掉，因为那时内容被遮住不是提示而是丢失。
 - `Separator` 是一条线、两个方向、没有外边距：空白属于两侧的块，不属于线。
 
 ### 表面与加载占位
