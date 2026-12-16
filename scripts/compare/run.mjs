@@ -1,0 +1,105 @@
+// bun scripts/compare/run.mjs — separate bundles and documents, no shared reset.
+import { chromium } from 'playwright';
+import { resolve } from 'node:path';
+
+const root = resolve(import.meta.dir, '../..');
+const out = resolve(root, 'test-results/compare');
+const hero = resolve(import.meta.dir, 'hero');
+const font = Bun.file(resolve(root, 'node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'));
+const width = Number(process.argv[2] || 1200);
+const height = 830;
+if (!Number.isInteger(width) || width < 320) throw new Error('Expected a viewport width ≥ 320');
+
+async function bundle(path) {
+  const build = await Bun.build({
+    entrypoints: [path], target: 'browser', define: { 'process.env.NODE_ENV': '"production"' },
+  });
+  if (!build.success) throw new AggregateError(build.logs);
+  return build.outputs[0].text();
+}
+
+const [reference, candidate, css] = await Promise.all([
+  bundle(resolve(hero, 'reference.jsx')),
+  bundle(resolve(import.meta.dir, 'snowdrop.jsx')),
+  bundle(resolve(root, 'styles/index.css')),
+]);
+const styles = await Bun.file(resolve(hero, 'node_modules/@heroui/styles/dist/heroui.min.css')).text();
+const browser = await chromium.launch();
+async function render(theme, isHero) {
+  const name = isHero ? 'HeroUI' : 'Snowdrop';
+  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', colorScheme: theme });
+  const errors = [];
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', error => errors.push(error));
+  const html = `<!doctype html><html lang="zh" class="${theme}" data-theme="${theme}" ${isHero ? '' : 'data-ui'}>
+    <meta charset="utf-8"><style>${isHero ? styles : css}</style>
+    <style>
+      @font-face {font-family:Geist;src:url(/font.woff2);font-weight:100 900}
+      html {font-family:Geist,system-ui,sans-serif;font-feature-settings:'ss01','cv11';-webkit-font-smoothing:antialiased}
+      body {background:var(${isHero ? '--background' : '--color-canvas'});margin:0}
+      main {box-sizing:border-box;margin:auto;width:min(100%,420px);padding:16px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(9, 64px) auto;min-height:830px}
+      section {display:flex;align-items:center;gap:clamp(4px, calc(10vw - 27px), 12px);flex-wrap:wrap}
+      #field > *, #progress > *, #accordion > * {width:100%}
+      #accordion {align-items:start;padding-top:8px}
+    </style>
+    <body><main></main><script src="/app.js"></script></body></html>`;
+  await page.route('https://compare.test/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/font.woff2') return font.arrayBuffer().then(data => route.fulfill({ body: Buffer.from(data), contentType: 'font/woff2' }));
+    if (path === '/app.js') return route.fulfill({ body: isHero ? reference : candidate, contentType: 'text/javascript' });
+    return route.fulfill({ body: html, contentType: 'text/html' });
+  });
+  await page.goto('https://compare.test/');
+  await page.locator('#accordion button').first().waitFor({ timeout: 4000 });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  const measure = () => page.evaluate(() => {
+    const result = {};
+    for (const group of document.querySelectorAll('section')) {
+      result[group.id] = [...group.querySelectorAll('*')].flatMap(node => {
+        const { width, height } = node.getBoundingClientRect();
+        if (width < 2 || height < 2) return [];
+        const { fontSize, fontWeight, backgroundColor, color, borderRadius, paddingInline } = getComputedStyle(node);
+        return [{ part: node.dataset.slot || node.getAttribute('class') || node.tagName,
+          width, height, fontSize, fontWeight, backgroundColor, color, borderRadius, paddingInline }];
+      });
+    }
+    return result;
+  });
+  const file = `${out}/${name}-${theme}-${width}`;
+  async function capture(state) {
+    const stem = file + state;
+    await Bun.write(stem + '.json', JSON.stringify(await measure(), null, 2));
+    return page.locator('main').screenshot({ path: stem + '.png', animations: 'disabled' });
+  }
+
+  const rest = await capture('');
+  await page.locator('#accordion button').nth(1).click();
+  await page.locator('#tabs').getByText('成员').click();
+  await page.locator('#segmented').getByText('成员').click();
+  await page.locator('#field input').focus();
+  await page.locator('#actions button').first().hover();
+  const changed = await capture('-changed');
+  await page.close();
+  if (errors.length) throw new AggregateError(errors);
+  return { rest, changed };
+}
+
+try {
+  for (const theme of ['light', 'dark']) {
+    const pair = await Promise.all([render(theme, true), render(theme, false)]);
+    const sheet = await browser.newPage({viewport:{width:2 * Math.min(width, 420),height}});
+    for (const state of ['rest', 'changed']) {
+      await sheet.setContent('<style>body{margin:0;display:flex;align-items:start}img{display:block;flex:none}</style>' +
+        pair.map(item => `<img src="data:image/png;base64,${item[state].toString('base64')}">`).join(''));
+      const path = `${out}/pair-${theme}-${width}${state === 'rest' ? '' : '-changed'}.png`;
+      await sheet.locator('body').screenshot({ path });
+      console.log('HeroUI | Snowdrop:', path);
+    }
+    await sheet.close();
+  }
+} finally {
+  await browser.close();
+}

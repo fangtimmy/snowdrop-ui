@@ -1,0 +1,10 @@
+{
+  "name": "snowdrop-visual-reference",
+  "private": true,
+  "dependencies": {
+    "@heroui/react": "3.2.9",
+    "@heroui/styles": "3.2.9",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
