@@ -1160,6 +1160,22 @@ test('the table keeps its selection and density state', async () => {
   expect(await numeric.evaluate((el) => getComputedStyle(el).textAlign)).toBe('end');
 });
 
+test('the release panel reads its blockers as data', async () => {
+  await open('release-panel');
+  const ready = page.locator('#example-release-panel-ready');
+  const blocked = page.locator('#example-release-panel-blocked');
+  expect(await ready.locator('.release-panel-status .badge').textContent()).toBe('可发布');
+  expect(await ready.getByRole('button', { name: '立即发布' }).isDisabled()).toBe(false);
+  expect(await blocked.locator('.release-panel-status .badge').textContent()).toBe('被阻塞');
+  // The same blocker array drives the status, the footer and this disabled action.
+  expect(await blocked.getByRole('button', { name: '立即发布' }).isDisabled()).toBe(true);
+  const blockers = blocked.locator('.release-panel-blocker');
+  expect(await blockers.count()).toBeGreaterThan(1);
+  const departed = blockers.filter({ hasText: '吴桐' });
+  await assertVisible(departed);
+  expect(await departed.getByRole('button').isDisabled()).toBe(true);
+});
+
 test('a table row menu runs its action', async () => {
   await open('table');
   const frame = page.locator('#example-table-density .table-frame');
