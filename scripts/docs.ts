@@ -183,7 +183,7 @@ export function buildReference() {
     '',
     '## data 属性',
     '',
-    '除 `data-slot` 外，样式会读取的属性及其取值；`（存在即可）` 表示只看属性在不在。根元素始终需要 `data-ui`，浅深色由根上的 `data-theme` 控制。',
+    '除 `data-slot` 外，样式会读取的属性及其取值；`（存在即可）` 表示只看属性在不在。根元素使用 `data-ui` 和可选的 `data-theme`，局部主题使用 `data-ui-theme`。',
     '',
     '| 属性 | 取值 | 定义位置 |',
     '| --- | --- | --- |',

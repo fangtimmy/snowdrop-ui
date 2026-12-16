@@ -28,7 +28,7 @@ bun add snowdrop-ui @ui-sdk/react @ui-sdk/core
 
 ## 第一个按钮
 
-用下面的代码替换 `src/App.tsx`。按钮默认高 32px，点击后显示“已保存”。
+用下面的代码替换 `src/App.tsx`。按钮默认高 36px，点击后显示“已保存”。
 
 ```tsx
 import { useState } from 'react';

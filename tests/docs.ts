@@ -100,7 +100,7 @@ test('every theme token mentioned in the docs exists', () => {
     [...read('styles/tokens.css').matchAll(/^\s*(--[a-z0-9-]+)\s*:/gm)].map((match) => match[1]!),
   );
   // Only local theme tokens: SDK-written variables and private `--_*` names are not ours.
-  const owned = /^--(color|shadow|radius|control|text|space|motion|z|font|opacity)-/;
+  const owned = /^--(ui|color|shadow|radius|control|row|text|space|motion|z|font|opacity|icon|field|overlay)-/;
   const unknown: string[] = [];
   for (const file of markdownFiles()) {
     for (const match of read(file).matchAll(/`(--[a-z0-9-]+)`/g)) {

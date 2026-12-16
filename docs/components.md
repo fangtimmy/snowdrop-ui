@@ -31,10 +31,10 @@
 
 公开类：`.field`、`.field-label`、`.field-hint`、`.field-error`、`.field-row`、`.input`、`.textarea`、`.input-group`、`.input-addon`、`.input-action`、`.choice`、`.choice-stack`、`.choice-hint`、`.checkbox`、`.radio`、`.switch`。
 
-- 输入框、组合输入、日期时间字段和选择器触发器默认高 32px；紧凑位置写 `data-size="sm"`，高 28px。
+- 输入框、组合输入、日期时间字段和选择器触发器默认高 `--control-md`，紧凑位置写 `data-size="sm"`，高 `--control-sm`。
 - `.textarea` 最小高度 72px，`block-size` 随内容增长；`.input-addon` 放固定前后缀，`.field-row` 把标签和状态并排放。
 - 原生字段用 `aria-invalid="true"` 标记错误，也接受 `data-invalid`；`readonly` 或 `data-readonly` 使用下沉底色。
-- 字段值用 `--text-md`，线索文字用 `--text-xs`；字段内动作按钮 20px，图标 13px。
+- 字段值用 `--text-md`，线索文字用 `--text-xs`；字段内动作按钮用 `--control-xs`，图标用 `--icon-sm`。
 - 编辑、错误和禁用分别来自 `:focus`、`aria-invalid`、`:disabled`，SDK 的校验错误色优先。
 
 SDK 的 `Input`、`Textarea`、`InputGroup`、`InputClear`、`DateInput`、`TimeInput`、`Checkbox`、`Switch` 无需添加同名类或 React 包装。`InputClear` 自动控制显隐、清空并归还焦点。
@@ -55,7 +55,7 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 ```
 
 - 空的 `CheckboxIndicator` 绘制勾号或半选短线，也可传入自己的图标；`Switch` 内直接放 `SwitchThumb`。
-- 复选框和单选框 16px，开关 32 × 18px，开关滑块 14px。
+- 复选框和单选框为 16 个设计单位，开关为 36 × 20，滑块为 16；它们随缩放变化，不随密度变化。
 - 日期和时间可用 `FieldLabel` 命名；分段、键盘步进和表单值由 SDK 管理。
 
 [行内标记输入](https://fangtimmy.github.io/snowdrop-ui/components/token-input)来自 `@ui-sdk/react/token-input`。用 `TokenInputEditor` 接收文字，在 `renderToken` 里用 `TokenInputToken` 呈现文件名或提及对象。把光标放在标记后按 Backspace 可整项删除，按 ⌘Z 或 Ctrl+Z 撤销。`TokenInputTokenRemove` 提供 24px 的点击区域，长文件名会在编辑框内换行。
@@ -69,7 +69,7 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 </CalendarGrid>
 ```
 
-日历日期格 30px 见方，翻页按钮 26px。这些部件分别从 `@ui-sdk/react/calendar` 或 `@ui-sdk/react/date-picker` 导入。
+日历日期格以 `--row-xs` 为上限，翻页按钮用 `--control-sm`。这些部件分别从 `@ui-sdk/react/calendar` 或 `@ui-sdk/react/date-picker` 导入。
 
 ```tsx
 <Slider defaultValue={42} min={0} max={100} aria-label="音量">
@@ -80,13 +80,13 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 </Slider>
 ```
 
-滑块轨道 5px，把手 8 × 16px，控件区高 24px；区间用两个 `SliderThumb`，`SliderValue` 自动用短横线连接。隐藏的原生范围输入负责键盘、步长和表单提交。
+滑块轨道 6px，圆形把手直径 16px，控件区高 24px；区间用两个 `SliderThumb`，`SliderValue` 自动用短横线连接。隐藏的原生范围输入负责键盘、步长和表单提交。
 
 **字段族。** `@ui-sdk/react/field` 提供 `Field`、`FieldLabel`、`FieldControl`、`FieldDescription`、`FieldError`，以及分组的 `FieldSet` / `FieldLegend` / `FieldGroup`。手写 `.field` 的标记仍然可用，两者外观相同；区别在关联：`Field` 把标签、说明和错误绑到控件上，`data-invalid` 挂在外层时整条字段的标签、说明和边界一起变色，而不是只红一个框。
 
-- `NumberInput`、`PasswordInput`、`OTPInput` 都长在同一个字段壳里：高度读 `--control-md`，步进按钮和密码的眼睛在壳的内边距里，不额外长出一个盒子。
+- `NumberInput`、`PasswordInput` 用 `--control-md`，`OTPInput` 的方格用 `--control-lg`，步进按钮和密码的眼睛在壳的内边距里，不额外长出一个盒子。
 - 验证码的每一格是画出来的，只有一层透明原生输入持有值和选区；所以粘贴、退格和方向键仍是浏览器行为。
-- `Autocomplete` 是「把选择器的弹层挂在输入框上」：字段和输入框是 `.input` 那一套，建议行的几何和 `Select` 完全一致，只是键盘高亮行用 `--color-subtle`，鼠标停留行用 `--color-hover`。
+- `Autocomplete` 是「把选择器的弹层挂在输入框上」：字段和输入框是 `.input` 那一套，建议行的几何和 `Select` 完全一致，键盘与指针高亮都用 `--color-hover`。
 - `Listbox` 是选择器弹层「常驻」的形态：行还是那些行，外框换成字段的，因为它在文档流里，没有阴影来说明它是一层。
 - `ColorPicker` 是一台仪器：色板、色相与透明度轨道、十六进制字段和预设方块，形状分别借自滑块、开关和复选框，没有第二套皮肤。
 
@@ -100,16 +100,16 @@ import { Button } from '@ui-sdk/react/button';
 <Button>取消</Button>
 <Button data-variant="primary">保存</Button>
 <Button data-variant="ghost" data-size="sm">更多</Button>
-<Button data-variant="danger">删除</Button>
+<Button data-variant="primary" data-tone="danger">删除</Button>
 <Button data-size="icon" data-variant="ghost" aria-label="新建项目">
   <PlusIcon aria-hidden="true" />
 </Button>
 ```
 
 - `data-variant`：默认 `secondary`，另有 `primary`、`ghost`、`danger`、`text`（无表面、无固定高度，用于正文里的动作）。
-- `data-size`：默认 32px，另有 `sm`（28px）、`lg`（36px）、`icon`、`icon-sm`。
+- `data-size`：默认 `md`，另有 `sm`、`lg`、`icon`、`icon-sm`。
 - `data-block`：占满可用宽度。
-- 文本和图标按钮按下时整体缩到 `.97`；减少动效时只改变颜色。
+- 小、中、大按钮按下分别缩到 `.98`、`.97`、`.96`，往返 250ms；减少动效时只改变颜色。`primary` 和 `ghost` 可配 `data-tone="danger"`，旧 `data-variant="danger"` 仍可用。
 - 禁用和异步处理中来自 SDK：`:disabled`、`data-pending`、`aria-busy`。没有 `variant="loading"`。
 
 同一套外观也用于 `dialog-trigger`、`dialog-close`、`alert-dialog-trigger`、`alert-dialog-close`、`popover-trigger`、`popover-close`、`menu-trigger`、`tooltip-trigger`、`toggle`、`toast-action`、`toast-close` 和日历翻页按钮。
@@ -117,15 +117,15 @@ import { Button } from '@ui-sdk/react/button';
 ```tsx
 <span className="badge">草稿</span>
 <span className="badge" data-tone="success">已完成</span>
-<span className="badge" data-variant="outline" data-shape="pill">稳定</span>
+<span className="badge" data-variant="outline">稳定</span>
 ```
 
 - `data-variant`：默认 `secondary`，另有 `outline`、`ghost`、`solid`。
 - `data-tone`：`accent`、`success`、`warning`、`danger`、`info`。
-- `data-shape="pill"`：胶囊形状。变体、色调和形状可独立组合。
-- `.badge-dot` 是 6px 的圆点；标签最小高度 20px。
+- 标签默认是胶囊，独立于通用圆角。趋势可直接组合图标和数字，涨跌的语义由业务决定。
+- `.badge-dot` 直径为 6 个设计单位，标签最小高度为 20 个设计单位。
 
-分段控制直接用 `SegmentedControl`、`SegmentedControlItem`、`SegmentedControlIndicator`；条目高 24px，`data-block` 撑满宽度，滑块变量由 SDK 写入。
+分段控制直接用 `SegmentedControl`、`SegmentedControlItem`、`SegmentedControlIndicator`；轨道高 `--control-md`，`data-block` 撑满宽度，滑块变量由 SDK 写入。
 
 ## 浮层与菜单
 
@@ -150,7 +150,7 @@ import {
 </Popover>
 ```
 
-`.popover-anchor` 把定位和按压缩放分开：用 `anchor="#id"` 指向这个外层元素，触发按钮按下缩到 `.97` 时面板和 `--anchor-width` 都不移动。Popover、Menu 和 Select 都可以这样组合。Popover 最小宽度 240px，最宽 320px。
+`.popover-anchor` 把定位和按压缩放分开：用 `anchor="#id"` 指向这个外层元素，触发按钮按下缩到 `.97` 时面板和 `--anchor-width` 都不移动。Popover、Menu 和 Select 都可以这样组合。Popover 的宽度在 240–320 个设计单位之间，并受视口限制。
 
 Tooltip 直接用 `Tooltip`、`TooltipTrigger`、`TooltipContent`，最宽 `20rem`。
 
@@ -173,7 +173,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Menu>
 ```
 
-菜单内容最小宽度 184px，最大高度 320px，内边距 4px；条目最小高度 28px，键盘高亮用 `data-highlighted`。复选和单选项默认保持菜单打开（`closeOnSelect={false}`），`MenuItemIndicator` 放在文字后面，勾会靠右对齐。`data-destructive` 使用危险色。
+菜单内容最小宽度 184px，最大高度 320px，内边距 `--overlay-inset`；条目最小高度 `--row-md`，键盘高亮用 `data-highlighted`。复选和单选项默认保持菜单打开（`closeOnSelect={false}`），`MenuItemIndicator` 放在文字后面，勾会靠右对齐。`data-destructive` 使用危险色。
 
 ```tsx
 <Select name="owner" value={owner} onValueChange={setOwner}>
@@ -189,7 +189,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Select>
 ```
 
-选择器触发器复用按钮皮肤，宽 168px 起；展开时内部箭头旋转 180°。面板最小宽度跟随 `--anchor-width`，选项最小高度 28px，禁用项降低透明度。灰底标记 SDK 当前高亮，右侧勾号标记已选。选择值通过隐藏的 `textarea` 参与表单提交。
+选择器触发器复用字段外框，宽 168px 起；展开时内部箭头旋转 180°。面板最小宽度跟随 `--anchor-width`，选项最小高度 `--row-md`，禁用项降低透明度。灰底标记 SDK 当前高亮，右侧勾号标记已选。选择值通过隐藏的 `textarea` 参与表单提交。
 
 ```tsx
 <Combobox name="assignee" defaultValue="lin" itemToLabel={labelOf}>
@@ -213,7 +213,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Combobox>
 ```
 
-单选复用 `.input-group` 的 32px 外框；多选把 `ComboboxInput` 放进 `ComboboxChips`，输入位高 22px，每个值渲染成 20px 的 chip，并用 `ComboboxChipRemove` 提供移除按钮。面板宽 220px 起，列表最高 240px，选项行最小高度 28px。输入即筛选；选中后，值是列表里的选项，不是临时输入的文本。表单提交的是选项值，查询文本不会提交。
+单选复用 `.input-group` 的字段外框；多选把 `ComboboxInput` 放进 `ComboboxChips`，输入位与标签高度均取 `--control-xs`，并用 `ComboboxChipRemove` 提供移除按钮。面板宽 220px 起，列表最多约六行，按浮层可用高度收缩，选项行最小高度 `--row-md`。输入即筛选；选中后，值是列表里的选项，不是临时输入的文本。表单提交的是选项值，查询文本不会提交。
 
 ```tsx
 <Command onAction={run}>
@@ -235,7 +235,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Command>
 ```
 
-常驻的搜索框加动作列表；放进对话框就是命令面板。`.command-search` 是 36px 的搜索行，列表最高 260px 后内部滚动，条目最小高度 28px（和菜单行同一条阶梯）。`CommandShortcut` 会按平台格式化快捷键，匹配到的文字用强调色标出；没有结果时 `CommandEmpty` 显示说明，有结果时不占高度。
+常驻的搜索框加动作列表；放进对话框就是命令面板。`.command-search` 是 `--control-lg` 的搜索行，列表超过六行后内部滚动，条目最小高度 `--row-md`（和菜单行同一条阶梯）。`CommandShortcut` 会按平台格式化快捷键，匹配到的文字用强调色标出；没有结果时 `CommandEmpty` 显示说明，有结果时不占高度。
 
 ```tsx
 <Dialog>
@@ -249,7 +249,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Dialog>
 ```
 
-对话框垂直居中，最宽 420px，内边距 20px；需要明确回答时用 `AlertDialog`。点击遮罩不会关闭，Esc 关闭并把焦点还给触发按钮。`AlertDialogClose` 的 `action` 会在关闭前运行，返回 Promise 时按钮保持处理中状态。
+对话框垂直居中，默认宽 400 个设计单位，内边距 `--space-6`，操作间距 `--space-2`；需要明确回答时用 `AlertDialog`。点击遮罩不会关闭，Esc 关闭并把焦点还给触发按钮。`AlertDialogClose` 的 `action` 会在关闭前运行，返回 Promise 时按钮保持处理中状态。
 
 ```tsx
 <AlertDialog>
@@ -295,7 +295,17 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Progress>
 ```
 
-头像默认 28px，`data-size` 支持 `sm`（24px）和 `lg`（36px），三个尺寸都取自控件阶梯；`.avatar-group` 让同组头像叠放，并用画布色描边隔开。进度轨道 6px，`data-complete` 时自动换成成功色。
+头像默认 32 个设计单位，`data-size` 支持 `sm`（24）和 `lg`（40），随缩放变化，不随密度变化；`.avatar-group` 让同组头像叠放，并用画布色描边隔开。进度轨道 6px，`data-complete` 时自动换成成功色。
+
+任务用 Progress，容量用 Meter。进度环与加载圈共享同一结构：传入数值表示确定的进度，省略值或传 null 表示未知进度。没有可见标签时提供名称。
+
+```tsx
+import { Progress, ProgressTrack, ProgressIndicator } from '@ui-sdk/react/progress';
+
+<Progress data-shape="circle" value={72} aria-label="预览构建">
+  <ProgressTrack><ProgressIndicator /></ProgressTrack>
+</Progress>
+```
 
 ```tsx
 <div className="table-frame">
@@ -321,7 +331,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </div>
 ```
 
-- 表头 32px，行高默认 38px；`data-density="compact"` 收紧到 30px。
+- 表头 `--row-sm`，行高默认 `--row-lg`；`data-density="compact"` 收紧到 `--row-xs`。中性外壳内表体共用四角，选中行取 `--color-selection`。
 - `data-sticky` 让表头吸附在 `.table-frame` 的滚动区域顶部；需要给容器高度或放在页面滚动位置才会出现滚动。
 - 勾选行内的 `.checkbox` 会自动高亮整行（`:has()`）；没有复选框时也可以用 `data-selected="true"` 标记当前行。
 - `.table-check`、`.table-num`、`.table-actions` 分别处理选择列、数字列和行操作列；数字列右对齐并使用等宽数字。
@@ -342,7 +352,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Tabs>
 ```
 
-标签页高 32px，底部指示条 2px；长标签集在窄屏横向滚动，隐藏滚动条但保留触摸滑动。方向键、`data-selected` 和面板切换由 SDK 管理。
+标签页高 `--control-md`，底部指示条 2px；长标签集在窄屏横向滚动，隐藏滚动条但保留触摸滑动。方向键、`data-selected` 和面板切换由 SDK 管理。
 
 ```tsx
 <Pagination aria-label="项目分页" pageCount={12} page={page} onPageChange={setPage}>
@@ -368,7 +378,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Pagination>
 ```
 
-页面链接和上/下一步都是 28px 方形，当前页使用 `--color-accent-soft` 与强调色文字。两端的步骤保持可聚焦，只加 `data-disabled` 和 `.45` 透明度；页数、`siblings` 和 `boundaries` 由 SDK 计算。
+页码和上/下一步使用 `--control-sm` 高度的圆形按钮，长页码自然延伸；当前页用 `--color-current` 与正文色。两端的步骤保持可聚焦，只加 `data-disabled` 和 `.45` 透明度；页数、`siblings` 和 `boundaries` 由 SDK 计算。
 
 ```tsx
 <Accordion defaultValue={['basics']} collapsible>
@@ -381,7 +391,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Accordion>
 ```
 
-折叠条目高 38px，标题是真实按钮；展开时箭头旋转 180°。默认单项展开，`collapsible` 允许再次收起。
+折叠条目高 `--row-lg`，标题是真实按钮；展开时箭头旋转 180°。默认单项展开，`collapsible` 允许再次收起。
 
 独立的展开区域直接用 `Collapsible`（从 `@ui-sdk/react/collapsible` 导入），与 Accordion 共用标题行和 SDK 实测高度动效：
 
@@ -459,7 +469,7 @@ toaster.success('设置已保存', {
 </div>
 ```
 
-空状态图标框 36px，说明文字最宽 38ch；居中的内容给出原因和下一步操作。
+空状态使用 `--icon-lg` 图标，不另加装饰框；说明文字最宽 38ch；居中的内容给出原因和下一步操作。
 
 ## 布局与分栏
 
@@ -557,7 +567,7 @@ function Workspace() {
 - `.settings-list` + `.settings-row` + `.settings-copy`：设置行的标签在左、控件在右，列表模式自动加分隔线。
 - `.notice` + `.notice-icon` + `.notice-body`：页面内的持久提示，用 `data-tone` 选择语义色。
 - `.empty-state` + `.empty-state-icon`/`-title`/`-description`/`-actions`：居中的空状态，给出原因和下一步。
-- `.command-search`：命令面板的 36px 搜索行，和 SDK 的 `CommandInput` 搭配。
+- `.command-search`：命令面板的 `--control-lg` 搜索行，和 SDK 的 `CommandInput` 搭配。
 - `.input-group`：图标、输入框和清除按钮共用一层边界。
 - `.avatar-group`：同组头像叠放，保留回退和边界。
 
