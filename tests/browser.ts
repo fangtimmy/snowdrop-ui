@@ -739,10 +739,18 @@ const overlays: Overlay[] = [
   { name: 'alert dialog', section: 'dialog', scope: '#example-dialog-alert [data-slot="alert-dialog-content"]', open: (target) => ensureOpen(target.getByRole('button', { name: '删除工作区' }).first()) },
 ];
 
+// Chromium only, deliberately. axe's findings are about the markup and the ARIA
+// this library renders, not about how an engine paints it: Firefox and WebKit run
+// the same panels and report the same tree. On CI's WebKit the same eight audits
+// have taken 24s and 8 minutes on different days, and a job whose runtime is a
+// lottery teaches nobody anything. The engine jobs spend their budget on what only
+// an engine can answer — focus lines, dismissal, layout at 320.
+//
 // One page and one colour scheme per test: the audit is scoped to the panel that
 // just opened, which is both the thing that can regress and the cheap half of the
 // tree. Each overlay is opened on its own page. Two at a time, not eight: eight
 // took 41s of CI's WebKit budget, and a test that times out says nothing about
+
 // accessibility. Pairing also stops a slow date picker from spending the budget
 // of the dialog queued behind it.
 const GROUPS: Overlay[][] = [];
@@ -752,7 +760,7 @@ for (const overlay of overlays) {
   else GROUPS.push([overlay]);
 }
 for (const colorScheme of ['light', 'dark'] as const) {
-  for (const [index, group] of GROUPS.entries()) {
+  for (const [index, group] of (browserName === 'chromium' ? GROUPS : []).entries()) {
     heavy(`every overlay is accessible when open (${colorScheme}, ${index + 1}/${GROUPS.length})`, async () => {
       const context = await browser.newContext({ colorScheme, reducedMotion: 'reduce' });
       try {
