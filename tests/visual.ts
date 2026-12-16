@@ -107,6 +107,7 @@ type Handbook = {
   theme: 'light' | 'dark';
   skin?: 'soft';
   viewport?: typeof WIDE;
+  route?: string;
 };
 
 type Session = { page: Page; close: () => Promise<void> };
@@ -115,8 +116,12 @@ type Session = { page: Page; close: () => Promise<void> };
  * Opens the handbook the way a visitor would: theme through the `snowdrop-ui:theme`
  * localStorage key `src/App.tsx` reads on mount, skin through the `?skin=` query
  * parameter `src/main.tsx` uses to import the stylesheet. No new parameters.
+ *
+ * `route` is the page under test: the card wall, or one component's page. A
+ * component page renders the examples and nothing else, so a capture is of that
+ * component rather than of a section in a long list.
  */
-async function openHandbook({ theme, skin, viewport = WIDE }: Handbook): Promise<Session> {
+async function openHandbook({ theme, skin, viewport = WIDE, route = '/components' }: Handbook): Promise<Session> {
   const context = await browser.newContext({
     viewport,
     deviceScaleFactor: 1,
@@ -128,13 +133,13 @@ async function openHandbook({ theme, skin, viewport = WIDE }: Handbook): Promise
   });
   const page = await context.newPage();
   await page.addInitScript((value) => localStorage.setItem('snowdrop-ui:theme', value), theme);
-  // The gallery is `/components`; the other routes are prose and the builder.
-  await page.goto(`${server.url.origin}/components${skin ? `?skin=${skin}` : ''}`);
-  // Scoped to the gallery: at the narrow viewport the shell's own collapse
-  // button is hidden, and a hidden first match would wait forever.
-  await page.locator('#buttons [data-slot="button"]').first().waitFor();
+  // The gallery is the card wall; a component page is its own address.
+  await page.goto(`${server.url.origin}${route}${skin ? `?skin=${skin}` : ''}`);
+  // Scoped to the page under test: the shell also has controls, and a hidden
+  // first match would wait forever.
+  if (route === '/components') await page.locator('.gallery-card').first().waitFor();
+  else await page.locator('.example-preview').first().waitFor();
   if (skin) await waitForSkinStylesheet(page, skin);
-  await page.locator('#table .table-demo').waitFor();
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
@@ -225,70 +230,88 @@ const SCENES = [
 ] as const;
 
 for (const [label, options, name] of SCENES) {
+  // The wall is the index now, so it gets its own capture: the grid, the group
+  // labels and the card pictures are what a reader sees first.
+  test(`gallery, ${label}`, async () => {
+    await withHandbook({ ...options, route: '/components' }, async (page) => {
+      await parkPointer(page);
+      await waitForStableLayout(page);
+      await expect(page).toHaveScreenshot(`gallery-${name}.png`, shotOptions);
+    });
+  });
+
   test(`controls and table, ${label}`, async () => {
-    await withHandbook(options, async (page) => {
-      for (const [section, selector] of [['buttons', '#buttons .examples'], ['table', '#table .example-preview']] as const) {
-        const target = page.locator(selector);
-        await target.scrollIntoViewIfNeeded();
-        await parkPointer(page);
-        await waitForStableLayout(page);
-        await expect(target).toBeInViewport({ ratio: 0.99 });
-        if (section === 'table') {
-          await expect(target.locator('thead')).toBeInViewport();
-          await expect(target.locator('tbody tr').first()).toBeInViewport();
-        }
-        await expect(target).toHaveScreenshot(`${section}-${name}.png`, shotOptions);
-      }
+    await withHandbook({ ...options, route: '/components/buttons' }, async (page) => {
+      const target = page.locator('#buttons .examples');
+      await target.scrollIntoViewIfNeeded();
+      await parkPointer(page);
+      await waitForStableLayout(page);
+      await expect(target).toBeInViewport({ ratio: 0.99 });
+      await expect(target).toHaveScreenshot(`buttons-${name}.png`, shotOptions);
+    });
+    await withHandbook({ ...options, route: '/components/table' }, async (page) => {
+      // The first example is the one the card wall photographs: six rows of
+      // real data, which is what a density or cell-padding change moves.
+      const target = page.locator('#table .example-preview').first();
+      await target.scrollIntoViewIfNeeded();
+      await parkPointer(page);
+      await waitForStableLayout(page);
+      await expect(target).toBeInViewport({ ratio: 0.99 });
+      await expect(target.locator('thead')).toBeInViewport();
+      await expect(target.locator('tbody tr').first()).toBeInViewport();
+      await expect(target).toHaveScreenshot(`table-${name}.png`, shotOptions);
     });
   });
 }
 
 test('overlay open: menu (light)', async () => {
-  await withHandbook({ theme: 'light' }, async (page) => {
-    await openOverlay(
-      page,
-      page.locator('#menu [data-slot="menu-trigger"]').first(),
-      page.locator('[data-slot="menu-content"]'),
-    );
+  await withHandbook({ theme: 'light', route: '/components/menu' }, async (page) => {
+    // The row-actions example opens with the page, because it is also the card
+    // photo; there is no trigger to press.
+    const panel = page.locator('[data-slot="menu-content"]').first();
+    await panel.waitFor({ state: 'visible' });
+    await parkPointer(page);
+    await waitForStableLayout(page);
+    await expect(panel).toBeVisible();
     await expect(page).toHaveScreenshot('overlay-menu-light.png', shotOptions);
   });
 });
 
 test('overlay open: select panel (light)', async () => {
-  await withHandbook({ theme: 'light' }, async (page) => {
+  await withHandbook({ theme: 'light', route: '/components/select' }, async (page) => {
     await openOverlay(
       page,
-      page.locator('#select [data-slot="select-trigger"]').first(),
-      page.locator('[data-slot="select-content"]'),
+      page.locator('[data-slot="select-trigger"]').first(),
+      page.locator('[data-slot="select-content"]').first(),
     );
     await expect(page).toHaveScreenshot('overlay-select-light.png', shotOptions);
   });
 });
 
 test('overlay open: dialog with backdrop (light)', async () => {
-  await withHandbook({ theme: 'light' }, async (page) => {
+  await withHandbook({ theme: 'light', route: '/components/dialog' }, async (page) => {
     await openOverlay(
       page,
-      page.locator('#dialog [data-slot="dialog-trigger"]').first(),
-      page.locator('[data-slot="dialog-content"]'),
+      page.locator('[data-slot="dialog-trigger"]').first(),
+      page.locator('[data-slot="dialog-content"]').first(),
     );
     await expect(page).toHaveScreenshot('overlay-dialog-light.png', shotOptions);
   });
 });
 
 test('overlay open: toolbar filter popover (light)', async () => {
-  await withHandbook({ theme: 'light' }, async (page) => {
+  await withHandbook({ theme: 'light', route: '/components/toolbar' }, async (page) => {
     await openOverlay(
       page,
-      page.locator('#toolbar [data-slot="popover-trigger"]').first(),
-      page.locator('[data-slot="popover-content"]'),
+      page.locator('[data-slot="popover-trigger"]').first(),
+      page.locator('[data-slot="popover-content"]').first(),
     );
     await expect(page).toHaveScreenshot('overlay-toolbar-filter-light.png', shotOptions);
   });
 });
 
 test('narrow viewport: the toolbar wraps and nothing pushes the page wider', async () => {
-  await withHandbook({ theme: 'light', viewport: NARROW }, async (page) => {
+  await withHandbook({ theme: 'light', viewport: NARROW, route: '/components/toolbar' }, async (page) => {
     // The capture gets wider if anything pushes past the viewport, but it does not
     // say which element did it; this says it in one line. `<=` because a classic
     // vertical scrollbar costs a few pixels on Linux and none on macOS.

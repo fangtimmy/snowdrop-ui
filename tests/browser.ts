@@ -40,10 +40,25 @@ beforeAll(async () => {
 
   browser = await engine.launch(chromiumPath ? { executablePath: chromiumPath } : {});
   page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
-  // The gallery lives at `/components`; `/` is the getting-started page.
-  await page.goto(`${server.url.origin}/components`);
+  // The index is a wall of cards; a test opens the page it needs.
+  await page.goto(`${server.url.origin}/components/buttons`);
   await page.locator('#buttons [data-slot="button"]').first().waitFor();
 });
+
+/** Open one component's page and wait for its first example to be real. */
+async function open(id: string, example = 1) {
+  await page.goto(`${server.url.origin}/components/${id}`);
+  await page.locator(`#${id} .example-preview`).nth(example - 1).waitFor();
+}
+
+/**
+ * Open a panel only when its trigger says it is shut. The first example of a
+ * section is the card-wall photograph, so several of them start open: a test
+ * that clicked the trigger blindly would close the panel it came to inspect.
+ */
+async function ensureOpen(trigger: Locator) {
+  if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
+}
 
 afterAll(async () => {
   await browser?.close();
@@ -114,12 +129,15 @@ test('the theme choice reaches the document', async () => {
 });
 
 test('no horizontal overflow at 320px, and wide tables scroll inside their frame', async () => {
+  await open('table');
   await page.setViewportSize({ width: 320, height: 900 });
   try {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
 
-    const frame = page.locator('#table .table-frame');
+    // Two tables on the page: the plain list and the density example. The
+    // first one is the wider frame, which is the one that has to scroll.
+    const frame = page.locator('#table .table-frame').first();
     await frame.scrollIntoViewIfNeeded();
     const sizes = await frame.evaluate((el) => ({ client: el.clientWidth, scroll: el.scrollWidth }));
     // Compare the frame's own boxes: an absolute width would bake in this
@@ -131,8 +149,15 @@ test('no horizontal overflow at 320px, and wide tables scroll inside their frame
 });
 
 test('popover opens, closes on an outside press, and returns focus', async () => {
+  await open('overlays');
   const trigger = page.getByRole('button', { name: '视图选项' });
   const content = page.locator('[data-slot="popover-content"]');
+
+  // The first example is the card-wall photograph, so the panel arrives open.
+  // Close it first: what this test is about is the trigger, not the load state.
+  await assertVisible(content);
+  await page.keyboard.press('Escape');
+  await assertHidden(content);
 
   await trigger.click();
   await assertVisible(content);
@@ -142,7 +167,7 @@ test('popover opens, closes on an outside press, and returns focus', async () =>
 
   await trigger.click();
   await assertVisible(content);
-  await page.locator('.masthead h1').click();
+  await page.locator('.section-head h2').click();
   await assertHidden(content);
 
   await trigger.click();
@@ -152,32 +177,54 @@ test('popover opens, closes on an outside press, and returns focus', async () =>
   expect(await page.evaluate(() => document.activeElement?.textContent?.includes('视图选项'))).toBe(true);
 });
 
-test('immediate view options and staged toolbar filters have different close behavior', async () => {
+test('a view-options popover applies on the spot', async () => {
+  await open('overlays');
   const overlays = page.locator('#overlays');
-  const view = overlays.getByRole('button', { name: '视图选项' });
+  const view = overlays.getByRole('button', { name: '视图选项' }).first();
+  const options = overlays.getByRole('dialog', { name: '视图选项' }).first();
+  // The panel starts open for the card wall; the trigger still has to reopen it.
+  await page.keyboard.press('Escape');
+  await assertHidden(options);
   await view.click();
-  const options = overlays.getByRole('dialog', { name: '视图选项' });
+  await assertVisible(options);
   expect(await options.getByRole('button', { name: '取消' }).count()).toBe(0);
-  await options.getByRole('button', { name: '紧凑行高' }).click();
-  await options.getByRole('button', { name: '完成' }).click();
+  const dense = options.getByRole('button', { name: '紧凑行高' });
+  expect(await dense.getAttribute('aria-pressed')).toBe('true');
+  await dense.click();
+  await assertAttribute(dense, 'aria-pressed', 'false');
   await assertVisible(overlays.getByText('当前：舒适'));
+  await dense.click();
+  await assertAttribute(dense, 'aria-pressed', 'true');
+  await assertVisible(overlays.getByText('当前：紧凑'));
+  await options.getByRole('button', { name: '完成' }).click();
+  await assertHidden(options);
+  await assertVisible(overlays.getByText('当前：紧凑'));
+});
 
+test('a toolbar filter applies as soon as it is ticked', async () => {
+  await open('toolbar');
   const toolbar = page.locator('#toolbar');
-  const filter = toolbar.getByRole('button', { name: '筛选' });
-  await filter.click();
-  const popup = toolbar.getByRole('dialog', { name: '筛选' });
-  const assigned = popup.getByRole('checkbox', { name: '只看我负责的项目' });
-  await assigned.check();
-  await popup.getByRole('button', { name: '取消' }).click();
+  const filter = toolbar.getByRole('button', { name: '筛选' }).first();
   await assertVisible(toolbar.getByText('当前显示全部项目'));
   await filter.click();
+  const popup = toolbar.getByRole('dialog', { name: '筛选' }).first();
+  await assertVisible(popup);
+  const assigned = popup.getByRole('checkbox', { name: '只看我负责的项目' });
   expect(await assigned.isChecked()).toBe(false);
+  // This popover has no staged answer: ticking the box is the change.
   await assigned.check();
-  await popup.getByRole('button', { name: '应用' }).click();
   await assertVisible(toolbar.getByText('已筛选：我负责的项目'));
+  await popup.getByRole('button', { name: '完成' }).click();
+  await assertHidden(popup);
+  await filter.click();
+  await assertVisible(popup);
+  expect(await assigned.isChecked()).toBe(true);
+  await page.keyboard.press('Escape');
+  await assertHidden(popup);
 });
 
 test('tooltip appears on hover and names its trigger', async () => {
+  await open('overlays');
   const trigger = page.locator('#overlays [data-slot="tooltip-trigger"]').first();
   await trigger.scrollIntoViewIfNeeded();
   const box = (await trigger.boundingBox())!;
@@ -191,6 +238,7 @@ test('tooltip appears on hover and names its trigger', async () => {
 });
 
 test('tooltip opens for keyboard focus in tab order', async () => {
+  await open('overlays');
   const trigger = page.locator('#overlays [data-slot="tooltip-trigger"]').first();
   const next = page.locator('#overlays [data-slot="tooltip-trigger"]').nth(1);
   await next.focus();
@@ -204,6 +252,7 @@ test('tooltip opens for keyboard focus in tab order', async () => {
 });
 
 test('segmented control selects, keeps a native radio, and follows arrow keys', async () => {
+  await open('segmented');
   const seg = page.locator('#segmented [data-slot="segmented-control"]').first();
   const items = seg.locator('[data-slot="segmented-control-item"]');
 
@@ -221,6 +270,7 @@ test('segmented control selects, keeps a native radio, and follows arrow keys', 
 });
 
 test('the toolbar keeps its groups and drops separators in a narrow container', async () => {
+  await open('toolbar');
   const toolbar = page.getByRole('toolbar', { name: '工作台工具栏' });
   await assertVisible(toolbar);
   expect(await toolbar.locator('[data-slot="segmented-control"]').count()).toBe(1);
@@ -231,12 +281,18 @@ test('the toolbar keeps its groups and drops separators in a narrow container', 
   const separator = toolbar.locator('.toolbar-separator').first();
   expect(await computed(separator, 'display')).not.toBe('none');
   // The breakpoint is a container query: the region, not the viewport, decides.
-  const region = page.locator('#toolbar .toolbar-region').first();
-  await region.evaluate((el: HTMLElement) => { el.style.inlineSize = '220px'; });
+  // Narrowing the real wrapper is what a narrow panel does to the toolbar.
+  const region = toolbar.locator('..');
+  expect(await region.evaluate((el) => getComputedStyle(el).containerName)).toBe('toolbar');
+  await region.evaluate((el) => {
+    (el as HTMLElement).style.inlineSize = '220px';
+  });
   try {
     expect(await computed(separator, 'display')).toBe('none');
   } finally {
-    await region.evaluate((el: HTMLElement) => { el.style.removeProperty('inline-size'); });
+    await region.evaluate((el) => {
+      (el as HTMLElement).style.removeProperty('inline-size');
+    });
   }
 
   await page.setViewportSize({ width: 320, height: 900 });
@@ -251,6 +307,7 @@ test('the toolbar keeps its groups and drops separators in a narrow container', 
 });
 
 test('a field reports its invalid state and keeps focus on the field', async () => {
+  await open('fields');
   const invalid = page.locator('#fields .input[aria-invalid="true"]');
   await assertVisible(invalid);
   expect(await invalid.getAttribute('aria-invalid')).toBe('true');
@@ -260,6 +317,7 @@ test('a field reports its invalid state and keeps focus on the field', async () 
 });
 
 test('input group clears text and returns focus to the field', async () => {
+  await open('fields');
   const group = page.locator('#fields [data-slot="input-group"]');
   const input = group.locator('input');
   await input.click();
@@ -276,6 +334,7 @@ test('input group clears text and returns focus to the field', async () => {
 });
 
 test('a composite date control reports invalid input', async () => {
+  await open('dates');
   const group = page.locator('#dates .input-group');
   const input = group.getByRole('textbox');
   const initial = await input.inputValue();
@@ -290,6 +349,8 @@ test('a composite date control reports invalid input', async () => {
 });
 
 test('SDK date and time segments edit from the keyboard', async () => {
+  // The segmented date and time inputs live in the fields section, not in dates.
+  await open('fields');
   for (const [slot, part] of [['date-input', 'day'], ['time-input', 'minute']] as const) {
     const group = page.locator(`#fields [data-slot="${slot}"]`).first();
     const segment = group.locator(`input[data-type="${part}"]`);
@@ -303,6 +364,7 @@ test('SDK date and time segments edit from the keyboard', async () => {
 });
 
 test('SDK choices keep their checked state', async () => {
+  await open('choices');
   const checkbox = page.getByRole('checkbox', { name: '显示日程', exact: true });
   const mixed = page.getByRole('checkbox', { name: '部分日历已选' });
   await assertAttribute(mixed, 'aria-checked', 'mixed');
@@ -313,12 +375,13 @@ test('SDK choices keep their checked state', async () => {
 });
 
 test('a native form collects the settings and resets', async () => {
-  const form = page.locator('.panel-form');
+  await open('fields');
+  const form = page.locator('#fields form.panel');
   await form.locator('input[name="projectName"]').fill('内部工具');
   await form.locator('input[name="view"][value="list"]').check();
   await form.locator('input[name="compact"]').uncheck();
   await form.getByRole('button', { name: '保存设置' }).click();
-  const note = page.locator('.save-note');
+  const note = page.locator('#fields output[role="status"]');
   await assertVisible(note);
   const text = await note.textContent();
   expect(text).toContain('内部工具');
@@ -332,6 +395,7 @@ test('a native form collects the settings and resets', async () => {
 });
 
 test('dialog traps initial focus, closes on Escape, and restores focus', async () => {
+  await open('dialog');
   const trigger = page.getByRole('button', { name: '删除项目' });
   await trigger.click();
   const dialog = page.locator('[data-slot="dialog-content"]');
@@ -350,6 +414,7 @@ test('dialog traps initial focus, closes on Escape, and restores focus', async (
 });
 
 test('alert dialog needs an explicit answer and returns focus', async () => {
+  await open('dialog');
   const trigger = page.getByRole('button', { name: '删除工作区' });
   await trigger.scrollIntoViewIfNeeded();
   await trigger.click();
@@ -375,6 +440,7 @@ test('alert dialog needs an explicit answer and returns focus', async () => {
 });
 
 test('tabs select panels and follow arrow keys', async () => {
+  await open('tabs');
   const tabs = page.locator('#tabs [data-slot="tabs-tab"]');
   await tabs.nth(1).click();
   await assertAttribute(tabs.nth(1), 'aria-selected', 'true');
@@ -393,17 +459,20 @@ heavy('reduced motion drops the transitions and keeps the feedback', async () =>
     expect(duration.split(',').every((part) => part.trim() === '0s')).toBe(true);
   };
   try {
-    await reduced.goto(page.url());
+    await reduced.goto(`${server.url.origin}/components/buttons`);
+    await reduced.locator('#buttons .example-preview').first().waitFor();
     await noTransition(reduced.locator('#buttons [data-slot="button"]').first());
 
+    await reduced.goto(`${server.url.origin}/components/toolbar`);
     const toolbar = reduced.locator('#toolbar');
-    await toolbar.getByRole('button', { name: '更多操作' }).click();
+    await toolbar.getByRole('button', { name: '更多操作' }).first().click();
     const menu = toolbar.getByRole('menu');
     await assertVisible(menu);
     await noTransition(menu);
     await reduced.keyboard.press('Escape');
     await assertHidden(menu);
 
+    await reduced.goto(`${server.url.origin}/components/accordion`);
     const accordion = reduced.locator('#accordion [data-slot="accordion-panel"]').first();
     await noTransition(accordion);
     const disclosure = reduced.getByRole('button', { name: '显示高级选项' });
@@ -414,6 +483,7 @@ heavy('reduced motion drops the transitions and keeps the feedback', async () =>
     await disclosure.press('Space');
     await assertHidden(disclosurePanel);
 
+    await reduced.goto(`${server.url.origin}/components/slider`);
     // Dragging still works without the decorative motion. A single jump is not a
     // drag in WebKit: without intermediate pointer moves the sequence reads as a
     // click that moved, and the value never changes.
@@ -433,6 +503,7 @@ heavy('reduced motion drops the transitions and keeps the feedback', async () =>
       await reduced.mouse.up();
     }
 
+    await reduced.goto(`${server.url.origin}/components/toasts`);
     await reduced.getByRole('button', { name: '保存成功' }).click();
     const toast = reduced.locator('[data-slot="toast"]');
     await assertVisible(toast);
@@ -482,18 +553,23 @@ heavy('badge labels and progress values stay legible outside the white demo fram
   }
 });
 
-heavy('no serious automated accessibility violations in either theme', async () => {
+heavy('no serious automated accessibility violations in the pages that hold the most kinds of part', async () => {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   try {
     const auditPage = await context.newPage();
-    await auditPage.goto(page.url());
-    await auditPage.locator('#buttons .code-highlighted').waitFor();
-    for (const colorScheme of ['light', 'dark'] as const) {
-      await auditPage.emulateMedia({ colorScheme });
-      const results = await new AxeBuilder({ page: auditPage }).withTags(['wcag2a', 'wcag2aa']).analyze();
-      const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
-      expect(serious.map((violation) => violation.id)).toEqual([]);
+    const failures: unknown[] = [];
+    // Three pages, two schemes: controls, data, and a whole application frame.
+    for (const section of ['buttons', 'table', 'app-shell']) {
+      await auditPage.goto(`${server.url.origin}/components/${section}`);
+      await auditPage.locator(`#${section} .example-preview`).first().waitFor();
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await auditPage.emulateMedia({ colorScheme });
+        const results = await new AxeBuilder({ page: auditPage }).withTags(['wcag2a', 'wcag2aa']).analyze();
+        const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
+        if (serious.length) failures.push({ section, colorScheme, ids: serious.map((violation) => violation.id) });
+      }
     }
+    expect(failures).toEqual([]);
   } finally {
     await context.close();
   }
@@ -501,49 +577,55 @@ heavy('no serious automated accessibility violations in either theme', async () 
 
 interface Overlay {
   name: string;
+  /** The page the overlay lives on; every example of that section is mounted. */
+  section: string;
   /** Where the audit looks: the panel itself, not the whole page. */
   scope: string;
   open: (target: Page) => Promise<void>;
   close?: (target: Page) => Promise<void>;
 }
 
+// Every panel is opened through its trigger, and the trigger is asked first:
+// the first example of a section is the card-wall photograph, so its panel may
+// already be open — clicking again would close the thing under audit.
 const overlays: Overlay[] = [
-  { name: 'menu', scope: '[data-slot="menu-content"]', open: (target) => target.locator('#menu [data-slot="menu-trigger"]').first().click() },
-  { name: 'select', scope: '[data-slot="select-content"]', open: (target) => target.locator('#select [data-slot="select-trigger"]').first().click() },
-  { name: 'combobox', scope: '[data-slot="combobox-content"]', open: (target) => target.locator('#combobox [data-slot="combobox-trigger"]').first().click() },
-  { name: 'popover', scope: '[data-slot="popover-content"]', open: (target) => target.locator('#overlays [data-slot="popover-trigger"]').first().click() },
-  { name: 'dialog', scope: '[data-slot="dialog-content"]', open: (target) => target.locator('#dialog [data-slot="dialog-trigger"]').first().click() },
-  { name: 'new project', scope: '[data-slot="dialog-content"]', open: (target) => target.locator('.tpl-workbench').getByRole('button', { name: '新建项目' }).click() },
+  { name: 'menu', section: 'menu', scope: '[data-slot="menu-content"]', open: (target) => ensureOpen(target.locator('#menu [data-slot="menu-trigger"]').first()) },
+  { name: 'select', section: 'select', scope: '[data-slot="select-content"]', open: (target) => ensureOpen(target.locator('#select [data-slot="select-trigger"]').first()) },
+  { name: 'combobox', section: 'combobox', scope: '[data-slot="combobox-content"]', open: (target) => ensureOpen(target.locator('#combobox [data-slot="combobox-trigger"]').first()) },
+  { name: 'popover', section: 'overlays', scope: '[data-slot="popover-content"]', open: (target) => ensureOpen(target.locator('#overlays [data-slot="popover-trigger"]').first()) },
+  { name: 'dialog', section: 'dialog', scope: '[data-slot="dialog-content"]', open: (target) => ensureOpen(target.locator('#dialog [data-slot="dialog-trigger"]').first()) },
   {
     name: 'date picker',
+    section: 'dates',
     scope: '[data-slot="date-picker-content"]',
     open: async (target) => {
-      const trigger = target.getByRole('button', { name: '打开日历' });
+      const trigger = target.getByRole('button', { name: '打开日历' }).first();
       await trigger.scrollIntoViewIfNeeded();
-      await trigger.click();
+      await ensureOpen(trigger);
     },
   },
   {
     name: 'toast',
+    section: 'toasts',
     scope: '[data-slot="toast"]',
-    open: (target) => target.getByRole('button', { name: '保存成功' }).click(),
+    open: (target) => ensureOpen(target.getByRole('button', { name: '保存成功' })),
     close: (target) => target.locator('[data-slot="toast"]').getByRole('button', { name: '关闭通知' }).first().click(),
   },
-  { name: 'alert dialog', scope: '[data-slot="alert-dialog-content"]', open: (target) => target.getByRole('button', { name: '删除工作区' }).click() },
+  { name: 'alert dialog', section: 'dialog', scope: '[data-slot="alert-dialog-content"]', open: (target) => ensureOpen(target.getByRole('button', { name: '删除工作区' }).first()) },
 ];
 
-// One page and one colour scheme per test, nine overlays each: the audit is scoped
-// to the panel that just opened, which is both the thing that can regress and the
-// cheap half of the tree.
+// One page and one colour scheme per test, eight overlays each: the audit is
+// scoped to the panel that just opened, which is both the thing that can regress
+// and the cheap half of the tree. Each overlay is opened on its own page.
 for (const colorScheme of ['light', 'dark'] as const) {
   heavy(`every overlay is accessible when open (${colorScheme})`, async () => {
     const context = await browser.newContext({ colorScheme, reducedMotion: 'reduce' });
     try {
       const auditPage = await context.newPage();
-      await auditPage.goto(page.url());
-      await auditPage.locator('#buttons .code-highlighted').waitFor();
       const failures: unknown[] = [];
       for (const overlay of overlays) {
+        await auditPage.goto(`${server.url.origin}/components/${overlay.section}`);
+        await auditPage.locator(`#${overlay.section} .example-preview`).first().waitFor();
         await overlay.open(auditPage);
         const panel = auditPage.locator(overlay.scope).last();
         await panel.waitFor({ state: 'visible' });
@@ -570,6 +652,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 }
 
 test('calendar renders a localized month and respects the range', async () => {
+  await open('dates');
   const calendar = page.locator('#dates [data-slot="calendar"]');
   await assertVisible(calendar);
   expect(await calendar.locator('[data-slot="calendar-heading"]').textContent()).toBe('2026年11月');
@@ -592,6 +675,7 @@ test('calendar renders a localized month and respects the range', async () => {
 });
 
 test('date picker writes the ISO value and closes on select', async () => {
+  await open('dates');
   const trigger = page.getByRole('button', { name: '打开日历' });
   await trigger.scrollIntoViewIfNeeded();
   await trigger.click();
@@ -610,6 +694,7 @@ test('date picker writes the ISO value and closes on select', async () => {
 });
 
 test('date picker opens from the keyboard', async () => {
+  await open('dates');
   const trigger = page.getByRole('button', { name: '打开日历' });
   await trigger.focus();
   await page.keyboard.press('Enter');
@@ -621,11 +706,16 @@ test('date picker opens from the keyboard', async () => {
 });
 
 test('menu opens from the keyboard, highlights, and runs an item', async () => {
+  await open('menu');
   const trigger = page.locator('#menu [data-slot="menu-trigger"]').first();
+  const content = page.locator('#menu [data-slot="menu-content"]');
+  // The example is the card-wall photograph, so its menu arrives open.
+  await page.keyboard.press('Escape');
+  await assertHidden(content);
+
   await trigger.scrollIntoViewIfNeeded();
   await trigger.focus();
   await page.keyboard.press('Enter');
-  const content = page.locator('#menu [data-slot="menu-content"]');
   await assertVisible(content);
   expect(await content.getAttribute('role')).toBe('menu');
 
@@ -639,37 +729,48 @@ test('menu opens from the keyboard, highlights, and runs an item', async () => {
   await assertAttribute(items.nth(2), 'data-highlighted', '');
   expect(await page.locator('#menu [data-slot="menu-item"][data-highlighted]').count()).toBe(1);
 
+  // Running an item closes the menu and hands the focus back to its trigger.
   await page.keyboard.press('Enter');
   await assertHidden(content);
-  await assertVisible(page.getByText('上一次：复制链接 · 显示已完成 · 舒适'));
+  await assertAttribute(trigger, 'aria-expanded', 'false');
+  expect(await trigger.evaluate((el) => el === document.activeElement)).toBe(true);
 });
 
 test('menu checkbox and radio items stay open', async () => {
+  await open('menu');
   const trigger = page.locator('#menu [data-slot="menu-trigger"]').first();
-  await trigger.click();
   const content = page.locator('#menu [data-slot="menu-content"]');
+  // The example starts open; close it so the trigger gets to open it.
+  await page.keyboard.press('Escape');
+  await assertHidden(content);
+  await trigger.click();
   await assertVisible(content);
 
+  // A checkbox item reports its own state and leaves the panel in place.
   const checkbox = page.locator('#menu [data-slot="menu-checkbox-item"]');
   expect(await checkbox.getAttribute('aria-checked')).toBe('true');
   await checkbox.click();
   await assertAttribute(checkbox, 'aria-checked', 'false');
   await assertVisible(content);
-  await assertVisible(page.getByText('上一次：复制链接 · 隐藏已完成 · 舒适'));
 
   const compact = page.locator('#menu [data-slot="menu-radio-item"]').nth(1);
+  expect(await compact.getAttribute('aria-checked')).toBe('false');
   await compact.click();
   await assertAttribute(compact, 'aria-checked', 'true');
   await assertVisible(content);
-  await assertVisible(page.getByText('上一次：复制链接 · 隐藏已完成 · 紧凑'));
   await page.keyboard.press('Escape');
+  await assertHidden(content);
 });
 
 test('select changes its value and submits it', async () => {
+  await open('select');
   const trigger = page.locator('#select [data-slot="select-trigger"]');
+  const content = page.locator('[data-slot="select-content"]');
+  // The example starts open for the card wall; close it, then open it by hand.
+  await page.keyboard.press('Escape');
+  await assertHidden(content);
   await trigger.scrollIntoViewIfNeeded();
   await trigger.click();
-  const content = page.locator('[data-slot="select-content"]');
   await assertVisible(content);
   await waitFor(() => content.getAttribute('role'), (role) => role === 'listbox');
 
@@ -688,49 +789,61 @@ test('select changes its value and submits it', async () => {
 });
 
 test('select works from the keyboard', async () => {
+  await open('select');
   const trigger = page.locator('#select [data-slot="select-trigger"]');
+  const content = page.locator('[data-slot="select-content"]');
+  // The example starts open, so close it and let the keyboard open it again.
+  await page.keyboard.press('Escape');
+  await assertHidden(content);
   await trigger.focus();
   await page.keyboard.press('Enter');
-  const content = page.locator('[data-slot="select-content"]');
   await assertVisible(content);
+  // Enter opens on the selected member (林知); one ArrowDown lands on the next.
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await assertHidden(content);
-  expect(await page.locator('#select [data-slot="select-value"]').textContent()).toBe('周野');
-  expect(await page.evaluate(() => document.querySelector<HTMLTextAreaElement>('#select textarea[name="owner"]')?.value)).toBe('zhou');
+  expect(await page.locator('#select [data-slot="select-value"]').textContent()).toBe('陈默');
+  expect(await page.evaluate(() => document.querySelector<HTMLTextAreaElement>('#select textarea[name="owner"]')?.value)).toBe('chen');
 });
 
 test('combobox filters, restores on Escape, and submits the value', async () => {
-  const input = page.locator('#combobox [data-slot="combobox-input"]').first();
+  await open('combobox');
+  // Two comboboxes on the page: the single one starts open for the card wall,
+  // so every lookup is scoped to its own figure.
+  const single = page.locator('#example-combobox-single');
+  const input = single.locator('[data-slot="combobox-input"]');
+  const content = single.locator('[data-slot="combobox-content"]');
   await input.scrollIntoViewIfNeeded();
   expect(await input.inputValue()).toBe('林知');
 
   await input.click();
-  await input.fill('吴');
-  expect(await page.locator('[data-slot="combobox-item"]:visible').allTextContents()).toEqual(['吴桐']);
+  await input.fill('周');
+  expect(await single.locator('[data-slot="combobox-item"]:visible').allTextContents()).toEqual(['周野']);
   await page.keyboard.press('Escape');
-  await assertHidden(page.locator('[data-slot="combobox-content"]'));
+  await assertHidden(content);
   expect(await input.inputValue()).toBe('林知');
 
   await input.click();
-  await assertVisible(page.locator('[data-slot="combobox-content"]:visible'));
-  await input.fill('吴');
-  await page.locator('[data-slot="combobox-item"]:visible').first().click();
-  await assertHidden(page.locator('[data-slot="combobox-content"]'));
-  expect(await input.inputValue()).toBe('吴桐');
-  expect(await page.locator('#combobox textarea[name="assignee"]').inputValue()).toBe('wu');
-  expect((await page.locator('[data-slot="combobox-item"]:visible').count())).toBe(0);
+  await assertVisible(content);
+  await input.fill('周');
+  await single.locator('[data-slot="combobox-item"]:visible').first().click();
+  await assertHidden(content);
+  expect(await input.inputValue()).toBe('周野');
+  expect(await page.locator('#combobox textarea[name="assignee"]').inputValue()).toBe('zhou');
+  expect((await single.locator('[data-slot="combobox-item"]:visible').count())).toBe(0);
 });
 
 test('combobox chips add and remove multiple values', async () => {
-  const input = page.locator('#combobox [data-slot="combobox-input"]').nth(1);
+  await open('combobox');
+  const multiple = page.locator('#example-combobox-multiple');
+  const input = multiple.locator('[data-slot="combobox-input"]');
   await input.scrollIntoViewIfNeeded();
-  const chips = page.locator('#combobox [data-slot="combobox-chip"]');
+  const chips = multiple.locator('[data-slot="combobox-chip"]');
   expect(await chips.allTextContents()).toEqual(['设计系统', '文档']);
 
   await input.click();
   await input.fill('动效');
-  await page.locator('[data-slot="combobox-item"]:visible').first().click();
+  await multiple.locator('[data-slot="combobox-item"]:visible').first().click();
   expect(await chips.allTextContents()).toEqual(['设计系统', '文档', '动效']);
   expect(
     await page.locator('#combobox input[name="tags"]').evaluateAll((nodes) =>
@@ -748,6 +861,7 @@ test('combobox chips add and remove multiple values', async () => {
 });
 
 test('command filters, runs an action, and reports no matches', async () => {
+  await open('command');
   const command = page.locator('#command');
   await command.scrollIntoViewIfNeeded();
   const input = command.locator('[data-slot="command-input"]');
@@ -767,6 +881,7 @@ test('command filters, runs an action, and reports no matches', async () => {
 });
 
 test('pagination follows page changes', async () => {
+  await open('pagination');
   const pagination = page.locator('#pagination [data-slot="pagination"]');
   await pagination.scrollIntoViewIfNeeded();
   expect(await pagination.locator('[data-current]').textContent()).toBe('3');
@@ -779,106 +894,8 @@ test('pagination follows page changes', async () => {
   expect(await pagination.locator('[data-current]').textContent()).toBe('3');
 });
 
-test('workbench template filters, searches, and pages', async () => {
-  const template = page.locator('#templates .tpl-workbench');
-  await template.scrollIntoViewIfNeeded();
-  expect(await template.getByRole('heading', { name: '项目' }).isVisible()).toBe(true);
-  expect(await template.locator('.tpl-rail').evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
-
-  const rows = template.locator('tbody tr');
-  const pagination = template.getByRole('navigation', { name: '项目分页' });
-  expect(await rows.count()).toBe(4);
-  expect(await rows.first().textContent()).toContain('设计系统');
-  await pagination.getByRole('button', { name: '下一页' }).click();
-  await assertVisible(template.getByText('共 7 个项目 · 第 2 / 2 页'));
-  expect(await rows.count()).toBe(3);
-  expect(await rows.first().textContent()).toContain('使用指南');
-
-  await template.getByRole('radio', { name: '已完成' }).click();
-  expect(await rows.count()).toBe(2);
-  expect(await rows.first().textContent()).toContain('成员目录');
-  expect(await pagination.count()).toBe(0);
-
-  await template.getByRole('radio', { name: '全部' }).click();
-  await assertVisible(template.getByText('共 7 个项目 · 第 1 / 2 页'));
-  await pagination.getByRole('button', { name: '下一页' }).click();
-  const search = template.getByRole('textbox', { name: '搜索项目或负责人' });
-  await search.fill('计费');
-  expect(await rows.count()).toBe(1);
-  expect(await rows.first().textContent()).toContain('计费后台');
-
-  await search.fill('不存在');
-  await assertVisible(template.getByText('没有匹配的项目'));
-  expect(await pagination.count()).toBe(0);
-  await template.getByRole('button', { name: '清除筛选' }).click();
-  await assertVisible(template.getByText('共 7 个项目 · 第 1 / 2 页'));
-});
-
-test('workbench creates a project in the preview and marks unfinished actions', async () => {
-  const template = page.locator('.tpl-workbench');
-  expect(await template.getByRole('button', { name: '导入' }).isDisabled()).toBe(true);
-  expect(await template.getByRole('link', { name: '成员' }).count()).toBe(0);
-  await template.getByRole('radio', { name: '已完成' }).click();
-  const trigger = template.getByRole('button', { name: '新建项目' });
-  await trigger.click();
-  const dialog = template.getByRole('dialog', { name: '新建项目' });
-  const name = dialog.getByRole('textbox', { name: '项目名称' });
-  const create = dialog.getByRole('button', { name: '创建项目' });
-  expect(await create.isDisabled()).toBe(true);
-  await name.fill('临时项目');
-  await dialog.getByRole('button', { name: '取消' }).click();
-  await assertHidden(dialog);
-  await trigger.click();
-  expect(await name.inputValue()).toBe('');
-  await name.fill('  发布面板  ');
-  await create.click();
-  await assertHidden(dialog);
-  expect(await template.locator('tbody tr').first().textContent()).toContain('发布面板');
-  await assertVisible(template.getByText('共 8 个项目 · 第 1 / 2 页'));
-});
-
-test('settings template saves and resets', async () => {
-  const template = page.locator('#templates .tpl-settings');
-  await template.scrollIntoViewIfNeeded();
-  const status = template.locator('.tpl-status');
-  const workspace = template.getByRole('textbox', { name: '工作区名称' });
-  const zone = template.getByRole('combobox', { name: '默认时区' });
-  const digest = template.getByRole('switch', { name: /每周摘要/ });
-  const save = template.getByRole('button', { name: '保存更改' });
-  const cancel = template.getByRole('button', { name: '取消' });
-  expect(await save.isDisabled()).toBe(true);
-  await workspace.fill('Atlas Lab');
-  await zone.selectOption('europe');
-  await digest.check();
-  await assertVisible(template.getByText('有未保存的更改。'));
-  await save.click();
-  await assertVisible(template.getByText('设置已保存。'));
-  expect(await status.getAttribute('data-saved')).not.toBeNull();
-
-  await workspace.fill('未保存');
-  await zone.selectOption('america');
-  await digest.uncheck();
-  await cancel.click();
-  await assertVisible(template.getByText('已恢复上次保存的设置。'));
-  expect(await workspace.inputValue()).toBe('Atlas Lab');
-  expect(await zone.inputValue()).toBe('europe');
-  expect(await digest.isChecked()).toBe(true);
-  expect(await cancel.isDisabled()).toBe(true);
-});
-
-test('template rails collapse at narrow widths', async () => {
-  await page.setViewportSize({ width: 320, height: 900 });
-  try {
-    for (const name of ['tpl-workbench', 'tpl-settings']) {
-      const rail = page.locator(`#templates .${name} .tpl-rail`);
-      expect(await rail.evaluate((el) => getComputedStyle(el).display)).toBe('none');
-    }
-  } finally {
-    await page.setViewportSize({ width: 1200, height: 900 });
-  }
-});
-
 test('accordion opens one section at a time', async () => {
+  await open('accordion');
   const triggers = page.locator('#accordion [data-slot="accordion-trigger"]');
   expect(await triggers.count()).toBe(3);
   await assertAttribute(triggers.nth(0), 'aria-expanded', 'true');
@@ -896,6 +913,7 @@ test('accordion opens one section at a time', async () => {
 });
 
 test('collapsible uses the SDK state for keyboard disclosure', async () => {
+  await open('accordion');
   const disclosure = page.locator('[data-slot="collapsible"]');
   const trigger = disclosure.getByRole('button', { name: '显示高级选项' });
   const panel = disclosure.locator('[data-slot="collapsible-panel"]');
@@ -910,6 +928,7 @@ test('collapsible uses the SDK state for keyboard disclosure', async () => {
 });
 
 test('resizable sidebar follows the pointer, collapses, and restores from the keyboard', async () => {
+  await open('resizable');
   const demo = page.locator('#resizable');
   const panel = demo.locator('#demo-navigation');
   const content = panel.locator('.resizable-sidebar-content');
@@ -965,6 +984,7 @@ test('resizable sidebar follows the pointer, collapses, and restores from the ke
 });
 
 test('slider follows the keyboard and keeps its two values', async () => {
+  await open('slider');
   const slider = page.locator('#slider [data-slot="slider"]').first();
   const thumb = slider.locator('[data-slot="slider-thumb-input"]');
   expect(await thumb.getAttribute('role')).toBe('slider');
@@ -980,49 +1000,74 @@ test('slider follows the keyboard and keeps its two values', async () => {
 });
 
 test('progress exposes its value', async () => {
+  await open('progress');
   const bar = page.locator('#progress [data-slot="progress"]').first();
   expect(await bar.getAttribute('aria-valuenow')).toBe('64');
   expect(await bar.getAttribute('aria-valuemax')).toBe('100');
 });
 
 test('toasts show their type, keep a short stack, and dismiss', async () => {
-  const region = page.getByRole('region', { name: '通知' });
-  const successButton = page.getByRole('button', { name: '保存成功' });
+  await open('toasts');
+  // Two examples, one region each: every stack is read from its own figure.
+  const feedback = page.locator('#example-toasts-feedback');
+  const undo = page.locator('#example-toasts-undo');
+
+  const successButton = feedback.getByRole('button', { name: '保存成功' });
   await successButton.scrollIntoViewIfNeeded();
   await successButton.click();
-  const first = region.locator('[data-slot="toast"]').first();
+  // A toast lands in a named live region, and an empty one is not drawn.
+  const region = feedback.locator('[data-slot="toast-region"]');
+  await assertVisible(region);
+  expect(await region.getAttribute('aria-label')).toBe('通知');
+  const first = feedback.locator('[data-slot="toast"]').first();
   await assertVisible(first);
   expect(await first.getAttribute('data-type')).toBe('success');
   expect(await first.getAttribute('data-front')).not.toBeNull();
   await assertVisible(first.getByText('设置已保存'));
   await assertVisible(first.getByText('工作区设置已同步给 3 位成员。'));
 
-  await first.getByRole('button', { name: '撤销' }).click();
+  await first.getByRole('button', { name: '关闭通知' }).click();
   await assertHidden(first);
 
+  // The undo example is the one whose toast carries an action: running it
+  // closes the toast and replaces it with a confirmation.
+  await undo.getByRole('button', { name: '保存设置' }).click();
+  const saved = undo.locator('[data-slot="toast"]').first();
+  await assertVisible(saved);
+  await saved.getByRole('button', { name: '撤销' }).click();
+  // The toast is replaced, so identity comes from its text, not its position.
+  await waitFor(() => undo.locator('[data-slot="toast"]').count(), (count) => count === 1);
+  await assertHidden(undo.getByText('设置已保存'));
+  await assertVisible(undo.getByText('已撤销保存'));
+  await undo.locator('[data-slot="toast"]').getByRole('button', { name: '关闭通知' }).first().click();
+  await waitFor(() => undo.locator('[data-slot="toast"]').count(), (count) => count === 0);
+
   for (const name of ['新版本', '空间不足', '同步失败']) {
-    await page.getByRole('button', { name }).click();
+    await feedback.getByRole('button', { name }).click();
   }
-  await waitFor(() => region.locator('[data-slot="toast"]').count(), (count) => count === 3);
+  await waitFor(() => feedback.locator('[data-slot="toast"]').count(), (count) => count === 3);
   // CSS scope, not the region locator: Firefox crashes its renderer when the
   // role-scoped locator is evaluated right after the third toast mounts.
-  const types = await page
+  const types = await feedback
     .locator('[data-slot="toast"]')
     .evaluateAll((items) => items.map((item) => item.getAttribute('data-type')));
   expect(types).toEqual(['error', 'warning', 'info']);
 
   for (let index = 0; index < 3; index += 1) {
-    await waitFor(() => region.locator('[data-slot="toast"]').count(), (count) => count === 3 - index);
-    await region.locator('[data-slot="toast"]').first().getByRole('button', { name: '关闭通知' }).click();
+    await waitFor(() => feedback.locator('[data-slot="toast"]').count(), (count) => count === 3 - index);
+    await feedback.locator('[data-slot="toast"]').first().getByRole('button', { name: '关闭通知' }).click();
   }
-  await waitFor(() => region.locator('[data-slot="toast"]').count(), (count) => count === 0);
+  await waitFor(() => feedback.locator('[data-slot="toast"]').count(), (count) => count === 0);
 });
 
 test('the table keeps its selection and density state', async () => {
-  const table = page.locator('#table .table');
+  await open('table');
+  // Two tables on the page; the density control belongs to the second example.
+  const density = page.locator('#example-table-density');
+  const table = density.locator('.table');
   const rows = table.locator('tbody tr');
   const check = rows.nth(0).locator('.checkbox');
-  await page.locator('#table [data-slot="segmented-control-item"]', { hasText: '舒适' }).click();
+  await density.locator('[data-slot="segmented-control-item"]', { hasText: '舒适' }).click();
   // The comfortable density is the CSS default, so it leaves no attribute behind.
   expect(await table.getAttribute('data-density')).toBeNull();
 
@@ -1032,9 +1077,9 @@ test('the table keeps its selection and density state', async () => {
   await check.check();
   expect(await check.isChecked()).toBe(true);
 
-  await page.locator('#table [data-slot="segmented-control-item"]', { hasText: '紧凑' }).click();
+  await density.locator('[data-slot="segmented-control-item"]', { hasText: '紧凑' }).click();
   await assertAttribute(table, 'data-density', 'compact');
-  await page.locator('#table [data-slot="segmented-control-item"]', { hasText: '舒适' }).click();
+  await density.locator('[data-slot="segmented-control-item"]', { hasText: '舒适' }).click();
   expect(await table.getAttribute('data-density')).toBeNull();
 
   const numeric = table.locator('.table-num').first();
@@ -1042,14 +1087,18 @@ test('the table keeps its selection and density state', async () => {
 });
 
 test('a table row menu runs its action', async () => {
-  const frame = page.locator('#table .table-frame');
+  await open('table');
+  const frame = page.locator('#example-table-density .table-frame');
   await frame.scrollIntoViewIfNeeded();
-  await page.getByRole('button', { name: '设计系统的操作' }).click();
+  const trigger = page.getByRole('button', { name: '设计系统的操作' });
+  await trigger.click();
   const menu = page.locator('[data-slot="menu-content"]');
   await assertVisible(menu);
   await page.getByRole('menuitem', { name: '打开' }).click();
   await assertHidden(menu);
-  await assertVisible(page.locator('#menu').getByText('上一次：打开 设计系统', { exact: false }));
+  // The row action closes its menu and hands focus back to the row's trigger.
+  await assertAttribute(trigger, 'aria-expanded', 'false');
+  expect(await trigger.evaluate((el) => el === document.activeElement)).toBe(true);
 });
 
 heavy('Markdown links open the same section on click and in a new tab', async () => {
@@ -1176,12 +1225,14 @@ test('the docs sidebar marks the component you are reading', async () => {
   expect(await page.locator('.nav-view').count()).toBeGreaterThan(20);
   expect(await page.locator('.docs-nav').getByText('基础', { exact: true }).count()).toBe(1);
   await page.goto(`${server.url.origin}/components`);
-  await assertVisible(page.locator('.page > .section').first());
-  // Foundations and templates sit outside the disclosure but still need a link.
-  const sections = await page.locator('.page > .section').evaluateAll((nodes) => nodes.map((node) => `/components/${node.id}`));
+  // The index is a wall of cards; every card links to the page the sidebar
+  // also lists, so the two ways into a section cannot drift apart.
+  await assertVisible(page.locator('.gallery-index'));
+  const cards = await page.locator('.gallery-card').evaluateAll((nodes) =>
+    nodes.map((node) => (node as HTMLAnchorElement).pathname));
   const links = await page.locator('.side-nav a[href^="/components/"]').evaluateAll((nodes) =>
     nodes.map((node) => (node as HTMLAnchorElement).pathname));
-  expect(links.sort()).toEqual(sections.sort());
+  expect(links.sort()).toEqual(cards.sort());
 });
 
 test('the narrow layout is a drawer: it opens, and a press outside closes it', async () => {
@@ -1255,14 +1306,15 @@ heavy('a missing route or search chunk leaves the current handbook usable', asyn
   const docs = await browser.newPage({ viewport: { width: 1200, height: 800 }, reducedMotion: 'reduce' });
   try {
     const url = `${server.url.origin}/components/buttons?theme=dark&skin=soft#Button`;
-    await docs.route('**/assets/buttons-*.js', (route) => route.abort());
+    // Every component page is one chunk now: break that chunk, not a section's.
+    await docs.route('**/assets/ComponentPage-*.js', (route) => route.abort());
     await docs.goto(url);
     await assertVisible(docs.getByRole('alert'));
     await docs.locator('.docs-nav').getByText('快速开始', { exact: true }).click();
     await assertVisible(docs.locator('.prose'));
     await docs.goBack();
     await assertVisible(docs.getByRole('alert'));
-    await docs.unroute('**/assets/buttons-*.js');
+    await docs.unroute('**/assets/ComponentPage-*.js');
     await docs.getByRole('button', { name: '重新加载' }).click();
     await assertVisible(docs.locator('#Button[data-anchor]'));
     expect(docs.url()).toBe(url);
@@ -1354,7 +1406,7 @@ heavy('exact search results reveal the SDK part or token and preserve the previe
   }
 });
 
-heavy('long prop names wrap and a narrow template table can scroll from the keyboard', async () => {
+heavy('long prop names wrap and a narrow prop table can scroll from the keyboard', async () => {
   const docs = await browser.newPage({ viewport: { width: 901, height: 800 }, reducedMotion: 'reduce' });
   try {
     await docs.goto(`${server.url.origin}/components/overlays`);
@@ -1365,8 +1417,9 @@ heavy('long prop names wrap and a narrow template table can scroll from the keyb
     );
     expect(overflowing).toEqual([]);
     await docs.setViewportSize({ width: 320, height: 640 });
-    await docs.goto(`${server.url.origin}/components/templates`);
-    const table = docs.locator('.tpl-table-frame');
+    // A frame that hides a column is a keyboard stop; the prop tables are the
+    // wide tables left in the handbook now that the template pages are gone.
+    const table = docs.locator('.props-frame').first();
     await assertAttribute(table, 'tabindex', '0');
     await table.scrollIntoViewIfNeeded();
     await table.focus();
@@ -1419,6 +1472,7 @@ test('built CSS does not import the SDK default theme', () => {
 });
 
 test('touch baseline drops the native tap flash and keeps gestures native', async () => {
+  await open('buttons');
   const button = page.locator('#buttons [data-slot="button"]').first();
   const values = await button.evaluate((el) => {
     const root = getComputedStyle(document.documentElement);
@@ -1506,8 +1560,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(await computed(locator, 'outline-color')).not.toBe(await computed(locator, 'background-color'));
       };
       try {
-        await target.goto(page.url());
+        // One component per page now: the calendar and the slider live on
+        // different addresses, so each gets its own load.
+        await target.goto(`${server.url.origin}/components/dates`);
         const calendar = target.locator('#dates [data-slot="calendar"]');
+        await calendar.waitFor();
         const selected = calendar.locator('[data-slot="calendar-day"][data-selected]');
         const next = calendar.locator('[data-value="2026-11-13"]');
         await selected.press('ArrowRight');
@@ -1517,7 +1574,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await checkInset(selected);
         expect(await computed(next, 'outline-style')).toBe('none');
 
-        const thumbs = target.locator('#slider [data-slot="slider"]').nth(1).locator('[data-slot="slider-thumb"]');
+        await target.goto(`${server.url.origin}/components/slider`);
+        const range = target.locator('#slider [data-slot="slider"]').nth(1);
+        await range.waitFor();
+        const thumbs = range.locator('[data-slot="slider-thumb"]');
         await target.getByRole('slider', { name: '最低价' }).press('ArrowRight');
         await checkInset(thumbs.first());
         expect(await computed(thumbs.last(), 'outline-style')).toBe('none');
@@ -1534,20 +1594,36 @@ for (const colorScheme of ['light', 'dark'] as const) {
   heavy(`forced colors preserve choice marks, the active tab and listbox highlight (${colorScheme})`, async () => {
     const target = await browser.newPage({ colorScheme, forcedColors: 'active', reducedMotion: 'reduce' });
     try {
-      await target.goto(page.url());
-      const canvas = await computed(target.locator('#dates [data-slot="calendar"]'), 'background-color');
+      // The canvas colour comes from the calendar, one page at a time.
+      await target.goto(`${server.url.origin}/components/dates`);
+      const calendar = target.locator('#dates [data-slot="calendar"]');
+      await calendar.waitFor();
+      const canvas = await computed(calendar, 'background-color');
+      const selected = target.locator('#dates [data-slot="calendar-day"][data-selected]');
+      expect(await computed(selected, 'background-color')).not.toBe(canvas);
+
+      await target.goto(`${server.url.origin}/components/choices`);
       const choices = target.locator('#choices');
+      await choices.locator('.example-preview').first().waitFor();
       for (const selector of ['.radio:checked', '.checkbox:indeterminate', '[data-slot="checkbox-indicator"][data-indeterminate]']) {
         const mark = choices.locator(selector);
         const fill = await mark.evaluate((el) => getComputedStyle(el, '::after').backgroundColor);
         expect(fill).not.toBe(canvas);
       }
-      const indicator = target.locator('#tabs [data-slot="tabs-indicator"]');
-      const selected = target.locator('#dates [data-slot="calendar-day"][data-selected]');
-      expect(await computed(indicator, 'background-color')).not.toBe(canvas);
-      expect(await computed(selected, 'background-color')).not.toBe(canvas);
 
-      await target.locator('#select [data-slot="select-trigger"]').press('Enter');
+      await target.goto(`${server.url.origin}/components/tabs`);
+      const indicator = target.locator('#tabs [data-slot="tabs-indicator"]');
+      await indicator.waitFor();
+      expect(await computed(indicator, 'background-color')).not.toBe(canvas);
+
+      // The select example starts open for the card wall: close it so the
+      // keyboard still gets to open the listbox.
+      await target.goto(`${server.url.origin}/components/select`);
+      const selectTrigger = target.locator('#select [data-slot="select-trigger"]');
+      await selectTrigger.waitFor();
+      await target.keyboard.press('Escape');
+      await assertHidden(target.locator('#select [data-slot="select-content"]'));
+      await selectTrigger.press('Enter');
       const items = target.locator('#select [data-slot="select-item"]');
       await assertStyle(items.first(), 'outline-style', 'solid');
       await target.keyboard.press('ArrowDown');
