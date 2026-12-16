@@ -94,6 +94,45 @@
     &:is(:disabled, [data-disabled], [aria-disabled='true']) { opacity: var(--opacity-disabled); cursor: not-allowed; }
   }
 
+  /* Two shapes, one primitive. The underline bar is the default: it marks the
+     panel below it and stays quiet on a page that already has surfaces. The pill
+     track borrows the segmented control's geometry for the case where the tabs
+     sit inside a toolbar and need an edge of their own. HeroUI calls these
+     secondary and primary; the words are swapped there, so ours are explicit. */
+  [data-slot='tabs'][data-variant='secondary'] {
+    /* The default. Declared so the attribute has a meaning, and so a future
+       default change is a one-line edit rather than a hunt. */
+    & [data-slot='tabs-list'] { border-block-end: 1px solid var(--color-line); }
+  }
+
+  [data-slot='tabs'][data-variant='primary'] {
+    --_inset: calc(var(--space-1) / 2 + 1px);
+
+    & [data-slot='tabs-list'] {
+      display: inline-flex;
+      inline-size: fit-content;
+      gap: calc(var(--space-1) / 2);
+      padding: calc(var(--_inset) - 1px);
+      border: 1px solid var(--color-segmented-line);
+      border-block-end: 1px solid var(--color-segmented-line);
+      border-radius: var(--radius-panel);
+      background: var(--color-subtle);
+      overflow: visible;
+    }
+
+    & [data-slot='tabs-tab'] {
+      border-radius: max(0px, calc(var(--radius-panel) - var(--_inset)));
+
+      &[data-selected] {
+        background: var(--color-segmented-selected);
+        box-shadow: var(--shadow-thumb);
+      }
+    }
+
+    /* The pill is the indicator; a sliding rule underneath it would draw twice. */
+    & [data-slot='tabs-indicator'] { display: none; }
+  }
+
   /* The travel is a transform, not an inset: a tab switch often lands in the
      same frame as a panel that mounts a lot of rows, and a transition on a
      layout property is dropped by the main thread while `translate` is handed
