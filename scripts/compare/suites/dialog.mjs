@@ -11,6 +11,7 @@
 
 const suite = {
   dialog: {
+    components: ['dialog'],
     title: '对话框',
     // Short enough that the long body has to scroll on both sides, tall enough
     // that the short dialog is not boxed in.
@@ -30,8 +31,13 @@ const suite = {
       // The box: the same copy sizes it on both sides, because HeroUI's dialog is
       // `w-full` inside a `w-fit` container. Width is therefore a fact, not an
       // artefact of a chosen constant.
-      { key: 'dialog', selector: { hero: '[data-slot=modal-dialog]', ours: '[data-slot=dialog-content]' } },
-      { key: 'title', selector: { hero: '[data-slot=modal-heading]', ours: '[data-slot=dialog-title]' } },
+      // 6 of height is the reference's 3px body bleed top and bottom, which we do
+       // not need: our focus is an inset line, not a ring that could be clipped.
+       { key: 'dialog', selector: { hero: '[data-slot=modal-dialog]', ours: '[data-slot=dialog-content]' }, accept: ['height'] },
+      // The title reserves 32 at its inline end for the corner close, so a long
+      // heading cannot run under the button; the reference reserves nothing and
+      // lets the two overlap. Same text position, different padding fact.
+      { key: 'title', selector: { hero: '[data-slot=modal-heading]', ours: '[data-slot=dialog-title]' }, accept: ['padding'] },
       // The sentence *is* the dialog's body on both sides. The long view grows
       // that body into our scrollable `.dialog-body` against HeroUI's
       // `modal__body--scroll-inside`, so the same probe measures the same thing.
@@ -43,12 +49,12 @@ const suite = {
         selector: { hero: '[data-slot=modal-body]', ours: '[data-slot=dialog-description]' },
         // HeroUI pulls its body 3px wider on each side (the same focus-ring
         // bleed); the text box itself is what both sides share.
-        accept: ['height', 'width'],
+        accept: ['height', 'width', 'padding'],
       },
       {
         key: 'body', views: ['long'],
         selector: { hero: '[data-slot=modal-body]', ours: '.dialog-body' },
-        accept: ['height', 'width'],
+        accept: ['height', 'width', 'padding'],
       },
       { key: 'footer', selector: { hero: '[data-slot=modal-footer]', ours: '.dialog-actions' } },
       { key: 'action/cancel', role: 'button', name: '取消' },
@@ -60,7 +66,7 @@ const suite = {
       {
         key: 'close',
         selector: { hero: '[data-slot=modal-close-trigger]', ours: '[data-slot=dialog-close][data-size=icon-sm]' },
-        accept: ['font.size', 'font.lineHeight', 'font.weight'],
+        accept: ['font.size', 'font.lineHeight', 'font.weight', 'padding'],
       },
     ],
     // The second button inside the dialog is the deciding action on both sides.

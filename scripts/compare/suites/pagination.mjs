@@ -11,6 +11,7 @@
 
 const suite = {
   pagination: {
+    components: ['pagination'],
     title: '分页',
     height: 260,
     fixtures: { hero: 'pagination.jsx', ours: 'pagination.jsx' },
@@ -23,12 +24,14 @@ const suite = {
       { key: 'list', selector: { hero: '[data-slot=pagination-content]', ours: '[data-slot=pagination-list]' },
         accept: ['width'] },
       // A page that is not the current one: the fill, the ink and the box.
-      { key: 'item', selector: { hero: '[data-slot=pagination-link]:not([data-active])', ours: '[data-slot=pagination-link]:not([data-current])' } },
+      // Our disc is a minimum width plus an inset (so three digits grow into a
+       // pill); HeroUI fixes the width and keeps the inset at zero.
+       { key: 'item', selector: { hero: '[data-slot=pagination-link]:not([data-active])', ours: '[data-slot=pagination-link]:not([data-current])' }, accept: ['padding'] },
       // The current page keeps the neutral position marker the sidebar uses
       // (--color-current, a 12% ink over the card) instead of the reference's
       // solid grey fill: same idea, one step lighter in the crop.
       { key: 'item/current', selector: { hero: '[data-slot=pagination-link][data-active]', ours: '[data-slot=pagination-link][data-current]' },
-        accept: ['color.background'] },
+        accept: ['color.background', 'padding'] },
       // At page 1 the previous step does nothing. It has to stay where it is and
       // read as unavailable, without a press.
       { key: 'step/previous', within: 'nav[aria-label="审计日志分页，当前在第 1 页"]', selector: '[data-slot=pagination-previous]' },

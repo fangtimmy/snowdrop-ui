@@ -447,6 +447,32 @@ test('dialog traps initial focus, closes on Escape, and restores focus', async (
   await assertHidden(dialog);
 });
 
+test('a long dialog scrolls only its body, and its slow answer says it is working', async () => {
+  await open('dialog');
+  const example = page.locator('#example-dialog-long');
+  await example.getByRole('button', { name: '归档项目' }).click();
+  const dialog = example.locator('[data-slot="dialog-content"]');
+  await assertVisible(dialog);
+
+  // One scroll container, and it is the middle: the box itself no longer scrolls,
+  // so the title and both answers stay on screen while the copy moves.
+  const body = dialog.locator('.dialog-body');
+  const overflow = await body.evaluate((node) => {
+    const box = node.closest('[data-slot="dialog-content"]')!;
+    return { body: node.scrollHeight - node.clientHeight, dialog: box.scrollHeight - box.clientHeight };
+  });
+  expect(overflow.body).toBeGreaterThan(0);
+  expect(overflow.dialog).toBe(0);
+
+  // A slow answer keeps the dialog up and reports the wait.
+  const archive = dialog.getByRole('button', { name: '开始归档' });
+  await archive.click();
+  await waitFor(() => archive.getAttribute('data-pending'), (value) => value !== null);
+  expect(await archive.getAttribute('aria-busy')).toBe('true');
+  await assertHidden(dialog);
+  expect(await page.evaluate(() => document.activeElement?.textContent?.includes('归档项目'))).toBe(true);
+});
+
 test('alert dialog needs an explicit answer and returns focus', async () => {
   await open('dialog');
   const example = page.locator('#example-dialog-alert');

@@ -11,17 +11,23 @@
 
 const suite = {
   slider: {
+    components: ['slider'],
     title: '滑块',
     height: 830,
     fixtures: { hero: 'slider.jsx', ours: 'slider.jsx' },
     probes: [
-      { key: 'slider/root', within: '#canary', selector: '[data-slot=slider]' },
+      // 24 of control band rather than the rail's 20: the hit area's 24 floor.
+       { key: 'slider/root', within: '#canary', selector: '[data-slot=slider]', accept: ['height'] },
       // The label and the value are the same two captions on both sides; only
       // where they live differs, so each probe names its own node.
       { key: 'slider/label', within: '#canary', selector: { hero: '[data-slot=label]', ours: '.field-label' } },
       { key: 'slider/output', within: '#canary', selector: { hero: '[data-slot=slider-output]', ours: '[data-slot=slider-value]' } },
       { key: 'slider/track', within: '#canary', selector: '[data-slot=slider-track]' },
-      { key: 'slider/fill', within: '#canary', selector: { hero: '[data-slot=slider-fill]', ours: '[data-slot=slider-indicator]' } },
+      // The reference insets the value space by half a thumb and paints the
+       // inset with the accent; we keep the SDK's thumb-centre-on-value mapping,
+       // so the fill is 10 wider and pill-capped. The visible accent is the same:
+       // the fill's end is always under the thumb.
+       { key: 'slider/fill', within: '#canary', selector: { hero: '[data-slot=slider-fill]', ours: '[data-slot=slider-indicator]' }, accept: ['width', 'radius'] },
       { key: 'slider/thumb', within: '#canary', selector: '[data-slot=slider-thumb]' },
       // The knob is a pseudo-element on both sides, so this row's box is the
       // thumb's and its fill is the knob's: it proves the thumb has a light core
@@ -30,7 +36,7 @@ const suite = {
       { key: 'slider/knob', within: '#canary', selector: '[data-slot=slider-thumb]', pseudo: { hero: '::after', ours: '::after' } },
       { key: 'slider/mark', within: '#canary', selector: { hero: '[data-slot=slider-mark]', ours: '.slider-mark' }, index: 1 },
       { key: 'range/thumb', within: '#budget', selector: '[data-slot=slider-thumb]', index: 1 },
-      { key: 'range/fill', within: '#budget', selector: { hero: '[data-slot=slider-fill]', ours: '[data-slot=slider-indicator]' } },
+      { key: 'range/fill', within: '#budget', selector: { hero: '[data-slot=slider-fill]', ours: '[data-slot=slider-indicator]' }, accept: ['width', 'radius'] },
       { key: 'disabled/thumb', within: '#hold', selector: '[data-slot=slider-thumb]' },
     ],
     // Keyboard focus: the one state where the two implementations are known to

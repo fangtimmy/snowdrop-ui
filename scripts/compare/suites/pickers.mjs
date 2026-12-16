@@ -33,7 +33,10 @@ const suite = {
       // The visible box differs by implementation: HeroUI paints the trigger
       // button, ours paints the field wrapper around the input. Measure the box
       // the reader sees on each side, not a node with the same tag.
-      { key: 'trigger', views: ['select'], selector: '[aria-haspopup=listbox]', accept: ['width', 'height'] },
+      // The box the reader sees is painted by the field wrapper on our side and by
+       // the trigger itself on HeroUI's, so the corner and the inset belong to
+       // different nodes: the crop and the box are what compare.
+       { key: 'trigger', views: ['select'], selector: '[aria-haspopup=listbox]', accept: ['width', 'height', 'radius', 'padding'] },
       { key: 'trigger', views: ['combobox', 'suggest'],
         selector: { hero: '[data-slot=combo-box-input-group]', ours: '.input-group' },
         // The group inherits the page's text size while the input inside it
@@ -42,9 +45,11 @@ const suite = {
         // fill is a node away — the crop shows it and the size still compares.
         // The 2px inner line and its colour are our focus rule (an inset line
         // instead of an outer ring), recorded as a deliberate difference.
-        accept: ['width', 'height', 'font.size', 'borderWidth', 'color.border', 'color.background'] },
-      { key: 'option/first', within: '[role=listbox]', selector: '[role=option]', index: 0 },
-      { key: 'option/disabled', within: '[role=listbox]', selector: '[role=option]', index: 3 },
+        accept: ['width', 'height', 'font.size', 'borderWidth', 'color.border', 'color.background', 'radius', 'padding'] },
+      // HeroUI reserves an inline-end slot for the tick, so its option's inset is
+       // 28 where ours is 8; the tick itself sits in the same place on both.
+       { key: 'option/first', within: '[role=listbox]', selector: '[role=option]', index: 0, accept: ['padding'] },
+       { key: 'option/disabled', within: '[role=listbox]', selector: '[role=option]', index: 3, accept: ['padding'] },
     ],
     change: [['hover', '[role=option]', 1]],
   }

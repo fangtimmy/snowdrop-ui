@@ -55,7 +55,7 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 ```
 
 - 空的 `CheckboxIndicator` 绘制勾号或半选短线，也可传入自己的图标；`Switch` 内直接放 `SwitchThumb`。
-- 复选框和单选框为 16 个设计单位，开关为 40 × 20，滑块为 22 × 16；它们随缩放变化，不随密度变化。
+- 复选框和单选框为 16 个设计单位，开关为 40 × 20，滑块轨道 20、把手 28 × 20；它们随缩放变化，不随密度变化。
 - 日期和时间可用 `FieldLabel` 命名；分段、键盘步进和表单值由 SDK 管理。
 
 [行内标记输入](https://fangtimmy.github.io/snowdrop-ui/components/token-input)来自 `@ui-sdk/react/token-input`。用 `TokenInputEditor` 接收文字，在 `renderToken` 里用 `TokenInputToken` 呈现文件名或提及对象。把光标放在标记后按 Backspace 可整项删除，按 ⌘Z 或 Ctrl+Z 撤销。`TokenInputTokenRemove` 提供 24px 的点击区域，长文件名会在编辑框内换行。
@@ -72,15 +72,29 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 日历日期格以 `--row-xs` 为上限，翻页按钮用 `--control-sm`。这些部件分别从 `@ui-sdk/react/calendar` 或 `@ui-sdk/react/date-picker` 导入。
 
 ```tsx
-<Slider defaultValue={42} min={0} max={100} aria-label="音量">
+<Slider defaultValue={42} min={0} max={100} thumbAlignment="edge" aria-label="发布面板灰度">
+  <div className="spread">
+    <span className="field-label">发布面板灰度（%）</span>
+    <SliderValue />
+  </div>
   <SliderControl>
     <SliderTrack><SliderIndicator /></SliderTrack>
-    <SliderThumb index={0} aria-label="音量" />
+    <SliderThumb index={0} aria-label="发布面板灰度" />
   </SliderControl>
+  <div className="slider-marks">
+    <span className="slider-mark">0</span>
+    <span className="slider-mark">50</span>
+    <span className="slider-mark">100</span>
+  </div>
 </Slider>
 ```
 
-滑块轨道 6px，圆形把手直径 16px，控件区高 24px；区间用两个 `SliderThumb`，`SliderValue` 自动用短横线连接。隐藏的原生范围输入负责键盘、步长和表单提交。
+滑块来自 `@ui-sdk/react/slider`：`Slider` 管值、键盘和表单，`SliderControl` 收按压，`SliderTrack` / `SliderIndicator` 是轨道和填充，`SliderThumb` 里的透明原生范围输入拿焦点，`SliderValue` 是读数。轨道 20、把手 28 × 20、内芯 24 × 14 个设计单位，随缩放变化、不随密度变化；控件区高一档读 `--control-xs`。区间用两个 `SliderThumb` 加 `index`，`SliderValue` 自动用短横线连接，拇指的 `min` / `max` 就是邻居的值。
+
+- 轨道是这一族里唯一粗的一条：进度和度量条只报读数、永远从一端长满，滑块是被拖的控件，把手要坐进轨道里；颜色、胶囊圆角和刻度仍与它们同一套。
+- `thumbAlignment="edge"` 让把手在 0 和 100 时留在轨道内；默认的 `center` 让把手中心对准值，两端会各伸出一半。
+- 刻度不是 SDK 部件：`.slider-marks` 是等分三列的图例，首尾贴轨道两端，所以 0 / 50 / 100 正好落在刻度上。别的刻度数要自己定位。
+- 读数和标签同一档（`--text-md`、500、等宽数字）；键盘焦点是把手内 1px 的一条线，不画外扩光圈。
 
 **字段族。** `@ui-sdk/react/field` 提供 `Field`、`FieldLabel`、`FieldControl`、`FieldDescription`、`FieldError`，以及分组的 `FieldSet` / `FieldLegend` / `FieldGroup`。手写 `.field` 的标记仍然可用，两者外观相同；区别在关联：`Field` 把标签、说明和错误绑到控件上，`data-invalid` 挂在外层时整条字段的标签、说明和边界一起变色，而不是只红一个框。
 
@@ -286,7 +300,9 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Dialog>
 ```
 
-对话框垂直居中，默认宽 400 个设计单位，内边距 `--space-6`，操作间距 `--space-2`；需要明确回答时用 `AlertDialog`。点击遮罩不会关闭，Esc 关闭并把焦点还给触发按钮。`AlertDialogClose` 的 `action` 会在关闭前运行，返回 Promise 时按钮保持处理中状态。
+对话框垂直居中，默认宽 448 个设计单位（HeroUI 的 `md`），内边距 `--space-6`；标题 16/500、说明 14 次要色，两者与回答之间是 8 再 20，回答间距 `--space-2`。需要明确回答时用 `AlertDialog`：点击遮罩不会关闭，Esc 关闭并把焦点还给触发按钮。`AlertDialogClose` 的 `action` 会在关闭前运行，返回 Promise 时按钮保持处理中状态。
+
+正文可能长过一屏时放进 `.dialog-body`（并给 `tabIndex={0}`，键盘才能滚）：只有中间那段滚动，标题和两个回答留在原处，对话框自己不再滚。要在一页里静态展示打开的样子，用 `DialogContent inline` 配 `modal={false}` 与 `initialFocus="none"`：它不进顶层、不锁页面、不抢焦点，所以预览就是真的那个对话框。
 
 ```tsx
 <AlertDialog>
@@ -368,7 +384,8 @@ import { Progress, ProgressTrack, ProgressIndicator } from '@ui-sdk/react/progre
 </div>
 ```
 
-- 表头 `--row-sm`，行高默认 `--row-lg`；`data-density="compact"` 收紧到 `--row-xs`。中性外壳内表体共用四角，选中行取 `--color-selection`。
+- 表头 `--row-sm`，行高默认 `--row-lg`；`data-density="compact"` 收紧到 `--row-xs`。中性外壳内表体共用四角，单元格左右内边距 `--space-4`，勾选列与第一列共用同一条 16 的内边距。
+- 选中行默认是一道中性灰的横带；整屏都在做批量操作时，在 `<table>` 上加 `data-selection="accent"` 换成主题色。`forced-colors` 下选中行改用轮廓，所以用复选框选中的行同样可见。
 - `data-sticky` 让表头吸附在 `.table-frame` 的滚动区域顶部；需要给容器高度或放在页面滚动位置才会出现滚动。
 - 勾选行内的 `.checkbox` 会自动高亮整行（`:has()`）；没有复选框时也可以用 `data-selected="true"` 标记当前行。
 - `.table-check`、`.table-num`、`.table-actions` 分别处理选择列、数字列和行操作列；数字列右对齐并使用等宽数字。
@@ -619,8 +636,11 @@ function Workspace() {
 | `action-bar` | 选中多行后浮在底部的操作条 |
 | `file-tree` | 展开的文件树，当前项标记，行尾菜单 |
 | `chat` | 消息列表 + 输入区 + “对方正在输入” |
+| `agenda` | 一周或一天的时间网格：按开始时间和时长安放日程，重叠并排、全天事件、当前时间线 |
 
 块页面上的「源码」显示的就是那个文件本身（不是挂载它的五行示例）。块的类名是 `.<块名>` 与 `.<块名>-部位`，尺寸只读 token，变体用 props 和 `data-*`，只改结构或密度，不换颜色。
+
+日程（`templates/blocks/agenda.tsx`）不是新原语，是一张按时间摆放的网格：左侧时间槽、每天一列、顶部全天条，日程由数据里已有的开始时间和时长安放。同一天重叠的两场各占半列（`--agenda-lane` / `--agenda-lanes`）；已拒绝的日程留在原位、虚线并划掉，已结束的压暗；当前时间是一条贯穿当天的线。`view="day"` 只有一列，`view="week"` 显示一周；窄框里列有最小宽度，横向滚动而不是把七天叠起来。它不拖拽——抓手和抓取光标是提示，移动日程交给调用方。
 
 组合类名的固定结构：
 
