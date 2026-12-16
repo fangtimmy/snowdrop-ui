@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { SPECIMENS } from '../src/specimens/manifest';
 import { sectionPaths, sectionSpec } from '../scripts/section-metadata';
@@ -40,4 +40,36 @@ test('a specimen shows exactly the values its stylesheets style', () => {
     }
   }
   expect(mismatches).toEqual([]);
+});
+
+/**
+ * The specimen is an inventory, not a home.
+ *
+ * A variant that only exists on a specimen page has no reader: nobody can see
+ * what it is for, and it was added to mirror another library rather than to
+ * answer a real screen. Every shipped variant or tone must appear in at least
+ * one example or block, where a reader can copy it.
+ */
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir, { recursive: true })
+    .map((entry) => join(dir, String(entry)))
+    .filter((path) => /\.(tsx|css)$/.test(path) && statSync(path).isFile());
+}
+
+const usage = [...sourceFiles(join(root, 'src/examples')), ...sourceFiles(join(root, 'templates'))]
+  .map((path) => readFileSync(path, 'utf8'))
+  .join('\n');
+
+test('every shipped variant or tone appears in an example or a block', () => {
+  const orphans: string[] = [];
+  for (const specimen of SPECIMENS) {
+    for (const attribute of ['variant', 'tone'] as const) {
+      for (const value of specimen.covers[attribute] ?? []) {
+        const pattern = new RegExp('(data-|\\b)' + attribute + '=["\']' + value + '["\']');
+        const used = pattern.test(usage);
+        if (!used) orphans.push(specimen.id + ': ' + attribute + '=' + value + ' is only in the specimen');
+      }
+    }
+  }
+  expect(orphans).toEqual([]);
 });

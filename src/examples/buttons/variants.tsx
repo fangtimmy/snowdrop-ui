@@ -8,11 +8,18 @@ export const meta = {
 
 export default function ButtonVariants() {
   return (
-    <div className="row">
-      <Button>取消</Button>
-      <Button data-variant="primary">保存更改</Button>
-      <Button data-variant="ghost">更多</Button>
-      <Button data-variant="primary" data-tone="danger">删除项目</Button>
+    <div className="stack">
+      <div className="row">
+        <Button>取消</Button>
+        <Button data-variant="primary">保存更改</Button>
+        <Button data-variant="outline">导出</Button>
+        <Button data-variant="ghost">更多</Button>
+        <Button data-variant="primary" data-tone="danger">删除项目</Button>
+      </div>
+      <div className="row">
+        <span className="field-hint">查看全部</span>
+        <Button data-variant="text">查看全部</Button>
+      </div>
     </div>
   );
 }
