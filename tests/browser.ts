@@ -423,7 +423,7 @@ test('the open example is a real dialog, drawn in the flow', async () => {
   expect(await dialog.evaluate((node) => node.matches(':popover-open'))).toBe(false);
   const stageBox = await stage.boundingBox();
   const dialogBox = await dialog.boundingBox();
-  expect(dialogBox.width).toBeLessThan(stageBox.width);
+  expect(dialogBox!.width).toBeLessThan(stageBox!.width);
   await assertVisible(dialog.getByRole('button', { name: '确认删除' }));
 });
 
@@ -628,7 +628,7 @@ const overlays: Overlay[] = [
   { name: 'select', section: 'select', scope: '[data-slot="select-content"]', open: (target) => ensureOpen(target.locator('#select [data-slot="select-trigger"]').first()) },
   { name: 'combobox', section: 'combobox', scope: '[data-slot="combobox-content"]', open: (target) => ensureOpen(target.locator('#combobox [data-slot="combobox-trigger"]').first()) },
   { name: 'popover', section: 'overlays', scope: '[data-slot="popover-content"]', open: (target) => ensureOpen(target.locator('#overlays [data-slot="popover-trigger"]').first()) },
-  { name: 'dialog', section: 'dialog', scope: '[data-slot="dialog-content"]', open: (target) => ensureOpen(target.locator('#dialog [data-slot="dialog-trigger"]').first()) },
+  { name: 'dialog', section: 'dialog', scope: '#example-dialog-confirm [data-slot="dialog-content"]', open: (target) => ensureOpen(target.locator('#example-dialog-confirm [data-slot="dialog-trigger"]').first()) },
   {
     name: 'date picker',
     section: 'dates',
@@ -646,7 +646,7 @@ const overlays: Overlay[] = [
     open: (target) => ensureOpen(target.getByRole('button', { name: '保存成功' })),
     close: (target) => target.locator('[data-slot="toast"]').getByRole('button', { name: '关闭通知' }).first().click(),
   },
-  { name: 'alert dialog', section: 'dialog', scope: '[data-slot="alert-dialog-content"]', open: (target) => ensureOpen(target.getByRole('button', { name: '删除工作区' }).first()) },
+  { name: 'alert dialog', section: 'dialog', scope: '#example-dialog-alert [data-slot="alert-dialog-content"]', open: (target) => ensureOpen(target.getByRole('button', { name: '删除工作区' }).first()) },
 ];
 
 // One page and one colour scheme per test, eight overlays each: the audit is
@@ -1080,6 +1080,38 @@ test('slider follows the keyboard and keeps its two values', async () => {
   const range = page.locator('#slider [data-slot="slider"]').nth(1);
   expect(await range.locator('[data-slot="slider-thumb-input"]').count()).toBe(2);
   expect(await range.locator('[data-slot="slider-value"]').textContent()).toBe('240 – 680');
+});
+
+test('slider keeps the thumb inside the rail, its marks in order, and a disabled value as text', async () => {
+  await open('slider');
+  const slider = page.locator('#slider [data-slot="slider"]').first();
+
+  // The marks are a composition, not an SDK part: three readings, in order.
+  const marks = slider.locator('.slider-marks > *');
+  expect(await marks.allInnerTexts()).toEqual(['0', '50', '100']);
+
+  // `thumbAlignment="edge"` is what the examples use, and what the rail's pill
+  // shape needs: at either end the thumb must stay between the rail's edges.
+  const thumb = slider.locator('[data-slot="slider-thumb"]');
+  const track = slider.locator('[data-slot="slider-track"]');
+  await slider.locator('[data-slot="slider-thumb-input"]').focus();
+  await page.keyboard.press('Home');
+  const [edge, rail] = [await thumb.boundingBox(), await track.boundingBox()];
+  expect(edge!.x).toBeGreaterThanOrEqual(rail!.x - 0.5);
+  await page.keyboard.press('End');
+  const [far, end] = [await thumb.boundingBox(), await track.boundingBox()];
+  expect(far!.x + far!.width).toBeLessThanOrEqual(end!.x + end!.width + 0.5);
+
+  // Disabled: out of the tab order, and the value is still text rather than a
+  // position the reader has to estimate from the thumb.
+  const held = page.locator('#slider [data-slot="slider"][data-disabled]');
+  expect(await held.count()).toBe(1);
+  expect(await held.locator('[data-slot="slider-thumb-input"]').isDisabled()).toBe(true);
+  expect(await held.locator('[data-slot="slider-value"]').textContent()).toBe('60');
+
+  // A range's thumbs stop at their neighbours instead of crossing.
+  const low = page.locator('#slider [data-slot="slider"]').nth(1).getByRole('slider', { name: '最低价' });
+  expect(await low.getAttribute('max')).toBe('680');
 });
 
 test('progress exposes its value', async () => {
