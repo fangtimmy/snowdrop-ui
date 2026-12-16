@@ -8,16 +8,18 @@ export const meta = {
 
 export default function ToolbarProject() {
   return (
-    <div className="toolbar" data-block role="toolbar" aria-label="项目工具栏">
-      <div className="toolbar-group">
-        <Button data-variant="ghost" data-size="sm">概览</Button>
-        <Button data-variant="ghost" data-size="sm">成员</Button>
-        <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
-      </div>
-      <span className="toolbar-spacer" />
-      <div className="toolbar-group">
-        <Button data-size="sm">邀请成员</Button>
-        <Button data-variant="primary" data-size="sm">发布</Button>
+    <div className="toolbar-region">
+      <div className="toolbar" data-block role="toolbar" aria-label="项目工具栏">
+        <div className="toolbar-group">
+          <Button data-variant="ghost" data-size="sm">概览</Button>
+          <Button data-variant="ghost" data-size="sm">成员</Button>
+          <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
+        </div>
+        <span className="toolbar-spacer" />
+        <div className="toolbar-group">
+          <Button data-size="sm">邀请成员</Button>
+          <Button data-variant="primary" data-size="sm">发布</Button>
+        </div>
       </div>
     </div>
   );

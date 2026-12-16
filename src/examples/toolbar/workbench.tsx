@@ -22,7 +22,11 @@ export default function ToolbarWorkbench() {
 
   return (
     <div className="stack">
-      <div className="toolbar" role="toolbar" aria-label="工作台工具栏">
+      {/* The region is the container the toolbar queries: without this wrapper the
+          composition's `@container toolbar` rule can never match, because the
+          nearest container is the page's list column. */}
+      <div className="toolbar-region">
+        <div className="toolbar" role="toolbar" aria-label="工作台工具栏">
           <div className="toolbar-group">
             <Tooltip>
               <TooltipTrigger data-variant="ghost" data-size="icon" aria-label="新建项目">
@@ -75,6 +79,7 @@ export default function ToolbarWorkbench() {
             </Menu>
           </div>
         </div>
+      </div>
       <p className="field-hint" role="status">{filter ? '已筛选：我负责的项目' : '当前显示全部项目'}</p>
     </div>
   );
