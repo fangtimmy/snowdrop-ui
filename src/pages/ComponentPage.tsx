@@ -1,21 +1,21 @@
-import type { ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import { Section } from '../sections/parts';
 import { sectionSiblings, type SectionEntry } from '../sections';
+import Examples from '../docs/examples';
 import { usePreviewSearch } from '../docs/theme';
 import { PropsTables, type Spec } from './PropsTables';
 import './component-page.css';
 
 /**
- * One component: its demo, on its own address.
+ * One component: its examples, on its own address.
  *
- * The demo is the same module the gallery renders — there is no second copy to
- * drift — and the frame around it adds only what a single page needs: the group
- * it belongs to, and where to go next.
+ * The figures come from the same example files the long gallery renders, so
+ * there is no second copy to drift, and each one can show the file that made it.
+ * The frame adds only what a single page needs: the family it belongs to, the
+ * prop tables of the parts it uses, and where to go next.
  */
-export default function ComponentPage({ section, Demo, specs }: {
+export default function ComponentPage({ section, specs }: {
   section: SectionEntry;
-  Demo: ComponentType;
   specs: Spec | null;
 }) {
   const search = usePreviewSearch();
@@ -25,14 +25,14 @@ export default function ComponentPage({ section, Demo, specs }: {
     <main className="page component-page">
       <p className="component-group">{section.group}</p>
       <Section id={section.id} title={section.title} note={section.note}>
-        <Demo />
+        <Examples id={section.id} code />
       </Section>
 
       <PropsTables specs={specs} />
 
       <p className="component-source">
-        <a href={`https://github.com/fangtimmy/snowdrop-ui/blob/main/${section.file}`}>
-          示例源码 <code>{section.file}</code>
+        <a href={`https://github.com/fangtimmy/snowdrop-ui/tree/main/${section.dir}`}>
+          示例源码 <code>{section.dir}/</code>
         </a>
       </p>
 

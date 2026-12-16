@@ -1,0 +1,32 @@
+/* Four layout primitives, and nothing else.
+   Examples are meant to be pasted into a project, so the wrappers they use have
+   to exist in the stylesheet that project already imports. These are the whole
+   set: a horizontal row, a vertical stack, an auto-filling grid, and a row with
+   its two ends pushed apart. They carry spacing only — no colour, no borders. */
+@layer compositions {
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .stack {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+
+  .spread {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+}

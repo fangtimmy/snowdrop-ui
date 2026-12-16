@@ -1,16 +1,13 @@
-import { mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
-import { inspectSection } from './section-metadata';
+import { sectionPaths, sectionSpec } from './section-metadata';
 
 // Ask TypeScript for the public call signature. This resolves re-exports,
 // intersections, mapped types and generic SDK parts exactly as a TSX caller sees them.
 const modules = new Map<string, Set<string>>();
-for (const name of readdirSync('src/sections').sort()) {
-  if (!name.endsWith('.tsx')) continue;
-  const file = join('src/sections', name);
-  const { meta, sdk } = inspectSection(file, readFileSync(file, 'utf8'));
-  if (!meta) continue;
+for (const file of sectionPaths('src/sections')) {
+  const { sdk } = sectionSpec(file);
   for (const part of sdk) {
     const names = modules.get(part.module) ?? new Set<string>();
     for (const name of part.names) names.add(name);

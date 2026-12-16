@@ -49,6 +49,7 @@
 @import './components/image-cropper.css' layer(components);
 @import './components/waterfall.css' layer(components);
 @import './components/menubar.css' layer(components);
+@import './layout.css' layer(compositions);
 @import './compositions/segmented.css' layer(compositions);
 @import './compositions/toolbar.css' layer(compositions);
 @import './compositions/resizable-sidebar.css' layer(compositions);

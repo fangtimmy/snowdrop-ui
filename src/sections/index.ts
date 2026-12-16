@@ -1,10 +1,8 @@
-import type { ComponentType } from 'react';
-
 /**
  * The component registry, built from the folder rather than from a hand-written
- * list: every `src/sections/<id>.tsx` that exports `meta` and a default demo is a
- * page. Adding a component means adding one file — the sidebar, the routes, the
- * gallery and the prev/next footer all read this array.
+ * list: every `src/sections/<id>.tsx` that exports `meta` is a page. Adding a
+ * component means adding that one file plus its examples — the sidebar, the
+ * routes, the gallery and the prev/next footer all read this array.
  */
 export type SectionMeta = {
   id: string;
@@ -20,17 +18,16 @@ export type SectionMeta = {
 
 type Metadata = SectionMeta & { sdk: Array<{ module: string; names: string[] }> };
 
-// The Vite plugin extracts the small, static portion of each demo at build time.
+// The Vite plugin extracts the small, static portion of each section at build time.
 const metadata = import.meta.glob<Metadata>(['./*.tsx', '!./parts.tsx'], {
   query: '?section', import: 'default', eager: true,
 });
-const loaders = import.meta.glob<{ default: ComponentType }>(['./*.tsx', '!./parts.tsx']);
 
 export const SECTIONS = Object.entries(metadata)
-  .map(([path, meta]) => {
-    const load = loaders[path]!;
-    return { ...meta, load, file: `src/sections/${path.slice(2)}` };
-  })
+  .map(([path, meta]) => ({
+    ...meta,
+    dir: `src/examples/${path.slice(2, -4)}`,
+  }))
   .sort((a, b) => a.order - b.order);
 
 export type SectionEntry = (typeof SECTIONS)[number];

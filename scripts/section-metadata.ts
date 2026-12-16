@@ -1,11 +1,33 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { parseSync, type Plugin } from 'vite';
 
-/** One parser for the browser registry, generated tables and coverage tests. */
+/**
+ * A section is a declaration; its examples are files.
+ *
+ * `src/sections/<id>.tsx` holds only `meta` — the name, the family, the note and
+ * the position in the gallery. Every example lives in
+ * `src/examples/<id>/<slug>.tsx` and is a complete, copyable module: imports,
+ * data and markup. The page renders that file and shows that same file's source,
+ * so a demo cannot describe a component that no longer exists, and a snippet
+ * cannot drift from the preview.
+ *
+ * One parser serves all four readers: the browser registry (`?section`), the
+ * example list (`?example`), the shown source (`?example-code`), and the
+ * node-side scripts that generate prop tables and coverage.
+ */
+
+export type Meta = Record<string, string | number>;
+export interface SdkImport {
+  module: string;
+  names: string[];
+}
+
 export function inspectSection(path: string, code: string) {
   const { program, errors } = parseSync(path, code);
   if (errors.length) throw new Error(`${path}: ${errors[0]!.message}`);
-  const sdk: Array<{ module: string; names: string[] }> = [];
-  let meta: Record<string, string | number> | undefined;
+  const sdk: SdkImport[] = [];
+  let meta: Meta | undefined;
   for (const node of program.body) {
     if (node.type === 'ImportDeclaration' && node.importKind !== 'type') {
       const module = node.source.value.match(/^@ui-sdk\/react\/([\w-]+)$/)?.[1];
@@ -24,26 +46,99 @@ export function inspectSection(path: string, code: string) {
         for (const property of init.properties) {
           if (property.type !== 'Property' || property.computed || property.key.type !== 'Identifier' ||
               property.value.type !== 'Literal' || !['string', 'number'].includes(typeof property.value.value)) {
-            throw new Error(`${path}: section metadata must use literal strings and numbers`);
+            throw new Error(`${path}: metadata must use literal strings and numbers`);
           }
           meta[property.key.name] = property.value.value as string | number;
         }
-        if (!meta.id || !meta.title) throw new Error(`${path}: missing section id or title`);
       }
     }
   }
   return { meta, sdk };
 }
 
-/** Keep navigation synchronous without shipping every demo and its TSX source. */
+/** Every example file of a section, in `order` order. */
+export function exampleFiles(sectionPath: string) {
+  const directory = join(dirname(sectionPath), '..', 'examples', basename(sectionPath).replace(/\.tsx$/, ''));
+  let names: string[];
+  try {
+    names = readdirSync(directory).filter((name) => name.endsWith('.tsx') && !name.startsWith('_'));
+  } catch {
+    // A section that has not been given examples yet is still a valid registry
+    // entry: it just documents nothing until its files arrive.
+    return [];
+  }
+  if (!names.length) return [];
+  return names.map((name) => join(directory, name)).map((path) => {
+    const { meta } = inspectSection(path, readFileSync(path, 'utf8'));
+    const order = meta?.order;
+    if (typeof order !== 'number' || typeof meta?.label !== 'string' || typeof meta.note !== 'string') {
+      throw new Error(`${path}: an example needs literal order, label and note in meta`);
+    }
+    return { path, order };
+  }).sort((a, b) => a.order - b.order);
+}
+
+/** Every section file, with the shared fixture module left out. */
+export function sectionPaths(directory: string) {
+  return readdirSync(directory)
+    .filter((name) => name.endsWith('.tsx') && name !== 'parts.tsx')
+    .sort()
+    .map((name) => join(directory, name));
+}
+
+/**
+ * A section's prop coverage is what its examples import: the page has no code of
+ * its own any more, so the SDK parts it documents are the parts its examples use.
+ */
+export function sectionSpec(sectionPath: string) {
+  const { meta } = inspectSection(sectionPath, readFileSync(sectionPath, 'utf8'));
+  if (!meta?.id || !meta.title) throw new Error(`${sectionPath}: a section needs an exported meta object literal with id and title.`);
+  const merged = new Map<string, Set<string>>();
+  for (const file of exampleFiles(sectionPath)) {
+    const example = inspectSection(file.path, readFileSync(file.path, 'utf8'));
+    for (const { module, names } of example.sdk) {
+      const set = merged.get(module) ?? new Set<string>();
+      for (const name of names) set.add(name);
+      merged.set(module, set);
+    }
+  }
+  return {
+    meta,
+    sdk: [...merged].map(([module, names]) => ({ module, names: [...names] })),
+  };
+}
+
+/** The source a reader copies: the example file without the labelling object. */
+function withoutMeta(code: string, path: string) {
+  const { program, errors } = parseSync(path, code);
+  if (errors.length) throw new Error(`${path}: ${errors[0]!.message}`);
+  const node = program.body.find((statement) => statement.type === 'ExportNamedDeclaration' &&
+    statement.declaration?.type === 'VariableDeclaration' &&
+    statement.declaration.declarations.some((part) => part.id.type === 'Identifier' && part.id.name === 'meta'));
+  if (!node) return code.trim();
+  const start = node.start;
+  let end = node.end;
+  while (code[end] === '\n' && code[end + 1] === '\n') end += 1;
+  return (code.slice(0, start) + code.slice(end)).replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/** Keep navigation synchronous without shipping every example and its source. */
 export function sectionMetadata(): Plugin {
   return {
     name: 'snowdrop-section-metadata',
     enforce: 'pre',
     transform(code, id) {
-      if (!id.endsWith('.tsx?section')) return;
-      const { meta, sdk } = inspectSection(id.split('?')[0]!, code);
-      if (!meta) this.error('A demo needs an exported meta object literal.');
+      const [path, query] = id.split('?') as [string, string | undefined];
+      if (query === 'example-code') return `export default ${JSON.stringify(withoutMeta(code, path))};`;
+      if (query === 'example') {
+        const { meta } = inspectSection(path, code);
+        if (typeof meta?.order !== 'number' || typeof meta.label !== 'string' || typeof meta.note !== 'string') {
+          this.error(`${basename(path)} needs literal order, label and note in meta.`);
+        }
+        return `export default ${JSON.stringify({ order: meta.order, label: meta.label, note: meta.note })};`;
+      }
+      if (query !== 'section') return;
+      const { meta, sdk } = sectionSpec(path);
       return `export default ${JSON.stringify({ ...meta, sdk })};`;
     },
   };

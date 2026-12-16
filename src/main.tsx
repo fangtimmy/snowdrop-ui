@@ -1,4 +1,4 @@
-import { lazy, StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import '@fontsource-variable/geist';
@@ -11,6 +11,8 @@ import { DocsShell } from './docs/DocsShell';
 import { PAGES } from './docs/nav';
 import { AccessibilityPage, ReferencePage, StartPage, ThemingPage } from './pages/prose';
 import { ComponentRoute } from './pages/ComponentRoute';
+
+const ShotPage = lazy(() => import('./pages/ShotPage'));
 
 const views = {
   start: StartPage,
@@ -47,6 +49,8 @@ createRoot(document.getElementById('root')!).render(
         so a link keeps working in both without a second routing scheme. */}
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
+        {/* The thumbnail generator's own address: one example, no page. */}
+        <Route path="shot/:id" element={<Suspense fallback={null}><ShotPage /></Suspense>} />
         <Route element={<DocsShell />}>
           {PAGES.map(({ id, path }) => <Route key={path} path={path} Component={views[id]} />)}
           <Route path="components/:id" element={<ComponentRoute />} />

@@ -1,12 +1,8 @@
 import { Section } from './sections/parts';
 import { SECTIONS } from './sections';
+import Examples from './docs/examples';
 import GalleryIndex from './pages/GalleryIndex';
 import './pages/gallery.css';
-
-// Only the gallery needs every example. Load them in parallel on this route.
-const demos = await Promise.all(SECTIONS.map(async (section) => ({
-  ...section, Demo: (await section.load()).default,
-})));
 
 export default function Gallery() {
   return (
@@ -15,9 +11,9 @@ export default function Gallery() {
         <h1>组件总览</h1>
       </header>
       <GalleryIndex />
-      {demos.map(({ id, title, note, Demo }) => (
+      {SECTIONS.map(({ id, title, note }) => (
         <Section key={id} id={id} title={title} note={note}>
-          <Demo />
+          <Examples id={id} limit={1} head={false} />
         </Section>
       ))}
     </main>

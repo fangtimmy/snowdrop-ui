@@ -6,12 +6,10 @@
 
 ## 加一个组件（标准流程）
 
-一个组件 = 两个新文件，**不要改任何共享文件**：
+一个组件 = 一个样式文件 + 一个声明文件 + 若干个示例文件。**不要改任何共享文件**。
 
 1. `styles/components/<id>.css`——文件已经在，填内容。整体包在 `@scope ([data-ui]) { … }` 里。
-2. `src/sections/<id>.tsx`——手册示例。文件由 `import.meta.glob('./*.tsx')` 自动注册，不需要改索引。
-
-`meta` 的四个字段：
+2. `src/sections/<id>.tsx`——只有 `meta`，没有默认导出、没有 JSX：
 
 ```tsx
 export const meta = {
@@ -23,7 +21,35 @@ export const meta = {
 };
 ```
 
-示例正文用 `./parts` 的 `<Demo label>` 与 `<Snippet code>`：每个组件给 2–4 个 `<Demo>`（常态 / 紧凑或极端值 / 禁用或错误），再加一个 `<Snippet>` 说明最小用法。文案要具体（`存储空间 · 92%`），不要「示例 1」。
+3. `src/examples/<id>/<slug>.tsx`——示例就是文件。一个示例一个文件（`variants.tsx`、`sizes.tsx`、`busy.tsx`…），2–4 个。文件名不进 UI，`meta` 决定顺序和标签：
+
+```tsx
+import { Meter } from '@ui-sdk/react/meter';
+
+export const meta = {
+  order: 1,                       // 1 是卡片墙拍照的那个
+  label: '容量',                   // 页面上这一格的标题，六个字以内
+  note: '超过 80% 变色；数值由 label 和 value 一起给出。',  // 这一格演示什么
+};
+
+export default function MeterCapacity() {
+  return (
+    <div className="stack">
+      <Meter value={92} label="存储空间" />
+    </div>
+  );
+}
+```
+
+### 示例文件的硬规则
+
+- **自包含**：只 import `react`、`@ui-sdk/react/*`、`lucide-react`。不 import `src/` 里的任何东西（不用 `<Demo>`、`<Snippet>`、`parts` 里的假数据），不 import 别的示例。读者复制这一个文件就该能跑。
+- 数据内联在文件里。排版用已发布的四个原语：`.row`（横排）、`.stack`（竖排）、`.grid`（自动填充网格）、`.spread`（两端对齐），它们在 `styles/layout.css` 里，和组件一起发布。不要写 `<div style={{ display: 'flex' }}>`，也不要发明新类名。
+- 页面显示的代码就是去掉 `meta` 后的这个文件本身（`?example-code`），不要再手写代码字符串——那是旧做法，会漂。
+- **`order: 1` 是卡片墙的照片**：它必须在不点任何东西的情况下就有东西可看，占满一帧、居中、不要三行以下的按钮。浮层类组件（菜单、对话框、抽屉、命令面板、提示条）把打开后的面板直接**静态渲染**在示例里（能用 `open` / `defaultOpen` 就用；不能就把面板内容排成静态块），不要只放一个触发按钮。
+- 至少三种状态，覆盖三种 `<example>`：常态、空/加载、一个边界（长文案、溢出、禁用、错误）。
+
+示例的 `meta.label` 不要写「示例 1」「基础用法」。写这一格**是什么**：「变体」「尺寸」「等待」「空态」。`note` 写这一格要证明的事，一句话。
 
 分组只有五个，插入位置由 `order` 决定：
 
@@ -72,24 +98,25 @@ bun run props          # 用了新 SDK 模块时，生成属性表（新文件�
 预制块是**可复制的源码**，不是 npm 导出：包仍然只发 `styles/`。一个块 = 两个文件。
 
 1. `templates/blocks/<id>.tsx`——块本身。默认导出，**自包含**：所有状态写在文件里，只 import `@ui-sdk/react/*` 和本包的公开类名。不 import `src/` 里的任何东西，不 import 其它块。读者复制这一个文件就能用。
-2. `src/sections/<id>.tsx`——预览 + 源码：
+2. `src/examples/<id>/<slug>.tsx`——每个变体一个示例文件（和组件同一套规则）；示例只负责渲染块，不重复块的代码。
+3. `src/sections/<id>.tsx`——`meta`（带 `badge: '块'`）加上块源码本身：
 
 ```tsx
-import source from '../../templates/blocks/app-shell.tsx?raw';
-import AppShell from '../../templates/blocks/app-shell';
-
 export const meta = { id: 'app-shell', group: '模板', order: 47, title: '应用外壳', badge: '块', note: '侧栏、栏顶、内容区、可选侧面板；内容区滚动。' };
+```
 
-export default function Demo_app_shell() {
-  return (
-    <>
-      <Demo label="内嵌侧栏" wide><AppShell /></Demo>
-      <Demo label="浮动侧栏 + 右侧面板" wide><AppShell variant="floating" aside="详情" /></Demo>
-      <Snippet code={source} />
-    </>
-  );
+```tsx
+// src/examples/app-shell/inset.tsx
+import AppShell from '../../../templates/blocks/app-shell';
+
+export const meta = { order: 1, label: '内嵌侧栏', note: '侧栏与内容同一个平面；窄屏收成覆盖层。' };
+
+export default function AppShellInset() {
+  return <AppShell />;
 }
 ```
+
+块页面的「源码」不是示例，而是 `templates/blocks/<id>.tsx` 本身：在 `ComponentPage` 之外的块页面里用 `?raw` 读它（一个 `<Snippet code={source} />` 放在所有示例下面）。示例文件的 `meta` 不写 `source` 字段。
 
 `badge: '块'` 是卡片墙上的标记；组件不加 badge。
 

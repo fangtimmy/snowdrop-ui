@@ -14,12 +14,13 @@ async function loadProps({ sdk }: SectionEntry) {
   return Object.fromEntries(parts.flat());
 }
 
-// Fetch the page, its demo and the relevant SDK modules in one network round trip.
+// Fetch the page and the relevant SDK modules in one network round trip. The
+// examples load per figure, so a component page does not wait on all of them.
 const pages = new Map(SECTIONS.map((section) => [section.id, lazy(async () => {
-  const [{ default: Page }, { default: Demo }, specs] = await Promise.all([
-    import('./ComponentPage'), section.load(), loadProps(section).catch(() => null),
+  const [{ default: Page }, specs] = await Promise.all([
+    import('./ComponentPage'), loadProps(section).catch(() => null),
   ]);
-  return { default: () => <Page section={section} Demo={Demo} specs={specs} /> };
+  return { default: () => <Page section={section} specs={specs} /> };
 })]));
 
 export function ComponentRoute() {

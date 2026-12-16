@@ -7,7 +7,7 @@ import { expect, test } from 'bun:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { buildReference } from '../scripts/docs';
-import { inspectSection } from '../scripts/section-metadata';
+import { sectionPaths, sectionSpec } from '../scripts/section-metadata';
 
 const root = new URL('..', import.meta.url).pathname;
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
@@ -161,10 +161,8 @@ test('every demonstrated SDK component has a props table', () => {
   const sectionsDir = join(root, 'src/sections');
   const missing: string[] = [];
   const reachable = new Set<string>();
-  for (const name of readdirSync(sectionsDir).filter((entry) => entry.endsWith('.tsx'))) {
-    const path = join(sectionsDir, name);
-    const { meta, sdk } = inspectSection(path, readFileSync(path, 'utf8'));
-    if (!meta) continue;
+  for (const path of sectionPaths(sectionsDir)) {
+    const { sdk } = sectionSpec(path);
     for (const { module, names } of sdk) {
       for (const name of names) reachable.add(module + '#' + name);
       const spec = JSON.parse(readFileSync(join(dir, module + '.json'), 'utf8'));

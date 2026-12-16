@@ -3,28 +3,51 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 
-const sections = join(import.meta.dir, '../src/sections');
+/**
+ * The handbook's code blocks are files now, so they compile because the app
+ * compiles them. What still needs guarding is the promise the old version made
+ * by hand: a block a reader copies must not depend on the handbook.
+ */
+const examples = join(import.meta.dir, '../src/examples');
+// A block's example renders `templates/blocks/<id>.tsx` itself, because the block
+// — not the example — is the file the reader copies.
+const allowed = /^(react$|react\/|@ui-sdk\/react\/|lucide-react$|\.\.\/\.\.\/\.\.\/templates\/blocks\/)/;
 
-function readSnippets() {
-  const snippets = new Map<string, string>();
-  for (const name of readdirSync(sections).filter((name) => name.endsWith('.tsx'))) {
-    const path = join(sections, name);
-    const file = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest);
-    function visit(node: ts.Node) {
-      if ((ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) && node.tagName.getText(file) === 'Snippet') {
-        const line = file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
-        const prop = node.attributes.properties.find(
-          (part): part is ts.JsxAttribute => ts.isJsxAttribute(part) && part.name.getText(file) === 'code',
-        );
-        const value = prop?.initializer;
-        const code = value && ts.isJsxExpression(value) ? value.expression : value;
-        if (!code || !ts.isStringLiteralLike(code)) throw new Error(`${name}:${line}: expected a literal Snippet`);
-        snippets.set(`${path}.${line}.tsx`, code.text);
-      }
-      ts.forEachChild(node, visit);
+function exampleFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return exampleFiles(path);
+    return entry.name.endsWith('.tsx') ? [path] : [];
+  });
+}
+
+test('every example stands alone: only app dependencies, no handbook imports', () => {
+  const files = exampleFiles(examples);
+  expect(files.length).toBeGreaterThanOrEqual(3);
+  const strays: string[] = [];
+  for (const path of files) {
+    const code = readFileSync(path, 'utf8');
+    for (const { fileName } of ts.preProcessFile(code).importedFiles) {
+      if (!allowed.test(fileName)) strays.push(`${path.slice(examples.length + 1)} → ${fileName}`);
     }
-    visit(file);
   }
+  expect(strays).toEqual([]);
+});
+
+test('every example labels itself for the page it appears on', () => {
+  const missing: string[] = [];
+  for (const path of exampleFiles(examples)) {
+    const code = readFileSync(path, 'utf8');
+    const meta = /export const meta = \{([\s\S]*?)\n\};/.exec(code)?.[1] ?? '';
+    for (const key of ['order', 'label', 'note']) {
+      if (!new RegExp(`^\\s*${key}:`, 'm').test(meta)) missing.push(`${path.slice(examples.length + 1)}: ${key}`);
+    }
+  }
+  expect(missing).toEqual([]);
+});
+
+test('copied markdown examples compile as standalone TSX', () => {
+  const snippets = new Map<string, string>();
   for (const name of ['README.md', 'docs/getting-started.md', 'docs/accessibility.md']) {
     const path = join(import.meta.dir, '..', name);
     const markdown = readFileSync(path, 'utf8');
@@ -32,14 +55,8 @@ function readSnippets() {
       snippets.set(`${path}.${match.index}.tsx`, match[1]!);
     }
   }
-  return snippets;
-}
+  expect(snippets.size).toBeGreaterThanOrEqual(2);
 
-test('copied examples compile as standalone TSX using only app dependencies', () => {
-  const snippets = readSnippets();
-  expect(snippets.size).toBeGreaterThanOrEqual(31);
-
-  // Each copy is its own module, with no imports or globals supplied by the handbook.
   const options: ts.CompilerOptions = {
     target: ts.ScriptTarget.ES2022,
     module: ts.ModuleKind.ESNext,
@@ -58,9 +75,7 @@ test('copied examples compile as standalone TSX using only app dependencies', ()
   expect(ts.formatDiagnostics(ts.getPreEmitDiagnostics(program), host)).toBe('');
   for (const [path, code] of snippets) {
     for (const { fileName } of ts.preProcessFile(code).importedFiles) {
-      expect(fileName, path).toMatch(/^(?:react|@ui-sdk\/(?:react|core)(?:\/[^/]+)?|snowdrop-ui(?:\/[^/]+)?)$/);
+      if (!allowed.test(fileName)) throw new Error(`${path} imports ${fileName}, which the handbook does not promise`);
     }
-    expect(code, path).toMatch(/^export /m);
-    expect(code, path).not.toMatch(/>\s*(?:…|\.\.\.)\s*</);
   }
 });

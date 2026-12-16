@@ -1,0 +1,107 @@
+@layer app {
+  /* One example: a label, the component, and the file that made it. The frame is
+     the page's, so a demo file holds the example and nothing about being a demo. */
+
+  .examples {
+    display: grid;
+    gap: 32px;
+  }
+
+  .example {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    scroll-margin-block-start: 24px;
+  }
+
+  .example-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .example-copy {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .example-label {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+
+  .example-note {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* A 28px control beside a 20px line of text: the toggle sits on the label's
+     line, not the note's, so the head does not grow with the description. */
+  .example-code-toggle {
+    flex: none;
+    align-self: start;
+    margin-block-start: -4px;
+  }
+
+  .example-preview {
+    padding: 24px 20px;
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    overflow: clip;
+  }
+
+  /* Keep the height a preview is about to occupy, so a slow chunk cannot move
+     the page under the reader's cursor. */
+  .example-pending {
+    block-size: 96px;
+  }
+
+  .example-code-pending {
+    block-size: 120px;
+    margin-block-start: 12px;
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-panel);
+    background: var(--color-sunken);
+  }
+
+  .examples .snippet {
+    margin-block-start: 0;
+  }
+
+  /* The card wall's photograph: the first example alone, centred on the page
+     colour, with no page around it. 720×480 is 3:2, the size the cards expect.
+     The content is drawn at 1.5× because a 32px control on a 720px plate reads
+     like a speck once the card shows it at 480 wide. */
+  .shot-page {
+    display: grid;
+    place-items: center;
+    min-block-size: 100dvh;
+    background: var(--color-canvas);
+  }
+
+  .shot-plate {
+    display: grid;
+    place-items: center;
+    inline-size: 720px;
+    block-size: 480px;
+    padding: 36px 40px;
+    overflow: clip;
+    background: var(--color-canvas);
+  }
+
+  .shot-plate > * {
+    zoom: 1.5;
+    max-inline-size: 640px;
+  }
+
+  .shot-missing {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+}
