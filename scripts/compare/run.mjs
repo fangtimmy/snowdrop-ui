@@ -185,7 +185,10 @@ async function render(theme, isHero, suite, view, bundles, sheets) {
     await page.evaluate(async () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   }
   const stem = out + '/' + name + '-' + theme + '-' + widths[0] + (view ? '-' + view : '');
-  await page.locator('main').screenshot({ path: stem + '.png', animations: 'disabled', scale: 'css' });
+  // A suite whose subject leaves `main` — a dialog in the top layer, say — names
+  // the node the pair image should show, or every pair would be an empty page.
+  const pairTarget = suite.pair ? page.locator(suite.pair).first() : page.locator('main');
+  await pairTarget.screenshot({ path: stem + '.png', animations: 'disabled', scale: 'css' });
   const probes = suite.probes.filter((probe) => !probe.views || probe.views.includes(view));
   const measured = await page.evaluate(measureInPage, { probes, side: isHero ? 'hero' : 'ours' });
 
@@ -219,7 +222,7 @@ async function render(theme, isHero, suite, view, bundles, sheets) {
     await runSteps(page, suite.change, isHero ? 'hero' : 'ours');
     await page.mouse.move(0, 0);
     await page.evaluate(async () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-    await page.locator('main').screenshot({ path: stem + '-changed.png', animations: 'disabled', scale: 'css' });
+    await pairTarget.screenshot({ path: stem + '-changed.png', animations: 'disabled', scale: 'css' });
     const changed = await crops('-changed');
     await page.close();
     if (errors.length) throw new AggregateError(errors);
