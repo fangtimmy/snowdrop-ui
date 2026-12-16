@@ -5,7 +5,10 @@
 
     display: flex;
     align-items: flex-start;
-    gap: var(--space-3);
+    /* 16 between the mark and the copy, the same distance the reference uses.
+       It is still four short of where its text begins: the reference parks the
+       16 glyph in a 24 box, ours is a bare 16. */
+    gap: var(--space-4);
     padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-panel);
     /* Flat: the tone tints the plane and nothing else. A border plus a shadow
@@ -21,9 +24,13 @@
     &[data-tone='warning'] { --_tone: var(--color-warning); --_soft: var(--color-warning-soft); }
     &[data-tone='danger'] { --_tone: var(--color-danger); --_soft: var(--color-danger-soft); }
 
+    /* A trailing control hangs from the top, level with the sentence that names
+       the state, instead of floating on the box's centre line — the same anchor
+       the toast's close button has. Centring it would also change height from
+       notice to notice as the copy wraps. */
     & > :where(button) {
       flex: none;
-      align-self: center;
+      align-self: flex-start;
     }
   }
 
@@ -52,6 +59,11 @@
     font-size: var(--text-md);
     font-weight: 500;
     line-height: 1.45;
+    /* A narrow notice loses its title to a second line as soon as the trailing
+       button is one ladder step bigger than the reference's, and the remainder
+       is then a single glyph. Balancing splits the title in two equal lines
+       instead of leaving 「…被拒 / 绝」. */
+    text-wrap: balance;
   }
 
   .notice-description {
