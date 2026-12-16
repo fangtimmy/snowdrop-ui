@@ -6,9 +6,9 @@ const columns = board.map((column) => (column.id === 'review' ? { ...column, car
 export const meta = {
   order: 3,
   label: '空泳道',
-  note: '一条泳道空了也是落点：虚线框说明可以新建或拖进来，列头计数同步变 0。',
+  note: '一条泳道空了也是落点：虚线框说明可以新建或拖进来，列头读作 0/3，上限还在。',
 };
 
 export default function KanbanEmpty() {
-  return <Kanban columns={columns} blockSize={264} />;
+  return <Kanban columns={columns} blockSize={400} />;
 }

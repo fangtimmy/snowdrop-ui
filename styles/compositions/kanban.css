@@ -15,14 +15,23 @@
     scroll-snap-type: inline proximity;
   }
 
+  /* The board is the sideways scroller, so it takes a tab stop: the ring is
+     drawn inside it, where the lanes begin, and never moves the lanes. */
+  .kanban:focus-visible {
+    outline: 2px solid var(--color-focus-line);
+    outline-offset: -2px;
+    border-radius: var(--radius-panel);
+  }
+
   .kanban-track {
     display: grid;
     grid-auto-flow: column;
-    /* Two lanes fit a phone, four fill a desk. The lower bound keeps a card wide
-       enough for a title, a tag and an avatar; below it the board scrolls. */
+    /* Three lanes fill a narrow window and a phone keeps two: a lane below 200
+       cannot hold a title, a priority chip and a footer on one line, so the
+       board scrolls rather than shrinking the cards into stamps. */
     grid-auto-columns: clamp(
       calc(200 * var(--ui-unit)),
-      calc((100cqw - var(--space-3)) / 2),
+      calc((100cqw - var(--space-3) * 2) / 3),
       calc(260 * var(--ui-unit))
     );
     align-items: stretch;
@@ -31,7 +40,9 @@
     min-block-size: 0;
   }
 
-  @container kanban (min-width: 640px) {
+  /* Four lanes of ~200: wide enough for the card's own footer, so the lanes may
+     divide the board between them instead of keeping a fixed card width. */
+  @container kanban (min-width: 820px) {
     .kanban-track { grid-auto-columns: minmax(0, 1fr); }
   }
 
@@ -52,24 +63,57 @@
     align-items: center;
     gap: var(--space-2);
     min-block-size: var(--control-sm);
+    min-inline-size: 0;
   }
 
   .kanban-title {
+    min-inline-size: 0;
     margin: 0;
+    overflow: hidden;
     font-size: var(--text-md);
     font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
+  /* The count and its WIP cap are one number, "2/3": the count is the lane's,
+     the cap is the rule the lane answers to. Over the cap both turn, and the
+     words beside them say by how much — the colour is never the only signal. */
   .kanban-count {
+    display: inline-flex;
+    flex: none;
+    align-items: baseline;
     color: var(--color-muted);
     font-size: var(--text-xs);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
-  .kanban-add { margin-inline-start: auto; }
+  .kanban-limit { color: var(--color-faint); }
+
+  .kanban-count[data-over] {
+    color: var(--color-danger);
+    font-weight: 500;
+  }
+
+  .kanban-count[data-over] .kanban-limit { color: inherit; }
+
+  .kanban-over {
+    flex: none;
+    color: var(--color-danger);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .kanban-add {
+    flex: none;
+    margin-inline-start: auto;
+  }
 
   /* The lane is the scroll container, not the board: a long lane stays the same
-     height as its neighbours and scrolls its own cards. */
+     height as its neighbours and scrolls its own cards. It is focusable while
+     it scrolls, so the ring sits inside the lane's padding. */
   .kanban-cards {
     display: grid;
     align-content: start;
@@ -77,6 +121,12 @@
     min-block-size: 0;
     overflow-y: auto;
     overscroll-behavior-block: contain;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus-line);
+      outline-offset: -2px;
+      border-radius: var(--radius-control);
+    }
   }
 
   .kanban-card {
@@ -89,9 +139,11 @@
   }
 
   .kanban-project {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--space-2);
+    min-inline-size: 0;
     margin: 0;
     color: var(--color-muted);
     font-size: var(--text-xs);
@@ -119,9 +171,17 @@
   .kanban-mark[data-project='计费后台'] { background: var(--color-success-soft); }
 
   .kanban-project-name {
+    min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* Urgency sits on the project's line, at the far edge, so it never competes
+     with the title for the first line a reader lands on. */
+  .kanban-priority {
+    flex: none;
+    margin-inline-start: auto;
   }
 
   .kanban-card-title {
@@ -146,6 +206,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
+    min-inline-size: 0;
     color: var(--color-muted);
     font-size: var(--text-xs);
   }
@@ -163,6 +224,7 @@
     gap: var(--space-1);
     margin-inline-start: auto;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .kanban-due[data-late] { color: var(--color-danger); }
@@ -181,13 +243,23 @@
   }
 
   /* Compact is about how many cards fit in one pane: less padding, and the
-     project keeps its mark only, because the mark is the part read at a glance. */
+     project keeps its mark only, because the mark is the part read at a glance.
+     Priority and due date stay — they are why a card is on the board. The name
+     leaves the line but not the page, so the card is still read out with its
+     project. */
   .kanban[data-density='compact'] .kanban-card {
     gap: var(--space-1);
     padding: var(--space-2);
   }
 
-  .kanban[data-density='compact'] .kanban-project-name { display: none; }
+  .kanban[data-density='compact'] .kanban-project-name {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 
   .kanban[data-density='compact'] .kanban-card-title { -webkit-line-clamp: 1; }
 
@@ -195,5 +267,7 @@
     .kanban-column { border: 1px solid CanvasText; }
     .kanban-card { border-color: CanvasText; }
     .kanban-empty { border-color: CanvasText; }
+    .kanban:focus-visible,
+    .kanban-cards:focus-visible { outline-color: CanvasText; }
   }
 }

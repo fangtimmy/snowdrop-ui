@@ -3,7 +3,7 @@ import FileTreeBlock from '../../../templates/blocks/file-tree';
 export const meta = {
   order: 1,
   label: '仓库',
-  note: '展开三层，当前打开的 tokens.css 带左侧标记；⋯ 是当前文件的操作。',
+  note: '展开三层到 button.css：每行带大小和修改时间，过长的名字收成省略号；素材库是空的，吴桐 的交接归档只读。',
 };
 
 export default function FileTreeRepository() {

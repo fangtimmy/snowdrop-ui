@@ -1,16 +1,17 @@
 @scope ([data-ui]) {
-  /* A file tree is read at panel width, not full bleed. The frame is the header
-     and the tree's own inset, and it stops at a measure a file name can be read
-     at; set --file-tree-block-size to fill a column instead. */
+  /* A file tree reads at panel width: the name column takes the slack and a
+     long name shortens, so the tree never widens its host and never strands a
+     name far from its size. Set --file-tree-block-size when the host already has
+     a height to divide. */
   .file-tree {
     --file-tree-row: var(--row-md);
-    --file-tree-block-size: calc(320 * var(--ui-unit));
+    --file-tree-block-size: calc(400 * var(--ui-unit));
 
+    container: file-tree / inline-size;
     display: grid;
     grid-template-rows: var(--row-lg) minmax(0, 1fr);
     block-size: var(--file-tree-block-size);
-    inline-size: 100%;
-    max-inline-size: calc(320 * var(--ui-unit));
+    inline-size: min(100%, calc(560 * var(--ui-unit)));
     overflow: clip;
     border: 1px solid var(--color-frame);
     border-radius: var(--radius-panel);
@@ -47,12 +48,47 @@
   }
 
   /* A name is one line: a deep file shortens to an ellipsis rather than pushing
-     the tree wider than its panel. */
+     the tree wider than its panel, and the facts beside it keep their columns. */
   .file-tree-name {
+    flex: 1 1 auto;
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* Size and date are one block at the row's trailing edge, so they line up down
+     the tree instead of following each name. */
+  .file-tree-meta {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-3);
+    margin-inline-start: auto;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A reserved column keeps "4 项" and "12.3 kB" on the same right edge, and the
+     trailing date column aligns because every date is written the same way. */
+  .file-tree-size {
+    flex: none;
+    min-inline-size: 8ch;
+    text-align: end;
+  }
+
+  .file-tree-date {
+    flex: none;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  /* On a phone the date leaves a deep file's name four characters wide. The
+     weight is the fact a picker needs first, so the date goes and the name keeps
+     its room; the panel is narrow enough here that the day is guesswork anyway. */
+  @container file-tree (max-width: 400px) {
+    .file-tree-date { display: none; }
   }
 
   .file-tree-tree {
@@ -81,7 +117,9 @@
   }
 
   /* "This folder is empty" is a fact, not an unavailable action: it wears the
-     hint's colour instead of the disabled opacity. */
+     hint's colour instead of the disabled opacity. A row with no permission
+     keeps its full contrast too — the lock and the 只读 chip are what say it
+     cannot open, and dimming the name would hide which archive it is. */
   .file-tree [data-slot='tree-item'][data-disabled] { opacity: 1; }
 
   /* Under the folder's text, not under its arrow: the hint starts where a
@@ -92,18 +130,27 @@
     font-size: var(--text-xs);
   }
 
+  /* The panel's body is as tall as the panel, so the empty state sits in the
+     middle of it instead of stretching its own rows across the whole height. */
   .file-tree .empty-state {
     min-block-size: 0;
     padding: var(--space-3) var(--space-2);
+    align-content: safe center;
     overflow-y: auto;
   }
 
   @media (forced-colors: active) {
     .file-tree { border: 1px solid CanvasText; }
 
+    /* A Highlight fill makes the browser paint a Canvas backplate behind every
+       run of text on the row, which covers the name and the columns. So the
+       open file keeps the canvas and takes a Highlight ring instead: the ring
+       and the leading bar are still two signals, and both stay readable. */
     .file-tree [data-slot='tree-label'][data-selected] {
-      background: Highlight;
-      color: HighlightText;
+      background: Canvas;
+      color: CanvasText;
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
 
     .file-tree [data-slot='tree-label'][data-selected]::before { background: Highlight; }
