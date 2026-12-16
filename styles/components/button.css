@@ -189,6 +189,11 @@
       &:focus-visible { outline-color: var(--_fg); outline-offset: -3px; }
     }
 
+    /* Secondary emphasis shares the neutral surface. */
+    &[data-tone='accent']:where(:not([data-variant]), [data-variant='secondary']) {
+      --_fg: var(--color-accent-text);
+    }
+
     &[data-variant='primary'] {
       --_fg: var(--color-on-accent);
       --_bg: var(--color-accent-solid);

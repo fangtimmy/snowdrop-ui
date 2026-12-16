@@ -49,6 +49,11 @@
   --shadow-thumb:
     0 0 0 1px light-dark(rgb(0 0 0 / .04), rgb(255 255 255 / .14)),
     0 1px 2px light-dark(rgb(0 0 0 / .04), rgb(0 0 0 / .4));
+  --shadow-popup:
+    0 2px 8px light-dark(rgb(0 0 0 / .06), transparent),
+    0 -6px 12px light-dark(rgb(0 0 0 / .03), transparent),
+    0 14px 28px light-dark(rgb(0 0 0 / .08), transparent),
+    inset 0 0 1px light-dark(transparent, rgb(255 255 255 / .3));
   --shadow-overlay:
     0 12px 32px -8px light-dark(oklch(0.18 0.01 265 / .18), rgb(0 0 0 / .6)),
     0 2px 6px -2px light-dark(oklch(0.18 0.01 265 / .08), transparent);
@@ -87,7 +92,7 @@
   --color-control-line-hover: color-mix(in srgb, var(--color-control-line) 66%, var(--color-icon));
   --color-segmented-selected-hover: color-mix(in srgb, var(--color-segmented-selected) 80%, var(--color-hover));
   --color-button-fill-hover: color-mix(in oklab, var(--color-button-fill) 96%, var(--color-text));
-  --color-button-open: color-mix(in oklab, var(--color-button-fill) 92%, var(--color-text));
+  --color-button-open: var(--color-button-fill-hover);
   /* Graphic marks can be brighter than a fill behind small white text. */
   --color-accent-solid: color-mix(in oklab, var(--color-accent) 88%, black);
   --color-danger-solid: light-dark(var(--color-danger), color-mix(in oklab, var(--color-danger) 74%, black));
@@ -132,7 +137,7 @@
   --radius-panel: calc(16 * var(--ui-curve-unit));
   --radius-overlay: calc(20 * var(--ui-curve-unit));
   --radius-dialog: calc(24 * var(--ui-curve-unit));
-  --overlay-inset: calc(5 * var(--ui-space-unit));
+  --overlay-inset: calc(1.5 * var(--space-1) - 1px);
   --radius-button: var(--radius-pill);
   --radius-checkbox: calc(4 * var(--ui-unit));
 

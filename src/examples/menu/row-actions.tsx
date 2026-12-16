@@ -12,23 +12,20 @@ import {
   MenuShortcut,
   MenuTrigger,
 } from '@ui-sdk/react/menu';
-import { Check, Copy, Ellipsis, Link2, Pencil, Trash2 } from 'lucide-react';
+import { Check, Copy, Link2, Pencil, Trash2 } from 'lucide-react';
 
 export const meta = {
-  order: 1,
-  label: '操作菜单',
-  note: '菜单一开始就是打开的，不用点：动作、快捷键、显示开关、行高单选和危险操作都在面板里。',
+  order: 3,
+  label: '视图设置',
+  note: '切换「显示已完成」和行高时菜单保持打开，执行普通操作后关闭。',
 };
 
 export default function MenuRowActions() {
   return (
     <div className="row">
-      <Menu defaultOpen>
-        <MenuTrigger data-size="sm">
-          <Ellipsis aria-hidden="true" />
-          更多
-        </MenuTrigger>
-        <MenuContent side="bottom" align="start">
+      <Menu>
+        <MenuTrigger data-tone="accent">视图操作</MenuTrigger>
+        <MenuContent side="bottom" align="start" sideOffset={8}>
           <MenuItem value="edit">
             <Pencil aria-hidden="true" />
             编辑

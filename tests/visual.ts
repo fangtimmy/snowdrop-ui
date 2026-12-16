@@ -266,7 +266,7 @@ for (const [label, options, name] of SCENES) {
 
 test('overlay open: menu (light)', async () => {
   await withHandbook({ theme: 'light', route: '/components/menu' }, async (page) => {
-    // The row-actions example opens with the page, because it is also the card
+    // The files example opens with the page, because it is also the card
     // photo; there is no trigger to press.
     const panel = page.locator('[data-slot="menu-content"]').first();
     await panel.waitFor({ state: 'visible' });

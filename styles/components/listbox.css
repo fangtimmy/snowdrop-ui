@@ -40,7 +40,7 @@
 
   [data-slot='listbox'][data-has-icons] [data-slot='listbox-item']:not([data-has-icon])::before {
     content: '';
-    inline-size: var(--icon-sm);
+    inline-size: var(--icon-md);
     flex: none;
   }
 }

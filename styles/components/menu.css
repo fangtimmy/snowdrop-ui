@@ -1,14 +1,15 @@
 @scope ([data-ui]) {
   [data-slot='menu-content'] {
-    display: flex;
-    flex-direction: column;
-    min-inline-size: 184px;
-    max-inline-size: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    --_limit: calc(100vw - 2 * var(--space-4) - env(safe-area-inset-left) - env(safe-area-inset-right));
+    inline-size: max-content;
+    min-inline-size: min(calc(220 * var(--ui-unit)), var(--_limit));
+    max-inline-size: var(--_limit);
     max-block-size: var(--available-height, 320px);
     padding: var(--overlay-inset);
     overflow-y: auto;
     overscroll-behavior: contain;
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
+    scroll-padding-block: var(--space-1);
 
     /* Menu triggers inside a menu open submenus, not standalone buttons. The
        submenu's panel is a menu-content too, so it takes the same inset. */
@@ -22,12 +23,36 @@
     }
   }
 
+  :where([data-slot='menu-content'], [data-slot='menu-group'], [data-slot='menu-radio-group']) {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--space-1) / 2);
+
+    & > :not([popover]) { flex: none; }
+  }
+
+  /* A label and its optional second line form one flexible column. */
+  :where([data-slot='menu-item'], [data-slot='menu-checkbox-item'], [data-slot='menu-radio-item']) > span:has(> small) {
+    min-inline-size: 0;
+
+    & > small {
+      display: block;
+      color: var(--color-muted);
+      font-size: var(--text-xs);
+      line-height: calc(16 * var(--ui-unit));
+      font-weight: 400;
+    }
+  }
+
   [data-slot='menu-shortcut'] {
+    flex: none;
     margin-inline-start: auto;
-    padding-inline-start: var(--space-2);
-    color: var(--color-faint);
-    font-size: var(--text-xs);
-    letter-spacing: .02em;
+    padding-inline: var(--space-2);
+    color: var(--color-muted);
+    font: 500 var(--text-md)/1 var(--font-sans);
+    /* Tracking adds space after the last glyph too. Keep the end inset symmetric. */
+    letter-spacing: calc(var(--space-1) / 2);
+    padding-inline-end: calc(var(--space-2) - var(--space-1) / 2);
     white-space: nowrap;
   }
 }

@@ -24,7 +24,7 @@
 
   @media (hover: hover) {
     [data-slot='autocomplete-item']:hover:where(:not(:active, [data-disabled], [aria-disabled='true'])) {
-      background: var(--color-hover);
+      background: var(--color-default);
     }
   }
 

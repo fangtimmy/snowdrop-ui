@@ -176,8 +176,8 @@ Tooltip 直接用 `Tooltip`、`TooltipTrigger`、`TooltipContent`，最宽 `20re
 import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShortcut, MenuTrigger } from '@ui-sdk/react/menu';
 
 <Menu>
-  <MenuTrigger data-size="sm">更多</MenuTrigger>
-  <MenuContent align="end">
+  <MenuTrigger data-tone="accent">更多</MenuTrigger>
+  <MenuContent align="end" sideOffset={8}>
     <MenuItem value="edit" onSelect={edit}>
       编辑
       <MenuShortcut>⌘E</MenuShortcut>
@@ -191,7 +191,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Menu>
 ```
 
-菜单内容最小宽度 184px，最大高度 320px，内边距 `--overlay-inset`；条目最小高度 `--row-md`，键盘高亮用 `data-highlighted`。复选和单选项默认保持菜单打开（`closeOnSelect={false}`），`MenuItemIndicator` 放在文字后面，勾会靠右对齐。`data-destructive` 使用危险色。
+菜单默认最小宽度为 220 个设计单位，窄屏按可用宽度收缩，高度受锚点可用空间约束。普通项最小高度 `--row-sm`，双行项用 `<span>标题<small>说明</small></span>`；`shortcut="mod+n"` 生成平台对应的按键提示，不注册业务快捷键。键盘高亮用 `data-highlighted`。复选和单选项默认保持菜单打开（`closeOnSelect={false}`），`MenuItemIndicator` 放在文字后面，勾会靠右对齐。`data-destructive` 使用危险色。
 
 ```tsx
 <Select name="owner" value={owner} onValueChange={setOwner}>
@@ -253,7 +253,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Command>
 ```
 
-常驻的搜索框加动作列表；放进对话框就是命令面板。`.command-search` 是 `--control-lg` 的搜索行，列表超过六行后内部滚动，条目最小高度 `--row-md`（和菜单行同一条阶梯）。`CommandShortcut` 会按平台格式化快捷键，匹配到的文字用强调色标出；没有结果时 `CommandEmpty` 显示说明，有结果时不占高度。
+常驻的搜索框加动作列表；放进对话框就是命令面板。`.command-search` 是 `--control-lg` 的搜索行，列表超过六行后内部滚动，条目最小高度 `--row-sm`（和菜单行同一条阶梯）。`CommandShortcut` 会按平台格式化快捷键，匹配到的文字用强调色标出；没有结果时 `CommandEmpty` 显示说明，有结果时不占高度。
 
 ```tsx
 <Dialog>

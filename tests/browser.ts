@@ -725,10 +725,29 @@ test('date picker opens from the keyboard', async () => {
   expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('打开日历');
 });
 
+test('the initial menu leaves the next example uncovered and exposes file actions', async () => {
+  await open('menu');
+  const files = page.locator('#example-menu-files');
+  const panel = files.getByRole('menu');
+  await assertVisible(panel);
+  await waitFor(() => panel.evaluate(el => {
+    const frame = el.closest('.example-preview')!;
+    return el.getBoundingClientRect().bottom <= frame.getBoundingClientRect().bottom;
+  }), Boolean);
+  await page.keyboard.press('Escape');
+  const descriptions = page.locator('#example-menu-descriptions');
+  await descriptions.getByRole('button', { name: '文件操作与说明' }).click();
+  const disabled = descriptions.getByRole('menuitem', { name: /删除文件/ });
+  await assertAttribute(disabled, 'aria-disabled', 'true');
+  await assertVisible(disabled.getByText('此文件为只读'));
+  await page.keyboard.press('Escape');
+  await assertHidden(descriptions.getByRole('menu'));
+});
+
 test('menu opens from the keyboard, highlights, and runs an item', async () => {
   await open('menu');
   const trigger = page.locator('#menu [data-slot="menu-trigger"]').first();
-  const content = page.locator('#menu [data-slot="menu-content"]');
+  const content = page.locator('#example-menu-files [data-slot="menu-content"]');
   // The example is the card-wall photograph, so its menu arrives open.
   await page.keyboard.press('Escape');
   await assertHidden(content);
@@ -741,7 +760,7 @@ test('menu opens from the keyboard, highlights, and runs an item', async () => {
 
   // Opening highlights the first item, so the highlight moves with each ArrowDown
   // rather than appearing from nowhere.
-  const items = page.locator('#menu [data-slot="menu-item"]');
+  const items = content.locator('[data-slot="menu-item"]');
   await assertAttribute(items.nth(0), 'data-highlighted', '');
   await page.keyboard.press('ArrowDown');
   await assertAttribute(items.nth(1), 'data-highlighted', '');
@@ -758,22 +777,21 @@ test('menu opens from the keyboard, highlights, and runs an item', async () => {
 
 test('menu checkbox and radio items stay open', async () => {
   await open('menu');
-  const trigger = page.locator('#menu [data-slot="menu-trigger"]').first();
-  const content = page.locator('#menu [data-slot="menu-content"]');
-  // The example starts open; close it so the trigger gets to open it.
+  const settings = page.locator('#example-menu-row-actions');
+  const trigger = settings.locator('[data-slot="menu-trigger"]');
+  const content = settings.locator('[data-slot="menu-content"]');
   await page.keyboard.press('Escape');
-  await assertHidden(content);
   await trigger.click();
   await assertVisible(content);
 
   // A checkbox item reports its own state and leaves the panel in place.
-  const checkbox = page.locator('#menu [data-slot="menu-checkbox-item"]');
+  const checkbox = content.locator('[data-slot="menu-checkbox-item"]');
   expect(await checkbox.getAttribute('aria-checked')).toBe('true');
   await checkbox.click();
   await assertAttribute(checkbox, 'aria-checked', 'false');
   await assertVisible(content);
 
-  const compact = page.locator('#menu [data-slot="menu-radio-item"]').nth(1);
+  const compact = content.locator('[data-slot="menu-radio-item"]').nth(1);
   expect(await compact.getAttribute('aria-checked')).toBe('false');
   await compact.click();
   await assertAttribute(compact, 'aria-checked', 'true');
