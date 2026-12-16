@@ -1,58 +1,52 @@
 @scope ([data-ui]) {
-  /* A badge is a chip: one line of label in its own pill. The pill is spelled
-     --radius-pill rather than --radius-control on purpose — a label is a mark,
-     not a surface, so changing the theme's control roundness must not reshape
-     it. The border is transparent at rest: a label this small reads heavier
-     with a full outline, and the transparent line keeps every variant the same
-     width when the outline one turns it on. */
+  /* One quiet surface. The label, not a second coloured background, carries
+     the tone. Reserve the border so switching to outline never moves text. */
   :where(.badge) {
-    --_tone: var(--color-muted);
-    --_tint: var(--color-subtle);
-
+    --_tone: var(--color-text);
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    min-block-size: calc(20 * var(--ui-unit));
-    padding-inline: var(--space-2);
+    min-block-size: var(--control-xs);
+    padding-inline: calc(var(--space-2) + var(--space-1) / 2 - 1px);
     border: 1px solid transparent;
     border-radius: var(--radius-pill);
-    background: var(--_tint);
-    background-clip: padding-box;
-    /* Small labels also need contrast when their tint stacks on a row fill. */
-    color: light-dark(color-mix(in oklab, var(--_tone) 70%, var(--color-text)), var(--_tone));
+    background: var(--color-default);
+    color: var(--_tone);
     font-size: var(--text-xs);
     font-weight: 500;
-    line-height: 1.2;
+    line-height: 1.25;
     white-space: nowrap;
   }
 
-  /* Tints are the tone at alpha, not tone mixed into the surface: the same
-     badge is drawn on the canvas, on a surface, on a hovered row and on a
-     selected row, and an opaque mix would turn those four grounds into four
-     different banner colours. Alpha composes with whatever is behind it, the
-     same way every state fill does. Each tint is the tone's own --color-*-soft
-     token, the strength notice.css and the ghost danger action also read. */
-  :where(.badge)[data-tone='accent'] { --_tone: var(--color-accent); --_tint: var(--color-accent-soft); }
-  :where(.badge)[data-tone='success'] { --_tone: var(--color-success); --_tint: var(--color-success-soft); }
-  :where(.badge)[data-tone='warning'] { --_tone: var(--color-warning); --_tint: var(--color-warning-soft); }
-  :where(.badge)[data-tone='danger'] { --_tone: var(--color-danger); --_tint: var(--color-danger-soft); }
-  :where(.badge)[data-tone='info'] { --_tone: var(--color-info); --_tint: var(--color-info-soft); }
+  :where(.badge)[data-tone='accent'] { --_tone: var(--color-accent); }
+  :where(.badge)[data-tone='success'] { --_tone: var(--color-success); }
+  :where(.badge)[data-tone='warning'] { --_tone: var(--color-warning); }
+  :where(.badge)[data-tone='danger'] { --_tone: var(--color-danger); }
+  :where(.badge)[data-tone='info'] { --_tone: var(--color-info); }
+
+  :where(.badge)[data-tone] {
+    color: light-dark(
+      color-mix(in oklab, var(--_tone) 70%, var(--color-text)),
+      color-mix(in oklab, var(--_tone) 80%, var(--color-text))
+    );
+  }
 
   :where(.badge)[data-variant='outline'] {
     background: transparent;
     border-color: color-mix(in srgb, var(--color-line) 88%, var(--_tone));
   }
 
-  :where(.badge)[data-variant='ghost'] {
-    background: transparent;
-  }
+  :where(.badge)[data-variant='ghost'] { background: transparent; }
 
   :where(.badge)[data-variant='solid'] {
     background: var(--_tone);
-    /* Inverse, not the surface: on a solid tone the label is the colour that is
-       furthest from it, which is white in light mode and near-black in dark. */
     color: var(--color-inverse);
+  }
+
+  :where(.badge)[data-variant='solid'][data-tone='accent'] {
+    background: var(--color-accent-solid);
+    color: var(--color-on-accent);
   }
 
   :where(.badge) > :where(svg) {
@@ -69,8 +63,6 @@
     flex: none;
   }
 
-  /* Forced colours flatten the fill and the dot's currentColor onto the same
-     system ground, so the outline and the dot are redrawn from system inks. */
   @media (forced-colors: active) {
     :where(.badge) { border-color: CanvasText; }
     :where(.badge-dot) { background: CanvasText; }

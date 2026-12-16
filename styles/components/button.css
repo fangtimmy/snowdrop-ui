@@ -167,36 +167,41 @@
       flex: none;
     }
 
+    @media (width < 48rem) {
+      &:where([data-slot='button'], [data-slot='menu-trigger'], [data-slot='dialog-trigger'],
+        [data-slot='dialog-close'], [data-slot='alert-dialog-trigger'], [data-slot='alert-dialog-close'],
+        [data-slot='popover-trigger'], [data-slot='tooltip-trigger'], [data-slot='toast-action']) {
+        --_height: var(--control-lg);
+        &[data-size='sm'], &[data-size='icon-sm'] { --_height: var(--control-md); }
+        &[data-size='lg'] { --_height: var(--row-lg); }
+      }
+    }
+
     &:is([data-variant='primary'], [data-variant='danger']) {
       --_shadow: var(--shadow-button-solid);
+      --_line: transparent;
+      --_hover-line: transparent;
+      --_hover: light-dark(
+        color-mix(in oklab, var(--_bg) 96%, var(--_fg)),
+        color-mix(in oklab, var(--_bg) 95%, var(--_fg))
+      );
+      --_engaged: var(--_hover);
       &:focus-visible { outline-color: var(--_fg); outline-offset: -3px; }
     }
 
     &[data-variant='primary'] {
       --_fg: var(--color-on-accent);
-      --_line: transparent;
-      --_bg: var(--color-accent);
-      --_hover: var(--color-accent-hover);
-      --_active: var(--color-accent-active);
-      --_engaged: var(--color-accent-hover);
-      --_engaged-hover: var(--color-accent-hover);
-      --_hover-line: transparent;
+      --_bg: var(--color-accent-solid);
     }
 
     &[data-variant='ghost'] {
-      --_fg: var(--color-muted);
+      --_fg: var(--color-text);
       --_line: transparent;
       --_bg: transparent;
-      --_hover: var(--color-hover);
+      --_hover: var(--color-default);
       --_engaged: var(--color-pressed);
       --_hover-line: transparent;
       --_shadow: none;
-
-      &:where([data-open], [aria-pressed='true'], [data-pressed]) { color: var(--color-text); }
-      &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) { color: var(--color-text); }
-      @media (hover: hover) {
-        &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) { color: var(--color-text); }
-      }
     }
 
     /* A destructive action that should not shout: the colour carries the
@@ -205,23 +210,12 @@
       --_fg: var(--color-danger);
       --_hover: var(--color-danger-soft);
       --_active: var(--color-danger-soft);
-
-      &:where([data-open], [aria-pressed='true'], [data-pressed]) { color: var(--color-danger); }
-      @media (hover: hover) {
-        &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) { color: var(--color-danger); }
-      }
     }
 
     &[data-variant='danger'],
     &[data-variant='primary'][data-tone='danger'] {
       --_fg: var(--color-on-danger);
-      --_line: transparent;
-      --_bg: var(--color-danger);
-      --_hover: color-mix(in oklab, var(--color-danger) 90%, var(--color-on-danger));
-      --_active: var(--_hover);
-      --_engaged: var(--_hover);
-      --_engaged-hover: var(--_hover);
-      --_hover-line: transparent;
+      --_bg: var(--color-danger-solid);
     }
 
     /* An inline text action: no surface or fixed height, borrowing the type

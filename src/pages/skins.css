@@ -77,12 +77,6 @@
     font-size: var(--text-xs);
   }
 
-  .skins [data-slot='segmented-control'] {
-    max-inline-size: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
   .skin-range:focus-visible,
   .skin-swatch:focus-visible {
     outline: 2px solid var(--color-text);

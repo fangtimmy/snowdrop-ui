@@ -5,7 +5,7 @@
   :is([data-slot='progress'], [data-slot='meter']) {
     --_fill: var(--color-accent);
     display: grid;
-    gap: calc(1.5 * var(--space-1));
+    gap: var(--space-1);
     inline-size: 100%;
   }
 
@@ -29,13 +29,14 @@
 
   :is([data-slot='progress-label'], [data-slot='meter-label']) {
     color: var(--color-text);
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
     font-weight: 500;
   }
 
   :is([data-slot='progress-value'], [data-slot='meter-value']) {
-    color: var(--color-faint);
-    font-size: var(--text-xs);
+    color: var(--color-text);
+    font-size: var(--text-md);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
 
@@ -43,9 +44,9 @@
 
   :is([data-slot='progress-track'], [data-slot='meter-track']) {
     position: relative;
-    block-size: calc(6 * var(--ui-unit));
+    block-size: calc(8 * var(--ui-unit));
     border-radius: var(--radius-pill);
-    background: var(--color-hover);
+    background: var(--color-default);
     overflow: hidden;
   }
 
@@ -67,7 +68,7 @@
      segment along the rail instead of sitting empty. */
   [data-slot='progress'][data-indeterminate] [data-slot='progress-indicator'] {
     inline-size: 40%;
-    animation: progress-sweep 1.6s cubic-bezier(.65, 0, .35, 1) infinite;
+    animation: progress-sweep 1.5s cubic-bezier(.65, 0, .35, 1) infinite;
   }
 
   /* ---- Ring ---- */

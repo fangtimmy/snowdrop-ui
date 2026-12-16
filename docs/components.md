@@ -34,7 +34,7 @@
 - 输入框、组合输入、日期时间字段和选择器触发器默认高 `--control-md`，紧凑位置写 `data-size="sm"`，高 `--control-sm`。
 - `.textarea` 最小高度 72px，`block-size` 随内容增长；`.input-addon` 放固定前后缀，`.field-row` 把标签和状态并排放。
 - 原生字段用 `aria-invalid="true"` 标记错误，也接受 `data-invalid`；`readonly` 或 `data-readonly` 使用下沉底色。
-- 字段值用 `--text-md`，线索文字用 `--text-xs`；字段内动作按钮用 `--control-xs`，图标用 `--icon-sm`。
+- 窄于 40rem 时常规输入框最小高度为 `--control-lg`，字号为 `--text-lg`；桌面字段值用 `--text-md`，线索文字用 `--text-xs`；字段内动作按钮用 `--control-xs`，图标用 `--icon-sm`。
 - 编辑、错误和禁用分别来自 `:focus`、`aria-invalid`、`:disabled`，SDK 的校验错误色优先。
 
 SDK 的 `Input`、`Textarea`、`InputGroup`、`InputClear`、`DateInput`、`TimeInput`、`Checkbox`、`Switch` 无需添加同名类或 React 包装。`InputClear` 自动控制显隐、清空并归还焦点。
@@ -55,7 +55,7 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 ```
 
 - 空的 `CheckboxIndicator` 绘制勾号或半选短线，也可传入自己的图标；`Switch` 内直接放 `SwitchThumb`。
-- 复选框和单选框为 16 个设计单位，开关为 36 × 20，滑块为 16；它们随缩放变化，不随密度变化。
+- 复选框和单选框为 16 个设计单位，开关为 40 × 20，滑块为 22 × 16；它们随缩放变化，不随密度变化。
 - 日期和时间可用 `FieldLabel` 命名；分段、键盘步进和表单值由 SDK 管理。
 
 [行内标记输入](https://fangtimmy.github.io/snowdrop-ui/components/token-input)来自 `@ui-sdk/react/token-input`。用 `TokenInputEditor` 接收文字，在 `renderToken` 里用 `TokenInputToken` 呈现文件名或提及对象。把光标放在标记后按 Backspace 可整项删除，按 ⌘Z 或 Ctrl+Z 撤销。`TokenInputTokenRemove` 提供 24px 的点击区域，长文件名会在编辑框内换行。
@@ -109,6 +109,7 @@ import { Button } from '@ui-sdk/react/button';
 - `data-variant`：默认 `secondary`，另有 `primary`、`ghost`、`danger`、`text`（无表面、无固定高度，用于正文里的动作）。
 - `data-size`：默认 `md`，另有 `sm`、`lg`、`icon`、`icon-sm`。
 - `data-block`：占满可用宽度。
+- 视口窄于 48rem 时，独立按钮高度上调一档，表格行和分段等保持原密度。
 - 小、中、大按钮按下分别缩到 `.98`、`.97`、`.96`，往返 250ms；减少动效时只改变颜色。`primary` 和 `ghost` 可配 `data-tone="danger"`，旧 `data-variant="danger"` 仍可用。
 - 禁用和异步处理中来自 SDK：`:disabled`、`data-pending`、`aria-busy`。没有 `variant="loading"`。
 
@@ -123,9 +124,9 @@ import { Button } from '@ui-sdk/react/button';
 - `data-variant`：默认 `secondary`，另有 `outline`、`ghost`、`solid`。
 - `data-tone`：`accent`、`success`、`warning`、`danger`、`info`。
 - 标签默认是胶囊，独立于通用圆角。趋势可直接组合图标和数字，涨跌的语义由业务决定。
-- `.badge-dot` 直径为 6 个设计单位，标签最小高度为 20 个设计单位。
+- `.badge-dot` 直径为 6 个设计单位，标签最小高度为 `--control-xs`，默认中性底，文字表达语义。
 
-分段控制直接用 `SegmentedControl`、`SegmentedControlItem`、`SegmentedControlIndicator`；轨道高 `--control-md`，`data-block` 撑满宽度，滑块变量由 SDK 写入。
+分段控制直接用 `SegmentedControl`、`SegmentedControlItem`、`SegmentedControlIndicator`；选项高 `--control-sm`，轨道内边距 `--space-1`，`data-block` 撑满宽度，滑块变量由 SDK 写入。
 
 ### 连续操作与快捷键
 
@@ -312,7 +313,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 </Progress>
 ```
 
-头像默认 32 个设计单位，`data-size` 支持 `sm`（24）和 `lg`（40），随缩放变化，不随密度变化；`.avatar-group` 让同组头像叠放，并用画布色描边隔开。进度轨道 6px，`data-complete` 时自动换成成功色。
+头像默认 40 个设计单位，`data-size` 支持 `xs`（紧凑行 24）、`sm`（32）和 `lg`（48），随缩放变化，不随密度变化；`.avatar-group` 让同组头像叠放，并用画布色描边隔开。进度轨道 8 个设计单位，`data-complete` 时自动换成成功色。
 
 任务用 Progress，容量用 Meter。进度环与加载圈共享同一结构：传入数值表示确定的进度，省略值或传 null 表示未知进度。没有可见标签时提供名称。
 
@@ -369,7 +370,7 @@ import { Progress, ProgressTrack, ProgressIndicator } from '@ui-sdk/react/progre
 </Tabs>
 ```
 
-标签页高 `--control-md`，底部指示条 2px；长标签集在窄屏横向滚动，隐藏滚动条但保留触摸滑动。方向键、`data-selected` 和面板切换由 SDK 管理。
+标签页高 `--control-sm`，底部主题色指示条 2px；长标签集在窄屏横向滚动，隐藏滚动条但保留触摸滑动。方向键、`data-selected` 和面板切换由 SDK 管理。
 
 ```tsx
 <Pagination aria-label="项目分页" pageCount={12} page={page} onPageChange={setPage}>
@@ -395,7 +396,7 @@ import { Progress, ProgressTrack, ProgressIndicator } from '@ui-sdk/react/progre
 </Pagination>
 ```
 
-页码和上/下一步使用 `--control-sm` 高度的圆形按钮，长页码自然延伸；当前页用 `--color-current` 与正文色。两端的步骤保持可聚焦，只加 `data-disabled` 和 `.45` 透明度；页数、`siblings` 和 `boundaries` 由 SDK 计算。
+页码和上/下一步使用 `--control-sm` 高度的圆形按钮，长页码自然延伸；当前页用 `--color-current` 与正文色。两端的步骤保持可聚焦，只加 `data-disabled` 和 `--opacity-disabled` 透明度；页数、`siblings` 和 `boundaries` 由 SDK 计算。
 
 ```tsx
 <Accordion defaultValue={['basics']} collapsible>
@@ -408,7 +409,7 @@ import { Progress, ProgressTrack, ProgressIndicator } from '@ui-sdk/react/progre
 </Accordion>
 ```
 
-折叠条目高 `--row-lg`，标题是真实按钮；展开时箭头旋转 180°。默认单项展开，`collapsible` 允许再次收起。
+折叠条目的标题内边距为 `--space-4`，标题是真实按钮；展开时箭头旋转 180°。默认单项展开，`collapsible` 允许再次收起。
 
 独立的展开区域直接用 `Collapsible`（从 `@ui-sdk/react/collapsible` 导入），与 Accordion 共用标题行和 SDK 实测高度动效：
 

@@ -14,7 +14,7 @@ import './skins.css';
 const softSkin = document.documentElement.dataset.skin === 'soft';
 
 const ACCENTS: Array<{ label: string; hue: number; chroma: number }> = [
-  { label: '雪蓝', hue: 262, chroma: 0.185 },
+  { label: '雪蓝', hue: 254, chroma: 0.195 },
   { label: '苔绿', hue: 152, chroma: 0.13 },
   { label: '青瓷', hue: 195, chroma: 0.12 },
   { label: '丁香', hue: 300, chroma: 0.15 },
@@ -50,19 +50,15 @@ type Skin = {
 };
 
 const DEFAULT: Skin = {
-  hue: 262, chroma: 0.185, radius: 1, density: 1, scale: 1, checkbox: 4,
+  hue: 254, chroma: 0.195, radius: 1, density: 1, scale: 1, checkbox: 4,
   pill: true, nav: false, selection: true, framed: false, shadowed: false,
 };
 
 function accent({ hue, chroma }: Pick<Skin, 'hue' | 'chroma'>) {
-  // Bright cyans lose contrast against white when mapped to sRGB. Taper the
-  // lightness there, keeping the default blue at the tokens.css value.
-  const cyan = Math.max(0, 1 - Math.abs(hue - 185) / 77);
-  const blue = Math.max(0, 1 - Math.abs(hue - 262) / 30);
-  const lightness = Math.min(0.55, 0.53 + chroma * (0.11 * blue - 0.35 * cyan));
-  const light = `oklch(${Number(lightness.toFixed(3))} ${chroma} ${hue})`;
-  const dark = `oklch(0.74 ${Number((chroma * 0.14 / 0.185).toFixed(3))} ${hue})`;
-  return `light-dark(${light}, ${dark})`;
+  // Keep the mark stable across schemes. CSS derives text and solid fills.
+  const cyan = Math.max(0, 1 - Math.abs(hue - 185) / 69);
+  const lightness = Number((0.6204 - chroma * 0.35 * cyan).toFixed(4));
+  return `oklch(${lightness} ${chroma} ${hue})`;
 }
 
 function declarations(skin: Skin) {

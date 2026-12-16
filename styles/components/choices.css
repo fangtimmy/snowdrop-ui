@@ -2,12 +2,14 @@
   .choice {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: var(--space-3);
     cursor: pointer;
     font-size: var(--text-md);
     line-height: 1.4;
 
-    & > span { padding-block-start: 1px; }
+    & > :where(.checkbox, .radio, [data-slot='checkbox'], [data-slot='radio']) {
+      margin-block-start: calc(2 * var(--ui-unit));
+    }
     &:has(:disabled, [data-disabled]) { cursor: not-allowed; }
   }
 
@@ -28,11 +30,11 @@
     place-items: center;
     inline-size: var(--_mark);
     block-size: var(--_mark);
-    margin: 2px 0 0;
+    margin: 0;
     padding: 0;
-    border: 1px solid var(--color-control-line);
+    border: 1px solid var(--color-field-line);
     background: var(--color-surface);
-    box-shadow: var(--shadow-small);
+    box-shadow: var(--shadow-thumb);
     cursor: pointer;
     flex: none;
     transition:
@@ -161,18 +163,15 @@
     & > svg { inline-size: calc(12 * var(--ui-unit)); block-size: calc(12 * var(--ui-unit)); }
   }
 
-  /* A switch is 36×20 with a 16 thumb, so the thumb's travel is the track width
-     minus three thumbs' worth of edge: one gap on each side and the thumb
-     itself. Pressing stretches the thumb toward the far end instead of sliding
-     it, the way HeroUI's does, and the offsets are logical so RTL needs no
-     second rule. */
+  /* The thumb stretches towards the free end while pressed. Logical offsets
+     keep its outer edge pinned in both writing directions. */
   :where(.switch, [data-slot='switch']) {
-    --_track-inline: calc(36 * var(--ui-unit));
+    --_track-inline: calc(40 * var(--ui-unit));
     --_thumb: calc(16 * var(--ui-unit));
-    --_thumb-inline: var(--_thumb);
+    --_thumb-inline: calc(22 * var(--ui-unit));
     --_thumb-gap: calc(2 * var(--ui-unit));
     --_thumb-start: var(--_thumb-gap);
-    --_thumb-motion: var(--motion-fast);
+    --_thumb-motion: var(--motion-button);
 
     box-sizing: border-box;
     appearance: none;
@@ -198,9 +197,6 @@
       inline-size: var(--_thumb-inline);
       block-size: var(--_thumb);
       border-radius: var(--radius-pill);
-      /* Off is the plain thumb on the grey track. On is a light track in dark
-         mode, where a white thumb would disappear, so the thumb takes the same
-         ink the accent fill pairs with and stays readable in both themes. */
       background: var(--color-thumb);
       box-shadow: var(--shadow-thumb);
       transition:
@@ -226,7 +222,7 @@
       background: color-mix(in srgb, var(--color-switch-track-hover) 70%, var(--color-icon));
       transition-duration: var(--motion-press);
       @media (prefers-reduced-motion: no-preference) {
-        --_thumb-inline: calc(20 * var(--ui-unit));
+        --_thumb-inline: calc(26 * var(--ui-unit));
         --_thumb-motion: var(--motion-press);
       }
     }

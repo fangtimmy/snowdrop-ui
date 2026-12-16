@@ -120,7 +120,7 @@ export default function Sidebar({
       <div className="sidebar-footer">
         {footer ?? (
           <>
-            <Avatar data-size="sm"><AvatarFallback>林</AvatarFallback></Avatar>
+            <Avatar data-size="xs"><AvatarFallback>林</AvatarFallback></Avatar>
             <span className="sidebar-user">
               <span className="sidebar-user-name">林知</span>
               <span className="sidebar-user-role">管理员 · 2026-11-12</span>

@@ -26,6 +26,14 @@
     font: inherit;
     font-size: var(--text-md);
     line-height: 1.4;
+
+    @media (width < 40rem) {
+      &:where(:not([data-size='sm'], .input-group > *, [data-slot='input-group'] > *)) {
+        font-size: var(--text-lg);
+        min-block-size: var(--control-lg);
+      }
+    }
+
     transition: border-color var(--motion-fast), background var(--motion-fast);
 
     @media (hover: hover) {
@@ -134,7 +142,7 @@
       border: 0;
       background: transparent;
       box-shadow: none;
-      font-size: var(--text-md);
+      font-size: inherit;
     }
   }
 

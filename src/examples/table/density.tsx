@@ -64,7 +64,7 @@ export default function TableDensity() {
                 <td><span className="badge" data-tone={tone}>{status}</span></td>
                 <td>
                   <span className="row">
-                    <Avatar data-size="sm"><AvatarFallback>{owner.slice(0, 1)}</AvatarFallback></Avatar>
+                    <Avatar data-size="xs"><AvatarFallback>{owner.slice(0, 1)}</AvatarFallback></Avatar>
                     {owner}
                   </span>
                 </td>

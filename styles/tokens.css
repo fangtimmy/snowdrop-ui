@@ -4,47 +4,51 @@
   --ui-density: 1;
   --ui-roundness: 1;
 
-  --color-canvas: light-dark(oklch(0.978 0.0015 265), oklch(0.163 0.004 265));
-  --color-surface: light-dark(white, oklch(0.215 0.005 265));
-  --color-surface-secondary: light-dark(oklch(0.952 0.002 286), oklch(0.265 0.005 286));
+  --color-canvas: light-dark(oklch(0.9702 0 0), oklch(0.12 0.005 285.823));
+  --color-surface: light-dark(white, oklch(0.2103 0.0059 285.89));
+  --color-surface-secondary: light-dark(oklch(0.9524 0.0013 286.37), oklch(0.257 0.0037 286.14));
   --color-sunken: light-dark(oklch(0.962 0.002 265), oklch(0.148 0.004 265));
-  --color-line: light-dark(oklch(0.912 0.004 265), oklch(0.31 0.005 265));
-  --color-divider: light-dark(oklch(0.932 0.003 265), oklch(0.285 0.005 265));
+  --color-line: light-dark(oklch(0.9 0.004 286.32), oklch(0.28 0.006 286.033));
+  --color-divider: light-dark(oklch(0.92 0.004 286.32), oklch(0.25 0.006 286.033));
   --color-control-line: light-dark(oklch(0.81 0.005 265), oklch(0.49 0.006 265));
-  --color-text: light-dark(oklch(0.245 0.004 265), oklch(0.955 0.003 265));
-  --color-muted: light-dark(oklch(0.47 0.007 265), oklch(0.75 0.007 265));
+  --color-text: light-dark(oklch(0.2103 0.0059 285.89), oklch(0.9911 0 0));
+  --color-muted: light-dark(oklch(0.5 0.0138 285.94), oklch(0.705 0.015 286.067));
   --color-faint: light-dark(oklch(0.51 0.007 265), oklch(0.7 0.007 265));
   --color-icon: light-dark(oklch(0.58 0.007 265), oklch(0.66 0.007 265));
   --color-inverse: light-dark(white, oklch(0.16 0.004 265));
   --color-frame: transparent;
   --color-overlay-line: transparent;
   --color-segmented-line: transparent;
-  --color-segmented-selected: light-dark(white, oklch(0.35 0.006 265));
-  --color-button-fill: light-dark(oklch(0.94 0.001 286), oklch(0.274 0.006 286));
+  --color-segmented-selected: light-dark(white, oklch(0.3964 0.01 285.93));
+  --color-default: light-dark(oklch(0.94 0.001 286.375), oklch(0.274 0.006 286.033));
+  /* Solid neutral controls and translucent wells are separate surfaces. */
+  --color-button-fill: var(--color-default);
+  --color-switch-track: var(--color-default);
+  --color-switch-track-hover: color-mix(in oklab, var(--color-switch-track) 80%, transparent);
+  --color-fill: light-dark(color-mix(in oklab, var(--color-text) 4.5%, transparent), color-mix(in oklab, var(--color-text) 9%, transparent));
+  --color-field-fill: var(--color-fill);
+  --color-field-fill-hover: light-dark(color-mix(in oklab, var(--color-text) 7%, transparent), color-mix(in oklab, var(--color-text) 12%, transparent));
   --color-button-line: transparent;
   --color-button-line-hover: transparent;
-  --color-field-fill: light-dark(oklch(0.967 0.002 286), oklch(0.27 0.006 286));
-  --color-field-fill-hover: light-dark(oklch(0.94 0.002 286), oklch(0.3 0.006 286));
   --color-field-editing: var(--color-surface);
   --color-field-line: transparent;
   --color-field-line-hover: transparent;
-  --color-switch-track: light-dark(oklch(0.875 0.005 265), oklch(0.42 0.006 265));
-  --color-switch-track-hover: light-dark(oklch(0.84 0.006 265), oklch(0.47 0.007 265));
   --color-thumb: white;
 
-  /* A contrast-safe snow blue. The foreground is paired with the solid fill. */
-  --color-accent: light-dark(oklch(0.55 0.185 262), oklch(0.74 0.14 262));
-  --color-on-accent: light-dark(white, oklch(0.17 0.02 262));
+  --color-accent: oklch(0.6204 0.195 254);
+  --color-on-accent: white;
   --color-success: light-dark(oklch(0.47 0.12 158), oklch(0.74 0.13 158));
   --color-warning: light-dark(oklch(0.49 0.12 75), oklch(0.80 0.12 78));
-  --color-danger: light-dark(oklch(0.52 0.18 20), oklch(0.74 0.15 20));
-  --color-on-danger: light-dark(white, oklch(0.18 0.03 27));
+  --color-danger: light-dark(oklch(0.54 0.215 25.74), oklch(0.74 0.23 25.74));
+  --color-on-danger: white;
   --color-info: light-dark(oklch(0.49 0.13 255), oklch(0.75 0.11 255));
 
   --color-overlay: light-dark(oklch(0.18 0.01 265 / .42), rgb(0 0 0 / .62));
   --shadow-small: none;
   --shadow-button-solid: none;
-  --shadow-thumb: 0 1px 2px rgb(0 0 0 / .25);
+  --shadow-thumb:
+    0 0 0 1px light-dark(rgb(0 0 0 / .04), rgb(255 255 255 / .14)),
+    0 1px 2px light-dark(rgb(0 0 0 / .04), rgb(0 0 0 / .4));
   --shadow-overlay:
     0 12px 32px -8px light-dark(oklch(0.18 0.01 265 / .18), rgb(0 0 0 / .6)),
     0 2px 6px -2px light-dark(oklch(0.18 0.01 265 / .08), transparent);
@@ -55,7 +59,7 @@
   --leading: 1.45;
   --radius-pill: 999px;
   --field-border: 2px;
-  --opacity-disabled: 0.45;
+  --opacity-disabled: 0.5;
 
   --motion-press: 75ms;
   --motion-fast: 140ms;
@@ -84,7 +88,10 @@
   --color-segmented-selected-hover: color-mix(in srgb, var(--color-segmented-selected) 80%, var(--color-hover));
   --color-button-fill-hover: color-mix(in oklab, var(--color-button-fill) 96%, var(--color-text));
   --color-button-open: color-mix(in oklab, var(--color-button-fill) 92%, var(--color-text));
-  --color-accent-text: var(--color-accent);
+  /* Graphic marks can be brighter than a fill behind small white text. */
+  --color-accent-solid: color-mix(in oklab, var(--color-accent) 88%, black);
+  --color-danger-solid: light-dark(var(--color-danger), color-mix(in oklab, var(--color-danger) 74%, black));
+  --color-accent-text: color-mix(in oklab, var(--color-accent) 70%, var(--color-text));
   --color-accent-hover: color-mix(in oklab, var(--color-accent) 90%, var(--color-on-accent));
   --color-accent-active: var(--color-accent-hover);
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 10%, transparent);

@@ -100,7 +100,7 @@ export default function Kanban({ columns = board, density = 'comfortable', block
                     </p>
                   )}
                   <footer className="kanban-meta">
-                    <Avatar data-size="sm"><AvatarFallback>{card.owner.slice(0, 1)}</AvatarFallback></Avatar>
+                    <Avatar data-size="xs"><AvatarFallback>{card.owner.slice(0, 1)}</AvatarFallback></Avatar>
                     <span className="kanban-owner">{card.owner}</span>
                     <span className="kanban-due" data-late={card.late || undefined}>
                       <CalendarDays size={12} aria-hidden="true" />

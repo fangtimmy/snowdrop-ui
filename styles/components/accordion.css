@@ -1,9 +1,15 @@
 @scope ([data-ui]) {
-  /* Light separators, no frame: an open item stays part of the list instead of
-     becoming a card that the next item has to sit under. The line is the item's
-     own top border, so it belongs to one item at every density. */
+  /* Separators sit on the item boundary, without adding height to the row. */
   [data-slot='accordion-item'] + [data-slot='accordion-item'] {
-    border-block-start: 1px solid var(--color-divider);
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      border-block-start: 1px solid var(--color-divider);
+      pointer-events: none;
+    }
   }
 
   [data-slot='accordion-header'] { margin: 0; }
@@ -14,27 +20,21 @@
     justify-content: space-between;
     gap: var(--space-2);
     inline-size: 100%;
-    min-block-size: var(--row-lg);
-    padding-inline: var(--space-3);
+    padding: var(--space-4);
     border: 0;
-    border-radius: var(--radius-control);
     background: none;
     color: var(--color-text);
     font: inherit;
-    /* The title is body size: 13 is a secondary label, not a section head. */
     font-size: var(--text-md);
+    line-height: calc(20 * var(--ui-unit));
     font-weight: 500;
     text-align: start;
     cursor: pointer;
     transition: background-color var(--motion-fast);
 
-    /* The open row keeps a wash of its own, and hover stays off it: the panel
-       and the turned icon already say which item is open. */
-    &[data-open] { background: var(--color-subtle); }
-
     @media (hover: hover) {
-      &:hover:where(:not([data-open], :disabled, [data-disabled], [aria-disabled='true'])) {
-        background: var(--color-hover);
+      &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+        background: var(--color-fill);
       }
     }
 
@@ -45,8 +45,8 @@
 
     & > :where(svg) {
       flex: none;
-      inline-size: var(--icon-sm);
-      block-size: var(--icon-sm);
+      inline-size: var(--icon-md);
+      block-size: var(--icon-md);
       color: var(--color-icon);
       transition: rotate var(--motion-base) var(--motion-ease);
     }
@@ -79,15 +79,15 @@
 
   [data-slot='accordion-panel'] {
     --_disclosure-height: var(--accordion-panel-height);
-    padding-inline: var(--space-3);
+    padding-inline: var(--space-4);
     color: var(--color-muted);
     font-size: var(--text-md);
-    line-height: 1.55;
+    line-height: calc(20 * var(--ui-unit));
 
     & p { margin: 0; }
 
     /* The inset is content, so it is clipped with the panel and collapses to
-       zero; block padding on the panel itself would leave a 12px stub. */
-    &::after { content: ''; display: block; block-size: var(--space-3); }
+       zero; block padding on the panel itself would leave a visible stub. */
+    &::after { content: ''; display: block; block-size: var(--space-4); }
   }
 }

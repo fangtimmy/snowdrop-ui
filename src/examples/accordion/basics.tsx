@@ -6,7 +6,7 @@ import { ChevronDown } from 'lucide-react';
 export const meta = {
   order: 1,
   label: '项目说明',
-  note: '同组只展开一条，展开的那条底色变浅、箭头转 180°；再点一次收起。',
+  note: '同组只展开一条，展开时箭头转 180°，标题与正文左对齐；再点一次收起。',
 };
 
 export default function AccordionBasics() {

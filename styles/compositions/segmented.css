@@ -1,28 +1,19 @@
 @scope ([data-ui]) {
   [data-slot='segmented-control'] {
-    /* What the checked block is inset by: the track's 2px of padding plus its
-       1px border. The item height and the inner radius are both cut from it,
-       so the block stays concentric with the track at every density. */
-    --_inset: 3px;
-    --_item-height: calc(var(--control-md) - 2 * var(--_inset));
-    --_item-radius: max(0px, calc(var(--radius-control) - var(--_inset)));
+    --_inset: var(--space-1);
+    --_item-radius: max(0px, calc(var(--radius-overlay) - var(--_inset)));
 
     position: relative;
     display: inline-flex;
     box-sizing: border-box;
-    gap: 2px;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
     padding: calc(var(--_inset) - 1px);
     border: 1px solid var(--color-segmented-line);
-    border-radius: var(--radius-control);
-    /* The same resting track as a progress or slider rail. A lighter overlay
-       than this leaves the white block reading as the same plane in light
-       mode, and the drawn line is the only thing marking the choice. */
-    background: var(--color-hover);
+    border-radius: var(--radius-overlay);
+    background: var(--color-fill);
     isolation: isolate;
-
-    /* One control-md outside and one row of items inside; a vertical control
-       stacks rows, so its own height has to follow the items instead. */
-    &:not([data-orientation='vertical']) { block-size: var(--control-md); }
 
     &[data-block] {
       display: flex;
@@ -49,8 +40,8 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
-    block-size: var(--_item-height);
-    padding-inline: var(--space-3);
+    block-size: var(--control-sm);
+    padding-inline: var(--space-4);
     border: 0;
     border-radius: var(--_item-radius);
     background: transparent;
@@ -106,7 +97,7 @@
     border: 1px solid var(--color-segmented-line);
     border-radius: var(--_item-radius);
     background: var(--color-segmented-selected);
-    box-shadow: var(--shadow-small);
+    box-shadow: var(--shadow-thumb);
     transition:
       left var(--motion-base) var(--motion-ease),
       inset-block-start var(--motion-base) var(--motion-ease),
@@ -122,7 +113,7 @@
      pill is drawn a pixel high — the one position the operator then sees is
      the initial paint, because a later click re-measures at rest. Padding here
      is symmetric, so the padding-box centre is exactly the centre of the
-     control-md row of items, and the vertical axis needs no measurement at all.
+     horizontal row of items, and the vertical axis needs no measurement at all.
      A vertical control stacks rows, so it keeps the offset that follows the
      selection. */
   [data-slot='segmented-control']:not([data-orientation='vertical'])

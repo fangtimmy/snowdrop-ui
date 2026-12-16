@@ -57,7 +57,7 @@ function AccountMenu() {
   return (
     <Menu>
       <MenuTrigger data-size="icon" data-variant="ghost" aria-label="林知的账户">
-        <Avatar data-size="sm"><AvatarFallback>林</AvatarFallback></Avatar>
+        <Avatar data-size="xs"><AvatarFallback>林</AvatarFallback></Avatar>
       </MenuTrigger>
       <MenuContent align="end">
         <MenuItem value="profile">个人资料</MenuItem>
@@ -101,7 +101,7 @@ function DefaultSidebar({ onClose }: { onClose: () => void }) {
         </div>
       </nav>
       <div className="sidebar-footer">
-        <Avatar data-size="sm"><AvatarFallback>林</AvatarFallback></Avatar>
+        <Avatar data-size="xs"><AvatarFallback>林</AvatarFallback></Avatar>
         <span className="sidebar-user">
           <span className="sidebar-user-name">林知</span>
           <span className="sidebar-user-role">管理员 · 2026-11-12</span>

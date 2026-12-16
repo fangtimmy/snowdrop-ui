@@ -19,7 +19,7 @@
 
 ```css
 :root {
-  --color-accent: light-dark(oklch(0.5 0.13 150), oklch(0.76 0.14 150));
+  --color-accent: oklch(0.6 0.13 150);
   --radius-control: 4px;
 }
 ```
@@ -28,6 +28,7 @@
 | --- | --- |
 | `--color-frame` | 面板、工具栏、表格、命令面板、内联日历等的外框。不影响分隔线、浮层外框或明确要求描边的变体。 |
 | `--color-overlay-line` | 菜单、选择器、Popover、对话框、Toast 等的外框。默认透明，靠阴影区分层级；如需描边，可单独设置。 |
+| `--color-accent`、`--color-accent-solid`、`--color-accent-text` | 选中标记、白字实底、浅底或深底上的强调文字。后两者从第一项派生；自定义实底时一并检查 `--color-on-accent`。 |
 | `--color-segmented-line`、`--color-segmented-selected`、`--color-segmented-selected-hover` | 分段控件的边线、已选块底色和已选块的悬停底色。 |
 | `--color-button-fill`、`--color-button-line` | 普通按钮及沿用普通按钮样式的触发器；悬停可独立覆盖 `--color-button-fill-hover`、`--color-button-line-hover`。主按钮、危险和幽灵变体保留原有语义。 |
 | `--color-field-fill`、`--color-field-line` | 原生及 SDK 文本字段、组合输入和分段日期时间；对应的 `-hover` 变量只改悬停。编辑时填充变为 `--color-field-editing`，预留的 2px 边界着色，错误优先。 |

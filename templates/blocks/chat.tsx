@@ -115,7 +115,7 @@ export default function ChatBlock({
         <ol className="chat-log" aria-label="会话消息" ref={log}>
           {messages.map((message) => (
             <li className="chat-message" key={message.id} data-mine={message.mine || undefined}>
-              <Avatar data-size="sm" className="chat-avatar">
+              <Avatar data-size="xs" className="chat-avatar">
                 <AvatarFallback>{message.initials}</AvatarFallback>
               </Avatar>
               <div className="chat-body">

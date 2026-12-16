@@ -89,7 +89,7 @@ export default function Navbar({
             </Button>
             <Menu>
               <MenuTrigger data-size="icon" data-variant="ghost" aria-label="林知的账户">
-                <Avatar data-size="sm"><AvatarFallback>林</AvatarFallback></Avatar>
+                <Avatar data-size="xs"><AvatarFallback>林</AvatarFallback></Avatar>
               </MenuTrigger>
               <MenuContent align="end">
                 <MenuItem value="profile">个人资料</MenuItem>

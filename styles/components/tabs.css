@@ -37,12 +37,7 @@
   [data-slot='tabs-list'] {
     position: relative;
     display: flex;
-    gap: 2px;
-    /* Keep the tab surface separate from the track and its sliding indicator,
-       at the top as well: a hover fill that reaches the strip's edge reads as
-       pressed against the header above it. */
-    padding-block: var(--space-1);
-    padding-block-end: calc(var(--space-1) + 1px);
+    min-inline-size: 0;
     border-block-end: 1px solid var(--color-line);
     /* Long label sets scroll instead of pushing the page wider on phones. */
     overflow-x: auto;
@@ -54,8 +49,6 @@
     &[data-orientation='vertical'] {
       flex-direction: column;
       overflow: visible;
-      padding-block: 0;
-      padding-inline-end: var(--space-1);
       border-block-end: 0;
       border-inline-end: 1px solid var(--color-line);
     }
@@ -68,10 +61,9 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    block-size: var(--control-md);
-    padding-inline: var(--space-3);
+    block-size: var(--control-sm);
+    padding-inline: var(--space-4);
     border: 0;
-    border-radius: var(--radius-control);
     background: transparent;
     color: var(--color-muted);
     font: inherit;
@@ -87,7 +79,6 @@
     &[data-selected] { color: var(--color-text); }
     @media (hover: hover) {
       &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
-        background: var(--color-hover);
         color: var(--color-text);
       }
     }
@@ -115,10 +106,7 @@
     left: 0;
     inline-size: var(--active-tab-width);
     block-size: 2px;
-    border-radius: 2px;
-    /* A neutral rule under the label, not an accent marker: the tab is a place
-       in a page, and the accent belongs to the action that changes data. */
-    background: var(--color-text);
+    background: var(--color-accent);
     translate: var(--active-tab-left) 0;
     transition:
       translate var(--motion-base) var(--motion-ease),
@@ -126,7 +114,7 @@
 
     [data-orientation='vertical'] & {
       inset-block: 0 auto;
-      inset-inline: auto -1px;
+      inset-inline: auto 0;
       inline-size: 2px;
       block-size: var(--active-tab-height);
       translate: 0 var(--active-tab-top);

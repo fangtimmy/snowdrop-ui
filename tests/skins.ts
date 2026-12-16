@@ -153,12 +153,15 @@ test('Skins sliders keep exact steps, keyboard focus and reset values on mobile'
     await page.goto(`${server.url.origin}/skins?theme=light`);
     const code = page.locator('.skins-output .code-highlighted code');
     const initial = await code.innerText();
-    expect(initial).toContain('light-dark(oklch(0.55 0.185 262), oklch(0.74 0.14 262))');
+    const project = page.getByRole('textbox', { name: /项目名称/ });
+    const height = () => project.evaluate((el) => el.getBoundingClientRect().height);
+    const initialHeight = await height();
+    expect(initial).toContain('oklch(0.6204 0.195 254)');
     const hue = page.getByRole('slider', { name: '强调色色相' });
     const chroma = page.getByRole('slider', { name: '强调色色度' });
-    expect(await chroma.inputValue()).toBe('0.185');
+    expect(await chroma.inputValue()).toBe('0.195');
     await chroma.press('ArrowRight');
-    expect(await chroma.inputValue()).toBe('0.19');
+    expect(await chroma.inputValue()).toBe('0.2');
     expect(await chroma.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
     await chroma.press('ArrowLeft');
     expect(await page.getByRole('button', { name: '雪蓝' }).getAttribute('aria-pressed')).toBe('true');
@@ -187,10 +190,10 @@ test('Skins sliders keep exact steps, keyboard focus and reset values on mobile'
     expect(await code.filter({ hasText: '--ui-density: 0.99' }).innerText()).toContain('0.26 360)');
     expect(await page.locator('.docs-scroll').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     await page.getByRole('button', { name: '恢复默认' }).press('Enter');
-    expect(await code.filter({ hasText: '0.185 262' }).innerText()).toBe(initial);
-    expect(await page.getByRole('textbox', { name: /项目名称/ }).evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(36);
-    expect(await chroma.inputValue()).toBe('0.185');
-    expect(await hue.inputValue()).toBe('262');
+    expect(await code.filter({ hasText: '0.195 254' }).innerText()).toBe(initial);
+    expect(await height()).toBeCloseTo(initialHeight);
+    expect(await chroma.inputValue()).toBe('0.195');
+    expect(await hue.inputValue()).toBe('254');
   } finally {
     await page.close();
   }
