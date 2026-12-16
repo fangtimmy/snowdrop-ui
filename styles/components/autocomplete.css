@@ -3,7 +3,7 @@
      to this file. The label is fields.css's. */
   [data-slot='autocomplete-content'] {
     inline-size: min(var(--anchor-width, 100%), 320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
-    max-block-size: var(--available-height, 320px);
+    max-block-size: min(320px, var(--available-height, 320px));
     padding: var(--overlay-inset);
     overflow-y: auto;
     overscroll-behavior: contain;

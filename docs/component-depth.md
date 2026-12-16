@@ -55,7 +55,7 @@ HeroUI：chip 默认是柔和的，`soft` 是它的默认形态，颜色 `accent
 | --- | --- |
 | `primary` 色调 | 就是 `accent`，不加同义词 |
 | `tag` | 与 chip 同形同义，合并 |
-| 角标定位 | **加**到 badge（`data-placement` 四角），它是布局职责，不是新组件 |
+| 角标定位 | **暂缓**（`data-placement` 四角）。它确实是布局职责，但还没有真实页面用到；不为对照先加。 |
 
 ### 头像
 
@@ -65,8 +65,8 @@ HeroUI：`sm lg`，`soft`（透明底），fallback 有五种色调。
 
 | 缺 | 决定 |
 | --- | --- |
-| `soft` | **加**。列表里重复出现的头像用透明底，避免一行五个灰块 |
-| fallback 色调 | **加** `data-tone`，读 `*-soft-foreground`，和 badge 一致 |
+| `soft` | **暂缓**。列表里重复出现的头像还没被真实页面逼到需要透明底。 |
+| fallback 色调 | **暂缓**。出现两种以上语义的头像再谈，不为颜色矩阵先加 `data-tone`。 |
 
 ### 标签页
 
@@ -78,7 +78,9 @@ HeroUI：`primary`（下划线）与 `secondary`（胶囊轨道）两种形态�
 
 | 缺 | 决定 |
 | --- | --- |
-| 变体词汇 | **加** `data-variant`：默认 `secondary`（下划线，我们现在的 Tabs），`primary` 用胶囊轨道（复用 segmented 的轨道与内嵌胶囊半径）。行为各留各的：tabs 关联面板，segmented 是表单值 |
+| 变体词汇 | **已加** `data-variant`：默认 `secondary`（下划线），`primary` 用胶囊轨道。行为各留各的：tabs 关联面板，segmented 是表单值。 |
+
+注意：`tabs primary` 目前自己声明了一遍轨道几何，数值和 `segmented` 并不相同（`--radius-panel` 对 `--radius-overlay`，内边距也不同）。这不是共享，是复制；要么抽一个选择条原语，要么明确分开并改注释，列在收口里。
 
 ### 卡片、表面
 
@@ -88,20 +90,25 @@ HeroUI：`default secondary tertiary transparent`。
 
 | 缺 | 决定 |
 | --- | --- |
-| `secondary` | **加**。同页里嵌套的卡片需要更浅的一档 |
+| `secondary` | **暂缓**。等真实页面出现「卡片里再套卡片」再补。 |
 | `tertiary` / `transparent` | 未出现真实场景，暂不加 |
 
 ### 只组合、不建组件
 
 `close-button`、`toggle-button`、`tag`、`spinner`、`progress-circle`、`trend-chip` 都不建独立组件：前者是 button 的尺寸与位置，进度环是 progress 的 `data-shape="circle"` 无值态，trend-chip 是 chip + 图标 + 数值。
 
-## 实施顺序
+## 实施状态
+
+**已加**：`button outline`、`tabs data-variant`。两者都必须有真实用例才算完成：
+
+- `tabs primary` 用在工具栏里的标签页（`src/examples/tabs/toolbar.tsx`）。
+- `button outline` 目前只活在 specimen 里。要么在表格/工具栏里给它一个真实位置（例如「导出」），要么删掉——不留在库里做摆设。
+
+**暂缓**：头像 `soft`、头像色调、badge 角标、卡片 `secondary`。原因都是同一个：没有真实页面需要它。
 
 每加一个变体都要同时做四件事，缺一件就不算完成：
 
 1. `styles/components/<id>.css` 里写清它和邻居的区别（一句注释，说职责不描述像素）；
 2. `src/specimens/<id>.tsx` 加一格，`covers` 里补上这个值（`tests/specimens.ts` 会核对不多不少）；
 3. 该组件的对照 suite 里加一个 probe，`bun run parity` 出 `sheet-*.png`，**看一眼**再定；
-4. 在 `docs/visual-parity.md` 记「改」或「留」。
-
-顺序：按钮 outline → tabs secondary → 头像色调与 soft → badge 角标 → 卡片 secondary → 通知语调。
+4. 在 `docs/visual-parity.md` 记「改」或「留」，并在 examples 里至少出现一次。

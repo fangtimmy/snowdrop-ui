@@ -66,7 +66,10 @@
     /* Width follows the trigger but stops at 320, and never outgrows the
        viewport; `inline-size` works because a minimum would beat the cap. */
     inline-size: min(var(--anchor-width, 100%), 320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
-    max-block-size: var(--available-height, 320px);
+    /* The family cap, not just the room the anchor has: a short list must not
+       grow to the viewport's height. The SDK's --available-height is the upper
+       bound, 320 is the design's. */
+    max-block-size: min(320px, var(--available-height, 320px));
     padding: var(--overlay-inset);
     overflow-y: auto;
     overscroll-behavior: contain;
