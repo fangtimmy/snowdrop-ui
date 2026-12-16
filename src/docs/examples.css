@@ -5,12 +5,18 @@
   .examples {
     display: grid;
     gap: 32px;
+    /* A wide example (a horizontal scroll area, a table, a carousel) is as
+       narrow as its own column, and scrolls inside it; it does not widen the
+       grid track it lives in. Without this the widest example on a page sets
+       the width of every figure on it. */
+    min-inline-size: 0;
   }
 
   .example {
     display: grid;
     gap: 10px;
     margin: 0;
+    min-inline-size: 0;
     scroll-margin-block-start: 24px;
   }
 
@@ -52,6 +58,7 @@
     border: 1px solid var(--color-frame);
     border-radius: var(--radius-panel);
     background: var(--color-surface);
+    min-inline-size: 0;
     overflow: clip;
   }
 
