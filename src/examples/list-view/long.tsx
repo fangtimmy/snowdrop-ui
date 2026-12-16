@@ -3,31 +3,39 @@ import ListView from '../../../templates/blocks/list-view';
 export const meta = {
   order: 3,
   label: '长文案',
-  note: '名字和说明都超长时截断成一行，徽标与时间不被挤走；没有状态和时间的行也站得直。',
+  note: '长姓名和长邮箱都截断成一行，勾选框、角色和状态不被挤走；已离职的吴桐按停用显示。',
 };
 
 export default function ListViewLong() {
   return (
     <ListView
-      title="进行中的工作"
-      note="设计系统 · 跨团队"
-      rows={[
+      note="工作区 · 设计系统 · 外协与离职成员"
+      defaultSelected={['chen']}
+      members={[
         {
-          id: 'migration',
-          name: '把设计系统的颜色变量从 oklch 迁到语义令牌（第二批，含深色模式覆盖）',
-          detail: '陈默 · 需要评审 14 个文件与 3 个皮肤，迁移后先跑一遍对比截图',
-          meta: '11-12 09:41',
-          initials: '迁',
-          open: true,
-          status: { label: '风险', tone: 'danger' },
+          id: 'chen',
+          name: '陈默（外协，合同到 2026-12-31，只做发布面板的图标替换）',
+          email: 'chen.mo.design-system-review@designsystem.cn',
+          role: '管理员',
+          active: '今天 09:41',
+          initials: '陈',
         },
         {
-          id: 'tokens',
-          name: '令牌命名收口',
-          detail: '林知 · 等待品牌组确认',
-          meta: '11-11 17:30',
-          initials: '令',
-          open: true,
+          id: 'zhou',
+          name: '周野',
+          email: 'zhou.ye.mobile-workbench-2026@designsystem.cn',
+          role: '编辑者',
+          active: '昨天 18:20',
+          initials: '周',
+        },
+        {
+          id: 'wu',
+          name: '吴桐',
+          email: 'wu.tong@designsystem.cn',
+          role: '只读',
+          active: '2026-10-28',
+          initials: '吴',
+          suspended: true,
         },
       ]}
     />

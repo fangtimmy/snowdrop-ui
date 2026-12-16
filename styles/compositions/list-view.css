@@ -1,9 +1,20 @@
 @scope ([data-ui]) {
   /* List view: the same shell as the other data blocks — frame, heading with a
-     divider, body, quiet foot — with a toolbar and selectable rows inside. */
-  /* A panel fills the column it is put in; a dashboard sets the width once, on
-     the grid, and every block follows. */
+     divider, body, quiet foot — with a toolbar, a column band and selectable
+     rows inside. The panel is its own container: the block is copied into a
+     560px side panel as readily as into a page, and the row has to drop its
+     last column by the width it is actually given, not by the viewport's. */
   .list-view {
+    /* One grid for the band and for every row, so a column caption sits over the
+       cells it names even when a name runs long. Five tracks: the checkbox, the
+       person, the role, the last activity, the state. */
+    --list-columns:
+      auto
+      minmax(0, 1fr)
+      calc(64 * var(--ui-unit))
+      calc(96 * var(--ui-unit))
+      calc(64 * var(--ui-unit));
+
     display: grid;
     box-sizing: border-box;
     inline-size: 100%;
@@ -11,6 +22,7 @@
        contents: a long row title truncates inside the row instead of widening
        the panel, which is what would push a phone sideways. */
     contain: inline-size;
+    container: list-view / inline-size;
     align-content: start;
     overflow: clip;
     border: 1px solid var(--color-frame);
@@ -20,6 +32,7 @@
 
   .list-view-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--space-3);
@@ -29,7 +42,8 @@
 
   .list-view-heading {
     display: grid;
-    gap: 2px;
+    flex: 1;
+    gap: calc(var(--space-1) / 2);
     min-inline-size: 0;
   }
 
@@ -48,8 +62,8 @@
   }
 
   /* A toolbar is a row of controls on one band: the search field takes the
-     slack, the buttons keep their text width, and the whole row wraps rather
-     than pushing the panel wide. */
+     slack, the filter and the order keep their text width, and the whole row
+     wraps rather than pushing the panel wide. */
   .list-view-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -70,6 +84,79 @@
     }
   }
 
+  /* The filter keeps the toolbar's control height but not the trigger's own
+     168px floor: a 390px panel holds the search and the filter side by side
+     only if the filter is allowed to be one word wide. */
+  .list-view-filter {
+    display: flex;
+    flex: none;
+    min-inline-size: 0;
+
+    & [data-slot='select-trigger'] {
+      min-inline-size: calc(112 * var(--ui-unit));
+    }
+  }
+
+  /* The batch bar is a band of its own, not a floating action bar: it pushes the
+     rows down while it is up, so nothing under it becomes unreadable. */
+  .list-view-selection {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-1) var(--space-4);
+    border-block-end: 1px solid var(--color-divider);
+    background: var(--color-subtle);
+  }
+
+  .list-view-selection-count {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--text-xs);
+  }
+
+  .list-view-selection-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  /* The column band is a table header that never becomes a table: 36 tall, the
+     captions faint, and the select-all checkbox in the first track. */
+  .list-view-band {
+    display: grid;
+    grid-template-columns: var(--list-columns);
+    align-items: center;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    block-size: var(--row-sm);
+    padding-inline: var(--space-4);
+    border-block-end: 1px solid var(--color-divider);
+    background: var(--color-surface);
+  }
+
+  .list-view-band-caption {
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A 16px mark gets a 24px hit box, and it is the same box in the band and in
+     every row, so the three captions to its right never drift. In a row the box
+     sits inside the row's own label, which makes the whole line the target. */
+  .list-view-check {
+    display: grid;
+    place-items: center;
+    inline-size: var(--control-xs);
+    block-size: var(--control-xs);
+    cursor: pointer;
+  }
+
   .list-view-rows {
     display: grid;
     margin: 0;
@@ -77,58 +164,54 @@
     list-style: none;
   }
 
-  /* A row is content on the row ladder, and the whole row is the target. It is a
-     button because pressing it selects it — the panel says which row you are
-     looking at, so the row has to be operable from the keyboard. */
+  .list-view-rows > li + li { border-block-start: 1px solid var(--color-divider); }
+
+  /* A row is content on the row ladder: exactly --row-lg, because its two lines
+     are both ellipsised onto one line each. The whole line is the target: it is a
+     label around the checkbox, so pressing the name, the role or the email
+     toggles the same state a keyboard user reaches with Tab and Space. */
   .list-view-row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: var(--list-columns);
     align-items: center;
     gap: var(--space-3);
     box-sizing: border-box;
     inline-size: 100%;
     block-size: var(--row-lg);
     padding-inline: var(--space-4);
-    border: 0;
-    border-radius: 0;
-    background: transparent;
     color: inherit;
-    font: inherit;
-    text-align: start;
     cursor: pointer;
     transition: background var(--motion-fast);
 
     @media (hover: hover) {
-      &:hover:where(:not([aria-pressed='true'])) { background: var(--color-hover); }
-
-      /* A selected row is still selected under the pointer: hover deepens the
-         selection instead of replacing it with the neutral tint. */
-      &[aria-pressed='true']:hover {
-        background: color-mix(in srgb, var(--color-selection) 95%, var(--color-text));
-      }
+      &:hover:where(:not([data-suspended])) { background: var(--color-hover); }
     }
 
-    /* A row only changes colour when pressed; nothing moves on a line. */
-    &:active:where(:not([aria-pressed='true'])) {
-      background: var(--color-pressed);
-      transition-duration: var(--motion-press);
-    }
+    /* A row only changes colour under the pointer; nothing moves on a line. */
+    &:active:where(:not([data-suspended])) { background: var(--color-pressed); }
 
-    &:focus-visible {
-      outline: 1px solid var(--color-focus-line);
-      outline-offset: -1px;
-    }
+    /* Stayed behind is a state, not a mistake: the row keeps its place and its
+       ink drops one step, and the checkbox it no longer has is what says the
+       person can no longer be acted on. */
+    &[data-suspended] {
+      cursor: default;
 
-    /* Selected is a fill, not an outline: the panel already has a border, and a
-       second line inside it would read as a field. The fill is the data
-       selection colour, so the accent stays on the panel's primary action. */
-    &[aria-pressed='true'] {
-      background: var(--color-selection);
+      & .list-view-name { color: var(--color-muted); }
+      & .list-view-email { color: var(--color-faint); }
+      & .list-view-avatar { color: var(--color-faint); }
     }
+  }
+
+  .list-view-person {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-inline-size: 0;
   }
 
   .list-view-avatar {
     display: grid;
+    flex: none;
     place-items: center;
     inline-size: var(--control-sm);
     block-size: var(--control-sm);
@@ -143,12 +226,14 @@
 
   .list-view-copy {
     display: grid;
-    gap: 1px;
+    gap: calc(var(--space-1) / 2);
     min-inline-size: 0;
   }
 
   .list-view-name,
-  .list-view-detail {
+  .list-view-email,
+  .list-view-role,
+  .list-view-active {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -160,33 +245,51 @@
     line-height: 1.35;
   }
 
-  .list-view-detail {
+  .list-view-email {
     color: var(--color-muted);
     font-size: var(--text-sm);
     line-height: 1.4;
   }
 
-  /* The badge and the time travel together, so a row without one of them still
-     lines its text up with the rows above and below. */
-  .list-view-trailing {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
+  /* Role and activity are facts about the person, so they read at the small
+     text step and keep their columns: the badge in the last track is the only
+     thing that changes with state. */
+  .list-view-role {
+    color: var(--color-text);
+    font-size: var(--text-sm);
   }
 
-  .list-view-meta {
-    flex: none;
+  .list-view-active {
     color: var(--color-faint);
     font-size: var(--text-xs);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+  }
+
+  .list-view-status {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
   }
 
   .list-view-empty {
     display: grid;
     justify-items: start;
-    gap: 2px;
+    gap: calc(var(--space-1) / 2);
     padding: var(--space-6) var(--space-4);
+  }
+
+  /* A mark, not a tile: the empty block carries no frame of its own, so the
+     glyph is the muted ink and the sentence does the explaining. */
+  .list-view-empty-icon {
+    display: inline-grid;
+    place-items: center;
+    margin-block-end: calc(var(--space-1) / 2);
+    color: var(--color-icon);
+
+    & > svg {
+      inline-size: var(--icon-lg);
+      block-size: var(--icon-lg);
+    }
   }
 
   .list-view-empty-title {
@@ -196,29 +299,65 @@
   }
 
   .list-view-empty-note {
-    margin: 0;
     max-inline-size: 42ch;
+    margin: 0;
     color: var(--color-muted);
     font-size: var(--text-xs);
     line-height: 1.5;
   }
 
+  .list-view-empty > button { margin-block-start: var(--space-1); }
+
+  /* The count goes first and the pages second; on a phone the two trade rows
+     rather than squeezing the page numbers off the edge. */
   .list-view-foot {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-2) var(--space-4);
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-1) var(--space-4);
     border-block-start: 1px solid var(--color-divider);
     background: var(--color-subtle);
     color: var(--color-faint);
     font-size: var(--text-xs);
   }
 
-  .list-view-foot-selected {
+  .list-view-foot-count {
+    font-variant-numeric: tabular-nums;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* The column band's three right-hand tracks leave before the name does:
+     activity first (it is the least load-bearing), then the role. State stays,
+     because 在用 / 已停用 is the row's answer, not decoration. */
+  @container list-view (inline-size < 560px) {
+    .list-view-band,
+    .list-view-row {
+      grid-template-columns:
+        auto
+        minmax(0, 1fr)
+        calc(64 * var(--ui-unit))
+        calc(64 * var(--ui-unit));
+    }
+
+    .list-view-active,
+    .list-view-band-caption[data-column='active'] { display: none; }
+  }
+
+  @container list-view (inline-size < 460px) {
+    .list-view-band,
+    .list-view-row {
+      grid-template-columns:
+        auto
+        minmax(0, 1fr)
+        calc(64 * var(--ui-unit));
+    }
+
+    .list-view-role,
+    .list-view-band-caption[data-column='role'] { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -227,7 +366,11 @@
 
   @media (forced-colors: active) {
     .list-view { border: 1px solid CanvasText; }
-    .list-view-row[aria-pressed='true'] { outline: 1px solid Highlight; outline-offset: -1px; }
-    .list-view-avatar { box-shadow: inset 0 0 0 1px CanvasText; }
+    /* The avatar's inset line is a box-shadow, which forced colours drop: the
+       ring is redrawn as an outline so the face keeps a boundary. */
+    .list-view-avatar { box-shadow: none; outline: 1px solid CanvasText; outline-offset: -1px; }
+    /* The badge's fill is a system colour in forced colours, so the state needs
+       an edge that is not the fill. */
+    .list-view-status .badge { border-color: CanvasText; }
   }
 }

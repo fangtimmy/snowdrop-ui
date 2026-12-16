@@ -6,7 +6,7 @@
   .settings {
     --settings-aside: calc(112 * var(--ui-unit));
     --settings-block-size: auto;
-    --settings-field: calc(120 * var(--ui-unit));
+    --settings-field: calc(176 * var(--ui-unit));
 
     display: grid;
     grid-template-rows: minmax(0, 1fr);
@@ -95,6 +95,8 @@
     outline-offset: -1px;
   }
 
+  /* The head never scrolls: the section's name and the read-only line stay up
+     while the rows move under them. */
   .settings-body {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
@@ -116,6 +118,16 @@
     color: var(--color-muted);
     font-size: var(--text-sm);
     line-height: 1.5;
+  }
+
+  /* One scroll region for the rows and whatever section follows them, so the
+     second section cannot be pinned under a first one that never ends. */
+  .settings-scroll {
+    display: grid;
+    align-content: start;
+    gap: var(--space-5);
+    min-block-size: 0;
+    overflow-y: auto;
   }
 
   /* Rows are rows: --row-lg is the floor, and a note that wraps grows the row
@@ -150,18 +162,67 @@
     min-inline-size: 0;
   }
 
-  .settings .settings-list {
-    align-content: start;
-    min-block-size: 0;
-    overflow-y: auto;
+  .settings .settings-list { align-content: start; }
+
+  /* A section under the rows: its own small heading, then its own list. The gap
+     to the rows above is the scroll region's gap, not a margin, so the two
+     sections stay the same distance apart at every density. */
+  .settings-sub { display: grid; gap: var(--space-2); align-content: start; }
+
+  .settings-subhead { display: grid; gap: calc(var(--space-1) / 2); }
+
+  .settings-subtitle {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
   }
 
-  /* The system's own empty state, at the height a panel body can spare. */
-  .settings .empty-state {
-    min-block-size: 0;
-    padding: var(--space-3) var(--space-4);
-    overflow-y: auto;
-    align-content: center;
+  .settings-subnote {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.45;
+  }
+
+  .settings-invites {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* An invitation is a person who is not in the directory yet: the email is the
+     name, the note says who sent it and when, and only the seat it will take is
+     still unknown. */
+  .settings .settings-invite {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    min-block-size: var(--row-md);
+    padding-block: var(--space-2);
+    border-block-start: 1px solid var(--color-divider);
+
+    &:first-child {
+      padding-block-start: 0;
+      border-block-start: 0;
+    }
+
+    & .settings-label { overflow-wrap: anywhere; }
+  }
+
+  .settings-invite-end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* The empty state keeps the panel's own rhythm: it is the same empty-state
+     box, at the height a section under the rows can spare. */
+  .settings .settings-empty {
+    padding: var(--space-4) var(--space-4);
   }
 
   .settings-bar {
@@ -187,6 +248,32 @@
     gap: var(--space-2);
   }
 
+  /* An observer's page: the rows keep their labels and their reasons, and only
+     the controls step back (each control carries its own disabled ink). The line
+     at the top says why, so a dim control is never the only explanation. */
+  .settings[data-readonly] .settings-row { cursor: default; }
+
+  /* Below 520px of its own width a label, its note and a 176px control no longer
+     fit on one line: the control moves under the words and takes the full width,
+     which is what keeps the note from being squeezed to one word per line. */
+  @container settings (inline-size < 520px) {
+    .settings .settings-row {
+      flex-direction: column;
+      align-items: stretch;
+      padding-block: var(--space-2);
+    }
+
+    .settings .settings-control {
+      inline-size: 100%;
+      justify-content: flex-start;
+      padding-block-start: var(--space-1);
+    }
+
+    /* An action row's button is not a field: it keeps its own width and sits
+       under the words at the start of the line. */
+    .settings .settings-control > button { flex: none; }
+  }
+
   /* Below 400px a 112px rail leaves a row no room for a control beside its
      text: the rail becomes a bar above the body, which keeps the full width. */
   @container settings (inline-size < 400px) {
@@ -197,11 +284,10 @@
 
     .settings-nav {
       flex-direction: row;
+      flex-wrap: wrap;
       padding: var(--space-1) var(--space-2);
       border-inline-end: 0;
       border-block-end: 1px solid var(--color-line);
-      overflow-x: auto;
-      overflow-y: hidden;
     }
   }
 
@@ -216,5 +302,7 @@
       outline: 1px solid Highlight;
       outline-offset: -1px;
     }
+
+    .settings-invite { border-color: CanvasText; }
   }
 }
