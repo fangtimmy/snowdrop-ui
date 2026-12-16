@@ -17,20 +17,25 @@
   }
 
   /* One star: the icon the app passes in, with the SDK's own radio buttons laid
-     over it. The star paints; the radio over it is what is pressed and focused. */
+     over it. The star paints; the radio over it is what is pressed and focused.
+     The star is `--icon-lg` (20) and not the small icon: with the `--space-1` gap
+     the stars sit on a 24 pitch, which is the control ladder's floor and the
+     spacing WCAG 2.5.8 asks of a target this size. A half-star's two halves are
+     10 wide because the step splits the same box — that is the caller opting in
+     to a denser row, not a defect of this size. */
   [data-slot='rating-item'] {
     position: relative;
     display: inline-grid;
     place-items: center;
-    inline-size: var(--icon-md);
-    block-size: var(--icon-md);
+    inline-size: var(--icon-lg);
+    block-size: var(--icon-lg);
     color: var(--color-line);
     cursor: pointer;
     transition: color var(--motion-fast), scale var(--motion-fast) var(--motion-spring);
 
     & > svg {
-      inline-size: var(--icon-md);
-      block-size: var(--icon-md);
+      inline-size: var(--icon-lg);
+      block-size: var(--icon-lg);
       fill: none;
       pointer-events: none;
     }
