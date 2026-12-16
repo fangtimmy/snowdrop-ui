@@ -6,7 +6,7 @@
 // matches within the tolerances below (or lists the field as accepted).
 import { chromium } from 'playwright';
 import { resolve } from 'node:path';
-import { suites } from './suites.mjs';
+import { suites } from './suites/index.mjs';
 import { measureInPage } from './measure.mjs';
 
 const root = resolve(import.meta.dir, '../..');
