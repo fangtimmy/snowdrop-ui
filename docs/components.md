@@ -127,6 +127,23 @@ import { Button } from '@ui-sdk/react/button';
 
 分段控制直接用 `SegmentedControl`、`SegmentedControlItem`、`SegmentedControlIndicator`；轨道高 `--control-md`，`data-block` 撑满宽度，滑块变量由 SDK 写入。
 
+### 连续操作与快捷键
+
+并排执行的动作放进 `.button-group`；每个按钮仍可独立聚焦，不用它代替选项组。键帽用原生 `kbd`，只展示按键，不拦截键盘事件。
+
+```tsx
+import { Button } from '@ui-sdk/react/button';
+
+<div className="button-group" role="group" aria-label="编辑记录">
+  <Button>撤销</Button>
+  <Button disabled>重做</Button>
+</div>
+```
+
+```tsx
+<kbd className="kbd">Esc</kbd>
+```
+
 ## 浮层与菜单
 
 Popover、Tooltip、Menu、Select、Combobox、Command、Dialog 和 AlertDialog 来自同名的 `@ui-sdk/react/*` 模块；浮层表面、选项行和分隔线由 `components/overlay.css` 统一。

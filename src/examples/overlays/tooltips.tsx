@@ -26,7 +26,7 @@ export default function OverlayTooltips() {
         <TooltipTrigger data-size="sm">
           <Search aria-hidden="true" />
           搜索
-          <kbd>⌘K</kbd>
+          <kbd className="kbd">⌘K</kbd>
         </TooltipTrigger>
         <TooltipContent side="top">打开命令面板</TooltipContent>
       </Tooltip>

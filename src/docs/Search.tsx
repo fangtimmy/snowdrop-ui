@@ -19,7 +19,7 @@ export function SearchTrigger({ onOpen }: { onOpen: () => void }) {
     <button type="button" className="docs-search-trigger" aria-label={`搜索 ${modifier}K`} aria-keyshortcuts="Control+k Meta+k" onClick={onOpen}>
       <SearchIcon size={15} aria-hidden="true" />
       <span className="docs-search-trigger-label">搜索</span>
-      <kbd aria-hidden="true">
+      <kbd className="kbd" aria-hidden="true">
         {modifier}
         <span>K</span>
       </kbd>

@@ -1,7 +1,7 @@
 export const meta = {
   order: 2,
-  label: '语义与形状',
-  note: '色调、表面和形状各管一件事，可以叠在同一个徽标上；圆点跟着色调走。',
+  label: '语义与变体',
+  note: '色调表达状态，表面控制强调程度；圆点跟着色调走。',
 };
 
 export default function BadgeSemantics() {

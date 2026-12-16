@@ -146,6 +146,7 @@
 | `.badge` | `components/badge.css`、`compositions/sidebar.css` |
 | `.badge-dot` | `components/badge.css` |
 | `.input-action` | `components/button.css`、`components/fields.css` |
+| `.button-group` | `components/button.css` |
 | `.calendar-head` | `components/calendar.css` |
 | `.carousel-demo` | `components/carousel.css` |
 | `.carousel-stage` | `components/carousel.css` |
@@ -158,6 +159,7 @@
 | `.checkbox` | `components/choices.css`、`components/table.css`、`compositions/action-bar.css` |
 | `.radio` | `components/choices.css` |
 | `.switch` | `components/choices.css` |
+| `.kbd` | `components/command.css` |
 | `.command-search` | `components/command.css` |
 | `.dialog-icon` | `components/dialog.css` |
 | `.dialog-actions` | `components/dialog.css` |

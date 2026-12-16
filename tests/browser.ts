@@ -127,6 +127,20 @@ async function pooled(task: () => Promise<void>) {
 /** A test that owns its page and can run beside others. */
 const heavy = (name: string, body: () => Promise<void>) => test.concurrent(name, () => pooled(body));
 
+test('grouped actions keep independent disabled states', async () => {
+  await open('buttons');
+  const group = page.getByRole('group', { name: '发布排期' });
+  const previous = group.getByRole('button', { name: '上周' });
+  const next = group.getByRole('button', { name: '下周' });
+  await previous.click();
+  expect(await previous.isDisabled()).toBe(true);
+  expect(await next.isEnabled()).toBe(true);
+  await group.getByRole('button', { name: '今天' }).press('Enter');
+  expect(await previous.isEnabled()).toBe(true);
+  await next.click();
+  expect(await next.isDisabled()).toBe(true);
+});
+
 test('the theme choice reaches the document', async () => {
   await page.getByRole('radio', { name: '深色' }).click();
   await assertAttribute(page.locator('html'), 'data-theme', 'dark');

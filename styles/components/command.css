@@ -1,4 +1,23 @@
 @scope ([data-ui]) {
+  /* A native keycap only describes a shortcut. */
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--space-1) / 2);
+    min-inline-size: var(--control-xs);
+    min-block-size: var(--control-xs);
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-xs);
+    background: var(--color-subtle);
+    color: var(--color-muted);
+    font: 500 var(--text-sm)/1.25 var(--font-sans);
+    white-space: nowrap;
+    vertical-align: middle;
+
+    @media (forced-colors: active) { border: 1px solid CanvasText; }
+  }
+
   /* A command palette is a panel, not a field: it keeps the overlay radius and
      inset so its rows nest the same way as a menu's, and it sits in the flow
      with a hairline instead of a shadow. */

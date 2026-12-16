@@ -123,11 +123,11 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
               ))}
             </CommandList>
             <div className="docs-search-foot" aria-hidden="true">
-              <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
-              <span><kbd>↵</kbd> 打开</span>
-              <span><kbd>Esc</kbd> 关闭</span>
+              <span><kbd className="kbd">↑</kbd><kbd className="kbd">↓</kbd> 选择</span>
+              <span><kbd className="kbd">↵</kbd> 打开</span>
+              <span><kbd className="kbd">Esc</kbd> 关闭</span>
               <span className="grow" />
-              <span><kbd>{modifier}</kbd><kbd>K</kbd></span>
+              <span><kbd className="kbd">{modifier}</kbd><kbd className="kbd">K</kbd></span>
             </div>
           </Command>
         </div>

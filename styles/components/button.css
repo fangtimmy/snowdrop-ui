@@ -285,6 +285,47 @@
     }
   }
 
+  /* A group joins independent actions. State and tab stops belong to each
+     button. Select only actions: popup content can also be a direct child. */
+  .button-group {
+    display: inline-flex;
+    align-items: stretch;
+    max-inline-size: 100%;
+    vertical-align: middle;
+
+    & > :is([data-slot='button'], [data-slot='menu-trigger']):not([hidden]) {
+      --_press-scale: 1;
+      position: relative;
+      border-radius: 0;
+
+      &:nth-child(1 of :is([data-slot='button'], [data-slot='menu-trigger']):not([hidden])) {
+        border-start-start-radius: var(--radius-button);
+        border-end-start-radius: var(--radius-button);
+      }
+
+      &:nth-last-child(1 of :is([data-slot='button'], [data-slot='menu-trigger']):not([hidden])) {
+        border-start-end-radius: var(--radius-button);
+        border-end-end-radius: var(--radius-button);
+      }
+    }
+
+    /* Use ::before: ::after is already the pending indicator. */
+    & > :is([data-slot='button'], [data-slot='menu-trigger']):not([hidden])
+      ~ :is([data-slot='button'], [data-slot='menu-trigger'])::before {
+      content: '';
+      position: absolute;
+      inset-block: 25%;
+      inset-inline-start: -1px;
+      border-inline-start: 1px solid currentColor;
+      opacity: .2;
+      pointer-events: none;
+    }
+
+    @media (forced-colors: active) {
+      & > :is([data-slot='button'], [data-slot='menu-trigger'])::before { opacity: 1; }
+    }
+  }
+
   @media (forced-colors: active) {
     :where(
       [data-slot='button'],
