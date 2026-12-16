@@ -26,11 +26,15 @@
   :where(.badge)[data-tone='info'] { --_tone: var(--color-info); }
 
   :where(.badge)[data-tone] {
+    --_strength-light: 70%;
+    --_strength-dark: 80%;
+
     color: light-dark(
-      color-mix(in oklab, var(--_tone) 70%, var(--color-text)),
-      color-mix(in oklab, var(--_tone) 80%, var(--color-text))
+      color-mix(in oklab, var(--_tone) var(--_strength-light), var(--color-text)),
+      color-mix(in oklab, var(--_tone) var(--_strength-dark), var(--color-text))
     );
   }
+
 
   :where(.badge)[data-variant='outline'] {
     background: transparent;

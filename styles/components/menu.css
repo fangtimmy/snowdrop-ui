@@ -31,6 +31,11 @@
     & > :not([popover]) { flex: none; }
   }
 
+  /* HeroUI sets menu labels at medium: a row is a target to scan, not body copy. */
+  :where([data-slot='menu-item'], [data-slot='menu-checkbox-item'], [data-slot='menu-radio-item']) {
+    font-weight: 500;
+  }
+
   /* A label and its optional second line form one flexible column. */
   :where([data-slot='menu-item'], [data-slot='menu-checkbox-item'], [data-slot='menu-radio-item']) > span:has(> small) {
     min-inline-size: 0;

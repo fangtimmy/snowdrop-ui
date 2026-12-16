@@ -1,0 +1,105 @@
+# 组件的深度
+
+**深度不是样式条数，是能表达多少个真实决定。** HeroUI 的按钮有七八种样子，其中有些是职责不同，有些只是换了个颜色。我们只补前一种。
+
+## 四个维度，各管一件事
+
+| 维度 | 回答的问题 | 例子 |
+| --- | --- | --- |
+| `variant` | 这个动作在页面里有多重 | primary 主操作、secondary 次操作、outline 边界操作、ghost 低干扰、text 行内 |
+| `tone` | 它是哪种语义 | accent、danger、success、warning、info |
+| `size` | 占多少空间 | sm / md / lg，图标按钮 icon / icon-sm |
+| `state` | 现在是什么状态 | 由 SDK 给：disabled、pending、selected、open、invalid |
+
+状态不是变体。选中、展开、等待、禁用来自 SDK 的属性，样式只负责让它们看得见。
+
+## 什么时候才加一个变体
+
+三条同时成立才加：
+
+1. 它在真实界面里承担**不同职责**，不是同一职责的另一种画法；
+2. 它不能由已有原语**组合**出来；
+3. 加上它之后，起草组件的人更容易选对，而不是更难。
+
+不加的情况：
+
+- 只为换颜色的变体 —— 那是 `tone`。
+- 颜色 × 尺寸 × 形态的全矩阵 —— 只写真实出现过的组合。
+- 能组合出来的组件 —— CloseButton 是带图标的 button，IconButton 是 button 的图标尺寸，TrendChip 是 chip 加图标和数值。
+- 同一形状的不同名字 —— tabs 与 segmented 共用一条选择条，Progress 的无值态就是加载圈。
+
+## 与 HeroUI 的差距
+
+从 HeroUI 3.2.9 的样式表里读出的修饰类，和我们 `styles/components/` 里实际写的 `data-*` 值对比。HeroUI 有、我们没有的部分，逐条给决定。
+
+### 按钮
+
+HeroUI：`primary secondary tertiary ghost outline` + `danger` + `danger-soft` + `full-width` + `icon-only` + `sm md lg`。
+
+我们有：`primary secondary ghost text danger`，尺寸 `sm md lg icon icon-sm`，整宽用 `[data-block]`，危险幽灵按钮用 `ghost + data-tone="danger"`。
+
+| 缺 | 决定 |
+| --- | --- |
+| `tertiary` | 已有 `text` 承担同一职责，不新增别名 |
+| `outline` | **加**。边界操作（取消、导出、次要导航）在灰底页面上需要一条线，不是在灰底上再叠灰底 |
+| `danger-soft` | 由 `ghost + tone=danger` 表达，不新增 |
+| `full-width` / `icon-only` | 已有 `data-block` / `data-size="icon"` |
+
+### 标签
+
+HeroUI：chip 默认是柔和的，`soft` 是它的默认形态，颜色 `accent primary success warning danger default`，尺寸 `sm lg`；另有 `tag` 组件和 badge 的角标定位。
+
+我们有：`badge` 一个原语，`data-variant` 为 `soft(默认) outline ghost solid`，`data-tone` 为 `accent success warning danger info`。
+
+| 缺 | 决定 |
+| --- | --- |
+| `primary` 色调 | 就是 `accent`，不加同义词 |
+| `tag` | 与 chip 同形同义，合并 |
+| 角标定位 | **加**到 badge（`data-placement` 四角），它是布局职责，不是新组件 |
+
+### 头像
+
+HeroUI：`sm lg`，`soft`（透明底），fallback 有五种色调。
+
+我们有：`xs sm md lg`，没有色调。
+
+| 缺 | 决定 |
+| --- | --- |
+| `soft` | **加**。列表里重复出现的头像用透明底，避免一行五个灰块 |
+| fallback 色调 | **加** `data-tone`，读 `*-soft-foreground`，和 badge 一致 |
+
+### 标签页
+
+HeroUI：`primary`（下划线）与 `secondary`（胶囊轨道）两种形态。
+
+我们有：只有下划线。
+
+| 缺 | 决定 |
+| --- | --- |
+| `secondary` | **加**。它和 segmented 是同一个视觉原语，两种语义各留各的行为：tabs 关联面板，segmented 是表单值 |
+
+### 卡片、表面
+
+HeroUI：`default secondary tertiary transparent`。
+
+我们：卡片由 `.panel` / 组合层提供，只有一档。
+
+| 缺 | 决定 |
+| --- | --- |
+| `secondary` | **加**。同页里嵌套的卡片需要更浅的一档 |
+| `tertiary` / `transparent` | 未出现真实场景，暂不加 |
+
+### 只组合、不建组件
+
+`close-button`、`toggle-button`、`tag`、`spinner`、`progress-circle`、`trend-chip` 都不建独立组件：前者是 button 的尺寸与位置，进度环是 progress 的 `data-shape="circle"` 无值态，trend-chip 是 chip + 图标 + 数值。
+
+## 实施顺序
+
+每加一个变体都要同时做四件事，缺一件就不算完成：
+
+1. `styles/components/<id>.css` 里写清它和邻居的区别（一句注释，说职责不描述像素）；
+2. `src/specimens/<id>.tsx` 加一格，`covers` 里补上这个值（`tests/specimens.ts` 会核对不多不少）；
+3. 该组件的对照 suite 里加一个 probe，`bun run parity` 出 `sheet-*.png`，**看一眼**再定；
+4. 在 `docs/visual-parity.md` 记「改」或「留」。
+
+顺序：按钮 outline → tabs secondary → 头像色调与 soft → badge 角标 → 卡片 secondary → 通知语调。

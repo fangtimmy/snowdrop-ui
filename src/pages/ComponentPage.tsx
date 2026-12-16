@@ -5,6 +5,7 @@ import Examples from '../docs/examples';
 import BlockSource from '../docs/BlockSource';
 import { usePreviewSearch } from '../docs/theme';
 import { PropsTables, type Spec } from './PropsTables';
+import Specimen from './Specimen';
 import './component-page.css';
 
 /**
@@ -26,6 +27,7 @@ export default function ComponentPage({ section, specs }: {
     <main className="page component-page">
       <p className="component-group">{section.group}</p>
       <Section id={section.id} title={section.title} note={section.note}>
+        <Specimen id={section.id} />
         <Examples id={section.id} code={!section.block} />
       </Section>
 

@@ -1,0 +1,166 @@
+@layer app {
+  /* The catalogue sits above the examples on a component page: a grid of every
+     variant, not another set of scenes. Cells share one plate so the eye compares
+     the control, not the container. */
+  .specimen {
+    display: grid;
+    gap: 14px;
+    margin-block-end: 8px;
+  }
+
+  .specimen-head {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .specimen-head h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+
+  .specimen-head p {
+    margin: 2px 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .specimen-themes {
+    display: inline-flex;
+    flex: none;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--radius-panel);
+    background: var(--color-subtle);
+  }
+
+  .specimen-themes button {
+    block-size: var(--control-xs);
+    padding-inline: var(--space-3);
+    border: 0;
+    border-radius: calc(var(--radius-panel) - 2px);
+    background: transparent;
+    color: var(--color-muted);
+    font: inherit;
+    font-size: var(--text-xs);
+    cursor: pointer;
+  }
+
+  .specimen-themes button[aria-pressed='true'] {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-small);
+  }
+
+  .specimen-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  /* Two columns only when there is room for two readings of the same cell; a
+     squeezed pair hides the difference it exists to show. */
+  @container (inline-size > 720px) {
+    .specimen-columns[data-theme-mode='both'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .specimen-column {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    min-inline-size: 0;
+    padding: 12px;
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-panel);
+    background: var(--color-canvas);
+    color: var(--color-text);
+  }
+
+  .specimen-column-label {
+    margin: 0;
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+  }
+
+  .catalogue {
+    display: grid;
+    gap: 18px;
+  }
+
+  .catalogue-group {
+    display: grid;
+    gap: 8px;
+    min-inline-size: 0;
+  }
+
+  .catalogue-head {
+    display: grid;
+    gap: 1px;
+  }
+
+  .catalogue-head h3 {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .catalogue-head p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+
+  .catalogue-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .catalogue-cell {
+    display: grid;
+    gap: 6px;
+    min-inline-size: 0;
+    padding: 10px;
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+  }
+
+  .catalogue-label {
+    margin: 0;
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* One baseline for every cell: the control sits on the same line whether it is
+     a text button or a 16px checkbox. */
+  .catalogue-stage {
+    display: flex;
+    align-items: center;
+    min-block-size: 40px;
+    min-inline-size: 0;
+  }
+
+  .specimen-pending {
+    block-size: 240px;
+    border-radius: var(--radius-panel);
+    background: var(--color-sunken);
+  }
+
+  @media (forced-colors: active) {
+    .specimen-column,
+    .catalogue-cell { border: 1px solid CanvasText; }
+  }
+}
