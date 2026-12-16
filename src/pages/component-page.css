@@ -11,6 +11,22 @@
     text-transform: uppercase;
   }
 
+  /* The specimen is an inventory: one line below the examples, opened when a
+     reader wants to check a variant rather than read a scenario. */
+  .specimen-drawer {
+    margin-block-start: 32px;
+    padding-block-start: 16px;
+    border-block-start: 1px solid var(--color-line);
+  }
+
+  .specimen-drawer > summary {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  .specimen-drawer[open] > summary { margin-block-end: 16px; }
+
   /* The demo's own file, so a reader can start from working code instead of the
      smallest snippet that fits a page. */
   .component-source {

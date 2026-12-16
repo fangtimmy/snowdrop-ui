@@ -27,8 +27,13 @@ export default function ComponentPage({ section, specs }: {
     <main className="page component-page">
       <p className="component-group">{section.group}</p>
       <Section id={section.id} title={section.title} note={section.note}>
-        <Specimen id={section.id} />
         <Examples id={section.id} code={!section.block} />
+        {/* The inventory is a reference, not the first thing a reader needs:
+            the examples are what a page is for. Kept one click away, after them. */}
+        <details className="specimen-drawer">
+          <summary>全部变体与尺寸</summary>
+          <Specimen id={section.id} />
+        </details>
       </Section>
 
       {section.block && <BlockSource id={section.block} />}

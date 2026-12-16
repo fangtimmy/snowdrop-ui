@@ -43,7 +43,7 @@ function Grid({ groups }: { groups: Group[] }) {
 const THEMES = [['both', '并排'], ['light', '浅色'], ['dark', '深色']] as const;
 
 /**
- * The complete visual inventory of one component, above its examples.
+ * The complete visual inventory of one component, kept below its examples.
  *
  * Two columns by default: the same cells in light and dark, side by side, because
  * a palette problem is a comparison, not a page you remember from yesterday. The

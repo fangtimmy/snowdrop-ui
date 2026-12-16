@@ -17,8 +17,8 @@ export default function ButtonVariants() {
         <Button data-variant="primary" data-tone="danger">删除项目</Button>
       </div>
       <div className="row">
-        <span className="field-hint">查看全部</span>
-        <Button data-variant="text">查看全部</Button>
+        <span className="field-hint">变更会在两分钟后自动保存。</span>
+        <Button data-variant="text">查看变更</Button>
       </div>
     </div>
   );
