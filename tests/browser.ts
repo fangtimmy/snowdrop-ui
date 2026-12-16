@@ -49,6 +49,10 @@ beforeAll(async () => {
 async function open(id: string, example = 1) {
   await page.goto(`${server.url.origin}/components/${id}`);
   await page.locator(`#${id} .example-preview`).nth(example - 1).waitFor();
+  // The example is a lazy chunk. The frame exists before the component does, and
+  // a test that samples a state in that gap reads an empty page — which on a slow
+  // runner is the difference between "the accordion has three items" and zero.
+  await page.locator(`#${id} .example-preview > *`).nth(example - 1).waitFor();
 }
 
 /**
@@ -65,7 +69,7 @@ afterAll(async () => {
   server?.stop(true);
 });
 
-async function waitFor<T>(read: () => Promise<T>, ok: (value: T) => boolean, timeout = 4000) {
+async function waitFor<T>(read: () => Promise<T>, ok: (value: T) => boolean, timeout = 6000) {
   const start = Date.now();
   while (Date.now() - start < timeout) {
     const value = await read();
@@ -102,8 +106,10 @@ const settle = () =>
 // running axe; those are worth overlapping. The pool is bounded because the CI
 // runner has four cores — more pages than that only trade CPU for context
 // switching — and because the rest of the file shares one page in order to stay
-// ordered.
-const POOL = 3;
+// ordered. WebKit and Firefox get one slot: under contention their own layout and
+// floating-position work starves, and a menu that never reaches a stable box is a
+// red test that says nothing about the stylesheet.
+const POOL = browserName === 'chromium' ? 3 : 1;
 let running = 0;
 const waiting: Array<() => void> = [];
 
