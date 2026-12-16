@@ -13,7 +13,7 @@ const suite = {
   slider: {
     components: ['slider'],
     title: '滑块',
-    height: 830,
+    height: 1060,
     fixtures: { hero: 'slider.jsx', ours: 'slider.jsx' },
     probes: [
       // 24 of control band rather than the rail's 20: the hit area's 24 floor.
@@ -38,6 +38,19 @@ const suite = {
       { key: 'range/thumb', within: '#budget', selector: '[data-slot=slider-thumb]', index: 1 },
       { key: 'range/fill', within: '#budget', selector: { hero: '[data-slot=slider-fill]', ours: '[data-slot=slider-indicator]' }, accept: ['width', 'radius'] },
       { key: 'disabled/thumb', within: '#hold', selector: '[data-slot=slider-thumb]' },
+      // Vertical is the same four parts turned, so the same numbers have to hold
+      // on the other axis: a 20 rail across, a 28 thumb along it, and the knob
+      // rotated with them. The three columns also prove one height reaches all
+      // of them, which is the thing a vertical slider cannot be used without.
+      { key: 'channels/root', within: '#channels', selector: '[data-slot=slider]' },
+      // The reference reserves half a thumb inside the track (12 of transparent
+      // border) and ours keeps the thumb's edge on the rail's edge, so the
+      // padding is the same accepted structural difference as the horizontal
+      // track above; the visible rail, the 20 across and the 28 thumb are not.
+      { key: 'channels/track', within: '#channels', selector: '[data-slot=slider-track]', accept: ['padding'] },
+      { key: 'channels/thumb', within: '#channels', selector: '[data-slot=slider-thumb]' },
+      { key: 'channels/knob', within: '#channels', selector: '[data-slot=slider-thumb]', pseudo: { hero: '::after', ours: '::after' } },
+      { key: 'channels/output', within: '#channels', selector: { hero: '[data-slot=slider-output]', ours: '[data-slot=slider-value]' } },
     ],
     // Keyboard focus: the one state where the two implementations are known to
     // differ on purpose (a ring outside vs a line inside the thumb).

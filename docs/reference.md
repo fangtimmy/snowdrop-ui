@@ -577,7 +577,7 @@
 | `data-checked` | （存在即可） | `components/choices.css`、`components/table.css`、`components/tree.css`、`compositions/segmented.css` |
 | `data-indeterminate` | （存在即可） | `components/choices.css`、`components/progress.css`、`components/tree.css` |
 | `data-channel` | `alpha` | `components/color-picker.css` |
-| `data-orientation` | `vertical`、`horizontal` | `components/color-picker.css`、`components/menubar.css`、`components/navigation-menu.css`、`components/number-input.css`、`components/resizable.css`、`components/scroll-area.css`、`components/separator.css`、`components/tabs.css`、`components/timeline.css`、`components/toggle.css`、`compositions/segmented.css`、`compositions/stepper.css` |
+| `data-orientation` | `vertical`、`horizontal` | `components/color-picker.css`、`components/menubar.css`、`components/navigation-menu.css`、`components/number-input.css`、`components/resizable.css`、`components/scroll-area.css`、`components/separator.css`、`components/slider.css`、`components/tabs.css`、`components/timeline.css`、`components/toggle.css`、`compositions/segmented.css`、`compositions/stepper.css` |
 | `data-side` | `bottom`、`top`、`left`、`right` | `components/drawer.css`、`components/hover-card.css` |
 | `data-dragging` | （存在即可） | `components/drawer.css`、`components/file-input.css`、`components/image-cropper.css`、`components/resizable.css`、`components/scroll-area.css`、`components/slider.css` |
 | `data-invalid` | （存在即可） | `components/field.css`、`components/fields.css` |

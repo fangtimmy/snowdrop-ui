@@ -5,6 +5,11 @@ import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, Slide
 // label and the value are a row above the rail, which is what a field in this
 // library looks like; HeroUI puts them in the slider's own grid.
 const marks = [0, 50, 100];
+const lanes = [
+  { label: '预发', value: 20 },
+  { label: '灰度', value: 45 },
+  { label: '生产', value: 100 },
+];
 
 createRoot(document.querySelector('main')).render(<>
   <section id="canary">
@@ -46,5 +51,19 @@ createRoot(document.querySelector('main')).render(<>
         <SliderThumb index={0} aria-label="审计日志保留" />
       </SliderControl>
     </Slider>
+  </section>
+  <section id="channels">
+    {lanes.map((lane) => (
+      <div key={lane.label} style={{ inlineSize: '96px', blockSize: '200px' }}>
+        <Slider defaultValue={lane.value} min={0} max={100} orientation="vertical" thumbAlignment="edge" aria-label={`${lane.label}流量（%）`}>
+          <SliderValue />
+          <SliderControl>
+            <SliderTrack><SliderIndicator /></SliderTrack>
+            <SliderThumb index={0} aria-label={`${lane.label}流量`} />
+          </SliderControl>
+          <span className="field-label">{lane.label}</span>
+        </Slider>
+      </div>
+    ))}
   </section>
 </>);

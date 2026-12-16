@@ -132,6 +132,55 @@
     opacity: var(--opacity-disabled);
   }
 
+  /* A vertical slider is the same four parts turned: the rail takes the height
+     its parent gives it, the control is the 24 band across that rail, and the
+     thumb is 20 by 28 with a 14 by 24 knob — the pill rotated, same 2 rim, same
+     1 focus line inside it. Nothing is re-composed, so a page can turn one on
+     and keep the rest of the family.
+
+     The SDK asks the page for a height. A bare vertical slider has none, so it
+     floors at 160: a rail with no travel is not a control. 100% wins where the
+     page does give one, which is the documented use. */
+  [data-slot='slider'][data-orientation='vertical'] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    inline-size: 100%;
+    block-size: 100%;
+    gap: var(--space-2);
+    /* The reading and the name are centred lines across the column, the way the
+       reference centres them; only the rail and its hit band stay narrow. */
+    text-align: center;
+
+    min-block-size: calc(160 * var(--ui-unit));
+  }
+
+  [data-orientation='vertical'] [data-slot='slider-control'] {
+    align-self: center;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    inline-size: var(--control-xs);
+    block-size: auto;
+  }
+
+  [data-orientation='vertical'] [data-slot='slider-track'] {
+    align-self: center;
+    flex: 1;
+    inline-size: var(--_rail);
+    block-size: auto;
+  }
+
+  [data-orientation='vertical'] [data-slot='slider-thumb'] {
+    inline-size: var(--_rail);
+    block-size: calc(28 * var(--ui-unit));
+
+    &::after {
+      inline-size: calc(14 * var(--ui-unit));
+      block-size: calc(24 * var(--ui-unit));
+    }
+  }
+
   @media (forced-colors: active) {
     /* The rail and what fills it are backgrounds, which forced colours repaint as
        the canvas: the track keeps a CanvasText edge and the fill a Highlight one,

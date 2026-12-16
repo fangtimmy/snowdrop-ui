@@ -93,8 +93,9 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 
 - 轨道是这一族里唯一粗的一条：进度和度量条只报读数、永远从一端长满，滑块是被拖的控件，把手要坐进轨道里；颜色、胶囊圆角和刻度仍与它们同一套。
 - `thumbAlignment="edge"` 让把手在 0 和 100 时留在轨道内；默认的 `center` 让把手中心对准值，两端会各伸出一半。
-- 刻度不是 SDK 部件：`.slider-marks` 是等分三列的图例，首尾贴轨道两端，所以 0 / 50 / 100 正好落在刻度上。别的刻度数要自己定位。
+- 刻度不是 SDK 部件：`.slider-marks` 是等分三列的图例，首尾贴轨道两端，所以 0 / 50 / 100 正好落在刻度上。别的刻度数要自己定位；竖向的刻度没有样式，竖轨用读数表达大小。
 - 读数和标签同一档（`--text-md`、500、等宽数字）；键盘焦点是把手内 1px 的一条线，不画外扩光圈。
+- `orientation="vertical"` 把同一套部件竖起来：轨道 20 宽、把手 20 × 28、内芯 14 × 24，底部是最小值、`ArrowUp` 加值。列宽由容器给（手册的示例给 96），读数在上、名字在下；容器不给高度时列自己站 160，因为一根没有行程的轨道不是控件。
 
 **字段族。** `@ui-sdk/react/field` 提供 `Field`、`FieldLabel`、`FieldControl`、`FieldDescription`、`FieldError`，以及分组的 `FieldSet` / `FieldLegend` / `FieldGroup`。手写 `.field` 的标记仍然可用，两者外观相同；区别在关联：`Field` 把标签、说明和错误绑到控件上，`data-invalid` 挂在外层时整条字段的标签、说明和边界一起变色，而不是只红一个框。
 
