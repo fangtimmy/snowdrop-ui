@@ -1721,16 +1721,21 @@ test('a month grid reads its own labels and moves by the keyboard', async () => 
   // not remove it from the grid the arrow keys walk.
   const closed = example.locator('[data-slot="calendar-day"][data-value="2026-11-09"]');
   expect(await closed.getAttribute('aria-disabled')).toBe('true');
-  expect(await closed.getAttribute('aria-label')).toBe('2026年11月9日星期一');
+  // Intl puts a space before the weekday in some engines, so the label is matched
+  // for its parts rather than as one string.
+  expect(await closed.getAttribute('aria-label')).toMatch(/^2026年11月9日\s*星期一$/);
 
   // Outside days are off in this example, so every cell belongs to the month.
   expect(await example.locator('[data-slot="calendar-day"][data-outside]').count()).toBe(0);
 
-  await grid.click();
+  // The caret starts on the selected day and the arrow keys walk the cells from
+  // there. Focus rather than a click: the figure below can sit over the grid's
+  // centre at some heights, and the keyboard path is what is being tested.
+  await selected.focus();
   await page.keyboard.press('ArrowRight');
   await waitFor(
     () => page.evaluate(() => document.activeElement?.getAttribute('aria-label')),
-    (label) => label === '2026年11月13日星期五',
+    (label) => /^2026年11月13日\s*星期五$/.test(label ?? ''),
   );
 });
 
