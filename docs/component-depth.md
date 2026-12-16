@@ -93,6 +93,20 @@ HeroUI：`default secondary tertiary transparent`。
 | `secondary` | **暂缓**。等真实页面出现「卡片里再套卡片」再补。 |
 | `tertiary` / `transparent` | 未出现真实场景，暂不加 |
 
+### 滑块、对话框、表格
+
+这三处这一轮都长了东西，但都没有长成新部件。
+
+| 缺 | HeroUI 的做法 | 我们的决定 |
+| --- | --- | --- |
+| 滑块刻度 | `Steps` / `Step` / `Marks` / `Mark` 四个导出 | 发布类名 `.slider-marks` / `.slider-mark`。只有 0 / 50 / 100 需要排的时候才写，别的刻度数自己定位；SDK 的六个部件不变 |
+| 滑块读数 | `Output` 部件 | `SliderValue` 已经在做同一件事，不新增别名 |
+| 对话框滚动正文 | `Modal.Body` 加 `scroll-inside` 修饰类 | `.dialog-body` 一个类：加了它就只滚中间，对话框自己不再滚。没有 `DialogBody` 部件，因为标题、正文、回答的层次已经由 DOM 顺序表达 |
+| 对话框的静态展示 | 无 | 不给手册写仿制品：用 SDK 的 `inline` + 非模态，渲染的就是真的那个对话框 |
+| 表格的两种选中色 | 没有这个维度 | 表格上的一个属性 `data-selection="accent"`，默认中性灰。两个值，不是一个变体矩阵 |
+
+共同点：能用 DOM 顺序、一个类名或一个属性表达的东西，不进 SDK 的部件表。部件表每多一项，读者就要多决定一次“这个和那个有什么区别”。
+
 ### 只组合、不建组件
 
 `close-button`、`toggle-button`、`tag`、`spinner`、`progress-circle`、`trend-chip` 都不建独立组件：前者是 button 的尺寸与位置，进度环是 progress 的 `data-shape="circle"` 无值态，trend-chip 是 chip + 图标 + 数值。
