@@ -99,6 +99,15 @@
     max-inline-size: 640px;
   }
 
+  /* A page skeleton is a window, not a specimen: it fills the plate at its own
+     scale, so the thumbnail shows the layout instead of a magnified corner. */
+  .shot-plate[data-block='true'] > * {
+    zoom: 1;
+    inline-size: 640px;
+    max-block-size: 400px;
+    overflow: clip;
+  }
+
   .shot-missing {
     margin: 0;
     color: var(--color-muted);

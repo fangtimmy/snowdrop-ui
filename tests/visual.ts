@@ -227,7 +227,7 @@ const SCENES = [
 for (const [label, options, name] of SCENES) {
   test(`controls and table, ${label}`, async () => {
     await withHandbook(options, async (page) => {
-      for (const [section, selector] of [['buttons', '#buttons'], ['table', '#table .demo']] as const) {
+      for (const [section, selector] of [['buttons', '#buttons .examples'], ['table', '#table .example-preview']] as const) {
         const target = page.locator(selector);
         await target.scrollIntoViewIfNeeded();
         await parkPointer(page);

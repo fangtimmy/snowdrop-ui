@@ -125,13 +125,15 @@ export default function Examples({ id, code = false, limit, head = true }: {
 
 /**
  * The first example alone on a plate, with no page around it: what
- * `scripts/shots.ts` photographs for the card wall.
+ * `scripts/shots.ts` photographs for the card wall. A block fills the plate at
+ * its own scale, because a page skeleton shown at 1.5× would be a zoom, not a
+ * window.
  */
-export function ExamplePlate({ id }: { id: string }) {
+export function ExamplePlate({ id, block = false }: { id: string; block?: boolean }) {
   const [first] = examplesOf(id);
   if (!first) return <p className="shot-missing">No example yet.</p>;
   return (
-    <div className="shot-plate">
+    <div className="shot-plate" data-block={block ? 'true' : undefined}>
       <Suspense fallback={null}>
         <first.Preview />
       </Suspense>

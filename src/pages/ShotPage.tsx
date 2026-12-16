@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { ExamplePlate } from '../docs/examples';
+import { sectionById } from '../sections';
 
 /**
  * The address `scripts/shots.ts` opens: a section's first example alone on the
@@ -10,7 +11,7 @@ export default function ShotPage() {
   const { id = '' } = useParams();
   return (
     <div className="shot-page">
-      <ExamplePlate id={id} />
+      <ExamplePlate id={id} block={Boolean(sectionById(id)?.block)} />
     </div>
   );
 }

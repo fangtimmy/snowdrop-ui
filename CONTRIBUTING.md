@@ -150,11 +150,17 @@ git tag vX.Y.Z && git push github vX.Y.Z
 
 ## 文档站
 
-每个组件示例对应一个 `src/sections/<id>.tsx` 文件。导出 `const meta = { id, group, order, title, note }` 和默认的 React 组件，示例状态留在组件内。Vite 从对象字面量和 SDK 导入中提取导航与属性表信息。侧栏、搜索、总览和单页共用这一份记录。
+每个组件一个 `src/sections/<id>.tsx`，里面**只有** `export const meta = { id, group, order, title, note }`：这一页叫什么、属于哪一组、排第几。示例不写在这里。
+
+示例是文件：`src/examples/<id>/<slug>.tsx`，一个示例一个文件，导出 `meta = { order, label, note }` 和默认组件。文件自包含（只 import `react`、`@ui-sdk/react/*`、`lucide-react`），页面渲染它，并在「代码」里显示**同一个文件**（去掉 `meta` 后），所以预览和代码不可能对不上。`order: 1` 的那个也是卡片墙缩略图的拍摄对象。
+
+Vite 插件（`scripts/section-metadata.ts`）从这些对象字面量和示例里的 SDK 导入中提取导航、卡片和属性表信息。侧栏、搜索、总览和单页共用这一份记录。写新示例前先读 `AGENTS.md` 的示例规则。
 
 普通页面在 `src/docs/nav.ts` 的 `PAGES` 中配置路径、分组和标题，在 `src/main.tsx` 的 `views` 中按 ID 注册页面组件。手册正文用 `.md?prose` 导入，`source` 填原 Markdown 文件名，站内链接可直接写成 `reference.md#token`。
 
 用 `PAGES_BASE=/snowdrop-ui/ bun run build:pages` 复现部署构建。每个已知路径都有自己的 `index.html` 和页面标题，直接访问和刷新都能返回 HTTP 200。静态入口、侧栏和搜索共用页面与示例清单。
+
+组件总览的缩略图不是手截图：`bun run shots` 构建后开一条只渲染「该 section 第一个示例」的 `/shot/<id>` 路由，用 Chromium 把它截成 720×480 的 JPEG 放进 `public/shots/`。改示例就要重新跑一次并提交；图来自同一个示例文件，所以不会描述一个已经不存在的组件。
 
 ## 属性表是生成的
 
@@ -163,7 +169,7 @@ git tag vX.Y.Z && git push github vX.Y.Z
 
 - 只收录"有说明的"属性。组件同时接受原生元素的属性，那些在 `d.ts` 里没有注释——一张 `div` 的
   属性表会有 280 行，所以它们在页面上是一句话，不是一张表。
-- 组件页显示哪些部件的表，由那个 section 文件**导入了什么**决定，不是手写的清单：demo 用上新部件，
+- 组件页显示哪些部件的表，由那个组件的**示例导入了什么**决定，不是手写的清单：示例用上新部件，
   表就跟着出现。
 - 生成结果要提交。CI 会 `bun run props` 再 `git diff --exit-code`，所以改 SDK 版本后记得重新生成。
 

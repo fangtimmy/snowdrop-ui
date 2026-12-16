@@ -121,6 +121,8 @@ export default function AppShellInset() {
 
 带 `block` 的页面不显示示例自己的代码（那是五行代码，没用）；它在示例下面显示 `templates/blocks/<id>.tsx` 的整个文件（`BlockSource` 用 `?raw` 读），所以看到的源码就是那个文件本身。
 
+块的卡片照片用 1× 而不是 1.5×（`/shot/<id>` 按 `block` 字段判定），画布是 640×400：`order: 1` 应该是一个完整、自足的窗口，像浏览器里的一个应用，而不是被放大的一角。
+
 块需要的结构样式**必须发布**：写进 `styles/compositions/<块名>.css`（文件已建好、已 import），类名用 `.块名` 和 `.块名-部位`。因为读者会单独复制那个 tsx，把它依赖的类留在不发布的 `templates/templates.css` 里等于没给。
 
 变体照 HeroUI 的解剖做：一个 `variant` / `size` / `collapsed` 之类的 props，默认值就是最常见的样子，`data-*` 属性表达状态，尺寸用 CSS 变量而不是写死的宽。同一块内的变体必须改变**结构或密度**，不能只换颜色。
