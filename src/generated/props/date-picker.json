@@ -606,6 +606,41 @@
       }
     ]
   },
+  "DatePickerPreset": {
+    "native": "button",
+    "props": [
+      {
+        "name": "value",
+        "type": "DatePickerValue",
+        "optional": false,
+        "summary": ""
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: DatePickerPresetState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: DatePickerPresetState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: DatePickerPresetState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<DatePickerPresetState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
   "DatePickerTrigger": {
     "native": "button",
     "props": [
