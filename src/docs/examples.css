@@ -76,14 +76,32 @@
     background: var(--color-sunken);
   }
 
+  .example-source {
+    display: grid;
+    gap: 6px;
+  }
+
+  /* The demo and the file it came from, named once so the pair is obvious
+     without a second heading. */
+  .example-file {
+    margin: 0;
+    color: var(--color-faint);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
   .examples .snippet {
     margin-block-start: 0;
   }
 
-  /* The card wall's photograph: the first example alone, centred on the page
-     colour, with no page around it. 720×480 is 3:2, the size the cards expect.
-     The content is drawn at 1.5× because a 32px control on a 720px plate reads
-     like a speck once the card shows it at 480 wide. */
+  /* The card wall's photograph: the first example alone, centred on a soft
+     surface, with no page around it. 720×480 is 3:2, the size the cards expect.
+     The plate is one step darker than a card so a white control still has an
+     edge, the way a catalogue photographs a white object on grey.
+
+     Scale is set by the script, not here: it measures the example and zooms it
+     until it occupies the frame, because a 32px control left at 1× reads as a
+     speck once the card shows the plate at a third of its width. */
   .shot-page {
     display: grid;
     place-items: center;
@@ -92,27 +110,21 @@
   }
 
   .shot-plate {
+    position: relative;
     display: grid;
     place-items: center;
     inline-size: 720px;
     block-size: 480px;
-    padding: 36px 40px;
     overflow: clip;
-    background: var(--color-canvas);
+    background: var(--color-sunken);
   }
 
+  /* The example is laid out at the size it would get in the page, then the
+     script scales and positions it: the thumbnail crops to the component, not
+     to a fixed window that leaves it a speck in the middle. */
   .shot-plate > * {
-    zoom: 1.5;
-    max-inline-size: 640px;
-  }
-
-  /* A page skeleton is a window, not a specimen: it fills the plate at its own
-     scale, so the thumbnail shows the layout instead of a magnified corner. */
-  .shot-plate[data-block='true'] > * {
-    zoom: 1;
-    inline-size: 640px;
-    max-block-size: 400px;
-    overflow: clip;
+    margin: 0;
+    transform-origin: 0 0;
   }
 
   .shot-missing {

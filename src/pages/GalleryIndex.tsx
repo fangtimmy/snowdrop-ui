@@ -19,9 +19,10 @@ export default function GalleryIndex() {
   const search = usePreviewSearch();
   return (
     <section className="gallery-index" aria-labelledby="gallery-index-title">
+      {/* The page's own title already says this is the index; a second heading
+          repeating it only added a row of type. */}
       <div className="gallery-index-head">
-        <h2 id="gallery-index-title">全部组件</h2>
-        <p>{SECTION_GROUPS.reduce((total, group) => total + group.sections.length, 0)} 个部件，按用途分组。点开是单个组件的页面，下面是同一批示例的长页。</p>
+        <p id="gallery-index-title">{SECTION_GROUPS.reduce((total, group) => total + group.sections.length, 0)} 个部件，按用途分组。点开是单个组件的页面：示例、源码和属性表。</p>
       </div>
       {SECTION_GROUPS.map((group) => (
         <div className="gallery-group" key={group.label}>
@@ -31,12 +32,11 @@ export default function GalleryIndex() {
               <li key={section.id}>
                 <Link className="gallery-card" to={{ pathname: `/components/${section.id}`, search }}>
                   <span className="gallery-thumb">
-                    <img src={`${base}shots/${section.id}.jpg`} alt="" width={480} height={300} loading="lazy" decoding="async" />
+                    <img src={`${base}shots/${section.id}.jpg`} alt="" width={720} height={480} loading="lazy" decoding="async" />
                     {section.badge && <span className="gallery-badge">{section.badge}</span>}
                   </span>
                   <span className="gallery-copy">
                     <span className="gallery-title">{section.title}</span>
-                    <span className="gallery-note">{section.note}</span>
                   </span>
                 </Link>
               </li>

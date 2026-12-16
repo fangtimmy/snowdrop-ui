@@ -79,17 +79,18 @@
   }
 
   /* Fixed widths so a long generic signature gets room instead of squeezing the
-     description into a column of one-word lines. */
+     description into a column of one-word lines. The name column is wide enough
+     for the longest adapter prop (\`focusableWhenDisable\`) at 12px mono. */
   .props-frame col:nth-child(1) {
-    inline-size: 20%;
+    inline-size: 26%;
   }
 
   .props-frame col:nth-child(2) {
-    inline-size: 32%;
+    inline-size: 28%;
   }
 
   .props-frame col:nth-child(3) {
-    inline-size: max(72px, 10%);
+    inline-size: max(72px, 9%);
   }
 
   .props-frame th {
@@ -111,6 +112,12 @@
     color: var(--color-muted);
     line-height: 1.5;
     vertical-align: top;
+    /* Prose wraps at its spaces; only an identifier has no spaces to wrap at.
+       Breaking every cell anywhere used to leave a lone `d` on its own line. */
+    overflow-wrap: break-word;
+  }
+
+  .props-frame td code {
     overflow-wrap: anywhere;
   }
 

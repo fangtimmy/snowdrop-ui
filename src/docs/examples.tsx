@@ -92,7 +92,10 @@ function Example({ entry, code, head }: { entry: ExampleEntry; code: boolean; he
         </Suspense>
       </div>
       {code && open && (
-        <div id={codeId}>
+        <div className="example-source" id={codeId}>
+          {/* The picture above and this block are the same file: the demo is the
+              file, so the caption names it and the copy button copies it. */}
+          <p className="example-file">src/examples/{section}/{slug}.tsx</p>
           <Suspense fallback={<div className="example-code-pending" aria-hidden="true" />}>
             <Code />
           </Suspense>
