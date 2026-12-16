@@ -12,6 +12,7 @@
 const suite = {
   controls: {
     title: '基础控件',
+    components: ['button', 'badge', 'avatar', 'choices', 'field', 'progress', 'tabs', 'accordion'],
     height: 830,
     fixtures: { hero: 'reference.jsx', ours: 'snowdrop.jsx' },
     ready: '#accordion button',

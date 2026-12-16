@@ -12,6 +12,7 @@
 const suite = {
   pickers: {
     title: '选择器',
+    components: ['select', 'combobox', 'autocomplete', 'listbox'],
     height: 340,
     // `search` is not here: our search field lives inside a Select panel while
     // HeroUI's is an Autocomplete popover, so a shared probe would compare two

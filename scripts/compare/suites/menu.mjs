@@ -12,6 +12,7 @@
 const suite = {
   menu: {
     title: '动作菜单',
+    components: ['menu'],
     height: 370,
     fixtures: { hero: 'menu.jsx', ours: 'menu.jsx' },
     // The panel only exists once the real trigger is pressed, on both sides.

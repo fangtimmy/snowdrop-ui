@@ -5,6 +5,7 @@
 // compared only when its suite exists, and a suite passes only when every probe
 // matches within the tolerances below (or lists the field as accepted).
 import { chromium } from 'playwright';
+import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { suites } from './suites/index.mjs';
 import { measureInPage } from './measure.mjs';
@@ -355,6 +356,15 @@ if (process.env.PARITY_VERBOSE) {
 }
 console.log('');
 console.log('pairs: ' + results.length + '  probes 未取到: ' + failed + '  near: ' + near.length + '  待看: ' + problems.length);
+
+// A component with no suite has not been compared, and saying so here is the
+// only thing that keeps a page of unverified styles from reading as aligned.
+// Suites name the stylesheets they cover, so the list is derived, not curated.
+const components = readdirSync(resolve(root, 'styles/components')).filter((name) => name.endsWith('.css')).map((name) => name.slice(0, -4));
+const covered = new Set(Object.values(selected).flatMap((suite) => suite.components ?? []));
+const uncovered = components.filter((name) => !covered.has(name));
+console.log('覆盖: ' + (components.length - uncovered.length) + '/' + components.length
+  + (uncovered.length ? '  未验收: ' + uncovered.join(' ') : '  全部组件有对照'));
 
 const markdown = [
   '# 对照结果',
