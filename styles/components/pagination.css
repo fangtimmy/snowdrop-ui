@@ -7,6 +7,11 @@
   }
 
   [data-slot='pagination-list'] {
+    /* One disc size for numbers, steps and the gap between them: 32 on the
+       desktop ladder, 36 once the pointer may be a finger. Both are ladder
+       values; the disc is never a measured number. */
+    --_page: var(--control-sm);
+
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -16,10 +21,14 @@
     list-style: none;
   }
 
+  @media (width < 48rem) {
+    [data-slot='pagination-list'] { --_page: var(--control-md); }
+  }
+
   [data-slot='pagination-item'] { display: flex; }
 
-  /* A page link is a one-control-sm square target: a single- or two-digit page
-     fills it, so the pill radius draws a circle, while a step given a word (or a
+  /* A page link is one disc: a single- or two-digit page fills it, so the pill
+     radius draws a circle, while a step given a word (or a
      three-digit page) grows into the same pill instead of clipping. The four
      states are four fills; the press is a fill, never a scale (button.css leaves
      page links out of the press curve), because a number that shrinks under the
@@ -31,7 +40,9 @@
     [data-slot='pagination-first'],
     [data-slot='pagination-last']
   ) {
-    --_fg: var(--color-muted);
+    /* A page number is a target, not secondary text: it carries the row's ink and
+       the font weight of a control. Only the unavailable step fades. */
+    --_fg: var(--color-text);
     --_bg: transparent;
     --_hover: var(--color-hover);
     --_active: var(--color-pressed);
@@ -39,15 +50,16 @@
     box-sizing: border-box;
     display: inline-grid;
     place-items: center;
-    min-inline-size: var(--control-sm);
-    block-size: var(--control-sm);
+    min-inline-size: var(--_page);
+    block-size: var(--_page);
     padding-inline: var(--space-2);
     border: 0;
     border-radius: var(--radius-pill);
     background: var(--_bg);
     color: var(--_fg);
     font: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     text-decoration: none;
     cursor: pointer;
@@ -60,10 +72,8 @@
        and it keeps the accent for the actions that change data. */
     &[data-current] {
       --_bg: var(--color-current);
-      --_fg: var(--color-text);
       --_hover: var(--color-pressed);
       --_active: var(--color-pressed);
-      font-weight: 500;
     }
 
     /* One inset line; the disc stays the same size, and the ring sits inside it. */
@@ -105,10 +115,10 @@
   [data-slot='pagination-ellipsis'] {
     display: grid;
     place-items: center;
-    inline-size: var(--control-sm);
-    block-size: var(--control-sm);
-    color: var(--color-faint);
-    font-size: var(--text-sm);
+    inline-size: var(--_page);
+    block-size: var(--_page);
+    color: var(--color-muted);
+    font-size: var(--text-md);
   }
 
   @media (forced-colors: active) {

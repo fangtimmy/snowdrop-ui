@@ -7,8 +7,8 @@ import { Ellipsis } from 'lucide-react';
 
 export const meta = {
   order: 2,
-  label: '密度与行操作',
-  note: '紧凑密度减少行内留白；行尾菜单是唯一放破坏性操作的地方，合计落在表尾。',
+  label: '密度与选择',
+  note: '紧凑密度减少行内留白；选中行默认中性灰，这里取主题色（表格级 data-selection）；行尾菜单是唯一放破坏性操作的地方。',
 };
 
 const projects = [
@@ -30,7 +30,7 @@ export default function TableDensity() {
   return (
     <div className="stack">
       <div className="spread">
-        <span className="field-hint">行尾菜单提供行操作；合计落在表尾。</span>
+        <span className="field-hint">两行已选，选中色取主题色；合计落在表尾。</span>
         <div className="row">
           <Button data-variant="outline" data-size="sm">导出</Button>
           <SegmentedControl
@@ -45,7 +45,7 @@ export default function TableDensity() {
         </div>
       </div>
       <div className="table-frame">
-        <table className="table" data-density={density === 'compact' ? 'compact' : undefined} data-sticky>
+        <table className="table" data-density={density === 'compact' ? 'compact' : undefined} data-selection="accent" data-sticky>
           <caption className="visually-hidden">项目列表</caption>
           <thead>
             <tr>

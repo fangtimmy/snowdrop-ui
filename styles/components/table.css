@@ -12,6 +12,12 @@
   }
 
   .table {
+    /* Row selection is a grey band by default: a table page is mostly about
+       reading, and a theme-coloured row competes with the badges and the
+       status ink that carry meaning. A theme that wants the accent (a bulk
+       selection screen, say) asks for it once, on the table. */
+    --_selection: var(--color-current-neutral);
+
     inline-size: 100%;
     border-collapse: separate;
     border-spacing: 0;
@@ -19,11 +25,15 @@
     font-size: var(--text-md);
     line-height: 1.45;
 
+    &[data-selection='accent'] { --_selection: var(--color-selection); }
+
     & :where(th, td) {
-      /* Scroll the frame rather than collapsing CJK labels to one glyph per line. */
+      /* CJK labels break between words, not inside one; a column that is still
+         too narrow compresses a plain-text cell to its content, and the frame
+         scrolls once the table's min-content is wider than the frame. */
       word-break: keep-all;
       box-sizing: border-box;
-      padding-inline: var(--space-3);
+      padding-inline: var(--space-4);
       /* Not the UA's 1px: a cell's block padding adds to a compact row's fixed
          block-size, so a 28px row action made a 30px row measure 31. The
          vertical alignment is middle, so the text sits where it did. */
@@ -32,10 +42,14 @@
       vertical-align: middle;
     }
 
-    /* An inline row inside a cell is a person or a tag cluster: kept on one
-       line so the avatar never ends up above its own name in a narrow column.
-       The frame scrolls instead. */
-    & :where(td) :where(.row) { flex-wrap: nowrap; }
+    /* An inline row inside a cell is a person or a tag cluster: it must stay on
+       one line, so the column claims its content width and the frame scrolls
+       instead of the avatar ending up above its own name. `.row` wraps in
+       layout.css (compositions), which no components-layer declaration can
+       outrank, and a fixed cell width would bake in one avatar size — so this is
+       the one declaration in the file that has to carry `!important`. It is
+       scoped to a cell of this table, so no other `.row` changes behaviour. */
+    & :where(td) :where(.row) { flex-wrap: nowrap !important; }
 
     & thead th {
       position: relative;
@@ -98,13 +112,13 @@
       /* A checked row still reads as checked under the pointer: hover deepens
          the selection instead of replacing it with the neutral tint. */
       & tbody tr:where([data-selected='true'], :has(:is(.checkbox:checked, [data-slot='checkbox'][data-checked]))):hover > * {
-        background: color-mix(in srgb, var(--color-selection) 95%, var(--color-text));
+        background: color-mix(in srgb, var(--_selection) 92%, var(--color-text));
       }
     }
 
     /* Selection follows the real checkbox state; data-selected covers row-only selection. */
     & tbody tr:where([data-selected='true'], :has(:is(.checkbox:checked, [data-slot='checkbox'][data-checked]))) > * {
-      background: var(--color-selection);
+      background: var(--_selection);
     }
 
     & tfoot td {
@@ -126,7 +140,9 @@
 
   .table .table-check {
     inline-size: 1%;
-    padding-inline: var(--space-3) var(--space-1);
+    /* The tick sits on the same 16px inset as the first text column: a check
+       column is a gutter of its own, not a narrower cell. */
+    padding-inline: var(--space-4) var(--space-1);
     white-space: nowrap;
 
     /* A block-level grid keeps the checkmark from changing the inline baseline. */
@@ -154,9 +170,14 @@
     .table-frame { border: 1px solid CanvasText; }
     .table :where(th, td) { border-block-end: 1px solid CanvasText; }
     /* The shell and the body plane are both Canvas here, so the header's own
-       rule is what still separates the two; a selected row cannot rely on its
-       tint, so it gets the outline the other lists use. */
+       rule is what still separates the two. A selected row cannot rely on its
+       tint either — including a row selected by its own checkbox, which is how a
+       table with a check column marks selection. The outline is on the row, not
+       on each cell, so a band of cells does not read as a grid. */
     .table thead th { border-block-end: 1px solid CanvasText; }
-    .table tbody tr[data-selected='true'] > * { outline: 1px solid Highlight; outline-offset: -1px; }
+    .table tbody tr:where([data-selected='true'], :has(:is(.checkbox:checked, [data-slot='checkbox'][data-checked]))) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 }
