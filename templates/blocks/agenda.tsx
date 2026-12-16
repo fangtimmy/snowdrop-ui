@@ -182,6 +182,8 @@ export interface AgendaProps {
   events?: AgendaEvent[];
   /** Height of the frame. The hour rows divide whatever the header leaves. */
   blockSize?: number;
+  /** Pressing an event: the block places them and leaves what opens to the app. */
+  onOpenEvent?: (event: AgendaEvent) => void;
 }
 
 export default function Agenda({
@@ -190,6 +192,7 @@ export default function Agenda({
   now = '2026-11-12T10:24',
   events = week,
   blockSize,
+  onOpenEvent,
 }: AgendaProps) {
   const [view, setView] = useState<AgendaView>(initialView);
   const [anchorKey, setAnchorKey] = useState(date);
@@ -321,6 +324,7 @@ export default function Agenda({
                       data-state={state(event)}
                       key={event.id}
                       title={`全天 ${event.title}${event.owner === undefined ? '' : ` · ${event.owner}`}`}
+                      onClick={() => onOpenEvent?.(event)}
                     >
                       <span className="visually-hidden">全天，</span>
                       <span className="agenda-event-title">{event.title}</span>
@@ -380,6 +384,7 @@ export default function Agenda({
                           data-meta={roomy || undefined}
                           data-state={state(event)}
                           title={`${clock(start)}–${clock(end)} ${event.title}${meta === '' ? '' : ` · ${meta}`}`}
+                          onClick={() => onOpenEvent?.(event)}
                         >
                           <span className="visually-hidden">{clock(start)} 到 {clock(end)}，</span>
                           <span className="agenda-event-title">{event.title}</span>

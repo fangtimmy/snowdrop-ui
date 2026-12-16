@@ -16,7 +16,10 @@
     -webkit-touch-callout: none;
     --_press-scale: .97;
     transition:
-      transform var(--motion-button) ease,
+      /* The press is the fastest thing on the page and it has to start moving on
+         the first frame: an ease curve spends its first 40ms nearly still, which
+         reads as a delay, not as weight. This is HeroUI's ease-out-quart. */
+      transform var(--motion-button) cubic-bezier(.25, 1, .5, 1),
       background-color var(--motion-button-fill) cubic-bezier(0, 0, .2, 1),
       box-shadow var(--motion-button-fill) cubic-bezier(0, 0, .2, 1);
 
