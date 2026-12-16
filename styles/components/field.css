@@ -30,50 +30,6 @@
     min-inline-size: 0;
   }
 
-  /* The control a Field binds wears the shell `.input` wears: a form that mixes
-     the two must not show two kinds of question. */
-  [data-slot='field-control'] {
-    box-sizing: border-box;
-    inline-size: 100%;
-    block-size: var(--control-md);
-    padding: 0 10px;
-    border: 1px solid var(--color-field-line);
-    border-radius: var(--radius-control);
-    background: var(--color-field-fill);
-    color: var(--color-text);
-    box-shadow: var(--shadow-small);
-    font: inherit;
-    font-size: var(--text-md);
-    line-height: 1.4;
-    transition: border-color var(--motion-fast), background var(--motion-fast);
-
-    &::placeholder { color: var(--color-faint); }
-
-    @media (hover: hover) {
-      &:where(:hover):where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
-        border-color: var(--color-field-line-hover);
-        background: var(--color-field-fill-hover);
-      }
-    }
-
-    /* Editing is one accent line, never a ring. */
-    &:where(:focus):where(:not(:disabled, [data-disabled], [aria-disabled='true'], [readonly], [data-readonly])) {
-      border-color: var(--color-accent);
-    }
-
-    /* A real error outranks the editing line. */
-    &:is([data-invalid], [aria-invalid='true']) { border-color: var(--color-danger); }
-
-    &:where([readonly], [data-readonly]) { background: var(--color-sunken); }
-
-    &:is(:disabled, [data-disabled], [aria-disabled='true']) {
-      opacity: var(--opacity-disabled);
-      cursor: not-allowed;
-    }
-
-    @media (forced-colors: active) { border-color: CanvasText; }
-  }
-
   /* One state for the whole field. A red border with a grey label and a grey
      explanation underneath reads as two separate problems, so the label and the
      description take the same ink as the control and the error line. */

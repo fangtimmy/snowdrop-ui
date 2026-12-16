@@ -70,62 +70,14 @@
     &:focus-visible { background: var(--color-accent); }
   }
 
-  /* The toolbar parts are unstyled buttons: the same skin as a small button. */
-  :is([data-slot='image-cropper-rotate'], [data-slot='image-cropper-flip']) {
-    box-sizing: border-box;
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    block-size: var(--control-sm);
-    padding-inline: 8px;
-    border: 1px solid var(--color-button-line);
-    border-radius: var(--radius-control);
-    background: var(--color-button-fill);
-    color: var(--color-text);
-    font: inherit;
-    font-size: var(--text-xs);
-    font-weight: 500;
-    line-height: 1;
-    white-space: nowrap;
-    cursor: pointer;
-    transition:
-      background-color var(--motion-fast),
-      border-color var(--motion-fast),
-      scale var(--motion-fast) var(--motion-ease);
-
-    & > svg {
-      inline-size: 16px;
-      block-size: 16px;
-      flex: none;
-    }
-
-    &:focus-visible {
-      outline: 1px solid var(--color-focus-line);
-      outline-offset: -1px;
-    }
-
-    @media (hover: hover) {
-      &:hover:where(:not(:disabled)) { background: var(--color-button-fill-hover); }
-    }
-
-    &:active:where(:not(:disabled)) {
-      background: var(--color-pressed);
-      @media (prefers-reduced-motion: no-preference) { scale: .97; }
-    }
-
-    &:disabled {
-      opacity: var(--opacity-disabled);
-      cursor: not-allowed;
-    }
-  }
+  /* Rotate and flip inherit the small action treatment from button.css. */
+  :is([data-slot='image-cropper-rotate'], [data-slot='image-cropper-flip']) { flex: none; }
 
   /* The zoom is a native range input: it keeps the keyboard and the touch
      behaviour, and only its track and thumb are drawn here. */
   [data-slot='image-cropper-zoom'] {
     flex: none;
-    inline-size: 104px;
+    inline-size: calc(104 * var(--ui-unit));
     block-size: var(--control-sm);
     margin: 0;
     appearance: none;

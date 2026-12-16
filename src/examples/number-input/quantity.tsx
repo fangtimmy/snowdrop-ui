@@ -11,7 +11,7 @@ import { Minus, Plus } from 'lucide-react';
 export const meta = {
   order: 1,
   label: '数量步进',
-  note: '步进按钮和输入值在同一个 32px 壳里，到达上下限时那一侧的按钮自己变灰。',
+  note: '步进按钮和输入值共用同一个输入外框，到达上下限时那一侧的按钮自己变灰。',
 };
 
 // A field is as wide as a form column, not as wide as the page.

@@ -12,7 +12,7 @@ export default function ButtonVariants() {
       <Button>取消</Button>
       <Button data-variant="primary">保存更改</Button>
       <Button data-variant="ghost">更多</Button>
-      <Button data-variant="danger">删除项目</Button>
+      <Button data-variant="primary" data-tone="danger">删除项目</Button>
     </div>
   );
 }

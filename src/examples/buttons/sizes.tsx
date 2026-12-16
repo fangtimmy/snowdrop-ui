@@ -4,7 +4,7 @@ import { Plus, SlidersHorizontal } from 'lucide-react';
 export const meta = {
   order: 2,
   label: '尺寸',
-  note: '工具栏用 28px 的小号，正文用默认 32px，图标按钮与同排文字按钮等高。',
+  note: '工具栏用小号，正文用默认尺寸；图标按钮与同排文字按钮等高。',
 };
 
 export default function ButtonSizes() {

@@ -4,48 +4,9 @@
     min-inline-size: 0;
   }
 
-  /* The shell `.input` wears, around a text field that happens to be a number:
-     one 1px line, control-ladder height, the text starting at the field's gutter.
-     The steppers sit inside that gutter, so the field never grows a second box. */
-  [data-slot='number-input-group'] {
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    inline-size: 100%;
-    block-size: var(--control-md);
-    padding-inline: 10px 3px;
-    border: 1px solid var(--color-field-line);
-    border-radius: var(--radius-control);
-    background: var(--color-field-fill);
-    box-shadow: var(--shadow-small);
-    transition: border-color var(--motion-fast), background var(--motion-fast);
-
-    @media (hover: hover) {
-      &:where(:hover):where(:not([data-disabled])) {
-        border-color: var(--color-field-line-hover);
-        background: var(--color-field-fill-hover);
-      }
-    }
-
-    /* Only typing in the field lights the line: a pressed stepper is a press,
-       not an edit. */
-    &:has(> [data-slot='number-input-control']:where(:focus)):where(:not([data-disabled])) {
-      border-color: var(--color-accent);
-    }
-
-    /* The error colour outranks the editing line, from the field that owns the
-       control as much as from the control's own attributes. */
-    &:has(> [data-slot='number-input-control']:is([data-invalid], [aria-invalid='true'])),
-    [data-slot='number-input'][aria-invalid='true'] & {
-      border-color: var(--color-danger);
-    }
-
-    &[data-disabled] {
-      opacity: var(--opacity-disabled);
-      cursor: not-allowed;
-    }
-
+  /* The parent can expose invalidity independently of its native input. */
+  [data-slot='number-input'][aria-invalid='true'] [data-slot='number-input-group'] {
+    border-color: var(--color-danger);
     @media (forced-colors: active) { border-color: CanvasText; }
   }
 

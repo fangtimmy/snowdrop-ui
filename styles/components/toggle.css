@@ -1,31 +1,51 @@
 @scope ([data-ui]) {
   /* A toggle's fill is its state, so in the flat skin it has no plate of its own:
      an unpressed toggle is the surface it sits on, and pressing fills it. That is
-     also what makes --color-subtle read as "on" here — layered over the button's
-     own 0.955 plate it would be the same grey as the plate. A variant that names
-     a surface (primary, danger) keeps its plate and its own engaged fill. */
+     also what keeps the on state neutral — the accent belongs to the action that
+     changes data, not to a view that stays open. A variant that names a surface
+     (primary, danger) keeps its plate and its own engaged fill. */
   [data-slot='toggle']:where(:not([data-variant]), [data-variant='ghost']) {
     background: transparent;
-  }
 
-  [data-slot='toggle']:where(:not([data-variant]), [data-variant='ghost']):is(
-    [aria-pressed='true'],
-    [aria-pressed='mixed'],
-    [data-pressed]
-  ) {
-    background: var(--color-subtle);
-    color: var(--color-text);
+    /* An unpressed toggle still has to answer the pointer: it borrows the hover
+       and press fills every other target uses, and drops them again on leave. */
+    @media (hover: hover) {
+      &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+        background: var(--color-hover);
+        color: var(--color-text);
+      }
+    }
 
-    /* The fill is forced away, so the state has to come back as the system
-       highlight; without it a pressed toggle looks like any other. */
-    @media (forced-colors: active) {
-      &:not([data-slot='toggle-group'] *) {
-        background: Highlight;
-        color: HighlightText;
+    &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+      background: var(--color-pressed);
+      color: var(--color-text);
+    }
+
+    /* On is the button's persistent engaged fill, not a tint: a toggle that stays
+       on has to read as clearly as a button held open, and it must survive the
+       pointer leaving. The system forces backgrounds away in forced colours, so
+       the state comes back as the highlight. */
+    &:is([aria-pressed='true'], [aria-pressed='mixed'], [data-pressed]) {
+      background: var(--color-button-open);
+      color: var(--color-text);
+
+      @media (hover: hover) {
+        &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+          background: var(--color-pressed);
+        }
+      }
+
+      @media (forced-colors: active) {
+        &:not([data-slot='toggle-group'] *) {
+          background: Highlight;
+          color: HighlightText;
+        }
       }
     }
   }
 
+  /* The icon box is a fixed 16-unit square at every scale: it is what keeps the
+     label and the icon on one baseline when the type step changes. */
   [data-slot='toggle-icon'] {
     display: inline-grid;
     place-items: center;
@@ -36,14 +56,16 @@
     & > svg { inline-size: var(--icon-md); block-size: var(--icon-md); flex: none; }
   }
 
-  /* A group is a track, not a row of separate buttons: 2px of padding around
-     28px items, so the pressed one is a pill the way a segmented control's
-     selected item is, and the inner radius is the outer one minus that padding
-     (--radius-panel − 2px = --radius-control). */
+  /* A group is a track, not a row of separate buttons. The track's border plus
+     its padding is what the pressed pill is inset by, so the inner radius is the
+     outer one cut by that much and the pill stays concentric at every roundness. */
   [data-slot='toggle-group'] {
+    --_inset: calc(var(--space-1) / 2 + 1px);
+    --_item-radius: max(0px, calc(var(--radius-panel) - var(--_inset)));
+
     display: inline-flex;
-    gap: 2px;
-    padding: 2px;
+    gap: calc(var(--space-1) / 2);
+    padding: calc(var(--_inset) - 1px);
     border: 1px solid var(--color-segmented-line);
     border-radius: var(--radius-panel);
     background: var(--color-subtle);
@@ -60,31 +82,44 @@
     @media (forced-colors: active) { border-color: CanvasText; }
   }
 
+  /* Items share the segmented control's rhythm — one control-sm row, one label
+     size, one motion step — because they are the same choice, made more than once
+     instead of once. */
   [data-slot='toggle-group'] > [data-slot='toggle'] {
     block-size: var(--control-sm);
     min-inline-size: var(--control-sm);
     padding-inline: var(--space-2);
     border: 0;
-    border-radius: var(--radius-control);
+    border-radius: var(--_item-radius);
     background: transparent;
     color: var(--color-muted);
     box-shadow: none;
+    transition:
+      background-color var(--motion-fast),
+      color var(--motion-fast),
+      transform var(--motion-button) ease;
 
     @media (hover: hover) {
-      &:hover:where(:not([data-disabled], [aria-disabled='true'])) {
+      &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
         background: var(--color-hover);
         color: var(--color-text);
       }
     }
 
-    &:active:where(:not([data-disabled], [aria-disabled='true'])) { background: var(--color-pressed); }
+    &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+      background: var(--color-pressed);
+      color: var(--color-text);
+      transition-duration: var(--motion-press);
+    }
 
+    /* The pressed pill is the selected block of a segmented control: the track
+       stays put and the item takes the raised surface. */
     &:is([aria-pressed='true'], [aria-pressed='mixed'], [data-pressed]) {
       background: var(--color-segmented-selected);
       color: var(--color-text);
 
-      /* A pressed pill that is hovered moves one step, not two: it must not read
-         as a second, smaller press. */
+      /* A pressed pill under the pointer moves one step, not two: it must not
+         read as a second, smaller press. */
       @media (hover: hover) { &:hover { background: var(--color-segmented-selected-hover); } }
 
       @media (forced-colors: active) { background: Highlight; color: HighlightText; }

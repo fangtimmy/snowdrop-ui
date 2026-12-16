@@ -13,10 +13,12 @@
     touch-action: none;
   }
 
+  /* The rail is the same 6 as progress and meter: one thickness for every value
+     that moves along a line. */
   [data-slot='slider-track'] {
     position: relative;
     flex: 1;
-    block-size: 5px;
+    block-size: calc(6 * var(--ui-unit));
     border-radius: var(--radius-pill);
     background: var(--color-hover);
     overflow: visible;
@@ -27,31 +29,34 @@
     background: var(--color-accent);
   }
 
+  /* The thumb is the 16 circle the selection marks use, in the thumb colour rather
+     than the surface: it has to stay visible over the filled half of the rail in
+     both schemes, where a surface-coloured knob reads as a hole. */
   [data-slot='slider-thumb'] {
-    inline-size: 8px;
-    block-size: 16px;
-    border-radius: var(--radius-xs);
-    background: var(--color-accent);
-    box-shadow: 0 0 0 2px var(--color-surface);
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+    border-radius: 50%;
+    background: var(--color-thumb);
+    box-shadow: var(--shadow-thumb);
     cursor: grab;
-    transition:
-      scale var(--motion-fast) var(--motion-spring),
-      background-color var(--motion-fast);
+    transition: scale var(--motion-fast) var(--motion-spring);
 
-    /* The range input takes focus but is clipped inside the visible thumb. */
+    /* The range input takes focus but is clipped inside the visible thumb, so the
+       focus is a line inside the circle rather than a halo around it. */
     &:has(:focus-visible) {
-      outline: 1px solid var(--color-on-accent);
+      outline: 1px solid var(--color-focus-line);
       outline-offset: -2px;
     }
 
+    /* A slider is dragged, not pressed: the thumb grows under the pointer and
+       again while it is held, and neither moves the thumb off its value. */
     @media (hover: hover) {
       &:hover:where(:not([data-disabled])) {
-        background: var(--color-accent-hover);
+        @media (prefers-reduced-motion: no-preference) { scale: 1.06; }
       }
     }
 
     &:is(:active, [data-dragging]):where(:not([data-disabled])) {
-      background: var(--color-accent-active);
       cursor: grabbing;
       @media (prefers-reduced-motion: no-preference) { scale: 1.12; }
     }
@@ -72,12 +77,29 @@
   }
 
   @media (forced-colors: active) {
-    [data-slot='slider-track'] { outline: 1px solid CanvasText; }
+    /* The rail and what fills it are backgrounds, which forced colours repaint as
+       the canvas: the track keeps a CanvasText edge and the fill a Highlight one,
+       the same pairing progress and meter use. */
+    [data-slot='slider-track'] {
+      forced-color-adjust: none;
+      outline: 1px solid CanvasText;
+      background: Canvas;
+    }
+
+    [data-slot='slider-indicator'] {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+
     [data-slot='slider-thumb'] {
-      border: 1px solid ButtonText;
+      forced-color-adjust: none;
+      background: Canvas;
+      border: 1px solid CanvasText;
+
+      /* A border defines the thumb. Only keyboard focus has an outline. */
       &:has(:focus-visible) {
-        background: Highlight;
-        outline-color: HighlightText;
+        outline: 1px solid Highlight;
+        outline-offset: -2px;
       }
     }
   }

@@ -2,6 +2,7 @@
   /* Shared press motion; each control still owns its size and colors. */
   :where(
     [data-slot='button'], [data-slot='tooltip-trigger'], [data-slot='toggle'],
+    [data-slot='image-cropper-rotate'], [data-slot='image-cropper-flip'],
     [data-slot='popover-trigger'], [data-slot='popover-close'],
     [data-slot='dialog-trigger'], [data-slot='dialog-close'],
     [data-slot='alert-dialog-trigger'], [data-slot='alert-dialog-close'],
@@ -13,23 +14,24 @@
     [data-slot='pagination-first'], [data-slot='pagination-last'], [data-slot='pagination-link']
   ) {
     -webkit-touch-callout: none;
+    --_press-scale: .97;
     transition:
-      background var(--motion-fast),
-      border-color var(--motion-fast),
-      color var(--motion-fast),
-      box-shadow var(--motion-fast),
-      scale var(--motion-fast) var(--motion-ease);
+      transform var(--motion-button) ease,
+      background-color var(--motion-button-fill) cubic-bezier(0, 0, .2, 1),
+      box-shadow var(--motion-button-fill) cubic-bezier(0, 0, .2, 1);
+
+    &[data-size='sm'], &[data-size='icon-sm'] { --_press-scale: .98; }
+    &[data-size='lg'] { --_press-scale: .96; }
 
     /* Colour is the state; scale is a flourish on top of it, and only where the
        control is a target rather than a row. A full-width nav row or a field
        that spans its form reads as the layout stretching, not as a press —
        both keep the colour change and skip the shrink. */
     &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
-      transition-duration: var(--motion-press);
       @media (prefers-reduced-motion: no-preference) {
         &:where(
-          :not([data-slot='pagination-link'], [data-slot='select-trigger'], [data-block])
-        ) { scale: .97; }
+          :not([data-slot='pagination-link'], [data-slot='select-trigger'], [data-open], [data-block])
+        ) { transform: scale(var(--_press-scale)); }
       }
     }
   }
@@ -46,6 +48,7 @@
   /* One skin for buttons and the SDK parts that render as buttons. */
   :where(
     [data-slot='button'],
+    [data-slot='image-cropper-rotate'], [data-slot='image-cropper-flip'],
     [data-slot='tooltip-trigger'],
     [data-slot='toggle'],
     [data-slot='popover-trigger'],
@@ -62,16 +65,16 @@
     [data-slot='toast-close']
   ) {
     --_height: var(--control-md);
-    --_padding: 11px;
-    --_font: var(--text-sm);
-    --_radius: var(--radius-control);
+    --_padding: calc(var(--space-4) - 1px);
+    --_font: var(--text-md);
+    --_radius: var(--radius-button);
     --_bg: var(--color-button-fill);
     --_fg: var(--color-text);
     --_line: var(--color-button-line);
     --_hover: var(--color-button-fill-hover);
-    --_active: var(--color-pressed);
-    --_engaged: var(--color-subtle);
-    --_engaged-hover: var(--color-hover);
+    --_active: var(--_hover);
+    --_engaged: var(--color-button-open);
+    --_engaged-hover: var(--_engaged);
     --_hover-line: var(--color-button-line-hover);
     --_shadow: var(--shadow-small);
 
@@ -79,7 +82,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--space-2);
     block-size: var(--_height);
     padding-inline: var(--_padding);
     border: 1px solid var(--_line);
@@ -135,25 +138,20 @@
        about a fifth smaller than its box. These are the box heights that read
        level with the control's own text. */
     & > :where(svg) {
-      inline-size: 18px;
-      block-size: 18px;
+      inline-size: var(--icon-md);
+      block-size: var(--icon-md);
       flex: none;
     }
 
-    &[data-size='sm'] {
+    &[data-size='sm'],
+    &:where([data-slot='image-cropper-rotate'], [data-slot='image-cropper-flip']) {
       --_height: var(--control-sm);
-      --_padding: 8px;
-      --_font: var(--text-xs);
-
-      & > :where(svg) { inline-size: 16px; block-size: 16px; }
+      --_padding: calc(var(--space-3) - 1px);
     }
 
     &[data-size='lg'] {
       --_height: var(--control-lg);
-      --_padding: 14px;
-      --_font: var(--text-md);
-
-      & > :where(svg) { inline-size: 20px; block-size: 20px; }
+      --_font: var(--text-lg);
     }
 
     &[data-size='icon'] {
@@ -164,16 +162,14 @@
 
     &[data-size='icon-sm'] {
       --_height: var(--control-sm);
-      --_radius: var(--radius-xs);
       inline-size: var(--_height);
       padding: 0;
       flex: none;
-
-      & > :where(svg) { inline-size: 16px; block-size: 16px; }
     }
 
     &:is([data-variant='primary'], [data-variant='danger']) {
       --_shadow: var(--shadow-button-solid);
+      &:focus-visible { outline-color: var(--_fg); outline-offset: -3px; }
     }
 
     &[data-variant='primary'] {
@@ -192,7 +188,7 @@
       --_line: transparent;
       --_bg: transparent;
       --_hover: var(--color-hover);
-      --_engaged-hover: color-mix(in srgb, var(--color-hover) 60%, var(--color-pressed));
+      --_engaged: var(--color-pressed);
       --_hover-line: transparent;
       --_shadow: none;
 
@@ -216,15 +212,13 @@
       }
     }
 
-    &[data-variant='danger'] {
+    &[data-variant='danger'],
+    &[data-variant='primary'][data-tone='danger'] {
       --_fg: var(--color-on-danger);
       --_line: transparent;
       --_bg: var(--color-danger);
-      /* Mix toward the text colour, not toward black: in dark mode the danger
-         fill is light, so "88% + black" made hover darker than rest and the
-         interaction cue pointed the wrong way. */
-      --_hover: color-mix(in oklab, var(--color-danger) 88%, var(--color-text));
-      --_active: color-mix(in oklab, var(--color-danger) 84%, var(--color-text));
+      --_hover: color-mix(in oklab, var(--color-danger) 90%, var(--color-on-danger));
+      --_active: var(--_hover);
       --_engaged: var(--_hover);
       --_engaged-hover: var(--_hover);
       --_hover-line: transparent;
@@ -278,8 +272,8 @@
         content: '';
         position: absolute;
         box-sizing: border-box;
-        inline-size: 14px;
-        block-size: 14px;
+        inline-size: var(--icon-sm);
+        block-size: var(--icon-sm);
         border: 2px solid var(--_fg);
         border-inline-end-color: transparent;
         border-radius: 50%;
@@ -288,13 +282,6 @@
       @media (prefers-reduced-motion: no-preference) {
         &::after { animation: button-spin .7s linear infinite; }
       }
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    /* Opening a menu on pointer-down can take :active off the trigger immediately. */
-    :where([data-slot='menu-trigger'][data-open]:not([data-slot='menu-content'] *, :disabled, [data-disabled], [aria-disabled='true'])) {
-      animation: menu-trigger-press calc(var(--motion-press) + var(--motion-fast)) var(--motion-ease);
     }
   }
 
@@ -313,11 +300,6 @@
       border: 1px solid CanvasText;
     }
   }
-}
-
-@keyframes menu-trigger-press {
-  0%, 100% { scale: 1; }
-  35% { scale: .97; }
 }
 
 @keyframes button-spin {

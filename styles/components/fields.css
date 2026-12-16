@@ -1,23 +1,24 @@
 @scope ([data-ui]) {
   .field,
-  :where([data-slot='field']) { display: grid; gap: 6px; }
+  :where([data-slot='field']) { display: grid; min-inline-size: 0; grid-template-columns: minmax(0, 1fr); gap: calc(1.5 * var(--space-1)); }
   .field-label,
   :where([data-slot='field-label']) { color: var(--color-text); font-size: var(--text-sm); font-weight: 500; }
   .field-hint,
   :where([data-slot='field-description']) { margin: 0; color: var(--color-muted); font-size: var(--text-xs); line-height: 1.5; }
   .field-error { margin: 0; color: var(--color-danger); font-size: var(--text-xs); line-height: 1.5; }
-  .field-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .field-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 
   /* A select is a field. Its trigger wears the same chrome as an input, or a
      form mixing the two looks like two different kinds of question. */
   :where(
-    .input, .textarea, [data-slot='input'], [data-slot='textarea'],
+    .input, .textarea, [data-slot='input'], [data-slot='textarea'], [data-slot='field-control'],
     .input-group, [data-slot='input-group'], [data-slot='combobox-chips'],
+    [data-slot='number-input-group'], [data-slot='password-input'], [data-slot='token-input-editor'],
     [data-slot='select-trigger'], [data-slot='trigger-menu-trigger'],
     [data-slot='date-input'], [data-slot='time-input']
   ) {
     box-sizing: border-box;
-    border: 1px solid var(--color-field-line);
+    border: var(--field-border) solid var(--color-field-line);
     border-radius: var(--radius-control);
     background: var(--color-field-fill);
     color: var(--color-text);
@@ -35,10 +36,13 @@
     }
 
     /* Only actual editing activates the border, not a focused clear/trigger button. */
-    &:where(:focus:is(input, textarea), :has(> :is(input, textarea):focus)):where(:not(
+    &:where(:focus:is(input, textarea, [data-slot='token-input-editor']), :has(> :is(input, textarea):focus)):where(:not(
       :disabled, [data-disabled], [aria-disabled='true'], [readonly], [data-readonly], [aria-readonly='true'],
       :has(> :focus:is(:disabled, [data-disabled], [aria-disabled='true'], [readonly], [data-readonly], [aria-readonly='true']))
-    )) { border-color: var(--color-accent); }
+    )) {
+      border-color: var(--color-accent);
+      background: var(--color-field-editing);
+    }
 
     &:where([aria-invalid='true'], [data-invalid], :has(> :where(input:not([type='hidden']), textarea):is([data-invalid], [aria-invalid='true']))) {
       border-color: var(--color-danger);
@@ -53,23 +57,37 @@
       & > :where(.input, [data-slot='input'], .input-action, [data-slot='input-clear'], [data-slot='combobox-chip-remove']) { opacity: 1; }
     }
 
-    @media (forced-colors: active) { border-color: CanvasText; }
+    @media (forced-colors: active) {
+      border-color: CanvasText;
+      &:focus-within { border-color: Highlight; }
+    }
   }
 
-  :where(.input, .textarea, [data-slot='input'], [data-slot='textarea']) {
+  :where(.input, .textarea, [data-slot='input'], [data-slot='textarea'], [data-slot='field-control']) {
     inline-size: 100%;
+    min-inline-size: 0;
     block-size: var(--control-md);
-    padding: 0 10px;
+    padding: 0 calc(var(--space-3) - var(--field-border));
 
     &::placeholder { color: var(--color-faint); }
   }
 
-  /* A field in a toolbar strip: same surface, one step smaller, so it can sit
-     next to a 28px button without the row deciding which control is the
-     exception. Toolbars are the one place where 32px does not fit the rhythm. */
+  /* One shell for embedded steppers and password toggles. Only the inner
+     input activates the shared editing state, never its adjacent button. */
+  :where([data-slot='number-input-group'], [data-slot='password-input']) {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--space-1) / 2);
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: var(--control-md);
+    padding-inline: calc(var(--space-3) - var(--field-border)) var(--space-1);
+  }
+
+  /* Compact fields align with the small action beside them. */
   :where(.input, [data-slot='input'])[data-size='sm'] {
     block-size: var(--control-sm);
-    padding-inline: 8px;
+    padding-inline: var(--space-2);
     font-size: var(--text-sm);
   }
 
@@ -86,7 +104,7 @@
   :where(.textarea, [data-slot='textarea']) {
     block-size: auto;
     min-block-size: 72px;
-    padding: 8px 10px;
+    padding: var(--space-2) calc(var(--space-3) - var(--field-border));
     line-height: 1.55;
     resize: vertical;
   }
@@ -97,9 +115,9 @@
   }
 
   :where(.input-group, [data-slot='input-group']) {
-    gap: 7px;
+    gap: var(--space-2);
     block-size: var(--control-md);
-    padding-inline: 9px;
+    padding-inline: calc(var(--space-3) - var(--field-border));
 
     & > svg {
       inline-size: var(--icon-md);
@@ -116,7 +134,7 @@
       border: 0;
       background: transparent;
       box-shadow: none;
-      font-size: var(--text-sm);
+      font-size: var(--text-md);
     }
   }
 
@@ -155,8 +173,8 @@
   }
 
   :where(.input-action, [data-slot='input-clear'], [data-slot='combobox-chip-remove']) {
-    --_action-size: 20px;
-    --_action-icon: 13px;
+    --_action-size: var(--control-xs);
+    --_action-icon: var(--icon-sm);
     display: inline-grid;
     place-items: center;
     inline-size: var(--_action-size);

@@ -1,15 +1,19 @@
 @scope ([data-ui]) {
   /* A colour picker is one instrument: a plate, a slider per channel and the
-     value in a field. The parts stack in one 240px column so the plate keeps a
-     3:2 shape in a popover, a panel and a 390px screen alike. */
+     value in a field. The parts stack in one 240-unit column so the plate keeps a
+     3:2 shape in a popover, a panel and a 390px screen alike; the column scales
+     with --ui-scale, the gaps with --ui-density. */
   [data-slot='color-picker'] {
     /* Written by the SDK on the root and inherited into every part that shows
        the colour. The fallback keeps a part rendered on its own from painting
        whatever `background: var(--…)` resolves to when nothing set it. */
     --color-picker-color: transparent;
+    /* The transparency checkerboard, one tile: shared by the alpha track and the
+       swatch so a translucent colour reads as the same object in both. */
+    --_checker-tile: calc(8 * var(--ui-unit));
     display: grid;
     gap: var(--space-3);
-    inline-size: min(100%, 240px);
+    inline-size: min(100%, calc(240 * var(--ui-unit)));
 
     /* Not a disabled *part*: the whole surface is out of service, so it fades
        once here and no child adds a second layer of opacity. */
@@ -41,12 +45,12 @@
      the same white or black as the plate behind it. They are centred with
      `translate` rather than `transform` so `scale` stays free for the press. */
   :where([data-slot='color-picker-area-thumb'], [data-slot='color-picker-slider-thumb']) {
-    inline-size: 12px;
-    block-size: 12px;
+    inline-size: calc(12 * var(--ui-unit));
+    block-size: calc(12 * var(--ui-unit));
     border-radius: var(--radius-pill);
     background: var(--color-picker-color);
     box-shadow:
-      0 0 0 2px var(--color-surface),
+      0 0 0 calc(2 * var(--ui-unit)) var(--color-surface),
       inset 0 0 0 1px var(--color-control-line),
       var(--shadow-thumb);
     cursor: grab;
@@ -68,10 +72,12 @@
 
   [data-slot='color-picker-area-thumb'] { translate: -50% -50%; }
 
-  /* One channel as a slim track. The gradient through the channel is the SDK's. */
+  /* One channel as a slim track, the same 6 as the slider, progress and meter:
+     one thickness for every value that moves along a line. The gradient through
+     the channel is the SDK's. */
   [data-slot='color-picker-slider'] {
     --color-slider-background: none;
-    block-size: 8px;
+    block-size: calc(6 * var(--ui-unit));
     border-radius: var(--radius-pill);
     background: var(--color-slider-background);
 
@@ -82,13 +88,13 @@
       background-image:
         var(--color-slider-background),
         repeating-conic-gradient(var(--color-sunken) 0% 25%, var(--color-surface) 0% 50%);
-      background-size: auto, 8px 8px;
+      background-size: auto, var(--_checker-tile) var(--_checker-tile);
     }
 
     /* A vertical slider is as wide as the track is tall; its length is the
        layout's job, since only the caller knows the row it stands in. */
     &[data-orientation='vertical'] {
-      inline-size: 8px;
+      inline-size: calc(6 * var(--ui-unit));
       block-size: 100%;
     }
   }
@@ -108,26 +114,26 @@
      look translucent here, not like the colour composited onto whatever is
      behind the picker. */
   [data-slot='color-picker-swatch'] {
-    inline-size: 20px;
-    block-size: 20px;
+    inline-size: calc(20 * var(--ui-unit));
+    block-size: calc(20 * var(--ui-unit));
     border-radius: var(--radius-xs);
     box-shadow: inset 0 0 0 1px var(--color-control-line);
     background-color: var(--color-surface);
     background-image:
       linear-gradient(var(--color-picker-color), var(--color-picker-color)),
       repeating-conic-gradient(var(--color-sunken) 0% 25%, var(--color-surface) 0% 50%);
-    background-size: auto, 8px 8px;
+    background-size: auto, var(--_checker-tile) var(--_checker-tile);
     flex: none;
   }
 
-  /* Presets are 20px squares of their own colour. The square is the answer, so
+  /* Presets are 20-unit squares of their own colour. The square is the answer, so
      the only mark it can carry is a tick, drawn the way the checkbox draws its
      own: the SDK renders no icon inside a preset and one shape is enough. */
   [data-slot='color-picker-swatch-item'] {
     display: grid;
     place-items: center;
-    inline-size: 20px;
-    block-size: 20px;
+    inline-size: calc(20 * var(--ui-unit));
+    block-size: calc(20 * var(--ui-unit));
     padding: 0;
     border: 0;
     border-radius: var(--radius-xs);
@@ -141,8 +147,8 @@
     &[data-selected]::after {
       content: '';
       display: block;
-      inline-size: 4px;
-      block-size: 8px;
+      inline-size: calc(4 * var(--ui-unit));
+      block-size: calc(8 * var(--ui-unit));
       margin-block-start: -2px;
       border: solid currentColor;
       border-width: 0 1.5px 1.5px 0;

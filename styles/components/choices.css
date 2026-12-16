@@ -14,17 +14,23 @@
   .choice-stack { display: grid; gap: 10px; }
   .choice-hint { display: block; margin-block-start: 2px; color: var(--color-muted); font-size: var(--text-xs); }
 
-  :where(.checkbox, [data-slot='checkbox']) {
+  /* A checkbox and a radio are the same square: 16 at scale 1, aligned with the
+     cap height of the first line rather than with the line box, so a row whose
+     text runs to two lines still reads as one paragraph. The native input and
+     the SDK button differ only in where the mark is drawn. */
+  :where(.checkbox, [data-slot='checkbox'], .radio, [data-slot='radio']) {
+    --_mark: calc(16 * var(--ui-unit));
+
     box-sizing: border-box;
     appearance: none;
+    position: relative;
     display: inline-grid;
     place-items: center;
-    inline-size: 16px;
-    block-size: 16px;
+    inline-size: var(--_mark);
+    block-size: var(--_mark);
     margin: 2px 0 0;
     padding: 0;
     border: 1px solid var(--color-control-line);
-    border-radius: var(--radius-xs);
     background: var(--color-surface);
     box-shadow: var(--shadow-small);
     cursor: pointer;
@@ -35,19 +41,8 @@
       scale var(--motion-fast) var(--motion-ease);
 
     @media (hover: hover) {
-      &:hover:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) { border-color: var(--color-control-line-hover); }
-    }
-
-    &:is(:checked, :indeterminate, [data-checked], [data-indeterminate]) {
-      border-color: var(--color-accent);
-      background: var(--color-accent);
-      color: var(--color-on-accent);
-    }
-
-    @media (hover: hover) {
-      &:is(:checked, :indeterminate, [data-checked], [data-indeterminate]):hover:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) {
-        border-color: var(--color-accent-hover);
-        background: var(--color-accent-hover);
+      &:hover:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) {
+        border-color: var(--color-control-line-hover);
       }
     }
 
@@ -55,33 +50,6 @@
       background: var(--color-pressed);
       transition-duration: var(--motion-press);
       @media (prefers-reduced-motion: no-preference) { scale: .9; }
-    }
-    &:is(:checked, :indeterminate, [data-checked], [data-indeterminate]):active:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) {
-      border-color: var(--color-accent-active);
-      background: var(--color-accent-active);
-    }
-
-    &:checked::after,
-    & > [data-slot='checkbox-indicator'][data-checked]:empty::after {
-      content: '';
-      box-sizing: content-box;
-      display: block;
-      inline-size: 4px;
-      block-size: 8px;
-      margin-block-start: -2px;
-      border: solid currentColor;
-      border-width: 0 1.5px 1.5px 0;
-      transform: rotate(45deg);
-    }
-
-    &:indeterminate::after,
-    & > [data-slot='checkbox-indicator'][data-indeterminate]:empty::after {
-      content: '';
-      display: block;
-      inline-size: 8px;
-      block-size: 1.5px;
-      border-radius: 1px;
-      background: currentColor;
     }
 
     &:is(:disabled, [data-disabled], [aria-disabled='true']) {
@@ -91,82 +59,129 @@
     &[data-readonly] { cursor: default; }
   }
 
-  :where([data-slot='checkbox-indicator']) {
-    display: grid;
-    place-items: center;
-    color: var(--color-on-accent);
+  /* Roundness is a skin knob, but a checkbox stays square: the skin's radius is
+     capped at 5/16 of the side, so no skin can turn it into a radio. */
+  :where(.checkbox, [data-slot='checkbox']) {
+    border-radius: clamp(0px, var(--radius-checkbox), calc(5 * var(--ui-unit)));
 
-    & > svg { inline-size: 12px; block-size: 12px; }
-  }
-
-  :where(.radio) {
-    appearance: none;
-    display: inline-grid;
-    place-items: center;
-    inline-size: 16px;
-    block-size: 16px;
-    margin: 2px 0 0;
-    padding: 0;
-    border: 1px solid var(--color-control-line);
-    border-radius: 50%;
-    background: var(--color-surface);
-    box-shadow: var(--shadow-small);
-    cursor: pointer;
-    flex: none;
-    transition:
-      border-color var(--motion-fast),
-      background var(--motion-fast),
-      scale var(--motion-fast) var(--motion-ease);
-
-    @media (hover: hover) {
-      &:hover:not(:disabled) { border-color: var(--color-control-line-hover); }
-    }
-
-    &:checked { border-color: var(--color-accent); }
-
-    &:checked::after {
-      content: '';
-      inline-size: 7px;
-      block-size: 7px;
-      border-radius: 50%;
+    &:is(:checked, :indeterminate, [data-checked], [data-indeterminate]) {
+      border-color: var(--color-accent);
       background: var(--color-accent);
+      color: var(--color-on-accent);
+
+      /* The inset focus line lands on the accent fill, so it takes the fill's ink. */
+      &:focus-visible { outline-color: var(--color-on-accent); }
     }
 
     @media (hover: hover) {
-      &:checked:hover:not(:disabled) {
+      &:is(:checked, :indeterminate, [data-checked], [data-indeterminate]):hover:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) {
         border-color: var(--color-accent-hover);
-        &::after { background: var(--color-accent-hover); }
+        background: var(--color-accent-hover);
       }
     }
 
-    &:active:not(:disabled) {
-      background: var(--color-pressed);
-      transition-duration: var(--motion-press);
-      @media (prefers-reduced-motion: no-preference) { scale: .9; }
-    }
-    &:checked:active:not(:disabled) {
+    &:is(:checked, :indeterminate, [data-checked], [data-indeterminate]):active:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) {
       border-color: var(--color-accent-active);
-      &::after { background: var(--color-accent-active); }
+      background: var(--color-accent-active);
     }
 
-    &:disabled {
-      opacity: var(--opacity-disabled);
-      cursor: not-allowed;
+    /* The native input draws its own tick; the SDK checkbox mounts an indicator
+       while its value is on, and that empty indicator draws the same tick. */
+    &:checked::after,
+    & > [data-slot='checkbox-indicator'][data-checked]:empty::after {
+      content: '';
+      box-sizing: content-box;
+      display: block;
+      inline-size: calc(4 * var(--ui-unit));
+      block-size: calc(8 * var(--ui-unit));
+      margin-block-start: calc(-2 * var(--ui-unit));
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg);
+    }
+
+    &:indeterminate::after,
+    & > [data-slot='checkbox-indicator'][data-indeterminate]:empty::after {
+      content: '';
+      display: block;
+      inline-size: calc(8 * var(--ui-unit));
+      block-size: 1.5px;
+      border-radius: 1px;
+      background: currentColor;
     }
   }
 
+  /* A radio is a circle at every roundness: its shape is its meaning, so neither
+     --ui-roundness nor --radius-checkbox may reach it. The ring is the border and
+     the dot is the mark; both take their colour from one declaration. */
+  :where(.radio, [data-slot='radio']) {
+    border-radius: 50%;
+
+    &:is(:checked, [data-checked]) {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+
+    @media (hover: hover) {
+      &:is(:checked, [data-checked]):hover:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) {
+        border-color: var(--color-accent-hover);
+        color: var(--color-accent-hover);
+      }
+    }
+
+    &:is(:checked, [data-checked]):active:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) {
+      border-color: var(--color-accent-active);
+      color: var(--color-accent-active);
+    }
+
+    &:checked::after,
+    & > [data-slot='radio-indicator'][data-checked]:empty::after {
+      content: '';
+      display: block;
+      inline-size: calc(7 * var(--ui-unit));
+      block-size: calc(7 * var(--ui-unit));
+      border-radius: 50%;
+      background: currentColor;
+    }
+  }
+
+  /* The SDK draws its mark inside an indicator instead of on the control, so the
+     indicator covers the box and centres whatever the mark is: the tick the
+     theme draws when it is empty, or an icon the consumer put in it. */
+  :where([data-slot='checkbox-indicator'], [data-slot='radio-indicator']) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  :where([data-slot='checkbox-indicator']) {
+    color: var(--color-on-accent);
+
+    & > svg { inline-size: calc(12 * var(--ui-unit)); block-size: calc(12 * var(--ui-unit)); }
+  }
+
+  /* A switch is 36×20 with a 16 thumb, so the thumb's travel is the track width
+     minus three thumbs' worth of edge: one gap on each side and the thumb
+     itself. Pressing stretches the thumb toward the far end instead of sliding
+     it, the way HeroUI's does, and the offsets are logical so RTL needs no
+     second rule. */
   :where(.switch, [data-slot='switch']) {
-    --_thumb-width: 14px;
-    --_thumb-start: 1px;
+    --_track-inline: calc(36 * var(--ui-unit));
+    --_thumb: calc(16 * var(--ui-unit));
+    --_thumb-inline: var(--_thumb);
+    --_thumb-gap: calc(2 * var(--ui-unit));
+    --_thumb-start: var(--_thumb-gap);
     --_thumb-motion: var(--motion-fast);
+
     box-sizing: border-box;
     appearance: none;
     position: relative;
-    inline-size: 32px;
-    block-size: 18px;
+    inline-size: var(--_track-inline);
+    block-size: calc(20 * var(--ui-unit));
     margin: 0;
     padding: 0;
-    border: 1px solid transparent;
+    border: 0;
     border-radius: var(--radius-pill);
     background: var(--color-switch-track);
     cursor: pointer;
@@ -178,21 +193,28 @@
     &.switch::after,
     & > [data-slot='switch-thumb'] {
       position: absolute;
-      inset-block-start: 1px;
+      inset-block-start: var(--_thumb-gap);
       inset-inline-start: var(--_thumb-start);
-      inline-size: var(--_thumb-width);
-      block-size: 14px;
+      inline-size: var(--_thumb-inline);
+      block-size: var(--_thumb);
       border-radius: var(--radius-pill);
-      background: var(--color-surface);
+      /* Off is the plain thumb on the grey track. On is a light track in dark
+         mode, where a white thumb would disappear, so the thumb takes the same
+         ink the accent fill pairs with and stays readable in both themes. */
+      background: var(--color-thumb);
       box-shadow: var(--shadow-thumb);
       transition:
         inset-inline-start var(--_thumb-motion) var(--motion-ease),
-        inline-size var(--_thumb-motion) var(--motion-ease);
+        inline-size var(--_thumb-motion) var(--motion-ease),
+        background-color var(--motion-fast);
     }
 
     &:is(:checked, [data-checked]) {
       background: var(--color-accent);
-      --_thumb-start: calc(100% - 1px - var(--_thumb-width));
+      --_thumb-start: calc(100% - var(--_thumb-gap) - var(--_thumb-inline));
+
+      &.switch::after,
+      & > [data-slot='switch-thumb'] { background: var(--color-on-accent); }
     }
 
     @media (hover: hover) {
@@ -204,11 +226,14 @@
       background: color-mix(in srgb, var(--color-switch-track-hover) 70%, var(--color-icon));
       transition-duration: var(--motion-press);
       @media (prefers-reduced-motion: no-preference) {
-        --_thumb-width: 18px;
+        --_thumb-inline: calc(20 * var(--ui-unit));
         --_thumb-motion: var(--motion-press);
       }
     }
     &:is(:checked, [data-checked]):active:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) { background: var(--color-accent-active); }
+
+    /* On the accent track the theme's focus line would be accent on accent. */
+    &:is(:checked, [data-checked]):focus-visible { outline-color: var(--color-on-accent); }
 
     &:is(:disabled, [data-disabled], [aria-disabled='true']) {
       opacity: var(--opacity-disabled);
@@ -217,11 +242,38 @@
     &[data-readonly] { cursor: default; }
   }
 
+  /* Forced colours take the accent away, so the shape has to carry the state:
+     the checked box and the on switch get Highlight, and every mark is drawn in
+     HighlightText instead of a theme colour. */
   @media (forced-colors: active) {
-    :where(.checkbox, .radio, .switch, [data-slot='checkbox'], [data-slot='switch']) { border: 1px solid CanvasText; }
-    :is(.radio:checked, .checkbox:indeterminate, [data-slot='checkbox-indicator'][data-indeterminate]:empty)::after {
-      background: CanvasText;
+    :where(.checkbox, .radio, .switch, [data-slot='checkbox'], [data-slot='radio'], [data-slot='switch']) {
+      border: 1px solid CanvasText;
     }
-    :where(.switch)::after, :where([data-slot='switch-thumb']) { border: 1px solid CanvasText; }
+
+    :is(.checkbox, .radio, .switch, [data-slot='checkbox'], [data-slot='radio'], [data-slot='switch']) {
+      forced-color-adjust: none;
+      background: Canvas;
+      border-color: CanvasText;
+      color: CanvasText;
+
+      &:is(:checked, [data-checked], :indeterminate, [data-indeterminate]) {
+        border-color: Highlight;
+        color: Highlight;
+      }
+    }
+
+    :is([data-slot='checkbox-indicator'], [data-slot='radio-indicator']) { color: inherit; }
+
+    :is(.switch, [data-slot='switch']) {
+      &.switch::after, & > [data-slot='switch-thumb'] { background: CanvasText; }
+      &:is(:checked, [data-checked]) {
+        background: Highlight;
+        &.switch::after, & > [data-slot='switch-thumb'] { background: HighlightText; }
+      }
+    }
+
+    :is(.checkbox, .radio, .switch, [data-slot='checkbox'], [data-slot='radio'], [data-slot='switch']):focus-visible {
+      outline-color: CanvasText;
+    }
   }
 }
