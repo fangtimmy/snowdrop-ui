@@ -11,41 +11,41 @@ export const meta = {
 
 export default function AccordionLong() {
   return (
-    <Accordion defaultValue={['scope', 'changelog']} multiple collapsible>
-      <AccordionItem value="scope">
+    <Accordion defaultValue={['roadmap', 'milestone']} multiple collapsible>
+      <AccordionItem value="roadmap">
         <AccordionHeader>
           <AccordionTrigger>
-            发布面板在 2026-11-12 的灰度范围与回滚步骤
+            第三季度路标：11-12 的灰度范围与回滚步骤
             <ChevronDown aria-hidden="true" />
           </AccordionTrigger>
         </AccordionHeader>
         <AccordionPanel>
           <div className="stack">
-            <p>灰度先给设计系统和计费后台的维护者，48,000 名用户里的 5%，观察 30 分钟。</p>
+            <p>灰度先给设计系统和计费后台的维护者：48,000 名用户里的 5%，观察 30 分钟后再放开。</p>
             <p>出错就回滚到上一版：先关掉发布面板入口，再撤掉新增的分区切换。</p>
           </div>
         </AccordionPanel>
       </AccordionItem>
-      <AccordionItem value="changelog">
+      <AccordionItem value="milestone">
         <AccordionHeader>
           <AccordionTrigger>
-            回滚记录
+            里程碑：冻结发布面板
             <ChevronDown aria-hidden="true" />
           </AccordionTrigger>
         </AccordionHeader>
         <AccordionPanel>
-          <p className="field-hint">这一节还没有内容，回滚记录会在灰度当天写进来。</p>
+          <p className="field-hint">这一节还没有内容，11-12 当天由林知写进里程碑记录。</p>
         </AccordionPanel>
       </AccordionItem>
-      <AccordionItem value="legacy" disabled>
+      <AccordionItem value="risk" disabled>
         <AccordionHeader>
           <AccordionTrigger>
-            旧版回滚脚本（2026-11-12 下线）
+            风险：回滚脚本只剩一个维护者（11-12 下线）
             <ChevronDown aria-hidden="true" />
           </AccordionTrigger>
         </AccordionHeader>
         <AccordionPanel>
-          <p className="field-hint">脚本已从发布面板移除，只读留档。</p>
+          <p className="field-hint">周野是唯一熟悉旧版脚本的人，脚本下线后风险随新流程转移。</p>
         </AccordionPanel>
       </AccordionItem>
     </Accordion>

@@ -32,13 +32,15 @@
     cursor: pointer;
     transition: background-color var(--motion-fast);
 
+    /* An open row is already the answer to its own click: it takes no hover or
+       press fill, so the only row that lights up is one that will change. */
     @media (hover: hover) {
-      &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+      &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-open])) {
         background: var(--color-fill);
       }
     }
 
-    &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+    &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-open])) {
       background: var(--color-pressed);
       transition-duration: var(--motion-press);
     }
@@ -56,7 +58,10 @@
     & > :where([data-disclosure-icon='side']:dir(rtl)) { rotate: 90deg; }
     &[data-open] > :where([data-disclosure-icon='side']) { rotate: 0deg; }
 
-    &:is(:disabled, [data-disabled], [aria-disabled='true']) {
+    /* A single-open group marks its open row `aria-disabled` because that row
+       cannot close; it is open, not unavailable, so only a real disabled item
+       fades. */
+    &:is(:disabled, [data-disabled]) {
       opacity: var(--opacity-disabled);
       cursor: not-allowed;
     }
@@ -68,17 +73,9 @@
   :where([data-slot='accordion-panel'], [data-slot='collapsible-panel']) {
     height: var(--_disclosure-height, auto);
     overflow: clip;
-
-    @media (prefers-reduced-motion: no-preference) {
-      transition: height var(--motion-base) var(--motion-ease);
-      &:is([data-starting-style], [data-ending-style]) { height: 0; }
-    }
-  }
-
-  :where([data-slot='collapsible-panel']) { --_disclosure-height: var(--collapsible-panel-height); }
-
-  [data-slot='accordion-panel'] {
-    --_disclosure-height: var(--accordion-panel-height);
+    /* A disclosure's copy belongs to the same column as its header on both
+       shapes: the accordion's revealed section and a standalone one are the
+       same block of secondary text. */
     padding-inline: var(--space-4);
     color: var(--color-muted);
     font-size: var(--text-md);
@@ -86,8 +83,16 @@
 
     & p { margin: 0; }
 
+    @media (prefers-reduced-motion: no-preference) {
+      transition: height var(--motion-base) var(--motion-ease);
+      &:is([data-starting-style], [data-ending-style]) { height: 0; }
+    }
+
     /* The inset is content, so it is clipped with the panel and collapses to
        zero; block padding on the panel itself would leave a visible stub. */
     &::after { content: ''; display: block; block-size: var(--space-4); }
   }
+
+  :where([data-slot='accordion-panel']) { --_disclosure-height: var(--accordion-panel-height); }
+  :where([data-slot='collapsible-panel']) { --_disclosure-height: var(--collapsible-panel-height); }
 }
