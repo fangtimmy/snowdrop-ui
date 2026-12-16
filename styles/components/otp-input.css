@@ -26,7 +26,7 @@
     block-size: var(--control-lg);
     border: var(--field-border) solid var(--color-field-line);
     border-radius: var(--radius-control);
-    background: var(--color-field-fill);
+    background: var(--_field-rest, var(--color-field-fill));
     color: var(--color-text);
     font-size: var(--text-lg);
     font-variant-numeric: tabular-nums;

@@ -340,6 +340,7 @@
 | `.navbar-brand` | `compositions/navbar.css` |
 | `.navbar-brand-mark` | `compositions/navbar.css` |
 | `.navbar-start` | `compositions/navbar.css` |
+| `.breadcrumbs` | `compositions/navbar.css` |
 | `.navbar-path` | `compositions/navbar.css` |
 | `.navbar-path-parent` | `compositions/navbar.css` |
 | `.navbar-page` | `compositions/navbar.css` |
@@ -352,6 +353,7 @@
 | `.notice-body` | `compositions/notice.css` |
 | `.notice-title` | `compositions/notice.css` |
 | `.notice-description` | `compositions/notice.css` |
+| `.surface` | `compositions/panel.css` |
 | `.widget` | `compositions/panel.css` |
 | `.panel` | `compositions/panel.css` |
 | `.panel-head` | `compositions/panel.css` |
@@ -375,6 +377,7 @@
 | `.settings-row` | `compositions/panel.css`、`compositions/settings.css` |
 | `.settings-copy` | `compositions/panel.css` |
 | `.settings-list` | `compositions/panel.css`、`compositions/settings.css` |
+| `.skeleton` | `compositions/panel.css` |
 | `.widget-skeleton` | `compositions/panel.css`、`compositions/widget.css` |
 | `.resizable-sidebar` | `compositions/resizable-sidebar.css` |
 | `.resizable-sidebar-content` | `compositions/resizable-sidebar.css` |
@@ -451,7 +454,7 @@
 | `data-loading` | （存在即可） | `components/autocomplete.css` |
 | `data-size` | `sm`、`lg`、`icon-sm`、`icon`、（存在即可） | `components/avatar.css`、`components/button.css`、`components/dialog.css`、`components/fields.css`、`components/toast.css` |
 | `data-tone` | `accent`、`success`、`warning`、`danger`、`info` | `components/badge.css`、`components/button.css`、`components/meter.css`、`compositions/item-cards.css`、`compositions/notice.css` |
-| `data-variant` | `outline`、`ghost`、`solid`、`primary`、`danger`、`text`、（存在即可）、`compact`、`panel` | `components/badge.css`、`components/button.css`、`components/toggle.css`、`compositions/chat.css`、`compositions/settings.css` |
+| `data-variant` | `outline`、`ghost`、`solid`、`primary`、`danger`、`text`、（存在即可）、`compact`、`secondary`、`panel` | `components/badge.css`、`components/button.css`、`components/toggle.css`、`compositions/chat.css`、`compositions/panel.css`、`compositions/settings.css` |
 | `data-pending` | （存在即可） | `components/button.css`、`components/overlay.css`、`components/token-input.css` |
 | `data-block` | （存在即可） | `components/button.css`、`compositions/segmented.css`、`compositions/toolbar.css` |
 | `data-pressed` | （存在即可） | `components/button.css`、`components/toggle.css` |

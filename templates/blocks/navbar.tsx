@@ -10,7 +10,7 @@ import { ChevronRight, Layers, Plus, Search } from 'lucide-react';
  *
  * `parent` / `page` / `search` describe the default content of the two middle
  * slots; pass `start`, `center` or `end` to replace a slot outright. The bar is
- * one 36px row and keeps that height when the window narrows — the path shortens
+ * one control row and keeps that height when the window narrows — the path shortens
  * first, then the search field leaves, so the account never moves.
  *
  * Copy this file with `styles/compositions/navbar.css`; `data-sticky` and
@@ -18,6 +18,7 @@ import { ChevronRight, Layers, Plus, Search } from 'lucide-react';
  */
 export default function Navbar({
   parent = '设计系统',
+  parentHref,
   page = '发布面板',
   search = true,
   sticky = false,
@@ -29,6 +30,8 @@ export default function Navbar({
 }: {
   /** The level above `page`; an empty string drops the crumb. */
   parent?: string;
+  /** Omit when the parent is just a workspace label, not a destination. */
+  parentHref?: string;
   page?: string;
   /** The default search field; `false` leaves the field out. */
   search?: boolean;
@@ -59,15 +62,17 @@ export default function Navbar({
 
       <div className="navbar-start">
         {start ?? (
-          <span className="navbar-path">
+          <nav className="breadcrumbs" aria-label="当前位置">
             {parent && (
               <>
-                <span className="navbar-path-parent">{parent}</span>
+                {parentHref
+                  ? <a className="navbar-path-parent" href={parentHref}>{parent}</a>
+                  : <span className="navbar-path-parent">{parent}</span>}
                 <ChevronRight aria-hidden="true" />
               </>
             )}
-            <span className="navbar-page">{page}</span>
-          </span>
+            <span className="navbar-page" aria-current="page">{page}</span>
+          </nav>
         )}
       </div>
 

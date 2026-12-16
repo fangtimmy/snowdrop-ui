@@ -1,6 +1,6 @@
 /* navbar: the structure a copyable block needs. Published, so the copy works.
 
-   One 36px row. The bar is its own container so a bar inside a shell, a dialog
+   The bar is its own container so a bar inside a shell, a dialog
    or a split pane adapts to the space it is given, not to the viewport. */
 @scope ([data-ui]) {
   .navbar {
@@ -60,7 +60,9 @@
     min-inline-size: 0;
   }
 
-  .navbar-path {
+  /* A standalone breadcrumb wraps. A navbar has one line and collapses
+     ancestors first. Older .navbar-path markup retains that constraint. */
+  :where(.breadcrumbs, .navbar-path) {
     display: flex;
     align-items: center;
     gap: var(--space-1);
@@ -72,11 +74,34 @@
       inline-size: var(--icon-sm);
       block-size: var(--icon-sm);
       color: var(--color-faint);
+
+      &:dir(rtl) { scale: -1 1; }
+    }
+
+    & > a {
+      text-decoration: none;
+      text-underline-offset: .2em;
+      &:focus-visible { text-decoration: underline; }
+      @media (hover: hover) { &:hover { text-decoration: underline; } }
+    }
+
+    & > [aria-current='page'] {
+      color: var(--color-text);
+      font-weight: 500;
     }
   }
 
-  /* The page name is the part that gives way: the crumb above it keeps its
-     width so the reader can still tell where they are. */
+  .breadcrumbs {
+    flex-wrap: wrap;
+    font-size: var(--text-md);
+    overflow-wrap: anywhere;
+  }
+
+  .navbar .breadcrumbs {
+    flex-wrap: nowrap;
+    font-size: inherit;
+  }
+
   .navbar-path-parent,
   .navbar-page {
     overflow: hidden;
@@ -85,7 +110,7 @@
     white-space: nowrap;
   }
 
-  .navbar-path-parent { flex: none; }
+  .navbar-path-parent { flex: 0 1 auto; }
 
   .navbar-page {
     flex: 0 1 auto;
@@ -101,9 +126,7 @@
     min-inline-size: 0;
   }
 
-  /* The field is the bar's own height, not the form's: a 32px field in a 36px
-     row leaves no room for the row to breathe. It gives way before the page
-     path does, down to the icon it started from. */
+  /* Reserve a small control in the large row; hide it before losing the path. */
   .navbar-search {
     flex: 0 1 auto;
     min-inline-size: var(--control-lg);
@@ -128,6 +151,7 @@
 
   @container navbar (inline-size < 420px) {
     .navbar-path > svg,
+    .navbar-start .breadcrumbs > svg,
     .navbar-path-parent { display: none; }
   }
 

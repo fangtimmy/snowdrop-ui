@@ -177,11 +177,11 @@ export default function AppShell({
               Atlas
             </div>
             <div className="navbar-start">
-              <span className="navbar-path">
+              <nav className="breadcrumbs" aria-label="当前位置">
                 <span className="navbar-path-parent">设计系统</span>
                 <ChevronRight aria-hidden="true" />
-                <span className="navbar-page">发布面板</span>
-              </span>
+                <span className="navbar-page" aria-current="page">发布面板</span>
+              </nav>
             </div>
             <div className="navbar-center">
               <div className="navbar-search input-group">

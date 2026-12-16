@@ -6,7 +6,7 @@
     padding: var(--overlay-inset);
     border: 1px solid var(--color-field-line);
     border-radius: var(--radius-overlay);
-    background: var(--color-field-fill);
+    background: var(--_field-rest, var(--color-field-fill));
     outline: none;
 
     &:focus-visible { outline: 1px solid var(--color-focus-line); outline-offset: -1px; }

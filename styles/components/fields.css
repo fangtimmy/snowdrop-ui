@@ -20,7 +20,7 @@
     box-sizing: border-box;
     border: var(--field-border) solid var(--color-field-line);
     border-radius: var(--radius-control);
-    background: var(--color-field-fill);
+    background: var(--_field-rest, var(--color-field-fill));
     color: var(--color-text);
     box-shadow: var(--shadow-small);
     font: inherit;
@@ -31,7 +31,7 @@
     @media (hover: hover) {
       &:where(:hover):where(:not(:disabled, [data-disabled], [aria-disabled='true'], :has(> input:not([type='hidden']):is(:disabled, [aria-disabled='true'])))) {
         border-color: var(--color-field-line-hover);
-        background: var(--color-field-fill-hover);
+        background: var(--_field-hover, var(--color-field-fill-hover));
       }
     }
 

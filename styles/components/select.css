@@ -23,11 +23,11 @@
     @media (hover: hover) {
       &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
         border-color: var(--color-field-line-hover);
-        background: var(--color-field-fill-hover);
+        background: var(--_field-hover, var(--color-field-fill-hover));
       }
     }
 
-    &[data-open] { background: var(--color-field-fill-hover); }
+    &[data-open] { background: var(--_field-hover, var(--color-field-fill-hover)); }
 
     & > svg {
       /* The field's own glyph size, the same as the leading icon in a field. */

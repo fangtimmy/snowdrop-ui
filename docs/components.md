@@ -421,6 +421,18 @@ import { Progress, ProgressTrack, ProgressIndicator } from '@ui-sdk/react/progre
 
 默认用向下的箭头；侧栏里可加 `data-disclosure-icon="side"`，收起时朝向行尾，展开时朝下。
 
+路径导航不需要额外的 React 组件。用 `.breadcrumbs` 排列上级链接、装饰性图标和当前位置；放进栏顶时沿用 `.navbar-path-parent` 和 `.navbar-page` 收窄长文本。
+
+```tsx
+import { ChevronRight } from 'lucide-react';
+
+<nav className="breadcrumbs" aria-label="当前位置">
+  <a href="/projects">项目</a>
+  <ChevronRight aria-hidden="true" />
+  <span aria-current="page">设计系统</span>
+</nav>
+```
+
 ## 反馈
 
 Toast 来自 `@ui-sdk/react/toast`；提示条和空状态是 `compositions/` 里的类名，不引入 SDK 模块。
@@ -553,6 +565,19 @@ function Workspace() {
 - `Carousel` 在文档里是一张卡片而不是满屏主图：舞台固定宽高比，页码与箭头在同一行，不动画高度。
 - `ScrollArea` 不接管滚动：浏览器仍然是滚动者（滚轮、键盘、页内查找都不过这里），样式只画一根细滚动条。
 - `Separator` 是一条线、两个方向、没有外边距：空白属于两侧的块，不属于线。
+
+### 表面与加载占位
+
+只需区分背景层级时用 `.surface`，它不增加间距或裁切。次级表面的字段会获得独立填充。需要分区和操作时用 `.panel`。加载时用空的 `.skeleton` 占位，状态信息放在忙碌区域之外，不要用骨架遮住仍可聚焦的真实控件。
+
+```tsx
+<section className="surface" data-variant="secondary">
+  <span role="status">正在载入发布摘要</span>
+  <div className="panel-body" aria-busy="true">
+    <span className="skeleton" aria-hidden="true" />
+  </div>
+</section>
+```
 
 ## 模板与组合
 
