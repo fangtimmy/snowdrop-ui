@@ -1,3 +1,196 @@
 @scope ([data-ui]) {
-  /* autocomplete: filled in by the component wave. */
+  /* The field itself is `.input` (or a `.input-group`); only the label and the
+     popup belong to this file. */
+  [data-slot='autocomplete-label'] {
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  /* Same surface, same padding and same scroll box as `select-content`.
+     overlay.css carries that surface for the combobox family and does not list
+     this slot, so the declarations are repeated here instead of inherited. */
+  [data-slot='autocomplete-content'] {
+    z-index: var(--z-overlay);
+    box-sizing: border-box;
+    min-inline-size: var(--anchor-width);
+    max-inline-size: min(320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    max-block-size: var(--available-height, 320px);
+    padding: var(--space-1);
+    border: 1px solid var(--color-overlay-line);
+    border-radius: var(--radius-overlay);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-overlay);
+    font-size: var(--text-sm);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform-origin: var(--transform-origin, center);
+    transition:
+      opacity var(--motion-fast) var(--motion-ease),
+      scale var(--motion-fast) var(--motion-ease);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      opacity: 0;
+      @media (prefers-reduced-motion: no-preference) { scale: .98; }
+    }
+
+    @media (forced-colors: active) { border: 1px solid CanvasText; }
+  }
+
+  /* The list never takes focus: the field keeps it and points at a row, so a
+     focus ring here would draw a second target. */
+  [data-slot='autocomplete-list'] {
+    outline: none;
+  }
+
+  /* A suggestion is a select row: 28px, 8px of padding, the same radius. The
+     keyboard line is the quiet fill because typing moves it — the pointer
+     resting on a row stays the stronger one. */
+  [data-slot='autocomplete-item'] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--control-sm);
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    line-height: 1;
+    cursor: default;
+    user-select: none;
+    -webkit-touch-callout: none;
+    outline: none;
+    transition: background-color var(--motion-fast);
+
+    &[data-highlighted]:where(:not([data-disabled], [aria-disabled='true'])) {
+      background: var(--color-subtle);
+      @media (forced-colors: active) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+    }
+
+    @media (hover: hover) {
+      &:hover:where(:not([data-disabled], [aria-disabled='true'])) {
+        background: var(--color-hover);
+      }
+    }
+
+    &:active:where(:not([data-disabled], [aria-disabled='true'])) {
+      background: var(--color-pressed);
+      transition-duration: var(--motion-press);
+    }
+
+    &[data-disabled] {
+      opacity: var(--opacity-disabled);
+      cursor: not-allowed;
+    }
+
+    & > svg {
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
+      flex: none;
+      color: var(--color-icon);
+    }
+  }
+
+  [data-slot='autocomplete-item-text'] {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The part of a suggestion the field's text matched. */
+  [data-slot='autocomplete-item-text'] mark {
+    background: transparent;
+    color: var(--color-accent-text);
+    font-weight: 600;
+  }
+
+  [data-slot='autocomplete-item-icon'] {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
+    flex: none;
+    color: var(--color-icon);
+
+    & > svg {
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
+      flex: none;
+    }
+  }
+
+  /* Copied from overlay.css on purpose: this heading has to sit at the same
+     height in every popup, so it does not get its own spacing decision. */
+  [data-slot='autocomplete-group-label'] {
+    padding: 6px var(--space-2) 3px;
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
+  [data-slot='autocomplete-separator'] {
+    block-size: 1px;
+    margin: var(--space-1) calc(var(--space-1) * -1);
+    background: var(--color-divider);
+    flex: none;
+  }
+
+  [data-slot='autocomplete-empty'] {
+    padding: var(--space-4) var(--space-2);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+
+    /* The part stays mounted while suggestions match; only its message
+       disappears, so the padding must not leave a strip above the rows. */
+    &:empty { display: none; }
+  }
+
+  /* A line above the suggestions, not a banner: searching and counts are
+     secondary to the rows, so they read at hint size and weight. */
+  [data-slot='autocomplete-status'] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+
+    &:empty { display: none; }
+
+    &[data-loading]::before {
+      content: '';
+      box-sizing: border-box;
+      inline-size: 12px;
+      block-size: 12px;
+      flex: none;
+      border: 2px solid currentColor;
+      border-inline-end-color: transparent;
+      border-radius: var(--radius-pill);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: autocomplete-spin .7s linear infinite;
+      }
+    }
+  }
+
+  /* The chevron is the select's chevron: it points at the list while it's open. */
+  [data-slot='autocomplete-trigger'] > svg {
+    transition: rotate var(--motion-fast) var(--motion-ease);
+    rotate: 0deg;
+  }
+
+  [data-slot='autocomplete-trigger'][data-open] > svg { rotate: 180deg; }
+}
+
+@keyframes autocomplete-spin {
+  to { transform: rotate(1turn); }
 }

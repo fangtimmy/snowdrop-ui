@@ -1,3 +1,62 @@
 @scope ([data-ui]) {
-  /* menubar: filled in by the component wave. */
+  /* An application menu bar: one row, one tab stop, and one surface behind it.
+     The bar's height is a control height and its triggers sit a step smaller, so
+     a 28px label reads centred with the 4px padding around it. */
+  [data-slot='menubar'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    block-size: var(--control-md);
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-control);
+    background: var(--color-subtle);
+
+    &[data-orientation='vertical'] {
+      flex-direction: column;
+      align-items: stretch;
+      block-size: auto;
+      padding: var(--space-1);
+    }
+
+    &[data-disabled] { opacity: var(--opacity-disabled); }
+
+    /* The bar is the surface, so its triggers are ghosts: they carry a fill only
+       while their menu is open, and get the shared button colour on hover. The
+       dropdown itself is menu.css's — no row or panel rule belongs here. */
+    & [data-slot='menu-trigger']:not([data-slot='menu-content'] *) {
+      block-size: var(--control-sm);
+      padding-inline: var(--space-2);
+      border: 0;
+      border-radius: var(--radius-xs);
+      background: transparent;
+      box-shadow: none;
+      color: var(--color-muted);
+      font-size: var(--text-sm);
+      font-weight: 500;
+
+      &[data-open] {
+        background: var(--color-hover);
+        color: var(--color-text);
+      }
+
+      &:focus-visible {
+        outline: 1px solid var(--color-focus-line);
+        outline-offset: -1px;
+      }
+
+      @media (hover: hover) {
+        &:hover:where(:not([data-disabled])) {
+          background: var(--color-hover);
+          color: var(--color-text);
+        }
+      }
+
+      &:active:where(:not([data-disabled])) {
+        background: var(--color-pressed);
+        color: var(--color-text);
+      }
+    }
+  }
 }

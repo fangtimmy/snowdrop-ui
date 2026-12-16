@@ -1,0 +1,508 @@
+{
+  "NavigationMenu": {
+    "native": "nav",
+    "props": [
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "value",
+        "type": "T | null",
+        "optional": true,
+        "summary": "The open item's value. Pass it to control the menu. `null` closes every panel."
+      },
+      {
+        "name": "defaultValue",
+        "type": "T | null",
+        "optional": true,
+        "summary": "The item open at first, when uncontrolled.",
+        "default": "null"
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: T | null, details: ChangeDetails<NavigationMenuValueChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when an item wants to open or the open one to close. `details.reason` says why, and `details.cancel()` stops it."
+      },
+      {
+        "name": "onOpenChangeComplete",
+        "type": "((open: boolean) => void)",
+        "optional": true,
+        "summary": "Runs once the menu has finished opening or closing, after any animation. Switching items doesn't count."
+      },
+      {
+        "name": "delay",
+        "type": "number",
+        "optional": true,
+        "summary": "Milliseconds the pointer rests on a trigger before its panel opens. Moving to another trigger while one is open switches at once.",
+        "default": "50"
+      },
+      {
+        "name": "closeDelay",
+        "type": "number",
+        "optional": true,
+        "summary": "Milliseconds before the open panel closes once the pointer leaves its trigger and the panel.",
+        "default": "50"
+      },
+      {
+        "name": "openOnHover",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether resting the pointer on a trigger opens its panel. Pressing a trigger always does, so `false` makes a click-only menu.",
+        "default": "true"
+      },
+      {
+        "name": "closeOnSelect",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether pressing a link closes the menu, like after a client-side route change. A link's own `closeOnSelect` wins. A press with a modifier key, which opens a new tab, never closes it.",
+        "default": "true"
+      },
+      {
+        "name": "orientation",
+        "type": "NavigationMenuOrientation",
+        "optional": true,
+        "summary": "Which arrow keys move between the top-level items, and the side panels open on: below a horizontal menu, beside a vertical one.",
+        "default": "\"horizontal\""
+      },
+      {
+        "name": "controller",
+        "type": "NavigationMenuController<T>",
+        "optional": true,
+        "summary": "Opens and closes panels from anywhere. Create one with `createNavigationMenuController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: NavigationMenuState<T>) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NavigationMenuState<T>) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NavigationMenuState<T>) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NavigationMenuState<T>>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "NavigationMenuContent": {
+    "native": "div",
+    "props": [
+      {
+        "name": "align",
+        "type": "Align",
+        "optional": true,
+        "summary": "How the popup lines up with the anchor along that side. `start` and `end` follow the reading direction. How it lines up with the trigger along that side.",
+        "default": "\"start\""
+      },
+      {
+        "name": "anchor",
+        "type": "string | Anchor | null",
+        "optional": true,
+        "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the content stays in the page, hidden, while its item is closed, so crawlers and the server's HTML have it. Closed content stays in its item; it moves into the viewport when it opens.",
+        "default": "false"
+      },
+      {
+        "name": "hiddenUntilFound",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether closed content stays findable with `hidden=\"until-found\"`, so find in page opens its item. Implies `keepMounted`.",
+        "default": "false"
+      },
+      {
+        "name": "side",
+        "type": "Side",
+        "optional": true,
+        "summary": "Which side of the anchor the popup opens on. Flips to the other side when there isn't room. Which side of the trigger it opens on: below a horizontal menu, at the inline end of a vertical one.",
+        "default": "\"bottom\""
+      },
+      {
+        "name": "sideOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Gap between the anchor and the popup, in pixels. Gap between the trigger and it, in pixels.",
+        "default": "4"
+      },
+      {
+        "name": "alignOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Shift along the anchor, in pixels. Shift along the trigger, in pixels.",
+        "default": "0"
+      },
+      {
+        "name": "collisionPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep from the viewport edges, in pixels.",
+        "default": "8"
+      },
+      {
+        "name": "arrowPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
+        "default": "6"
+      },
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: NavigationMenuContentState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NavigationMenuContentState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NavigationMenuContentState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NavigationMenuContentState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "NavigationMenuIndicator": {
+    "native": "div",
+    "props": [
+      {
+        "name": "followHover",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether it follows the top-level trigger or link under the pointer, and goes back to the open or current one when the pointer leaves the list."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: NavigationMenuIndicatorState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NavigationMenuIndicatorState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NavigationMenuIndicatorState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NavigationMenuIndicatorState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "NavigationMenuItem": {
+    "native": "li",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "summary": "Identifies the item, for `value` and `onValueChange`. Generated when left out."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: NavigationMenuItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NavigationMenuItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NavigationMenuItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NavigationMenuItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "NavigationMenuLink": {
+    "native": "a",
+    "props": [
+      {
+        "name": "current",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the link is the current page. Sets `aria-current=\"page\"` and `data-current`.",
+        "default": "false"
+      },
+      {
+        "name": "closeOnSelect",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether pressing the link closes the menu. Overrides the menu's `closeOnSelect`."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: NavigationMenuLinkState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NavigationMenuLinkState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NavigationMenuLinkState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NavigationMenuLinkState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "NavigationMenuLinkIcon": {
+    "native": "span",
+    "props": [
+      {
+        "name": "mirror",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Flips the icon horizontally in right-to-left text, for icons that point a way, like arrows and chevrons. Icons that picture a thing, like a clock or a check, stay as they are.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: NoInfer<{ mirror: boolean; }>) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NoInfer<{ mirror: boolean; }>) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NoInfer<{ mirror: boolean; }>) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NoInfer<{ mirror: boolean; }>>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "NavigationMenuList": {
+    "native": "ul",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: NavigationMenuListState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NavigationMenuListState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NavigationMenuListState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NavigationMenuListState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "NavigationMenuTrigger": {
+    "native": "button",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "summary": "The item the trigger opens. Inferred from the item it's in."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Stops the trigger from opening its panel. A native button can't be focused or pressed.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: NavigationMenuTriggerState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NavigationMenuTriggerState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NavigationMenuTriggerState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NavigationMenuTriggerState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "NavigationMenuViewport": {
+    "native": "div",
+    "props": [
+      {
+        "name": "side",
+        "type": "Side",
+        "optional": true,
+        "summary": "Which side of the anchor the popup opens on. Flips to the other side when there isn't room. Which side of the trigger it opens on: below a horizontal menu, at the inline end of a vertical one.",
+        "default": "\"bottom\""
+      },
+      {
+        "name": "align",
+        "type": "Align",
+        "optional": true,
+        "summary": "How the popup lines up with the anchor along that side. `start` and `end` follow the reading direction. How it lines up with the trigger along that side.",
+        "default": "\"start\""
+      },
+      {
+        "name": "sideOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Gap between the anchor and the popup, in pixels. Gap between the trigger and it, in pixels.",
+        "default": "4"
+      },
+      {
+        "name": "alignOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Shift along the anchor, in pixels. Shift along the trigger, in pixels.",
+        "default": "0"
+      },
+      {
+        "name": "collisionPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep from the viewport edges, in pixels.",
+        "default": "8"
+      },
+      {
+        "name": "arrowPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
+        "default": "6"
+      },
+      {
+        "name": "anchor",
+        "type": "string | Anchor | null",
+        "optional": true,
+        "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
+      },
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: NavigationMenuViewportState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NavigationMenuViewportState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NavigationMenuViewportState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NavigationMenuViewportState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  }
+}

@@ -1,3 +1,306 @@
+/* Registered so the indicator slides instead of jumping: the SDK writes these
+   three on every open, switch and resize, and an unregistered length substituted
+   into `translate` is treated as a discrete change by the engine. */
+@property --active-item-left {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --active-item-width {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --active-item-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 @scope ([data-ui]) {
-  /* navigation-menu: filled in by the component wave. */
+  /* The landmark is the indicator's positioned ancestor: the SDK measures
+     --active-item-* against it, so it must not move with the page. */
+  [data-slot='navigation-menu'] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    /* The bar is as wide as its items: it sits in a header row beside a logo and
+       an action, and must not claim the rest of the line. */
+    inline-size: max-content;
+    max-inline-size: 100%;
+  }
+
+  [data-slot='navigation-menu-list'] {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* An item is one control wide; closed content stays inside it, hidden. */
+  [data-slot='navigation-menu-item'] {
+    display: flex;
+    min-inline-size: 0;
+  }
+
+  [data-slot='navigation-menu-trigger'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    block-size: var(--control-md);
+    padding-inline: var(--space-3);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-muted);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transition:
+      background-color var(--motion-fast),
+      color var(--motion-fast),
+      scale var(--motion-fast) var(--motion-ease);
+
+    /* Open is a fill; the accent line under it is the indicator's job. An accent
+       pill here would read as a selected tab, which is a different control. */
+    &[data-open] {
+      background: var(--color-subtle);
+      color: var(--color-text);
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+
+    @media (hover: hover) {
+      &:hover:where(:not([data-disabled])) {
+        background: var(--color-hover);
+        color: var(--color-text);
+      }
+    }
+
+    &:active:where(:not([data-disabled])) {
+      background: var(--color-pressed);
+      color: var(--color-text);
+      transition-duration: var(--motion-press);
+      @media (prefers-reduced-motion: no-preference) { scale: .97; }
+    }
+
+    &[data-disabled] {
+      opacity: var(--opacity-disabled);
+      cursor: not-allowed;
+    }
+
+    & > svg {
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
+      flex: none;
+      color: var(--color-icon);
+      transition: rotate var(--motion-fast) var(--motion-ease);
+    }
+
+    &[data-open] > svg { rotate: 180deg; }
+  }
+
+  /* A 2px accent rule under the open trigger, or under the current page's link
+     while every panel is closed. */
+  [data-slot='navigation-menu-indicator'] {
+    position: absolute;
+    /* The SDK measures from the physical left in both directions. */
+    left: 0;
+    inset-block-end: var(--active-item-bottom);
+    inline-size: var(--active-item-width);
+    block-size: 2px;
+    border-radius: 2px;
+    background: var(--color-accent);
+    opacity: 0;
+    translate: var(--active-item-left) 0;
+    pointer-events: none;
+    transition:
+      translate var(--motion-base) var(--motion-ease),
+      inline-size var(--motion-base) var(--motion-ease),
+      opacity var(--motion-fast) var(--motion-ease);
+
+    &[data-visible] { opacity: 1; }
+
+    /* A vertical menu opens its panels beside its items; a rule underneath one
+       reads as a divider between rows, not as a marker. */
+    &[data-orientation='vertical'] { display: none; }
+  }
+
+  /* The panel surface. With a viewport there is one popup for every panel, so
+     the surface is the viewport's; without one each panel is its own popup. */
+  :where(
+    [data-slot='navigation-menu-viewport'],
+    [data-slot='navigation-menu-content']:not([data-slot='navigation-menu-viewport'] *)
+  ) {
+    z-index: var(--z-overlay);
+    border: 1px solid var(--color-overlay-line);
+    border-radius: var(--radius-overlay);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-overlay);
+    transform-origin: var(--transform-origin, center);
+    transition:
+      opacity var(--motion-fast) var(--motion-ease),
+      scale var(--motion-fast) var(--motion-ease);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      opacity: 0;
+      @media (prefers-reduced-motion: no-preference) { scale: .98; }
+    }
+
+    @media (forced-colors: active) { border: 1px solid CanvasText; }
+  }
+
+  /* Every panel shares the cell, so the viewport takes the open panel's size
+     without measuring it, and a panel on its way out overlaps the next one
+     instead of stacking under it. */
+  [data-slot='navigation-menu-viewport'] {
+    display: grid;
+    inline-size: max-content;
+    max-inline-size: min(560px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    overflow: clip;
+    /* --available-height is registered without inheritance, so the panels read
+       the copy the SDK's own recipe asks for. */
+    --panel-height: var(--available-height);
+    max-block-size: var(--panel-height, none);
+
+    & > [data-slot='navigation-menu-content'] { grid-area: 1 / 1; }
+  }
+
+  [data-slot='navigation-menu-content'] {
+    min-inline-size: 320px;
+    max-inline-size: min(560px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    padding: var(--space-4);
+    /* A panel taller than the space under its trigger scrolls inside the same
+       cap the viewport clips to. */
+    max-block-size: var(--panel-height, none);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: var(--text-sm);
+
+    /* The panel's own markup is the author's — the SDK's examples put a list of
+       links in it — so the surface supplies the list reset and the link
+       geometry, and a panel only has to render links. */
+    & :where(ul, ol) {
+      display: grid;
+      gap: 2px;
+      min-inline-size: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+
+  [data-slot='navigation-menu-link'] {
+    display: grid;
+    gap: 2px var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-control);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+    outline: none;
+    cursor: pointer;
+    -webkit-touch-callout: none;
+    transition:
+      background-color var(--motion-fast),
+      color var(--motion-fast);
+
+    /* A link with an icon puts the glyph beside both rows, so the title and the
+       description keep one text column. */
+    &:has(> [data-slot='navigation-menu-link-icon']) {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+    }
+
+    & > [data-slot='navigation-menu-link-icon'] {
+      grid-row: 1 / -1;
+      display: inline-grid;
+      place-items: center;
+      inline-size: var(--icon-md);
+      block-size: var(--icon-md);
+      align-self: center;
+      color: var(--color-icon);
+    }
+
+    /* The description under a link's title. `data-slot="hint"` is the name the
+       SDK's own examples give it. */
+    & > [data-slot='hint'] {
+      color: var(--color-faint);
+      font-size: var(--text-xs);
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    &[data-current] { color: var(--color-accent-text); }
+
+    &:focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+
+    @media (hover: hover) {
+      &:hover { background: var(--color-hover); }
+    }
+
+    &:active {
+      background: var(--color-pressed);
+      transition-duration: var(--motion-press);
+    }
+  }
+
+  /* A top-level item may be a link instead of a trigger: same row, same height,
+     and the indicator marks it while it is the current page. */
+  [data-slot='navigation-menu-list'] > [data-slot='navigation-menu-item'] > [data-slot='navigation-menu-link'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    block-size: var(--control-md);
+    padding: 0 var(--space-3);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+
+    &[data-current] { color: var(--color-text); }
+
+    @media (hover: hover) {
+      &:hover { background: var(--color-hover); color: var(--color-text); }
+    }
+
+    &:active {
+      background: var(--color-pressed);
+      color: var(--color-text);
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='navigation-menu-indicator'] { background: Highlight; }
+
+    [data-slot='navigation-menu-link'][data-current] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='navigation-menu-indicator'],
+    [data-slot='navigation-menu-trigger'] { transition: none; }
+  }
 }

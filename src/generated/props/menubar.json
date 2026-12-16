@@ -1,0 +1,71 @@
+{
+  "Menubar": {
+    "native": "div",
+    "props": [
+      {
+        "name": "orientation",
+        "type": "MenubarOrientation",
+        "optional": true,
+        "summary": "Which arrow keys move between menus: left and right, or up and down. A vertical menubar opens its menus to the side.",
+        "default": "\"horizontal\""
+      },
+      {
+        "name": "loop",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether arrow keys wrap from the last menu to the first, between triggers and between open menus.",
+        "default": "true"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Stops every menu from opening. Triggers stay focusable with `aria-disabled`, so the menubar keeps its tab stop and stays discoverable.",
+        "default": "false"
+      },
+      {
+        "name": "modal",
+        "type": "boolean | \"pointer\"",
+        "optional": true,
+        "summary": "The `modal` setting of every menu in the menubar that doesn't set its own. `\"pointer\"`: an outside press only closes the open menu. `true`: also locks scroll, traps focus and makes the rest of the page inert, except the menubar. `false`: outside presses reach what they hit.",
+        "default": "\"pointer\""
+      },
+      {
+        "name": "controller",
+        "type": "{ focus: () => void; isOpen: () => boolean; close: (options?: ChangeOptions<MenuOpenChangeReason>) => boolean; }",
+        "optional": true,
+        "summary": "Opens, closes and focuses the menubar from anywhere. Create one with `createMenubarController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: MenubarState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: MenubarState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<MenubarState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: MenubarState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  }
+}

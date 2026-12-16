@@ -1,3 +1,265 @@
 @scope ([data-ui]) {
-  /* waterfall: filled in by the component wave. */
+  /* An instrument, not a chart: one frame, one ruler, dense rows, and bars that
+     are read against a shared axis. The SDK writes --waterfall-* on every row and
+     tick; the values here are the ones an empty waterfall reserves, so a rendered
+     row is the only thing that has to describe itself. */
+  [data-slot='waterfall'] {
+    --waterfall-level: 1;
+    --waterfall-start: 0%;
+    --waterfall-size: 0%;
+    --waterfall-tick: 0%;
+    --waterfall-mark: 0%;
+
+    container: waterfall / inline-size;
+    box-sizing: border-box;
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    overflow: hidden;
+  }
+
+  /* Columns are laid out by position, the same way in the header and in the rows:
+     the name first, fixed number columns, the axis taking the rest. */
+  [data-slot='waterfall-header-row'],
+  [data-slot='waterfall-row'] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-inline: var(--space-3);
+  }
+
+  [data-slot='waterfall-header-row'] {
+    block-size: var(--row-sm);
+    border-block-end: 1px solid var(--color-line);
+    background: var(--color-subtle);
+    /* muted, not faint: this ground is --color-subtle */
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-weight: 500;
+
+    & > [data-slot='waterfall-column-header'] {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & > :first-child { flex: 0 1 196px; }
+    & > :not(:first-child):not(:last-child) {
+      flex: 0 0 64px;
+      text-align: end;
+    }
+
+    /* The ruler: it keeps its own box so ticks can sit on its edges. */
+    & > :last-child {
+      position: relative;
+      flex: 1;
+      min-inline-size: 88px;
+      align-self: stretch;
+      overflow: visible;
+      border-inline-start: 1px solid var(--color-divider);
+      color: var(--color-faint);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  /* Narrow: the axis keeps a readable share and the name gives way. A ruler with
+     ticks in it would be unreadable at this size, so only the bars stay. */
+  @container waterfall (inline-size < 460px) {
+    [data-slot='waterfall-header-row'] > :first-child,
+    [data-slot='waterfall-row'] > [data-slot='waterfall-row-header'] { flex-basis: 96px; }
+
+    [data-slot='waterfall-header-row'] > :not(:first-child):not(:last-child),
+    [data-slot='waterfall-row'] > [data-slot='waterfall-cell'] { flex-basis: 52px; }
+
+    [data-slot='waterfall-tick'],
+    [data-slot='waterfall-mark'] { display: none; }
+  }
+
+  /* Phone width: the number columns are the first thing to go, so the axis keeps
+     half the row. The names stay; the axis is what this component is for. */
+  @container waterfall (inline-size < 300px) {
+    [data-slot='waterfall-header-row'] > :not(:first-child):not(:last-child),
+    [data-slot='waterfall-row'] > [data-slot='waterfall-cell'] { display: none; }
+
+    [data-slot='waterfall-header-row'] > :first-child,
+    [data-slot='waterfall-row'] > [data-slot='waterfall-row-header'] { flex-basis: 84px; }
+
+    [data-slot='waterfall-bar'] { min-inline-size: 0; }
+  }
+
+  [data-slot='waterfall-row'] {
+    block-size: var(--row-xs);
+    transition: background-color var(--motion-fast);
+
+    & + [data-slot='waterfall-row'] { border-block-start: 1px solid var(--color-divider); }
+
+    &[data-selected] { background: var(--color-accent-soft); }
+
+    /* A row is content, not a control: focus is a fill change, one step above
+       hover, and a selected row keeps its fill and takes an inset line. */
+    &:focus-visible { background: var(--color-hover); }
+    &[data-selected]:focus-visible {
+      background: var(--color-accent-soft);
+      outline: 1px solid var(--color-accent-line);
+      outline-offset: -1px;
+    }
+
+    @media (hover: hover) {
+      &:hover { background: var(--color-subtle); }
+      &[data-selected]:hover { background: color-mix(in srgb, var(--color-accent) 16%, transparent); }
+    }
+
+    & > [data-slot='waterfall-row-header'] { flex: 0 1 196px; }
+    & > [data-slot='waterfall-cell'] { flex: 0 0 64px; }
+    & > [data-slot='waterfall-bar'] {
+      flex: 1;
+      min-inline-size: 88px;
+    }
+  }
+
+  /* The name column: one ellipsis per row, indented by the span's depth, with 18px
+     reserved for the indicator so leaves and branches keep the same text edge. */
+  [data-slot='waterfall-row-header'] {
+    position: relative;
+    min-inline-size: 0;
+    overflow: hidden;
+    padding-inline-start: calc((var(--waterfall-level) - 1) * var(--space-4) + 18px);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='waterfall-indicator'] {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc((var(--waterfall-level) - 1) * var(--space-4));
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    inline-size: 14px;
+    block-size: 14px;
+    color: var(--color-faint);
+
+    & > svg {
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
+      transition: rotate var(--motion-base) var(--motion-ease);
+    }
+
+    &[data-expanded] > svg { rotate: 90deg; }
+  }
+
+  [data-slot='waterfall-cell'] {
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--color-faint);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:focus-visible {
+      border-radius: var(--radius-xs);
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+  }
+
+  /* A bar is two depths of one accent: the whole span at 40% is time spent
+     waiting, the solid tail is time spent on the span's own work. A row passes
+     --waterfall-own when its children take part of the span; without it the two
+     layers are the same width and the bar reads solid. */
+  [data-slot='waterfall-bar'] {
+    --waterfall-own: var(--waterfall-size);
+
+    position: relative;
+    align-self: stretch;
+    min-inline-size: 0;
+    border-inline-start: 1px solid var(--color-divider);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block-start: 50%;
+      block-size: 8px;
+      translate: 0 -50%;
+      border-radius: var(--radius-xs);
+    }
+
+    &::before {
+      inset-inline-start: var(--waterfall-start);
+      inline-size: var(--waterfall-size);
+      background: color-mix(in srgb, var(--color-accent) 40%, transparent);
+    }
+
+    &::after {
+      inset-inline-start: calc(var(--waterfall-start) + var(--waterfall-size) - var(--waterfall-own));
+      inline-size: var(--waterfall-own);
+      background: var(--color-accent);
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-xs);
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+  }
+
+  [data-slot='waterfall-axis'] {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  [data-slot='waterfall-tick'] {
+    position: absolute;
+    inset-block-end: 3px;
+    inset-inline-start: var(--waterfall-tick);
+    translate: -50% 0;
+    line-height: 1;
+    white-space: nowrap;
+
+    /* The ends align inward so the first and last time stay inside the frame. */
+    &:first-child { translate: 0 0; }
+    &:last-child { translate: -100% 0; }
+  }
+
+  [data-slot='waterfall-mark'] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--waterfall-mark);
+    padding-inline-start: 4px;
+    border-inline-start: 1px solid var(--color-accent-line);
+    color: var(--color-accent-text);
+    line-height: 1;
+    white-space: nowrap;
+
+    &[data-outside] { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='waterfall-row'] { transition: none; }
+    [data-slot='waterfall-indicator'] > svg { transition: none; }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='waterfall'] { border: 1px solid CanvasText; }
+    [data-slot='waterfall-header-row'] { border-block-end-color: CanvasText; }
+    [data-slot='waterfall-header-row'] > :last-child { border-inline-start-color: CanvasText; }
+    [data-slot='waterfall-row'] + [data-slot='waterfall-row'] { border-block-start-color: CanvasText; }
+    [data-slot='waterfall-row'][data-selected] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+    [data-slot='waterfall-bar'] { border-inline-start-color: CanvasText; }
+    [data-slot='waterfall-bar']::before { background: GrayText; }
+    [data-slot='waterfall-bar']::after { background: Highlight; }
+    [data-slot='waterfall-mark'] { border-inline-start-color: CanvasText; }
+  }
 }

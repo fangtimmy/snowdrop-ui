@@ -1,0 +1,479 @@
+{
+  "ColorPicker": {
+    "native": "div",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "summary": "The value, as a CSS color, like `\"#0ea5e9\"` or `\"oklch(0.62 0.19 259)\"`. Pass it to control the picker."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "optional": true,
+        "summary": "The value at first, when uncontrolled. A form reset returns to it.",
+        "default": "black"
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: string, details: ColorPickerValueChangeDetails) => void)",
+        "optional": true,
+        "summary": "Runs while the value changes: on every step of a drag or a key. `details.color` is the color, and `details.cancel()` stops it."
+      },
+      {
+        "name": "onValueCommit",
+        "type": "((value: string, details: ColorPickerValueCommitDetails) => void)",
+        "optional": true,
+        "summary": "Runs once an interaction that changed the value ends: the pointer lifts, a key is pressed, a swatch is picked. For saving."
+      },
+      {
+        "name": "space",
+        "type": "ColorPickerSpace",
+        "optional": true,
+        "summary": "The space the parts edit in, which decides their channels: `\"hsv\"` has hue, saturation and brightness, `\"hsl\"` hue, saturation and lightness, `\"srgb\"` red, green and blue, `\"oklch\"` lightness, chroma and hue.",
+        "default": "\"hsv\""
+      },
+      {
+        "name": "format",
+        "type": "ColorFormat",
+        "optional": true,
+        "summary": "How the value is written: `\"hex\"`, or a space in its CSS syntax, like `\"oklch\"`.",
+        "default": "\"hex\" for `\"hsv\"`, which CSS can't write, and the space otherwise"
+      },
+      {
+        "name": "gamut",
+        "type": "false | ColorGamut",
+        "optional": true,
+        "summary": "The colors the value can hold. A drag can go past the edge, and the value is the closest color inside it; once the drag ends, the picker moves there too. `\"p3\"` allows wide-gamut screens' colors, and `false` any color.",
+        "default": "\"srgb\""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Disables every part: they can't be focused or changed, and the value isn't submitted."
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps the parts focusable and the value submitted, but stops changes."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Marks it required, with `data-required`. A color picker always has a value, so it never blocks a form."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "summary": "The name the value submits under. Without one, the picker submits nothing."
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "summary": "The id of a form to belong to, when it isn't inside that form."
+      },
+      {
+        "name": "controller",
+        "type": "{ getValue: () => string; setValue: (value: string, options?: ColorPickerChangeOptions) => boolean; focus: () => void; }",
+        "optional": true,
+        "summary": "Sets the value from anywhere. Create one with `createColorPickerController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: ColorPickerState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ColorPickerState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ColorPickerState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ColorPickerState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ColorPickerArea": {
+    "native": "div",
+    "props": [
+      {
+        "name": "x",
+        "type": "ColorChannel",
+        "optional": true,
+        "summary": "The channel across, left to right.",
+        "default": "saturation, red or chroma, by space"
+      },
+      {
+        "name": "y",
+        "type": "ColorChannel",
+        "optional": true,
+        "summary": "The channel up, bottom to top.",
+        "default": "brightness, lightness or green, by space"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: ColorPickerState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ColorPickerState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ColorPickerState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ColorPickerState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ColorPickerAreaCanvas": {
+    "native": "canvas",
+    "props": [
+      {
+        "name": "x",
+        "type": "ColorChannel",
+        "optional": true,
+        "summary": "The channel across, left to right.",
+        "default": "saturation, red or chroma, by space"
+      },
+      {
+        "name": "y",
+        "type": "ColorChannel",
+        "optional": true,
+        "summary": "The channel up, bottom to top.",
+        "default": "brightness, lightness or green, by space"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ColorPickerAreaThumb": {
+    "native": "div",
+    "props": [
+      {
+        "name": "x",
+        "type": "ColorChannel",
+        "optional": true,
+        "summary": "The channel across, left to right.",
+        "default": "saturation, red or chroma, by space"
+      },
+      {
+        "name": "y",
+        "type": "ColorChannel",
+        "optional": true,
+        "summary": "The channel up, bottom to top.",
+        "default": "brightness, lightness or green, by space"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: ColorPickerState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ColorPickerState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ColorPickerState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ColorPickerState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ColorPickerEyeDropper": {
+    "native": "button",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ColorPickerState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ColorPickerState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ColorPickerState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ColorPickerState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ColorPickerInput": {
+    "native": "input",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ColorPickerState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ColorPickerState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ColorPickerState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ColorPickerSlider": {
+    "native": "div",
+    "props": [
+      {
+        "name": "channel",
+        "type": "ColorChannel",
+        "optional": true,
+        "summary": "The channel the slider edits, like `\"hue\"` or `\"alpha\"`.",
+        "default": "hue, or blue in sRGB"
+      },
+      {
+        "name": "orientation",
+        "type": "\"horizontal\" | \"vertical\"",
+        "optional": true,
+        "summary": "The slider's axis. Vertical sliders grow upward.",
+        "default": "\"horizontal\""
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: ColorPickerSliderState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ColorPickerSliderState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ColorPickerSliderState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ColorPickerSliderState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ColorPickerSliderThumb": {
+    "native": "div",
+    "props": [
+      {
+        "name": "channel",
+        "type": "ColorChannel",
+        "optional": true,
+        "summary": "The channel the slider edits, like `\"hue\"` or `\"alpha\"`.",
+        "default": "hue, or blue in sRGB"
+      },
+      {
+        "name": "orientation",
+        "type": "\"horizontal\" | \"vertical\"",
+        "optional": true,
+        "summary": "The slider's axis. Vertical sliders grow upward.",
+        "default": "\"horizontal\""
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: ColorPickerSliderState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ColorPickerSliderState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ColorPickerSliderState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ColorPickerSliderState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ColorPickerSwatch": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ColorPickerState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ColorPickerState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ColorPickerState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ColorPickerState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ColorPickerSwatchItem": {
+    "native": "button",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": false,
+        "summary": "The color it picks, as any CSS color."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: ColorPickerSwatchItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ColorPickerSwatchItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ColorPickerSwatchItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ColorPickerSwatchItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ColorPickerSwatches": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ColorPickerState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ColorPickerState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ColorPickerState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ColorPickerState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  }
+}

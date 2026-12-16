@@ -1,7 +1,4 @@
-import { swatches } from './parts';
-
-/** The `foundations` demo. The section frame, the note and the order come
- *  from `meta`; the gallery and the single-component page render the same code. */
+/** The `foundations` page declaration. Examples live in `src/examples/foundations/`. */
 export const meta = {
   id: 'foundations',
   group: '基础',
@@ -9,29 +6,3 @@ export const meta = {
   title: '颜色与尺度',
   note: '中性灰承担结构，强调色只指向当前动作。浅深主题使用同一组语义名称。',
 };
-
-export default function Demo_foundations() {
-  return (
-    <>
-          <div className="swatch-grid">
-            {swatches.map(([label, token]) => (
-              <div className="swatch" key={token}>
-                <span className="swatch-color" style={{ background: `var(${token})` }} aria-hidden="true" />
-                <span className="swatch-label">{label}</span>
-                <code>{token}</code>
-              </div>
-            ))}
-          </div>
-          <div className="scale-row">
-            <div><span>控件</span><b>32px</b><code>--control-md</code></div>
-            <div><span>小控件</span><b>28px</b><code>--control-sm</code></div>
-            <div><span>行高</span><b>38px</b><code>--row-lg</code></div>
-            <div><span>图标</span><b>16px</b><code>--icon-md</code></div>
-            <div><span>圆角</span><b>6px</b><code>--radius-control</code></div>
-            <div><span>正文</span><b>14px</b><code>--text-md</code></div>
-            <div><span>间距</span><b>4px 基数</b><code>--space-1</code></div>
-          </div>
-        
-    </>
-  );
-}

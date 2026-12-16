@@ -1,0 +1,679 @@
+{
+  "Autocomplete": {
+    "props": [
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "summary": "The text. Pass it to control it."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "optional": true,
+        "summary": "The text at first, when uncontrolled. A form reset returns to it."
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: string, details: AutocompleteValueChangeDetails) => void)",
+        "optional": true,
+        "summary": "Runs when the text wants to change: typing, choosing a suggestion, a Clear part, a form reset or a controller. `details.cancel()` keeps it as it was."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the suggestions are open. Pass it to control them."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the suggestions start open, when uncontrolled.",
+        "default": "false"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean, details: ChangeDetails<AutocompleteOpenChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when the suggestions want to open or close. `details.reason` says why, and `details.cancel()` stops it."
+      },
+      {
+        "name": "onOpenChangeComplete",
+        "type": "((open: boolean) => void)",
+        "optional": true,
+        "summary": "Runs once the suggestions have finished opening or closing, after any animation."
+      },
+      {
+        "name": "onSubmit",
+        "type": "((value: string, details: AutocompleteSubmitDetails) => void)",
+        "optional": true,
+        "summary": "Runs with the text when Enter is pressed with no suggestion highlighted, or after choosing one with `submitOnSelect`. The surrounding form submits next, unless the event's `preventDefault()` is called."
+      },
+      {
+        "name": "items",
+        "type": "ListData<string>",
+        "optional": true,
+        "summary": "The suggestions as data. Renders them for you, and filters them without rendering every one."
+      },
+      {
+        "name": "emptyItems",
+        "type": "ListData<string>",
+        "optional": true,
+        "summary": "Suggestions shown instead of `items` while the field is empty, like recent searches, with `openOnFocus`. Groups work, like `{ type: \"group\", label: \"Recent\", items }`. Needs `items`."
+      },
+      {
+        "name": "filter",
+        "type": "SearchFilter<string>",
+        "optional": true,
+        "summary": "How typing narrows the suggestions: `\"contains\"`, `\"startsWith\"`, `\"fuzzy\"`, a function of the item and the text, or `false` to keep every one, for results a server already filtered.",
+        "default": "\"contains\""
+      },
+      {
+        "name": "inlineComplete",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether typing completes the text with the first suggestion that starts with it, with the rest selected after the caret: ArrowRight or End accepts it, Backspace and Escape take it back out, and arrow keys fill in the suggestion they highlight.",
+        "default": "false"
+      },
+      {
+        "name": "autoHighlight",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the first suggestion is highlighted while typing, so Enter chooses it.",
+        "default": "false"
+      },
+      {
+        "name": "openOnFocus",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the suggestions open when the field gets focus, like recent searches, even before anything is typed.",
+        "default": "false"
+      },
+      {
+        "name": "submitOnSelect",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether choosing a suggestion submits, like a search box: `onSubmit` runs, then the form submits.",
+        "default": "false"
+      },
+      {
+        "name": "status",
+        "type": "AsyncOptionsStatus",
+        "optional": true,
+        "summary": "Whether results are loading or failed, for the empty and status parts. Sets `aria-busy` on the list while loading.",
+        "default": "\"idle\""
+      },
+      {
+        "name": "onHighlight",
+        "type": "((value: string | null, details: ListHighlightDetails) => void)",
+        "optional": true,
+        "summary": "Runs when the highlight moves, with the suggestion's index among the visible ones, so a virtualized list can scroll to it."
+      },
+      {
+        "name": "onLoadMore",
+        "type": "(() => void)",
+        "optional": true,
+        "summary": "Runs when the highlight or scrolling reaches the last suggestion, so the next page can load, like `createAsyncOptions`'s `loadMore`. Not again for the same suggestions, unless the last load failed."
+      },
+      {
+        "name": "announcement",
+        "type": "((change: ListAnnouncement) => string | null | undefined)",
+        "optional": true,
+        "summary": "What screen readers hear after typing pauses, when no `AutocompleteStatus` is rendered. Return null for nothing.",
+        "default": "\"3 results\", \"No results\" or \"Loading\""
+      },
+      {
+        "name": "loop",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether arrow keys wrap from the last suggestion to the first.",
+        "default": "true"
+      },
+      {
+        "name": "modal",
+        "type": "boolean | \"pointer\"",
+        "optional": true,
+        "summary": "`false`: the page stays usable while the suggestions are open. `\"pointer\"`: an outside press only closes them. `true`: also locks scroll and makes the rest of the page inert.",
+        "default": "false, or true while it presents as a sheet"
+      },
+      {
+        "name": "presentation",
+        "type": "PresentationSetting<\"popover\">",
+        "optional": true,
+        "summary": "How the suggestions present. `\"sheet\"` slides them up from the bottom of the screen with the field in its header, where they can be swiped away, and `\"auto\"` does that on small touch screens. A tap that opens a sheet leaves the keyboard closed until the field in the header is tapped. Decided each time they open; the server renders `\"popover\"` for `\"auto\"`.",
+        "default": "\"popover\""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Disables the field like a native input: it can't be focused or changed, and its text isn't submitted."
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps the field focusable and its text submitted, but stops changes."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Blocks form submission while the field is empty, with the browser's own message."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "summary": "The name the text submits under."
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "summary": "The id of a form to belong to, when the field isn't inside that form."
+      },
+      {
+        "name": "controller",
+        "type": "AutocompleteController",
+        "optional": true,
+        "summary": "Opens, closes, reads and sets the autocomplete from anywhere. Create one with `createAutocompleteController()`."
+      },
+      {
+        "name": "dismissible",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether Escape, an outside press, focus or the window leaving, Android's back gesture and a sheet's swipe can close it. Triggers, Close parts and the controller always can. Pass `false` while it holds unsaved work, and ask in `onDismissAttempt`.",
+        "default": "true"
+      },
+      {
+        "name": "onDismissAttempt",
+        "type": "(details: DismissAttemptDetails<Extract<Reason, DismissAttemptReason>>) => void",
+        "optional": true,
+        "summary": "Runs when `dismissible` refused a dismissal made on purpose: Escape, an outside press, back or a swipe. Focus or the window leaving is refused without it. Ask \"Discard changes?\" here."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      }
+    ]
+  },
+  "AutocompleteClear": {
+    "native": "button",
+    "props": [
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the clear button stays in the page while the field is empty.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: AutocompleteClearState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: AutocompleteClearState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: AutocompleteClearState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<AutocompleteClearState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "AutocompleteContent": {
+    "native": "div",
+    "props": [
+      {
+        "name": "side",
+        "type": "Side",
+        "optional": true,
+        "summary": "Which side of the anchor the popup opens on. Flips to the other side when there isn't room. Which side of the field the suggestions open on.",
+        "default": "\"bottom\""
+      },
+      {
+        "name": "align",
+        "type": "Align",
+        "optional": true,
+        "summary": "How the popup lines up with the anchor along that side. `start` and `end` follow the reading direction. How the suggestions line up with the field along that side.",
+        "default": "\"start\""
+      },
+      {
+        "name": "sideOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Gap between the anchor and the popup, in pixels. Gap between the field and the suggestions, in pixels.",
+        "default": "4"
+      },
+      {
+        "name": "alignOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Shift along the anchor, in pixels. Shift along the field, in pixels.",
+        "default": "0"
+      },
+      {
+        "name": "collisionPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep from the viewport edges, in pixels.",
+        "default": "8"
+      },
+      {
+        "name": "arrowPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
+        "default": "6"
+      },
+      {
+        "name": "anchor",
+        "type": "string | Anchor | null",
+        "optional": true,
+        "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
+      },
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the suggestions stay in the page, hidden, while closed.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: AutocompleteContentState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: AutocompleteContentState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<AutocompleteContentState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: AutocompleteContentState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "AutocompleteEmpty": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ListEmptyState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ListEmptyState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ListEmptyState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ListEmptyState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "AutocompleteGroup": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "AutocompleteGroupLabel": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "AutocompleteInput": {
+    "native": "input",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: AutocompleteInputState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: AutocompleteInputState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<AutocompleteInputState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "AutocompleteItem": {
+    "native": "div",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": false,
+        "summary": "Identifies the suggestion. Choosing it fills the field with its `label`, or with this when there's none."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true,
+        "summary": "The text the field gets and filtering matches, when the content isn't plain text. Not the accessible name: use `aria-label` for that."
+      },
+      {
+        "name": "keywords",
+        "type": "string[]",
+        "optional": true,
+        "summary": "More words filtering matches."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps the suggestion from being chosen. Sets `data-disabled` and `aria-disabled`."
+      },
+      {
+        "name": "index",
+        "type": "number",
+        "optional": true,
+        "summary": "The suggestion's position among all visible ones, for virtualized lists that render only some. Sets `aria-posinset` and `aria-setsize`."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: AutocompleteItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: AutocompleteItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: AutocompleteItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<AutocompleteItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "AutocompleteItemText": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ListItemTextState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ListItemTextState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ListItemTextState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ListItemTextState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "AutocompleteLabel": {
+    "native": "label",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "AutocompleteList": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: AutocompleteContentState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: AutocompleteContentState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<AutocompleteContentState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: AutocompleteContentState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "AutocompleteSeparator": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "AutocompleteStatus": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: NoInfer<{ status: AsyncOptionsStatus; loading: boolean; count: number; }>) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NoInfer<{ status: AsyncOptionsStatus; loading: boolean; count: number; }>) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NoInfer<{ status: AsyncOptionsStatus; loading: boolean; count: number; }>) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NoInfer<{ status: AsyncOptionsStatus; loading: boolean; count: number; }>>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "AutocompleteTrigger": {
+    "native": "button",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: AutocompleteInputState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: AutocompleteInputState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: AutocompleteInputState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<AutocompleteInputState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  }
+}

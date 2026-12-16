@@ -1,0 +1,398 @@
+{
+  "Waterfall": {
+    "native": "div",
+    "props": [
+      {
+        "name": "items",
+        "type": "WaterfallData",
+        "optional": false,
+        "summary": "The spans, each with a `value`, a `label`, a `start`, a `duration` and the spans it started as `children`."
+      },
+      {
+        "name": "range",
+        "type": "[number, number]",
+        "optional": true,
+        "summary": "The stretch of time the axis shows, as `[start, end]` in milliseconds. Bars outside it shrink to its edges. Change it to zoom or pan.",
+        "default": "From the earliest start to the latest end"
+      },
+      {
+        "name": "value",
+        "type": "string | null",
+        "optional": true,
+        "summary": "The selected span's value. Pass it to control the selection. `null` selects nothing."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "optional": true,
+        "summary": "The span selected at first, when uncontrolled."
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: string | null, details: ChangeDetails<WaterfallValueChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when the selection wants to change. `details.reason` says why, and `details.cancel()` stops it."
+      },
+      {
+        "name": "expanded",
+        "type": "string[]",
+        "optional": true,
+        "summary": "The expanded spans' values. Pass it to control which spans show their children."
+      },
+      {
+        "name": "defaultExpanded",
+        "type": "string[]",
+        "optional": true,
+        "summary": "The spans expanded at first, when uncontrolled."
+      },
+      {
+        "name": "onExpandedChange",
+        "type": "((expanded: string[], details: ChangeDetails<WaterfallExpandedChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when spans want to expand or collapse. `details.reason` says why, and `details.cancel()` stops it."
+      },
+      {
+        "name": "onHighlight",
+        "type": "((value: string, details: ListHighlightDetails) => void)",
+        "optional": true,
+        "summary": "Runs when the keyboard moves focus to a row, with its place among the rows that show, from 0. A waterfall that renders only the rows in view scrolls that row into view here, so it can take focus once it renders."
+      },
+      {
+        "name": "format",
+        "type": "NumberFormat",
+        "optional": true,
+        "summary": "How times read on the axis and to screen readers: `Intl.NumberFormat` options for a number of milliseconds, or a function of it.",
+        "default": "Milliseconds, seconds or minutes, whichever reads best"
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "optional": true,
+        "summary": "The locale times are formatted in. Defaults to the page's `lang`, or the browser's language without one, once the page is interactive. Server markup uses English until then, so it never disagrees with the client."
+      },
+      {
+        "name": "getBarLabel",
+        "type": "((item: WaterfallDataItem, details: WaterfallBarLabelDetails) => string)",
+        "optional": true,
+        "summary": "What screen readers hear for a span's bar. Set it in the page's language.",
+        "default": "\"Starts at 120 ms, lasts 340 ms\""
+      },
+      {
+        "name": "controller",
+        "type": "WaterfallController",
+        "optional": true,
+        "summary": "Drives the waterfall from anywhere. Create one with `createWaterfallController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: WaterfallState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: WaterfallState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: WaterfallState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<WaterfallState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "WaterfallAxis": {
+    "native": "div",
+    "props": [
+      {
+        "name": "maxTicks",
+        "type": "number",
+        "optional": true,
+        "summary": "The most ticks the axis shows. Ticks fall on round times, so it may show fewer.",
+        "default": "6"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: WaterfallAxisState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: WaterfallAxisState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<WaterfallAxisState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: WaterfallAxisState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "WaterfallBar": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: WaterfallRowState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: WaterfallRowState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: WaterfallRowState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<WaterfallRowState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "WaterfallCell": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: WaterfallRowState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: WaterfallRowState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: WaterfallRowState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<WaterfallRowState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "WaterfallColumnHeader": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "WaterfallHeaderRow": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "WaterfallIndicator": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: WaterfallRowState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: WaterfallRowState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: WaterfallRowState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<WaterfallRowState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "WaterfallMark": {
+    "native": "span",
+    "props": [
+      {
+        "name": "time",
+        "type": "number",
+        "optional": false,
+        "summary": "The moment it marks, in milliseconds."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: WaterfallTimeState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: WaterfallTimeState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: WaterfallTimeState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<WaterfallTimeState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "WaterfallRow": {
+    "native": "div",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": false,
+        "summary": "The value of the span the row shows."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: WaterfallRowState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: WaterfallRowState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: WaterfallRowState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<WaterfallRowState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "WaterfallRowHeader": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: WaterfallRowState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: WaterfallRowState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: WaterfallRowState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<WaterfallRowState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  }
+}

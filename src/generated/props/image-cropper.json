@@ -1,0 +1,342 @@
+{
+  "ImageCropper": {
+    "native": "div",
+    "props": [
+      {
+        "name": "mode",
+        "type": "ImageCropperMode",
+        "optional": true,
+        "summary": "`\"box\"` moves and resizes a selection over the whole image. `\"frame\"` keeps the selection still and as large as it fits, and pans and zooms the image under it, like an avatar editor.",
+        "default": "\"box\""
+      },
+      {
+        "name": "shape",
+        "type": "ImageCropperShape",
+        "optional": true,
+        "summary": "The selection's shape, as `data-shape`. A circle is still a box to the crop, so pass `shape: \"circle\"` to `cropImage` too.",
+        "default": "\"rectangle\""
+      },
+      {
+        "name": "src",
+        "type": "string",
+        "optional": true,
+        "summary": "The image's URL, like an object URL for a file someone picked."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Stops every change: the selection can't be focused, and the buttons and zoom are disabled."
+      },
+      {
+        "name": "controller",
+        "type": "ImageCropperController",
+        "optional": true,
+        "summary": "Sets the crop from anywhere. Create one with `createImageCropperController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "crop",
+        "type": "ImageCrop",
+        "optional": true,
+        "summary": "The crop, in the image's own pixels, from the top left of the image as it shows once turned and flipped, with its `rotation`, `flipX` and `flipY`. Pass it straight to `cropImage`. Pass it to control the cropper."
+      },
+      {
+        "name": "defaultCrop",
+        "type": "ImageCrop",
+        "optional": true,
+        "summary": "The crop at first, when uncontrolled.",
+        "default": "once the image loads, a crop at `aspectRatio` in the middle: four fifths of the largest in a box, the largest in a frame"
+      },
+      {
+        "name": "onCropChange",
+        "type": "((crop: Required<ImageCrop>, details: ImageCropperCropChangeDetails) => void)",
+        "optional": true,
+        "summary": "Runs while the crop changes: on every step of a drag, a key or the wheel, and once an image loads. `details.cancel()` stops it."
+      },
+      {
+        "name": "onCropCommit",
+        "type": "((crop: Required<ImageCrop>, details: ImageCropperCropCommitDetails) => void)",
+        "optional": true,
+        "summary": "Runs once an interaction that changed the crop ends: the pointer lifts, a key is pressed, the wheel pauses. For saving."
+      },
+      {
+        "name": "aspectRatio",
+        "type": "number",
+        "optional": true,
+        "summary": "Keeps the crop's width over its height, like `1` for a square or `16 / 9`. Changing it fits the crop to the new ratio."
+      },
+      {
+        "name": "minWidth",
+        "type": "number",
+        "optional": true,
+        "summary": "The narrowest the crop gets, in image pixels.",
+        "default": "1"
+      },
+      {
+        "name": "minHeight",
+        "type": "number",
+        "optional": true,
+        "summary": "The shortest the crop gets, in image pixels.",
+        "default": "1"
+      },
+      {
+        "name": "maxZoom",
+        "type": "number",
+        "optional": true,
+        "summary": "How far the crop magnifies the image, where 1 is the largest crop the image allows.",
+        "default": "10"
+      }
+    ]
+  },
+  "ImageCropperFlip": {
+    "native": "button",
+    "props": [
+      {
+        "name": "direction",
+        "type": "ImageCropperFlipDirection",
+        "optional": true,
+        "summary": "Which way it mirrors the image.",
+        "default": "\"horizontal\""
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: ImageCropperState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ImageCropperState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ImageCropperState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ImageCropperState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ImageCropperGrid": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ImageCropperState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ImageCropperState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ImageCropperState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ImageCropperState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ImageCropperHandle": {
+    "native": "div",
+    "props": [
+      {
+        "name": "position",
+        "type": "ImageCropperHandlePosition",
+        "optional": false,
+        "summary": "The edge or corner it resizes, like `\"nw\"` for the top left corner."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: ImageCropperHandleState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ImageCropperHandleState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ImageCropperHandleState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ImageCropperHandleState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ImageCropperImage": {
+    "native": "img",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ImageCropperState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ImageCropperState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ImageCropperState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ImageCropperState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ImageCropperRotate": {
+    "native": "button",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ImageCropperState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ImageCropperState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ImageCropperState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ImageCropperState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ImageCropperSelection": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ImageCropperState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ImageCropperState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ImageCropperState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ImageCropperState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ImageCropperViewport": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ImageCropperState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ImageCropperState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ImageCropperState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ImageCropperState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "ImageCropperZoom": {
+    "native": "input",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: ImageCropperState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ImageCropperState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ImageCropperState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ImageCropperState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  }
+}

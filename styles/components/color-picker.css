@@ -1,3 +1,197 @@
 @scope ([data-ui]) {
-  /* color-picker: filled in by the component wave. */
+  /* A colour picker is one instrument: a plate, a slider per channel and the
+     value in a field. The parts stack in one 240px column so the plate keeps a
+     3:2 shape in a popover, a panel and a 390px screen alike. */
+  [data-slot='color-picker'] {
+    /* Written by the SDK on the root and inherited into every part that shows
+       the colour. The fallback keeps a part rendered on its own from painting
+       whatever `background: var(--…)` resolves to when nothing set it. */
+    --color-picker-color: transparent;
+    display: grid;
+    gap: var(--space-3);
+    inline-size: min(100%, 240px);
+
+    /* Not a disabled *part*: the whole surface is out of service, so it fades
+       once here and no child adds a second layer of opacity. */
+    &[data-disabled] { opacity: var(--opacity-disabled); }
+  }
+
+  /* The two-channel plate. The gradient or canvas is the SDK's; ours is the
+     surface: a rounded plate with one inset line, because a plate dragged to
+     zero saturation is white and a white plate on a white surface has no edge. */
+  [data-slot='color-picker-area'] {
+    --color-area-background: none;
+    inline-size: 100%;
+    aspect-ratio: 3 / 2;
+    border-radius: var(--radius-control);
+    background: var(--color-area-background);
+    box-shadow: inset 0 0 0 1px var(--color-control-line);
+    cursor: crosshair;
+
+    &[data-disabled] { cursor: not-allowed; }
+
+    /* OKLCH paints the plate on a canvas laid over the whole area, so the canvas
+       has to take the plate's corners instead of squaring them off. */
+    & > [data-slot='color-picker-area-canvas'] { border-radius: inherit; }
+  }
+
+  /* Both handles are the same object: the picked colour inside a ring of
+     surface, with one shadow to lift it off the plate. The inner line is what
+     keeps the handle visible in the plate's corners, where its own colour is
+     the same white or black as the plate behind it. They are centred with
+     `translate` rather than `transform` so `scale` stays free for the press. */
+  :where([data-slot='color-picker-area-thumb'], [data-slot='color-picker-slider-thumb']) {
+    inline-size: 12px;
+    block-size: 12px;
+    border-radius: var(--radius-pill);
+    background: var(--color-picker-color);
+    box-shadow:
+      0 0 0 2px var(--color-surface),
+      inset 0 0 0 1px var(--color-control-line),
+      var(--shadow-thumb);
+    cursor: grab;
+    transition: scale var(--motion-fast) var(--motion-spring);
+
+    /* Focus is a line inside the handle, not a ring around it. */
+    &:focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+
+    &:active:where(:not([data-disabled])) {
+      cursor: grabbing;
+      @media (prefers-reduced-motion: no-preference) { scale: 1.15; }
+    }
+
+    &[data-disabled] { cursor: not-allowed; }
+  }
+
+  [data-slot='color-picker-area-thumb'] { translate: -50% -50%; }
+
+  /* One channel as a slim track. The gradient through the channel is the SDK's. */
+  [data-slot='color-picker-slider'] {
+    --color-slider-background: none;
+    block-size: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--color-slider-background);
+
+    /* Alpha is only readable over the transparency checkerboard. It is the one
+       gradient in the theme that carries information rather than polish. */
+    &[data-channel='alpha'] {
+      background-color: var(--color-surface);
+      background-image:
+        var(--color-slider-background),
+        repeating-conic-gradient(var(--color-sunken) 0% 25%, var(--color-surface) 0% 50%);
+      background-size: auto, 8px 8px;
+    }
+
+    /* A vertical slider is as wide as the track is tall; its length is the
+       layout's job, since only the caller knows the row it stands in. */
+    &[data-orientation='vertical'] {
+      inline-size: 8px;
+      block-size: 100%;
+    }
+  }
+
+  [data-slot='color-picker-slider-thumb'] {
+    top: 50%;
+    translate: -50% -50%;
+
+    &[data-orientation='vertical'] {
+      top: auto;
+      inset-inline-start: 50%;
+      translate: -50% 50%;
+    }
+  }
+
+  /* The current colour, over the same checkerboard: a translucent value has to
+     look translucent here, not like the colour composited onto whatever is
+     behind the picker. */
+  [data-slot='color-picker-swatch'] {
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: var(--radius-xs);
+    box-shadow: inset 0 0 0 1px var(--color-control-line);
+    background-color: var(--color-surface);
+    background-image:
+      linear-gradient(var(--color-picker-color), var(--color-picker-color)),
+      repeating-conic-gradient(var(--color-sunken) 0% 25%, var(--color-surface) 0% 50%);
+    background-size: auto, 8px 8px;
+    flex: none;
+  }
+
+  /* Presets are 20px squares of their own colour. The square is the answer, so
+     the only mark it can carry is a tick, drawn the way the checkbox draws its
+     own: the SDK renders no icon inside a preset and one shape is enough. */
+  [data-slot='color-picker-swatch-item'] {
+    display: grid;
+    place-items: center;
+    inline-size: 20px;
+    block-size: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: var(--color-picker-color);
+    box-shadow: inset 0 0 0 1px var(--color-control-line);
+    color: var(--color-inverse);
+    cursor: pointer;
+    flex: none;
+    transition: scale var(--motion-fast) var(--motion-spring);
+
+    &[data-selected]::after {
+      content: '';
+      display: block;
+      inline-size: 4px;
+      block-size: 8px;
+      margin-block-start: -2px;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      rotate: 45deg;
+    }
+
+    @media (hover: hover) {
+      &:hover:where(:not([data-disabled], [aria-disabled='true'])) {
+        box-shadow: inset 0 0 0 1px var(--color-control-line-hover);
+      }
+    }
+
+    &:active:where(:not([data-disabled], [aria-disabled='true'])) {
+      scale: .97;
+      transition-duration: var(--motion-press);
+    }
+  }
+
+  [data-slot='color-picker-swatches'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* A hex or channel value is a number in a field: the field is `.input`, and
+     all that is ours is that its digits line up when the colour steps. */
+  :where([data-slot='color-picker-input'], [data-slot='color-picker-channel-input']) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='color-picker-area'],
+    [data-slot='color-picker-slider'],
+    [data-slot='color-picker-swatch'] {
+      outline: 1px solid CanvasText;
+    }
+
+    /* Gradients and fills are gone in forced colours, so the handle and the
+       preset need a line of their own to exist at all. Listed without `:where`
+       so it outranks the `border: 0` each of them starts from. */
+    [data-slot='color-picker-area-thumb'],
+    [data-slot='color-picker-slider-thumb'],
+    [data-slot='color-picker-swatch-item'] {
+      border: 1px solid CanvasText;
+    }
+
+    [data-slot='color-picker-swatch-item'][data-selected] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
 }

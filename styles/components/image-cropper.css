@@ -1,3 +1,207 @@
 @scope ([data-ui]) {
-  /* image-cropper: filled in by the component wave. */
+  [data-slot='image-cropper'] {
+    display: grid;
+    gap: var(--space-3);
+    min-inline-size: 0;
+  }
+
+  /* The plate the picture sits on. The SDK writes the image's own ratio here as
+     soon as it loads; 4/3 is the space reserved before that, so the page does not
+     jump when the image arrives. */
+  [data-slot='image-cropper-viewport'] {
+    --image-cropper-aspect-ratio: 4 / 3;
+    aspect-ratio: var(--image-cropper-aspect-ratio);
+    inline-size: 100%;
+    border-radius: var(--radius-panel);
+    background: var(--color-sunken);
+  }
+
+  /* The crop: one accent rectangle. The wide shadow is not elevation — it dims
+     the picture outside the crop, which is the only thing that says what will be
+     kept, so it borrows the overlay backdrop. The viewport clips it. */
+  [data-slot='image-cropper-selection'] {
+    border: 1px solid var(--color-accent);
+    box-shadow: 0 0 0 100vmax var(--color-overlay);
+
+    &:focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -2px;
+    }
+
+    &[data-shape='circle'] { border-radius: 50%; }
+  }
+
+  /* Rule of thirds: two hairlines per axis, drawn as the edges of a centred box
+     so the grid stays 1px at any crop size. Bright while a drag is in progress. */
+  [data-slot='image-cropper-grid'] {
+    --_line: color-mix(in srgb, var(--color-accent) 42%, transparent);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+    }
+
+    &::before {
+      inset: 0 calc(100% / 3);
+      border-inline: 1px solid var(--_line);
+    }
+
+    &::after {
+      inset: calc(100% / 3) 0;
+      border-block: 1px solid var(--_line);
+    }
+
+    &[data-dragging] { --_line: var(--color-accent); }
+  }
+
+  /* An 8px square centred on the point the SDK places on its edge or corner. */
+  [data-slot='image-cropper-handle'] {
+    inline-size: 8px;
+    block-size: 8px;
+    translate: -50% -50%;
+    border: 1px solid var(--color-accent);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-thumb);
+
+    /* A handle is too small to carry an inset line on top of its own border, so
+       focus fills it instead. */
+    &:focus-visible { background: var(--color-accent); }
+  }
+
+  /* The toolbar parts are unstyled buttons: the same skin as a small button. */
+  :is([data-slot='image-cropper-rotate'], [data-slot='image-cropper-flip']) {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    block-size: var(--control-sm);
+    padding-inline: 8px;
+    border: 1px solid var(--color-button-line);
+    border-radius: var(--radius-control);
+    background: var(--color-button-fill);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-fast),
+      border-color var(--motion-fast),
+      scale var(--motion-fast) var(--motion-ease);
+
+    & > svg {
+      inline-size: 16px;
+      block-size: 16px;
+      flex: none;
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+
+    @media (hover: hover) {
+      &:hover:where(:not(:disabled)) { background: var(--color-button-fill-hover); }
+    }
+
+    &:active:where(:not(:disabled)) {
+      background: var(--color-pressed);
+      @media (prefers-reduced-motion: no-preference) { scale: .97; }
+    }
+
+    &:disabled {
+      opacity: var(--opacity-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  /* The zoom is a native range input: it keeps the keyboard and the touch
+     behaviour, and only its track and thumb are drawn here. */
+  [data-slot='image-cropper-zoom'] {
+    flex: none;
+    inline-size: 104px;
+    block-size: var(--control-sm);
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+
+    &:focus-visible {
+      border-radius: var(--radius-xs);
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+
+    &::-webkit-slider-runnable-track {
+      block-size: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--color-hover);
+    }
+
+    &::-webkit-slider-thumb {
+      inline-size: 12px;
+      block-size: 12px;
+      margin-block-start: -4px;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: var(--color-accent);
+      box-shadow: var(--shadow-thumb);
+      appearance: none;
+    }
+
+    &::-moz-range-track {
+      block-size: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--color-hover);
+    }
+
+    &::-moz-range-thumb {
+      inline-size: 12px;
+      block-size: 12px;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: var(--color-accent);
+      box-shadow: var(--shadow-thumb);
+    }
+
+    &:disabled {
+      opacity: var(--opacity-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  /* Read-only preview: the crop stays, nothing takes focus or a drag. */
+  [data-slot='image-cropper'][data-disabled] :is(
+    [data-slot='image-cropper-selection'],
+    [data-slot='image-cropper-handle']
+  ) {
+    opacity: var(--opacity-disabled);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is([data-slot='image-cropper-rotate'], [data-slot='image-cropper-flip']) { transition: none; }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='image-cropper-viewport'] { border: 1px solid CanvasText; }
+    [data-slot='image-cropper-selection'] {
+      border-color: Highlight;
+      box-shadow: none;
+    }
+    [data-slot='image-cropper-grid'] { --_line: CanvasText; }
+    [data-slot='image-cropper-handle'] {
+      border-color: Highlight;
+      background: Canvas;
+      box-shadow: none;
+
+      &:focus-visible { background: Highlight; }
+    }
+    :is([data-slot='image-cropper-rotate'], [data-slot='image-cropper-flip']) { border: 1px solid CanvasText; }
+  }
 }
