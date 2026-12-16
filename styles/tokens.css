@@ -1,5 +1,11 @@
-:root {
-  color-scheme: light dark;
+/* The palette is redeclared at an explicit theme boundary: `light-dark()`
+   resolves where it is declared, so a nested `[data-ui-theme='dark']` that only
+   changed `color-scheme` would keep inheriting the light values. Only the two
+   explicit values re-resolve — an empty or inherited boundary keeps whatever
+   the root (including a skin) declared, and `color-scheme` stays root-only. */
+:root { color-scheme: light dark; }
+
+:root, :where([data-ui-theme='light'], [data-ui-theme='dark']) {
   --ui-scale: 1;
   --ui-density: 1;
   --ui-roundness: 1;
@@ -90,7 +96,7 @@
 }
 
 /* var() resolves before inheritance. Recompute at explicit theme boundaries,
-   not on every descendant. Root-only skin declarations remain overridable. */
+   not on every descendant. */
 :root, :where([data-ui-theme]) {
   --color-subtle: color-mix(in srgb, var(--color-text) 6%, transparent);
   --color-hover: color-mix(in srgb, var(--color-text) 9%, transparent);
@@ -166,7 +172,7 @@
 :root[data-theme='dark'], [data-ui-theme='dark'] { color-scheme: dark; }
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root, :where([data-ui-theme='light'], [data-ui-theme='dark']) {
     --motion-press: 0ms;
     --motion-fast: 0ms;
     --motion-base: 0ms;
