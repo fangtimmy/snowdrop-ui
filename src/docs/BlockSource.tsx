@@ -29,7 +29,9 @@ export default function BlockSource({ id }: { id: string }) {
         <code>templates/blocks/{id}.tsx</code>
         <span>复制这一个文件；它需要的类在 <code>styles/compositions/{id}.css</code>。</span>
       </figcaption>
+      {/* A lookup in a map built at module scope, not a component created here. */}
       <Suspense fallback={<div className="example-code-pending" aria-hidden="true" />}>
+        {/* oxlint-disable-next-line react/static-components */}
         <Source />
       </Suspense>
     </figure>
