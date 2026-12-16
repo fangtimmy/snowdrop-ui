@@ -1,3 +1,87 @@
 @scope ([data-ui]) {
-  /* otp-input: filled in by the component wave. */
+  /* The slots are drawn; the one native input over them is transparent and owns
+     the value, the selection and the paste. So everything the eye needs — the
+     character, the caret, the active slot — is painted here. */
+  [data-slot='otp-input'] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  [data-slot='otp-input-group'] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  [data-slot='otp-input-slot'] {
+    box-sizing: border-box;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--control-lg);
+    block-size: var(--control-lg);
+    border: 1px solid var(--color-field-line);
+    border-radius: var(--radius-control);
+    background: var(--color-field-fill);
+    color: var(--color-text);
+    font-size: var(--text-lg);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1;
+    transition: border-color var(--motion-fast), background var(--motion-fast);
+
+    /* The caret is a 1px bar in the slot that typing would fill. It does not
+       blink: the active slot already says where the next digit goes, and a
+       blinking bar is decoration the reduced-motion setting would have to
+       remove anyway. */
+    &[data-fake-caret]:empty::after {
+      content: '';
+      inline-size: 1px;
+      block-size: 1em;
+      background: currentColor;
+    }
+
+    &[data-active] { border-color: var(--color-accent); }
+
+    @media (forced-colors: active) {
+      border-color: CanvasText;
+      &[data-filled] { border-color: Highlight; }
+      &[data-active] { outline: 1px solid Highlight; outline-offset: -1px; }
+    }
+  }
+
+  /* Invalid is one state across the run of slots, from the field that owns the
+     code as much as from `aria-invalid` written on the input itself. */
+  [data-slot='otp-input']:has([aria-invalid='true']) [data-slot='otp-input-slot'],
+  [data-slot='otp-input'][aria-invalid='true'] [data-slot='otp-input-slot'] {
+    border-color: var(--color-danger);
+  }
+
+  /* A dash between runs, not a line between fields: the code is one value. */
+  [data-slot='otp-input-separator'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--space-4);
+    flex: none;
+    color: var(--color-faint);
+
+    &::before {
+      content: '';
+      inline-size: var(--space-2);
+      block-size: 1px;
+      background: currentColor;
+    }
+
+    @media (forced-colors: active) { color: CanvasText; }
+  }
+
+  [data-slot='otp-input'][data-disabled] {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='otp-input-slot'] { transition: none; }
+  }
 }

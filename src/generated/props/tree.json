@@ -1,0 +1,391 @@
+{
+  "Tree": {
+    "native": "div",
+    "props": [
+      {
+        "name": "items",
+        "type": "TreeItemData[]",
+        "optional": true,
+        "summary": "The items as data: each a `value`, a `label` and, for a branch, `children`. Renders them for you, and gives the tree its whole shape even where rows aren't rendered."
+      },
+      {
+        "name": "paths",
+        "type": "readonly string[]",
+        "optional": true,
+        "summary": "Items from file paths, like `[\"src/index.ts\", \"README.md\"]`: each folder becomes a branch, folders first. A path ending in `/` is an empty folder."
+      },
+      {
+        "name": "mode",
+        "type": "Mode",
+        "optional": true,
+        "summary": "How many items can be selected.",
+        "default": "\"single\""
+      },
+      {
+        "name": "value",
+        "type": "TreeValue<Mode>",
+        "optional": true,
+        "summary": "The selected value. Pass it to control the selection. `null` selects nothing, and with `mode: \"multiple\"` it's a list."
+      },
+      {
+        "name": "defaultValue",
+        "type": "TreeValue<Mode>",
+        "optional": true,
+        "summary": "The value selected at first, when uncontrolled."
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: TreeValue<Mode>, details: ChangeDetails<TreeValueChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when the selection wants to change. `details.reason` says why, and `details.cancel()` stops it."
+      },
+      {
+        "name": "activation",
+        "type": "\"manual\" | \"automatic\"",
+        "optional": true,
+        "summary": "Whether moving focus with the keyboard selects, with one item selectable: `\"automatic\"` selects the focused item, `\"manual\"` waits for Enter, Space or a press.",
+        "default": "\"manual\""
+      },
+      {
+        "name": "expanded",
+        "type": "string[]",
+        "optional": true,
+        "summary": "The expanded branches' values. Pass it to control which branches are open."
+      },
+      {
+        "name": "defaultExpanded",
+        "type": "string[]",
+        "optional": true,
+        "summary": "The branches expanded at first, when uncontrolled. The ancestors of `current` are added."
+      },
+      {
+        "name": "onExpandedChange",
+        "type": "((expanded: string[], details: ChangeDetails<TreeExpandedChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when branches want to expand or collapse. `details.reason` says why, and `details.cancel()` stops it."
+      },
+      {
+        "name": "expandOnPress",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether pressing a branch's row expands or collapses it. Its indicator always does.",
+        "default": "true"
+      },
+      {
+        "name": "checkable",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Gives every item a tri-state checkbox, kept apart from the selection. Checking a branch checks everything in it, and a branch shows mixed while only some of it is checked. Space checks the focused item.",
+        "default": "false"
+      },
+      {
+        "name": "checked",
+        "type": "string[]",
+        "optional": true,
+        "summary": "The checked items' values, as `checkStrategy` reports them. Pass it to control the checkboxes."
+      },
+      {
+        "name": "defaultChecked",
+        "type": "string[]",
+        "optional": true,
+        "summary": "The items checked at first, when uncontrolled. A branch stands for everything in it."
+      },
+      {
+        "name": "onCheckedChange",
+        "type": "((checked: string[], details: ChangeDetails<TreeCheckedChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when checkboxes want to change. `details.reason` says why, and `details.cancel()` stops it."
+      },
+      {
+        "name": "checkStrategy",
+        "type": "TreeCheckStrategy",
+        "optional": true,
+        "summary": "Which items the checked value lists: `\"leaf\"` the checked leaves, `\"trunk\"` the outermost fully checked items, `\"branch\"` every fully checked item, and `\"independent\"` each item on its own, with no cascading.",
+        "default": "\"leaf\""
+      },
+      {
+        "name": "onAction",
+        "type": "((value: string, details: TreeActionDetails) => unknown)",
+        "optional": true,
+        "summary": "Runs when an item is pressed or Enter is pressed on it, apart from selecting it, like opening a file. Return a Promise to mark the item pending until it settles."
+      },
+      {
+        "name": "pendingAnnouncement",
+        "type": "string",
+        "optional": true,
+        "summary": "What screen readers hear once an item's action has been pending for a second, so a slow action doesn't pass in silence. Set it in the page's language. An empty string says nothing.",
+        "default": "\"Loading\""
+      },
+      {
+        "name": "loadChildren",
+        "type": "((value: string, details: { signal: AbortSignal; }) => void | Promise<unknown>)",
+        "optional": true,
+        "summary": "Loads a branch's children the first time it expands while it has none. The branch shows `data-loading` and expands once the Promise resolves; a rejection marks it `data-failed` and the next expand tries again. Expanding it again while loading cancels through `signal`."
+      },
+      {
+        "name": "current",
+        "type": "string | null",
+        "optional": true,
+        "summary": "The value of the item for the current page. It gets `aria-current=\"page\"`, takes the tab stop first, and its ancestors expand, at first and whenever it changes."
+      },
+      {
+        "name": "onHighlight",
+        "type": "((value: string, details: ListHighlightDetails) => void)",
+        "optional": true,
+        "summary": "Runs when the keyboard moves focus to an item, with its row among the items that show, from 0. A virtualized list scrolls that row into view here, so an item it hasn't rendered can take focus once it does."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Disables every item. Items stay focusable unless `focusableWhenDisabled` is false.",
+        "default": "false"
+      },
+      {
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether disabled items take focus, so a screen reader still finds them.",
+        "default": "true"
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether collapsed branches keep their groups in the page, hidden.",
+        "default": "false"
+      },
+      {
+        "name": "hiddenUntilFound",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps collapsed groups in the page as `hidden=\"until-found\"`, so the browser's find in page can match their text and expand them.",
+        "default": "false"
+      },
+      {
+        "name": "announcement",
+        "type": "((change: TreeAnnouncement) => string | null | undefined)",
+        "optional": true,
+        "summary": "What screen readers hear when a branch expands, collapses, starts loading or fails to load. Return null for nothing. Expanding and collapsing are announced on Apple platforms only, where VoiceOver doesn't read the change.",
+        "default": "\"Expanded\", \"Collapsed\", \"Loading\", or \"Couldn't load src.\""
+      },
+      {
+        "name": "controller",
+        "type": "TreeController",
+        "optional": true,
+        "summary": "Drives the tree from anywhere. Create one with `createTreeController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: TreeState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: TreeState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: TreeState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<TreeState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "TreeGroup": {
+    "native": "div",
+    "props": [
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the group stays in the page, hidden, while collapsed. Overrides the tree's."
+      },
+      {
+        "name": "hiddenUntilFound",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the group stays findable with `hidden=\"until-found\"` while collapsed. Overrides the tree's."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: TreeGroupState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: TreeGroupState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: TreeGroupState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<TreeGroupState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "TreeItem": {
+    "native": "div",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true,
+        "summary": "The text typeahead matches, when its label isn't plain text."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Stops it from being selected, checked, expanded or run. It stays focusable unless `focusableWhenDisabled` is false."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": false,
+        "summary": "Identifies the item, unique in the tree. Passed to `onAction`, and listed by the value, `expanded` and `checked`."
+      },
+      {
+        "name": "branch",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether it's a branch. Adapters set it when it has a group; set it yourself for a branch whose children load later."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: TreeItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: TreeItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: TreeItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<TreeItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "TreeItemCheckbox": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: TreeItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: TreeItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: TreeItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<TreeItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "TreeItemIndicator": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: TreeItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: TreeItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: TreeItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<TreeItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "TreeItemLabel": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: TreeItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: TreeItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: TreeItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<TreeItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  }
+}

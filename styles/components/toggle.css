@@ -1,3 +1,93 @@
 @scope ([data-ui]) {
-  /* toggle: filled in by the component wave. */
+  /* A toggle's fill is its state, so in the flat skin it has no plate of its own:
+     an unpressed toggle is the surface it sits on, and pressing fills it. That is
+     also what makes --color-subtle read as "on" here — layered over the button's
+     own 0.955 plate it would be the same grey as the plate. A variant that names
+     a surface (primary, danger) keeps its plate and its own engaged fill. */
+  [data-slot='toggle']:where(:not([data-variant]), [data-variant='ghost']) {
+    background: transparent;
+  }
+
+  [data-slot='toggle']:where(:not([data-variant]), [data-variant='ghost']):is(
+    [aria-pressed='true'],
+    [aria-pressed='mixed'],
+    [data-pressed]
+  ) {
+    background: var(--color-subtle);
+    color: var(--color-text);
+
+    /* The fill is forced away, so the state has to come back as the system
+       highlight; without it a pressed toggle looks like any other. */
+    @media (forced-colors: active) {
+      &:not([data-slot='toggle-group'] *) {
+        background: Highlight;
+        color: HighlightText;
+      }
+    }
+  }
+
+  [data-slot='toggle-icon'] {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+    flex: none;
+
+    & > svg { inline-size: var(--icon-md); block-size: var(--icon-md); flex: none; }
+  }
+
+  /* A group is a track, not a row of separate buttons: 2px of padding around
+     28px items, so the pressed one is a pill the way a segmented control's
+     selected item is, and the inner radius is the outer one minus that padding
+     (--radius-panel − 2px = --radius-control). */
+  [data-slot='toggle-group'] {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--color-segmented-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-subtle);
+
+    &[data-orientation='vertical'] { flex-direction: column; }
+
+    &[data-disabled] {
+      opacity: var(--opacity-disabled);
+      pointer-events: none;
+
+      & [data-slot='toggle'] { opacity: 1; }
+    }
+
+    @media (forced-colors: active) { border-color: CanvasText; }
+  }
+
+  [data-slot='toggle-group'] > [data-slot='toggle'] {
+    block-size: var(--control-sm);
+    min-inline-size: var(--control-sm);
+    padding-inline: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-muted);
+    box-shadow: none;
+
+    @media (hover: hover) {
+      &:hover:where(:not([data-disabled], [aria-disabled='true'])) {
+        background: var(--color-hover);
+        color: var(--color-text);
+      }
+    }
+
+    &:active:where(:not([data-disabled], [aria-disabled='true'])) { background: var(--color-pressed); }
+
+    &:is([aria-pressed='true'], [aria-pressed='mixed'], [data-pressed]) {
+      background: var(--color-segmented-selected);
+      color: var(--color-text);
+
+      /* A pressed pill that is hovered moves one step, not two: it must not read
+         as a second, smaller press. */
+      @media (hover: hover) { &:hover { background: var(--color-segmented-selected-hover); } }
+
+      @media (forced-colors: active) { background: Highlight; color: HighlightText; }
+    }
+  }
 }

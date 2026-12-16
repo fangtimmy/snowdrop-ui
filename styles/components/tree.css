@@ -1,3 +1,151 @@
+/* The SDK writes each row's depth inline as `--tree-level`, starting at 1, so a
+   single calc owns the indent instead of one rule per level. Registered as a
+   number so the substitution is a length the engine computes. */
+@property --tree-level {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
 @scope ([data-ui]) {
-  /* tree: filled in by the component wave. */
+  [data-slot='tree'] {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+  }
+
+  /* An item sits inside its parent's group, so the parent's margin is already on
+     the way in: each item adds one step, not its absolute depth. */
+  [data-slot='tree-item'] {
+    min-inline-size: 0;
+    margin-inline-start: calc(min(var(--tree-level) - 1, 1) * var(--space-4));
+
+    &:focus-visible { outline: none; }
+    &:focus-visible > [data-slot='tree-label'] {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+    &[data-disabled] { opacity: var(--opacity-disabled); }
+  }
+
+  /* The label is the row. The SDK copies the item's state onto it, so one rule
+     paints a row without reaching the rows nested under the same item. */
+  [data-slot='tree-label'] {
+    /* Room for the twisty on every row, so a leaf and a branch at the same
+       depth start their text at the same x. */
+    --_lead: calc(var(--space-5) + var(--space-1));
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    block-size: var(--row-md);
+    padding-inline: var(--_lead) var(--space-2);
+    border-radius: var(--radius-control);
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: default;
+    transition: background-color var(--motion-fast);
+
+    &[data-selected] { background: var(--color-subtle); }
+
+    /* Filling only the label under the pointer keeps an ancestor's row quiet
+       while a child row is hovered: tested on the item, the two are the same
+       element. */
+    @media (hover: hover) {
+      &:hover:where(:not([data-disabled])) { background: var(--color-hover); }
+    }
+
+    & > :where(svg) {
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
+      flex: none;
+      color: var(--color-faint);
+    }
+  }
+
+  /* The arrow sits in the label's leading padding: it is a press target, not a
+     flex item, so the checkbox beside it starts at the same x on every row. */
+  [data-slot='tree-indicator'] {
+    position: absolute;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    inline-size: var(--space-5);
+    block-size: 100%;
+    color: var(--color-icon);
+
+    & > :where(svg) {
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
+      transition: rotate var(--motion-fast) var(--motion-ease);
+    }
+  }
+
+  [data-slot='tree-item'][data-expanded] > [data-slot='tree-label'] > [data-slot='tree-indicator'] > svg {
+    rotate: 90deg;
+  }
+
+  [data-slot='tree-checkbox'] {
+    display: grid;
+    place-items: center;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+    flex: none;
+    border: 1px solid var(--color-control-line);
+    border-radius: var(--radius-xs);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-small);
+    transition: background-color var(--motion-fast), border-color var(--motion-fast);
+
+    &:is([data-checked], [data-indeterminate]) {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+    }
+
+    &[data-checked]::after {
+      content: '';
+      inline-size: var(--space-1);
+      block-size: var(--space-2);
+      margin-block-start: calc(var(--space-1) * -.5);
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      rotate: 45deg;
+    }
+
+    &[data-indeterminate]::after {
+      content: '';
+      inline-size: var(--space-2);
+      block-size: 1.5px;
+      border-radius: 1px;
+      background: currentColor;
+    }
+  }
+
+  [data-slot='tree-group'] {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  /* The gallery's column: a file tree is read at panel width, not full bleed. */
+  .tree-demo { inline-size: min(100%, 420px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='tree-label'],
+    [data-slot='tree-indicator'] > svg,
+    [data-slot='tree-checkbox'] { transition: none; }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='tree-label'][data-selected] { background: Highlight; color: HighlightText; }
+    [data-slot='tree-item']:focus-visible > [data-slot='tree-label'] { outline-color: CanvasText; }
+    [data-slot='tree-checkbox'] { border-color: CanvasText; }
+    [data-slot='tree-checkbox']:is([data-checked], [data-indeterminate]) { background: Highlight; }
+  }
 }

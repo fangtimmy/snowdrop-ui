@@ -1,3 +1,139 @@
 @scope ([data-ui]) {
-  /* scroll-area: filled in by the component wave. */
+  /* The browser still scrolls: this is a 6px bar drawn over the viewport's edge,
+     not a second scroller. Everything below is the bar's appearance; the wheel,
+     the keyboard and find-in-page never pass through here. */
+  [data-slot='scroll-area'] {
+    min-inline-size: 0;
+  }
+
+  [data-slot='scroll-area-viewport'] {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+    overscroll-behavior: contain;
+
+    /* The viewport is focused by script when the end button hands focus back,
+       so it can also be reached with Tab by an app that gives it a tabindex. */
+    &:focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+  }
+
+  /* Hiding is opacity, never `display` or `visibility`: the part the SDK renders
+     stays where it is, and a bar that is only invisible cannot catch a press
+     meant for the content under it (the SDK removes its pointer events). */
+  [data-slot='scroll-area-scrollbar'] {
+    z-index: 1;
+    opacity: 0;
+    transition: opacity var(--motion-fast);
+
+    &[data-visible] { opacity: 1; }
+    &[data-orientation='vertical'] { inline-size: 6px; }
+    &[data-orientation='horizontal'] { block-size: 6px; }
+  }
+
+  /* The SDK sets the thumb's length and position inline; the thickness, the
+     colour and the pill are ours. A 4px thumb inside the 6px bar reads as a
+     quiet line at rest and swells to the full bar once the pointer is in the
+     area, which is the only pointer target this part has. */
+  [data-slot='scroll-area-thumb'] {
+    border-radius: var(--radius-pill);
+    background: var(--color-line);
+    transition:
+      inline-size var(--motion-fast),
+      block-size var(--motion-fast),
+      background-color var(--motion-fast);
+
+    &[data-orientation='vertical'] {
+      inline-size: 4px;
+      margin-inline: auto;
+    }
+
+    &[data-orientation='horizontal'] {
+      block-size: 4px;
+      margin-block: auto;
+    }
+  }
+
+  [data-slot='scroll-area-scrollbar'][data-orientation='vertical']:where([data-hovering], [data-scrolling], [data-dragging])
+    > [data-slot='scroll-area-thumb'] {
+    inline-size: 6px;
+  }
+
+  [data-slot='scroll-area-scrollbar'][data-orientation='horizontal']:where([data-hovering], [data-scrolling], [data-dragging])
+    > [data-slot='scroll-area-thumb'] {
+    block-size: 6px;
+  }
+
+  [data-slot='scroll-area-scrollbar']:where([data-hovering], [data-scrolling], [data-dragging]) [data-slot='scroll-area-thumb'] {
+    background: var(--color-control-line);
+  }
+
+  /* "Jump to latest", floating over the log it belongs to. It is inert while
+     the view is at the end, so fading it out takes nothing away from the
+     keyboard or from a screen reader. */
+  [data-slot='scroll-area-scroll-to-end'] {
+    position: absolute;
+    inset-block-end: var(--space-2);
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: max-content;
+    max-inline-size: calc(100% - var(--space-4));
+    block-size: var(--control-xs);
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-thumb);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--motion-fast),
+      background-color var(--motion-fast),
+      scale var(--motion-press);
+
+    &[data-visible] {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+
+    @media (hover: hover) {
+      &:hover { background: var(--color-hover); }
+    }
+
+    &:active { background: var(--color-pressed); scale: .97; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='scroll-area-scrollbar'],
+    [data-slot='scroll-area-thumb'],
+    [data-slot='scroll-area-scroll-to-end'] {
+      transition: none;
+
+      &:active { scale: 1; }
+    }
+  }
+
+  /* Forced colours paints a transparent thumb as the canvas, which is the same
+     colour as the content underneath: the bar would vanish rather than fade. */
+  @media (forced-colors: active) {
+    [data-slot='scroll-area-thumb'] {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    [data-slot='scroll-area-scroll-to-end'] { border-color: CanvasText; }
+  }
 }

@@ -1,0 +1,226 @@
+{
+  "OTPInput": {
+    "native": "div",
+    "props": [
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "summary": "The id of a form to belong to, when it isn't inside that form."
+      },
+      {
+        "name": "pattern",
+        "type": "OTPInputPattern",
+        "optional": true,
+        "summary": "Which characters it accepts: `\"digits\"`, `\"letters\"`, `\"alphanumeric\"`, or a regular expression each character must match, like `/[A-F0-9]/i`. Anything else typed, pasted or dropped is ignored.",
+        "default": "\"digits\""
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "summary": "The name it submits the code under."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "optional": true,
+        "summary": "The code it starts with, when uncontrolled. A form reset returns here.",
+        "default": "\"\""
+      },
+      {
+        "name": "inputMode",
+        "type": "\"text\" | \"none\" | \"tel\" | \"numeric\" | \"decimal\"",
+        "optional": true,
+        "summary": "The keyboard touch screens show. Hints at the type of data that might be entered by the user while editing the element or its contents",
+        "default": "\"numeric\" for digits, \"text\" otherwise"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Disables it like a native input: it can't be focused, and isn't submitted."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "summary": "The code, for a controlled input."
+      },
+      {
+        "name": "autoComplete",
+        "type": "string",
+        "optional": true,
+        "summary": "The input's `autocomplete`. `\"one-time-code\"` lets phones offer a code from a message, and password managers fill it.",
+        "default": "\"one-time-code\""
+      },
+      {
+        "name": "maxLength",
+        "type": "number",
+        "optional": true,
+        "summary": "How many characters the code has, one slot each.",
+        "default": "6"
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Makes it read-only: focusable and submitted, but the code can't change."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Requires a code before the form submits. A partial code is too short either way."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: string, details: ChangeDetails<OTPInputValueChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when the code changes: typing or deleting (`\"input-change\"`), a paste (`\"paste\"`), the browser's undo and redo, a form reset, or a controller. Autofill and codes from the keyboard's suggestions are `\"input-change\"`. `details.cancel()` keeps the code as it was."
+      },
+      {
+        "name": "onValueCommit",
+        "type": "((value: string, details: CommitDetails<OTPInputValueChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when a change fills every slot, with the whole code, like to verify it. A controller filling it counts, so does a code that changes while full."
+      },
+      {
+        "name": "textAlign",
+        "type": "\"center\" | \"end\" | \"start\"",
+        "optional": true,
+        "summary": "Where the invisible input keeps its text and caret. It decides where the browser puts its own popups, like the paste menu on phones. `\"start\"` and `\"end\"` follow the reading direction.",
+        "default": "\"start\""
+      },
+      {
+        "name": "controller",
+        "type": "{ getValue: () => string; setValue: (value: string, options?: OTPInputChangeOptions) => boolean; clear: (options?: OTPInputChangeOptions) => boolean; focus: () => void; }",
+        "optional": true,
+        "summary": "Reads and writes the code from anywhere. Create one with `createOTPInputController()`."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: OTPInputState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: OTPInputState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: OTPInputState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<OTPInputState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "OTPInputGroup": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: OTPInputState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: OTPInputState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: OTPInputState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<OTPInputState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "OTPInputSeparator": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: OTPInputState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: OTPInputState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: OTPInputState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<OTPInputState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "OTPInputSlot": {
+    "native": "div",
+    "props": [
+      {
+        "name": "index",
+        "type": "number",
+        "optional": false,
+        "summary": "Which character of the code the slot shows, from 0."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: OTPInputSlotState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: OTPInputSlotState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: OTPInputSlotState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<OTPInputSlotState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  }
+}

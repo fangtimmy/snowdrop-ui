@@ -1,0 +1,430 @@
+{
+  "Drawer": {
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the dialog is open. Pass it to control the dialog."
+      },
+      {
+        "name": "onOpenChangeComplete",
+        "type": "((open: boolean) => void)",
+        "optional": true,
+        "summary": "Runs once the dialog has finished opening or closing, after any animation."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the dialog starts open, when uncontrolled. Focus moves into it once it's on the page.",
+        "default": "false"
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "dismissible",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether Escape, an outside press and Android's back gesture can close the dialog. Close parts, triggers and the controller always can. Pass `false` while a form has unsaved changes, and ask in `onDismissAttempt`.",
+        "default": "true"
+      },
+      {
+        "name": "persistentElements",
+        "type": "(string | Element)[] | (() => Element[])",
+        "optional": true,
+        "summary": "Elements that stay usable while the dialog makes the page inert, like a chat launcher or a password manager's button. Elements, CSS selectors, or a function that returns elements, read when the dialog opens. Presses on them never close it."
+      },
+      {
+        "name": "pendingAnnouncement",
+        "type": "string",
+        "optional": true,
+        "summary": "What screen readers hear once a Close part's action has been running for a second, so a slow action doesn't pass in silence. Set it in the page's language. An empty string says nothing.",
+        "default": "\"Loading\""
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean, details: DialogOpenChangeDetails<DrawerOpenChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when the drawer wants to open or close. `details.reason` says why, `\"swipe\"` included, `details.cancel()` stops it, and `details.returnValue` carries what closed it."
+      },
+      {
+        "name": "onPayloadChange",
+        "type": "((payload: unknown, details: ChangeDetails<DrawerPayloadChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when the payload the content shows changes: a trigger with another payload opens the drawer, or takes a non-modal drawer over while it's open, which fires no `onOpenChange`, and so does a controller's `open({ payload })` on the open drawer. `details.cancel()` keeps the previous payload."
+      },
+      {
+        "name": "onDismissAttempt",
+        "type": "((details: DrawerDismissAttemptDetails) => void)",
+        "optional": true,
+        "summary": "Runs when a dismissal was refused because `dismissible` is false, including a swipe. The drawer resists and springs back. Ask \"Discard changes?\" here."
+      },
+      {
+        "name": "modal",
+        "type": "boolean | \"trap-focus\"",
+        "optional": true,
+        "summary": "`true`: the rest of the page is inert and doesn't scroll, focus is trapped, and an outside press only closes the drawer. `\"trap-focus\"`: traps focus and leaves the page usable. `false`: a drawer beside the page. See `modalAbove` to make it modal only above a snap point.",
+        "default": "true"
+      },
+      {
+        "name": "closeOnOutsidePress",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether pressing outside the drawer, like on its backdrop, closes it.",
+        "default": "true, or false while the drawer isn't modal"
+      },
+      {
+        "name": "controller",
+        "type": "DrawerController<any, any>",
+        "optional": true,
+        "summary": "Opens, closes and moves the drawer from anywhere, and connects triggers and outlets outside it. Create one with `createDrawerController()`."
+      },
+      {
+        "name": "snapPoints",
+        "type": "SnapPoint[]",
+        "optional": true,
+        "summary": "Where the drawer can rest, from the edge it comes from: a fraction of the screen up to 1, pixels above 1, `\"…px\"`, `\"…rem\"`, `\"…%\"`, or `\"content\"` for its own size. None can be larger than the drawer, which you size with CSS.",
+        "default": "[\"content\"]"
+      },
+      {
+        "name": "snapPoint",
+        "type": "SnapPoint | null",
+        "optional": true,
+        "summary": "The snap point it rests on. Pass it to control it."
+      },
+      {
+        "name": "defaultSnapPoint",
+        "type": "SnapPoint",
+        "optional": true,
+        "summary": "The snap point it opens at, when uncontrolled. It opens there again each time.",
+        "default": "the first of `snapPoints`"
+      },
+      {
+        "name": "onSnapPointChange",
+        "type": "((snapPoint: SnapPoint, details: ChangeDetails<DrawerSnapPointChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when the drawer moves to another snap point. `details.reason` says why: a swipe, the handle, the keyboard, a resize or the controller."
+      },
+      {
+        "name": "side",
+        "type": "Side",
+        "optional": true,
+        "summary": "The edge it comes from. `\"start\"` and `\"end\"` follow the writing direction.",
+        "default": "\"bottom\""
+      },
+      {
+        "name": "modalAbove",
+        "type": "SnapPoint",
+        "optional": true,
+        "summary": "At or below this snap point the page stays usable and undimmed, like Maps: no inert page, no scroll lock, no `aria-modal`, and presses beside the drawer reach the page. Above it, `modal` applies. Changes once the drawer comes to rest."
+      },
+      {
+        "name": "driver",
+        "type": "SheetDriverName",
+        "optional": true,
+        "summary": "How it moves. `\"pointer\"` follows touch, mouse and pen with a spring fitted to iOS. `\"scroll-snap\"` uses the browser's own scrolling for bottom drawers. `\"auto\"` picks scroll snap for a bottom drawer on a touch screen, unless `modalAbove` is set or `expandOnScroll` is false, and the pointer driver otherwise.",
+        "default": "\"auto\""
+      },
+      {
+        "name": "expandOnScroll",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether dragging toward a larger snap point on scrollable content moves the drawer first, until it's at its largest.",
+        "default": "true"
+      },
+      {
+        "name": "physics",
+        "type": "Partial<SheetPhysics>",
+        "optional": true,
+        "summary": "Overrides the motion: spring, projection, rubber band and dim. Starts from `sheetPhysics.ios`."
+      },
+      {
+        "name": "themeColor",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether `<meta name=\"theme-color\">` dims with the backdrop, so Safari's toolbars darken too. Written where motion starts and ends, never per frame.",
+        "default": "false"
+      },
+      {
+        "name": "preventEdgeSwipe",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether presses on the drawer near the screen's left and right edges are kept from starting iOS Safari's back and forward swipe. Taps right at those edges then don't click. Read when the content mounts.",
+        "default": "false"
+      }
+    ]
+  },
+  "DrawerBackdrop": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: DrawerBackdropState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: DrawerBackdropState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<DrawerBackdropState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: DrawerBackdropState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "DrawerClose": {
+    "native": "button",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: DialogCloseState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: DialogCloseState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: DialogCloseState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<DialogCloseState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "DrawerContent": {
+    "native": "div",
+    "props": [
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the dialog stays in the page, hidden, while closed. Its content keeps its state between opens.",
+        "default": "false"
+      },
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "initialFocus",
+        "type": "DialogInitialFocus",
+        "optional": true,
+        "summary": "Where focus goes when the dialog opens. Opening with touch focuses the dialog itself, so no on-screen keyboard appears, unless this is set to something other than `\"auto\"`.",
+        "default": "\"auto\""
+      },
+      {
+        "name": "finalFocus",
+        "type": "PopupFocusTarget",
+        "optional": true,
+        "summary": "Where focus goes when the dialog closes while focus is inside it.",
+        "default": "\"trigger\""
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: DrawerContentState<Payload>) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: DrawerContentState<Payload>) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<DrawerContentState<Payload>>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: DrawerContentState<Payload>) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "DrawerDescription": {
+    "native": "p",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "DrawerHandle": {
+    "native": "button",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: DrawerHandleState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: DrawerHandleState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: DrawerHandleState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<DrawerHandleState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "DrawerTitle": {
+    "native": "h2",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: {}) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: {}) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: {}) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "DrawerTrigger": {
+    "native": "button",
+    "props": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Stops the trigger from opening the dialog. A native button can't be focused or pressed, unless `focusableWhenDisabled` is set.",
+        "default": "false"
+      },
+      {
+        "name": "shortcut",
+        "type": "string",
+        "optional": true,
+        "summary": "A keyboard shortcut that presses the trigger, like `\"mod+k\"`. `mod` is Command on Apple platforms and Control elsewhere. Sets `aria-keyshortcuts`, and a Shortcut part inside shows it. A modal dialog pauses the page's shortcuts while it's open."
+      },
+      {
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps a disabled trigger in the tab order with `aria-disabled` instead of the native attribute, so it can host a tooltip that says why. Presses still do nothing.",
+        "default": "false"
+      },
+      {
+        "name": "payload",
+        "type": "unknown",
+        "optional": true,
+        "summary": "Data for the content to render when this trigger opens the dialog, like the row it belongs to."
+      },
+      {
+        "name": "controller",
+        "type": "DrawerController<any, any>",
+        "optional": true,
+        "summary": "Connects a trigger outside the drawer, like one per table row, to the drawer with this controller."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: DialogTriggerState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: DialogTriggerState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: DialogTriggerState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<DialogTriggerState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  }
+}

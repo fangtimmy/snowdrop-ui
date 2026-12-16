@@ -1,0 +1,412 @@
+{
+  "Carousel": {
+    "native": "div",
+    "props": [
+      {
+        "name": "page",
+        "type": "number",
+        "optional": true,
+        "summary": "The current page, from 1. Pass it to control the carousel."
+      },
+      {
+        "name": "defaultPage",
+        "type": "number",
+        "optional": true,
+        "summary": "The page it starts on, from 1, when uncontrolled.",
+        "default": "1"
+      },
+      {
+        "name": "onPageChange",
+        "type": "((page: number, details: ChangeDetails<CarouselPageChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when the page wants to change. `details.reason` says why, and `details.cancel()` stays on the page."
+      },
+      {
+        "name": "onPageChangeComplete",
+        "type": "((page: number) => void)",
+        "optional": true,
+        "summary": "Runs once the slides come to rest on a page, after a spring, a drag or a scroll, with that page. Start work there that would stutter the motion."
+      },
+      {
+        "name": "playing",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether it rotates through the pages on its own. Pass it to control rotation."
+      },
+      {
+        "name": "defaultPlaying",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether it starts rotating, when uncontrolled. It doesn't when the user prefers reduced motion; the play toggle still starts it.",
+        "default": "false"
+      },
+      {
+        "name": "onPlayingChange",
+        "type": "((playing: boolean, details: ChangeDetails<CarouselPlayingChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when rotation wants to start or stop. Keyboard focus moving in and the user paging stop it, as the carousel pattern asks."
+      },
+      {
+        "name": "interval",
+        "type": "number",
+        "optional": true,
+        "summary": "How long each page shows while rotating, in ms. Hovering, a hidden tab and scrolling the carousel out of view pause it.",
+        "default": "5000"
+      },
+      {
+        "name": "orientation",
+        "type": "CarouselOrientation",
+        "optional": true,
+        "summary": "Which way the slides scroll, and which arrow keys page.",
+        "default": "\"horizontal\""
+      },
+      {
+        "name": "align",
+        "type": "CarouselAlign",
+        "optional": true,
+        "summary": "Where a page lines up in the viewport.",
+        "default": "\"start\""
+      },
+      {
+        "name": "slidesPerPage",
+        "type": "CarouselSlidesPerPage",
+        "optional": true,
+        "summary": "How many slides one page holds: Next moves this many, and each indicator stands for this many. `\"auto\"` fits as many as the viewport shows.",
+        "default": "1"
+      },
+      {
+        "name": "loop",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the slides go round: Next on the last page goes to the first, which comes in after the last, and a swipe back from the first page reaches the last. With fewer than a page of slides to either side, Next on the last page scrolls back to the first instead.",
+        "default": "false"
+      },
+      {
+        "name": "skipSnaps",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether a fast swipe can pass over pages. Without it, one swipe moves one page.",
+        "default": "false"
+      },
+      {
+        "name": "dragFree",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether swipes and drags coast to wherever they stop instead of a page. The nearest page becomes the current one.",
+        "default": "false"
+      },
+      {
+        "name": "drag",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether swiping, dragging and scrolling move the slides. Without it, only the parts, keys and controllers do.",
+        "default": "true"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether it stops being a carousel for now, like at a breakpoint where the slides lay out as a grid. The parts drop their roles, inline styles and listeners, and the controls hide.",
+        "default": "false"
+      },
+      {
+        "name": "controller",
+        "type": "CarouselController",
+        "optional": true,
+        "summary": "Pages the carousel from anywhere. Create one with `createCarouselController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: CarouselState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CarouselState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CarouselState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CarouselState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "CarouselContent": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CarouselContentState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CarouselContentState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CarouselContentState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CarouselContentState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "CarouselIndicator": {
+    "native": "button",
+    "props": [
+      {
+        "name": "page",
+        "type": "number",
+        "optional": true,
+        "summary": "The page it shows and selects, from 1. Inferred from the indicators' order when left out."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: CarouselIndicatorState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CarouselIndicatorState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CarouselIndicatorState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CarouselIndicatorState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "CarouselIndicatorGroup": {
+    "native": "div",
+    "props": [
+      {
+        "name": "controller",
+        "type": "CarouselController",
+        "optional": true,
+        "summary": "The carousel this part drives when it isn't inside one, like buttons in a page header."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: CarouselIndicatorGroupState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CarouselIndicatorGroupState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CarouselIndicatorGroupState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CarouselIndicatorGroupState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "CarouselItem": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CarouselItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CarouselItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CarouselItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CarouselItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "CarouselNext": {
+    "native": "button",
+    "props": [
+      {
+        "name": "controller",
+        "type": "CarouselController",
+        "optional": true,
+        "summary": "The carousel this part drives when it isn't inside one, like buttons in a page header."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: CarouselStepState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CarouselStepState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CarouselStepState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CarouselStepState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "CarouselPlayToggle": {
+    "native": "button",
+    "props": [
+      {
+        "name": "controller",
+        "type": "CarouselController",
+        "optional": true,
+        "summary": "The carousel this part drives when it isn't inside one, like buttons in a page header."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: CarouselPlayToggleState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CarouselPlayToggleState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CarouselPlayToggleState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CarouselPlayToggleState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "CarouselPrevious": {
+    "native": "button",
+    "props": [
+      {
+        "name": "controller",
+        "type": "CarouselController",
+        "optional": true,
+        "summary": "The carousel this part drives when it isn't inside one, like buttons in a page header."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: CarouselStepState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CarouselStepState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CarouselStepState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CarouselStepState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "CarouselViewport": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CarouselViewportState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CarouselViewportState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CarouselViewportState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CarouselViewportState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "HoverCard": {
+    "props": [
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the card is open. Pass it to control the card."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the card starts open, when uncontrolled.",
+        "default": "false"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean, details: ChangeDetails<HoverCardOpenChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when the card wants to open or close. `details.reason` says why, and `details.cancel()` stops it."
+      },
+      {
+        "name": "onOpenChangeComplete",
+        "type": "((open: boolean) => void)",
+        "optional": true,
+        "summary": "Runs once the card has finished opening or closing, after any animation."
+      },
+      {
+        "name": "onPayloadChange",
+        "type": "((payload: unknown, details: ChangeDetails<HoverCardPayloadChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when the payload the content shows changes: a trigger with another payload opens the card, or takes the open card over, which fires no `onOpenChange`, and so does a controller's `open({ payload })` on the open card. `details.cancel()` keeps the previous payload."
+      },
+      {
+        "name": "delay",
+        "type": "number",
+        "optional": true,
+        "summary": "Milliseconds the pointer rests on the trigger, or keyboard focus stays on it, before the card opens.",
+        "default": "600"
+      },
+      {
+        "name": "closeDelay",
+        "type": "number",
+        "optional": true,
+        "summary": "Milliseconds before the card closes once the pointer leaves the trigger and the card.",
+        "default": "300"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Stops the card from opening. The trigger keeps working as a link.",
+        "default": "false"
+      },
+      {
+        "name": "controller",
+        "type": "PopupController<any, HoverCardOpenChangeReason, {}, string, HoverCardPayloadChangeReason>",
+        "optional": true,
+        "summary": "Opens, closes and inspects the card from anywhere, and connects triggers outside it. Create one with `createHoverCardController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      }
+    ]
+  },
+  "HoverCardArrow": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: PopupPartState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: PopupPartState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: PopupPartState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<PopupPartState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "HoverCardContent": {
+    "native": "div",
+    "props": [
+      {
+        "name": "side",
+        "type": "Side",
+        "optional": true,
+        "summary": "Which side of the anchor the popup opens on. Flips to the other side when there isn't room. Which side of the trigger the card opens on.",
+        "default": "\"bottom\""
+      },
+      {
+        "name": "align",
+        "type": "Align",
+        "optional": true,
+        "summary": "How the popup lines up with the anchor along that side. `start` and `end` follow the reading direction. How the card lines up with the trigger along that side.",
+        "default": "\"center\""
+      },
+      {
+        "name": "sideOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Gap between the anchor and the popup, in pixels. Gap between the trigger and the card, in pixels.",
+        "default": "4"
+      },
+      {
+        "name": "alignOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Shift along the anchor, in pixels. Shift along the trigger, in pixels.",
+        "default": "0"
+      },
+      {
+        "name": "collisionPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep from the viewport edges, in pixels.",
+        "default": "8"
+      },
+      {
+        "name": "arrowPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
+        "default": "6"
+      },
+      {
+        "name": "anchor",
+        "type": "string | Anchor | null",
+        "optional": true,
+        "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
+      },
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the card stays in the page, hidden, while closed. Its content keeps its state between opens.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: HoverCardContentState<Payload>) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: HoverCardContentState<Payload>) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<HoverCardContentState<Payload>>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: HoverCardContentState<Payload>) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "HoverCardTrigger": {
+    "native": "a",
+    "props": [
+      {
+        "name": "payload",
+        "type": "unknown",
+        "optional": true,
+        "summary": "Data for the content to render when this trigger opens the card, like the profile it links to."
+      },
+      {
+        "name": "controller",
+        "type": "PopupController<any, HoverCardOpenChangeReason, {}, string, HoverCardPayloadChangeReason>",
+        "optional": true,
+        "summary": "Connects a trigger outside the card, like every author link in a feed, to the card with this controller."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: HoverCardTriggerState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: HoverCardTriggerState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<HoverCardTriggerState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: HoverCardTriggerState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  }
+}

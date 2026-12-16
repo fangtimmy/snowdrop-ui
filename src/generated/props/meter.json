@@ -1,0 +1,168 @@
+{
+  "Meter": {
+    "native": "div",
+    "props": [
+      {
+        "name": "max",
+        "type": "number",
+        "optional": true,
+        "summary": "The highest value.",
+        "default": "100"
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "optional": true,
+        "summary": "The lowest value.",
+        "default": "0"
+      },
+      {
+        "name": "format",
+        "type": "NumberFormat",
+        "optional": true,
+        "summary": "How the value reads, for screen readers and the Value part: `Intl.NumberFormat` options, or a function of the value. A percent style shows where the value sits between `min` and `max`; any other style shows the value itself, like `{ style: \"unit\", unit: \"gigabyte\" }`.",
+        "default": "{ style: \"percent\" }"
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "optional": false,
+        "summary": "The reading, between `min` and `max`. Outside them, the fill, the percentage and `aria-valuenow` are clamped, while the state keeps the value as given. A meter always has a value, since there's no busy state."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "optional": true,
+        "summary": "The locale the value is formatted in. Defaults to the page's `lang`, or the browser's language without one, once the page is interactive. Server markup uses English until then, so it never disagrees with the client."
+      },
+      {
+        "name": "getValueLabel",
+        "type": "((value: number, details: GaugeLabelDetails<number>) => string)",
+        "optional": true,
+        "summary": "The text screen readers announce for the value, when the formatted value says too little, like \"3 of 12 files\". It receives the value, null while a progress bar is indeterminate, and details: the `formatted` value, its `percent`, `min` and `max`."
+      }
+    ]
+  },
+  "MeterIndicator": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: MeterState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: MeterState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: MeterState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<MeterState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "MeterLabel": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: MeterState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: MeterState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: MeterState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<MeterState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "MeterTrack": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: MeterState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: MeterState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: MeterState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<MeterState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "MeterValue": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: MeterValueState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: MeterValueState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<MeterValueState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: MeterValueState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  }
+}

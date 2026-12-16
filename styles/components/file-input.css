@@ -1,3 +1,148 @@
 @scope ([data-ui]) {
-  /* file-input: filled in by the component wave. */
+  [data-slot='file-input'] {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    font-size: var(--text-sm);
+  }
+
+  [data-slot='file-input-dropzone'] {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    padding: var(--space-6);
+    border: 1px dashed var(--color-field-line);
+    border-radius: var(--radius-control);
+    background: var(--color-sunken);
+    color: var(--color-muted);
+    text-align: center;
+    transition: border-color var(--motion-fast), background var(--motion-fast);
+
+    & > :where(svg) {
+      inline-size: var(--icon-lg);
+      block-size: var(--icon-lg);
+      margin-block-end: var(--space-1);
+      color: var(--color-faint);
+    }
+
+    /* The SDK reports a live drag and whether it would take the file. */
+    &[data-dragging] {
+      border-color: var(--color-accent);
+      background: var(--color-accent-soft);
+      color: var(--color-text);
+    }
+
+    &[data-dragging][data-drag-reject] {
+      border-color: var(--color-danger);
+      background: var(--color-danger-soft);
+    }
+
+    &[data-disabled] { opacity: var(--opacity-disabled); }
+
+    @media (forced-colors: active) { border-color: CanvasText; }
+  }
+
+  .file-dropzone-title { margin: 0; color: var(--color-text); font-size: var(--text-sm); font-weight: 500; }
+  .file-dropzone-hint { margin: 0; color: var(--color-muted); font-size: var(--text-xs); }
+
+  /* An inline action: the dropzone's own sentence says what it does, so the
+     trigger reads as part of that sentence instead of as a second button. */
+  [data-slot='file-input-trigger'] {
+    padding-inline: var(--space-1);
+    border: 0;
+    background: none;
+    color: var(--color-accent-text);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    cursor: pointer;
+
+    &:focus-visible {
+      border-radius: var(--radius-xs);
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+    @media (hover: hover) {
+      &:hover:where(:not(:disabled)) { color: var(--color-accent); }
+    }
+    &:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+  }
+
+  [data-slot='file-input-list'] {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-slot='file-input-item'] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--row-md);
+    padding-inline: var(--space-2) var(--space-1);
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font-size: var(--text-sm);
+
+    &:focus-visible { outline: 1px solid var(--color-focus-line); outline-offset: -1px; }
+    &[data-disabled] { opacity: var(--opacity-disabled); }
+
+    & > :where(svg) {
+      inline-size: var(--icon-md);
+      block-size: var(--icon-md);
+      flex: none;
+      color: var(--color-faint);
+    }
+  }
+
+  /* One line per file: the name takes what the size and the remove button leave,
+     so the row holds the row height instead of growing with its text. */
+  .file-name {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .file-size { flex: none; color: var(--color-faint); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+
+  /* An icon button at the small control size; it takes text too, so the same
+     part works in a copied example without an icon font. */
+  [data-slot='file-input-item-remove'] {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--control-xs);
+    block-size: var(--control-xs);
+    margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: none;
+    color: var(--color-faint);
+    flex: none;
+    cursor: pointer;
+    transition: background var(--motion-fast), color var(--motion-fast);
+
+    & > :where(svg) { inline-size: var(--icon-md); block-size: var(--icon-md); }
+    &:focus-visible { outline: 1px solid var(--color-focus-line); outline-offset: -1px; }
+    @media (hover: hover) {
+      &:hover:where(:not(:disabled)) { background: var(--color-hover); color: var(--color-text); }
+    }
+    &:active:where(:not(:disabled)) { background: var(--color-pressed); }
+    &:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+  }
+
+  /* The gallery's column: a file input is read at form width, not full bleed. */
+  .file-input-demo { inline-size: min(100%, 420px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='file-input-dropzone'],
+    [data-slot='file-input-item-remove'] { transition: none; }
+  }
 }

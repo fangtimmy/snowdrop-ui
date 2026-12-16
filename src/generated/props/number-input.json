@@ -1,0 +1,321 @@
+{
+  "NumberInput": {
+    "native": "div",
+    "props": [
+      {
+        "name": "value",
+        "type": "number | null",
+        "optional": true,
+        "summary": "The value, or null for an empty field. Pass it to control the field."
+      },
+      {
+        "name": "defaultValue",
+        "type": "number | null",
+        "optional": true,
+        "summary": "The value at first, when uncontrolled. A form reset returns to it.",
+        "default": "null"
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: number | null, details: ChangeDetails<NumberInputValueChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when the value changes: as a typed number becomes valid, and on every step. `details.cancel()` stops it."
+      },
+      {
+        "name": "onValueCommit",
+        "type": "((value: number | null, details: CommitDetails<NumberInputValueChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs once an interaction that changed the value ends: typing is committed, a key or a button is released, or a scrub ends. For saving."
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "optional": true,
+        "summary": "The lowest value. Typed values below it are raised to it when committed."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "optional": true,
+        "summary": "The highest value. Typed values above it are lowered to it when committed."
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "optional": true,
+        "summary": "How far one step moves. Committed values snap to steps from `min`, or from 0 without one.",
+        "default": "1, or the smallest percent a percent format shows, like 0.01"
+      },
+      {
+        "name": "largeStep",
+        "type": "number",
+        "optional": true,
+        "summary": "How far Page Up, Page Down, and Shift with an arrow key, a button, the wheel or a scrub move.",
+        "default": "10 steps"
+      },
+      {
+        "name": "smallStep",
+        "type": "number",
+        "optional": true,
+        "summary": "How far Alt (Option on a Mac) with an arrow key, the wheel or a scrub moves, for fine changes. Values it reaches snap to it rather than to `step`.",
+        "default": "a tenth of a step"
+      },
+      {
+        "name": "format",
+        "type": "Intl.NumberFormatOptions",
+        "optional": true,
+        "summary": "How the value shows: `Intl.NumberFormat` options, like `{ style: \"currency\", currency: \"USD\" }`. Typing accepts the same format in the locale, and percents are fractions: 50% is 0.5."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "optional": true,
+        "summary": "The locale for formatting and reading typed numbers. Defaults to the page's `lang`, or the browser's language without one, once the page is interactive. Server markup uses English until then, so it never disagrees with the client."
+      },
+      {
+        "name": "wheel",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Lets the mouse wheel step the value while the input has focus.",
+        "default": "false"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Disables it like a native control: it can't be focused or changed, and isn't submitted."
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps it focusable and submitted, but stops changes."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Blocks form submission while it's empty, with the browser's own message."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "summary": "The name it submits under. The number is submitted as is, like `1234.5`, never formatted."
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "summary": "The id of a form to belong to, when it isn't inside that form."
+      },
+      {
+        "name": "controller",
+        "type": "NumberInputController",
+        "optional": true,
+        "summary": "Steps it from anywhere. Create one with `createNumberInputController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: NumberInputState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NumberInputState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NumberInputState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NumberInputState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "NumberInputControl": {
+    "native": "input",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: NumberInputState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NumberInputState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NumberInputState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "NumberInputDecrement": {
+    "native": "button",
+    "props": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Turns off this button alone. Pressing, clicking or holding it doesn't step."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: NumberInputButtonState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NumberInputButtonState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NumberInputButtonState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NumberInputButtonState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "NumberInputGroup": {
+    "native": "div",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: NumberInputState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NumberInputState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NumberInputState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NumberInputState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "NumberInputIncrement": {
+    "native": "button",
+    "props": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Turns off this button alone. Pressing, clicking or holding it doesn't step."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: NumberInputButtonState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NumberInputButtonState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NumberInputButtonState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NumberInputButtonState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "NumberInputScrubArea": {
+    "native": "span",
+    "props": [
+      {
+        "name": "orientation",
+        "type": "\"horizontal\" | \"vertical\"",
+        "optional": true,
+        "summary": "Which way to drag: right and up increase.",
+        "default": "\"horizontal\""
+      },
+      {
+        "name": "pixelsPerStep",
+        "type": "number",
+        "optional": true,
+        "summary": "How far the pointer moves for one step, in CSS pixels.",
+        "default": "2"
+      },
+      {
+        "name": "controller",
+        "type": "NumberInputController",
+        "optional": true,
+        "summary": "Connects a scrub area outside the number input, like an icon in a toolbar, to the number input with this controller. Inside it, it connects on its own. Web components use `for=\"<number input id>\"` instead."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: NumberInputState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: NumberInputState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<NumberInputState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: NumberInputState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  }
+}

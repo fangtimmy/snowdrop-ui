@@ -1,3 +1,81 @@
 @scope ([data-ui]) {
-  /* meter: filled in by the component wave. */
+  /* A measurement, not a task: the label and the reading share the top line and
+     the rail runs under both, so "8.4 / 10 GB" is read as one sentence instead
+     of a value floating above a bar. */
+  [data-slot='meter'] {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 6px var(--space-2);
+    inline-size: 100%;
+  }
+
+  [data-slot='meter-label'] {
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  /* The reading is data, so it keeps the tabular figures and the smaller size of
+     the label it sits next to, not the input size of a field value. */
+  [data-slot='meter-value'] {
+    justify-self: end;
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  [data-slot='meter-track'] {
+    position: relative;
+    grid-column: 1 / -1;
+    block-size: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--color-hover);
+    overflow: hidden;
+  }
+
+  /* The SDK writes the fill as an inline `width`, so it is the width that
+     transitions — a rail that jumps between readings reads as a glitch, not as
+     a measurement that moved. */
+  [data-slot='meter-indicator'] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-radius: inherit;
+    background: var(--color-accent);
+    transition:
+      width var(--motion-base) var(--motion-ease),
+      background-color var(--motion-fast);
+  }
+
+  /* A meter has no threshold state of its own: what counts as a warning belongs
+     to the reading (92% of a quota, 19.6 of 20 GB), not to the component. The
+     tone is declared on the root by whoever knows that rule. */
+  [data-slot='meter'][data-tone='warning'] [data-slot='meter-indicator'] {
+    background: var(--color-warning);
+  }
+
+  [data-slot='meter'][data-tone='danger'] [data-slot='meter-indicator'] {
+    background: var(--color-danger);
+  }
+
+  /* Both ends of the rail are backgrounds, and forced colours repaints
+     backgrounds to the canvas: without this the meter reads as one empty bar. */
+  @media (forced-colors: active) {
+    [data-slot='meter-track'] {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background: Canvas;
+    }
+
+    [data-slot='meter-indicator'] {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='meter-indicator'] { transition: none; }
+  }
 }

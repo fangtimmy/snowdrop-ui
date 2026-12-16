@@ -1,3 +1,101 @@
+/* The SDK writes each star's coverage inline as `--rating-fill` (0 to 1).
+   Registered so it is a number the engine reads as one and so a star that is
+   still mounting has an empty, not an invalid, fill. It inherits because the
+   icon is a child of the star the value sits on. */
+@property --rating-fill {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 @scope ([data-ui]) {
-  /* rating: filled in by the component wave. */
+  [data-slot='rating'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    user-select: none;
+  }
+
+  /* One star: the icon the app passes in, with the SDK's own radio buttons laid
+     over it. The star paints; the radio over it is what is pressed and focused. */
+  [data-slot='rating-item'] {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+    color: var(--color-line);
+    cursor: pointer;
+    transition: color var(--motion-fast), scale var(--motion-fast) var(--motion-spring);
+
+    & > svg {
+      inline-size: var(--icon-md);
+      block-size: var(--icon-md);
+      fill: none;
+      pointer-events: none;
+    }
+
+    /* A star that carries score is amber, not accent: blue is the colour of the
+       action in this system, and a rated star is a reading, not a selection. */
+    &:is([data-filled], [data-highlighted], [data-partial]) { color: var(--color-warning); }
+
+    /* Full stars are solid, empty ones keep the outline: the two shapes differ
+       before the two colours do, which is what survives forced colours and a
+       colour-blind reader. */
+    &:is([data-filled], [data-highlighted]) > svg { fill: currentColor; }
+
+    /* The star a score ends partway through: the same solid star, filled to the
+       fraction the score reached. */
+    &[data-partial] > svg {
+      fill: currentColor;
+      fill-opacity: var(--rating-fill);
+    }
+
+    &:has([data-slot='rating-radio']:active):where(:not([data-disabled])) { scale: .97; }
+  }
+
+  /* Focus without a ring: one inset line, the same one every other control
+     uses. It is drawn on the radio the reader landed on, so a half star shows
+     which half the arrow keys are on. */
+  [data-slot='rating-radio'] {
+    border-radius: var(--radius-xs);
+
+    &:focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+
+    &:disabled { cursor: not-allowed; }
+  }
+
+  [data-slot='rating'][data-disabled] {
+    opacity: var(--opacity-disabled);
+
+    & [data-slot='rating-item'],
+    & [data-slot='rating-radio'] { cursor: not-allowed; }
+  }
+
+  [data-slot='rating'][data-readonly] [data-slot='rating-item'],
+  [data-slot='rating'][data-readonly] [data-slot='rating-radio'] { cursor: default; }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='rating-item'] {
+      transition: none;
+
+      &:has([data-slot='rating-radio']:active) { scale: 1; }
+    }
+  }
+
+  /* Forced colours repaint the amber away. The solid-versus-outline difference
+     still carries "rated or not"; the highlight colour marks the stars that are. */
+  @media (forced-colors: active) {
+    [data-slot='rating-item'] {
+      forced-color-adjust: none;
+      color: CanvasText;
+
+      &:is([data-filled], [data-highlighted], [data-partial]) { color: Highlight; }
+    }
+
+    [data-slot='rating-radio']:focus-visible { outline-color: CanvasText; }
+  }
 }

@@ -1,0 +1,155 @@
+{
+  "Rating": {
+    "native": "div",
+    "props": [
+      {
+        "name": "value",
+        "type": "number | null",
+        "optional": true,
+        "summary": "The score. Pass it to control the rating. `null` means no score yet."
+      },
+      {
+        "name": "defaultValue",
+        "type": "number | null",
+        "optional": true,
+        "summary": "The score at first, when uncontrolled. A form reset returns to it."
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: number | null, details: ChangeDetails<RatingValueChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when a user or a form reset wants to change the score. `details.reason` says why, and `details.cancel()` stops it."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "optional": true,
+        "summary": "How many stars there are.",
+        "default": "5"
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "optional": true,
+        "summary": "The smallest change, as a fraction of a star: `0.5` makes half stars, each half its own radio.",
+        "default": "1"
+      },
+      {
+        "name": "deselectable",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Lets a press on the checked star clear the score."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Disables every star: they can't be focused or changed, and the score isn't submitted."
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Shows the score as an image, named by `getValueLabel`, that can't be changed. Any score shows, like an average of 4.2."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Blocks form submission until there's a score, with the browser's own message."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "summary": "The name the score submits under. Without one, the rating submits nothing."
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "summary": "The id of a form to belong to, when the rating isn't inside that form."
+      },
+      {
+        "name": "loop",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether arrow keys wrap from the last star to the first.",
+        "default": "false"
+      },
+      {
+        "name": "previewOnHover",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether a pointer over the stars previews the score it would pick.",
+        "default": "true"
+      },
+      {
+        "name": "getValueLabel",
+        "type": "((value: number, max: number) => string)",
+        "optional": true,
+        "summary": "Names a score, for each star's radio and for a read-only rating.",
+        "default": "(value) => value === 1 ? \"1 star\" : `${value} stars`"
+      },
+      {
+        "name": "controller",
+        "type": "{ getValue: () => number | null; setValue: (value: number | null, details?: RatingChangeOptions) => boolean; focus: () => void; }",
+        "optional": true,
+        "summary": "Sets the score from anywhere. Create one with `createRatingController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: RatingState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: RatingState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<RatingState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "RatingItem": {
+    "native": "span",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: RatingItemState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: RatingItemState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<RatingItemState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: RatingItemState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  }
+}
