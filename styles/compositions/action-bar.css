@@ -1,1 +1,109 @@
-/* action-bar: the structure a copyable block needs. Published, so the copy works. */
+@scope ([data-ui]) {
+  /* The bar is the panel's own last row, not a layer over the list: the rows keep
+     their scroll and nothing the reader was looking at ends up under the bar.
+     Selection is the list's state, so the bar appears and goes with it. */
+  .action-bar {
+    container: action-bar / inline-size;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    overflow: clip;
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+  }
+
+  .action-bar-scroll {
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .action-bar-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .action-bar-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--row-lg);
+    padding-inline: var(--space-3);
+    border-block-start: 1px solid var(--color-divider);
+  }
+
+  .action-bar-row:first-child { border-block-start: 0; }
+
+  /* A selected row is the row the bar is talking about, so it is marked the
+     same way a selected table row is. */
+  .action-bar-row:has(.checkbox:checked) { background: var(--color-accent-soft); }
+
+  .action-bar-check {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    cursor: pointer;
+  }
+
+  .action-bar-title {
+    overflow: hidden;
+    font-size: var(--text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .action-bar-project,
+  .action-bar-due {
+    flex: none;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .action-bar-due { inline-size: 56px; text-align: end; }
+
+  /* A phone keeps the title and the date; the project it belongs to is the
+     first thing to go, because the bar underneath already answers "which". */
+  @container action-bar (inline-size < 400px) {
+    .action-bar-project { display: none; }
+  }
+
+  .action-bar-dock {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-block-start: 1px solid var(--color-line);
+    background: var(--color-subtle);
+  }
+
+  .action-bar-count {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .action-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-inline-start: auto;
+  }
+
+  @media (forced-colors: active) {
+    .action-bar { border: 1px solid CanvasText; }
+    .action-bar-dock { border-block-start: 1px solid CanvasText; }
+    .action-bar-row:has(.checkbox:checked) {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+}

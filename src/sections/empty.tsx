@@ -3,7 +3,7 @@
 export const meta = {
   id: 'empty',
   group: '反馈与数据',
-  order: 39,
+  order: 4020,
   title: '空状态',
   note: '没有内容时给出原因和下一步，不只留一片空白。',
 };

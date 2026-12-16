@@ -1,1 +1,195 @@
-/* kanban: the structure a copyable block needs. Published, so the copy works. */
+@scope ([data-ui]) {
+  /* A board is one lane per stage. The board scrolls sideways, never taller: on
+     a narrow pane the lanes keep a card width and slide, instead of stacking
+     into one long column that loses the comparison the board exists for. */
+  .kanban {
+    container: kanban / inline-size;
+    /* A container query makes the inline size independent of the contents, so
+       the board states its own width instead of being sized by its lanes; a
+       board centred in a frame would otherwise collapse to nothing. */
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline proximity;
+  }
+
+  .kanban-track {
+    display: grid;
+    grid-auto-flow: column;
+    /* Two lanes fit a phone, four fill a desk. The lower bound keeps a card wide
+       enough for a title, a tag and an avatar; below it the board scrolls. */
+    grid-auto-columns: clamp(200px, calc((100cqw - var(--space-3)) / 2), 260px);
+    align-items: stretch;
+    gap: var(--space-3);
+    block-size: 100%;
+    min-block-size: 0;
+  }
+
+  @container kanban (min-width: 640px) {
+    .kanban-track { grid-auto-columns: minmax(0, 1fr); }
+  }
+
+  .kanban-column {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-2);
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: var(--space-2);
+    border-radius: var(--radius-panel);
+    background: var(--color-sunken);
+    scroll-snap-align: start;
+  }
+
+  .kanban-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--control-sm);
+  }
+
+  .kanban-title {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .kanban-count {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kanban-add { margin-inline-start: auto; }
+
+  /* The lane is the scroll container, not the board: a long lane stays the same
+     height as its neighbours and scrolls its own cards. */
+  .kanban-cards {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior-block: contain;
+  }
+
+  .kanban-card {
+    display: grid;
+    gap: 6px;
+    padding: 10px;
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+  }
+
+  .kanban-project {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+
+  /* The project is what a card belongs to, so it gets a mark and not just a
+     word: three projects on a board read at a glance by the letter, the same way
+     the project list in the templates marks them. */
+  .kanban-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: var(--radius-xs);
+    background: var(--color-subtle);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .kanban-mark[data-project='设计系统'] { background: var(--color-accent-soft); }
+  .kanban-mark[data-project='发布面板'] { background: var(--color-info-soft); }
+  .kanban-mark[data-project='计费后台'] { background: var(--color-success-soft); }
+
+  .kanban-project-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .kanban-card-title {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .kanban-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+  }
+
+  .kanban-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+
+  .kanban-owner {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .kanban-due {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kanban-due[data-late] { color: var(--color-danger); }
+
+  /* An empty lane is a drop target, so it stays a target: dashed, and it says
+     what to do next instead of only that it is empty. */
+  .kanban-empty {
+    margin: 0;
+    padding: var(--space-4) var(--space-3);
+    border: 1px dashed var(--color-line);
+    border-radius: var(--radius-control);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  /* Compact is about how many cards fit in one pane: less padding, and the
+     project keeps its mark only, because the mark is the part read at a glance. */
+  .kanban[data-density='compact'] .kanban-card {
+    gap: 4px;
+    padding: 8px;
+  }
+
+  .kanban[data-density='compact'] .kanban-project-name { display: none; }
+
+  .kanban[data-density='compact'] .kanban-card-title { -webkit-line-clamp: 1; }
+
+  @media (forced-colors: active) {
+    .kanban-column { border: 1px solid CanvasText; }
+    .kanban-card { border-color: CanvasText; }
+    .kanban-empty { border-color: CanvasText; }
+  }
+}

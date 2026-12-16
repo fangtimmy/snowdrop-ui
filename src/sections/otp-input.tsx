@@ -3,7 +3,7 @@
 export const meta = {
   id: 'otp-input',
   group: '输入',
-  order: 21,
+  order: 2130,
   title: '验证码',
   note: '每个字符一个格子，粘贴和自动填充一次填满；和密码框的区别是它只收固定长度的短码。',
 };

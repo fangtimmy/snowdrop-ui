@@ -1,1 +1,220 @@
-/* list-view: the structure a copyable block needs. Published, so the copy works. */
+@scope ([data-ui]) {
+  /* List view: the same shell as the other data blocks — frame, heading with a
+     divider, body, quiet foot — with a toolbar and selectable rows inside. */
+  /* A panel fills the column it is put in; a dashboard sets the width once, on
+     the grid, and every block follows. */
+  .list-view {
+    display: grid;
+    box-sizing: border-box;
+    inline-size: 100%;
+    /* The block fills the column it is put in and never grows to fit its
+       contents: a long row title truncates inside the row instead of widening
+       the panel, which is what would push a phone sideways. */
+    contain: inline-size;
+    align-content: start;
+    overflow: clip;
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+  }
+
+  .list-view-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-block-end: 1px solid var(--color-divider);
+  }
+
+  .list-view-heading {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .list-view-title {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .list-view-note {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.45;
+  }
+
+  /* A toolbar is a row of controls, so every one of them is 28px and the strip
+     is one band: the search field takes the slack, the two buttons keep their
+     text width, and the whole row wraps rather than pushing the panel wide. */
+  .list-view-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-4);
+    border-block-end: 1px solid var(--color-divider);
+  }
+
+  .list-view-search {
+    flex: 1 1 180px;
+    min-inline-size: 0;
+    block-size: var(--control-sm);
+
+    & > svg {
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
+    }
+  }
+
+  .list-view-rows {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A row is content on the row ladder, and the whole row is the target. It is a
+     button because pressing it selects it — the panel says which row you are
+     looking at, so the row has to be operable from the keyboard. */
+  .list-view-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--row-lg);
+    padding-inline: var(--space-4);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background var(--motion-fast);
+
+    @media (hover: hover) {
+      &:hover:where(:not([aria-pressed='true'])) { background: var(--color-hover); }
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+
+    /* Selected is a fill, not an outline: the panel already has a border, and a
+       second line inside it would read as a field. */
+    &[aria-pressed='true'] {
+      background: var(--color-accent-soft);
+    }
+  }
+
+  .list-view-avatar {
+    display: grid;
+    place-items: center;
+    inline-size: var(--control-sm);
+    block-size: var(--control-sm);
+    border-radius: var(--radius-pill);
+    background: var(--color-subtle);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .list-view-copy {
+    display: grid;
+    gap: 1px;
+    min-inline-size: 0;
+  }
+
+  .list-view-name,
+  .list-view-detail {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .list-view-name {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .list-view-detail {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.35;
+  }
+
+  /* The badge and the time travel together, so a row without one of them still
+     lines its text up with the rows above and below. */
+  .list-view-trailing {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .list-view-meta {
+    flex: none;
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .list-view-empty {
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .list-view-empty-title {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .list-view-empty-note {
+    margin: 0;
+    max-inline-size: 42ch;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+
+  .list-view-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-block-start: 1px solid var(--color-divider);
+    background: var(--color-subtle);
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+  }
+
+  .list-view-foot-selected {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .list-view-row { transition: none; }
+  }
+
+  @media (forced-colors: active) {
+    .list-view { border: 1px solid CanvasText; }
+    .list-view-row[aria-pressed='true'] { outline: 1px solid Highlight; outline-offset: -1px; }
+    .list-view-avatar { box-shadow: inset 0 0 0 1px CanvasText; }
+  }
+}

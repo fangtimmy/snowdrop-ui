@@ -3,7 +3,7 @@
 export const meta = {
   id: 'resizable',
   group: '结构',
-  order: 30,
+  order: 3070,
   title: '可拖拽分栏',
   note: '拖分隔线调整导航宽度，拖过阈值收起。聚焦分隔线后可用方向键调整，Enter 收起或恢复，拖动时 Escape 取消。',
 };

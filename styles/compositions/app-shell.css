@@ -1,1 +1,219 @@
-/* app-shell: the structure a copyable block needs. Published, so the copy works. */
+/* app-shell: the structure a copyable block needs. Published, so the copy works.
+
+   One grid: the bar across the top, the rail on the left, the content in the
+   middle, an optional column on the right. The rail's width comes from the rail
+   itself (`auto` column), so the shell never repeats it; only the narrow tiers
+   below say what the rail gives up, and the collapse is the same four variables
+   `sidebar.css` uses for its own `data-collapsed` state. */
+@scope ([data-ui]) {
+  .app-shell {
+    container: app-shell / inline-size;
+    position: relative;
+    display: grid;
+    grid-template-areas:
+      'navbar navbar navbar'
+      'sidebar content aside';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    overflow: clip;
+    background: var(--color-canvas);
+    color: var(--color-text);
+  }
+
+  .app-shell-navbar {
+    grid-area: navbar;
+    min-inline-size: 0;
+  }
+
+  .app-shell-sidebar {
+    display: grid;
+    grid-area: sidebar;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  .app-shell-content {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    grid-area: content;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+
+  .app-shell-content:focus-visible,
+  .app-shell-aside:focus-visible {
+    outline: 1px solid var(--color-focus-line);
+    outline-offset: -1px;
+  }
+
+  .app-shell-aside {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    grid-area: aside;
+    inline-size: 240px;
+    min-block-size: 0;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border-inline-start: 1px solid var(--color-line);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* The rail shares the content plane in `inset` — one line separates them.
+     `floating` lifts it into a card with a gap the content plane shows through. */
+  .app-shell[data-sidebar='inset'] .app-shell-sidebar { border-inline-end: 1px solid var(--color-line); }
+
+  .app-shell[data-sidebar='floating'] .app-shell-sidebar { padding: var(--space-2); }
+
+  .app-shell[data-sidebar='floating'] .app-shell-sidebar > * {
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-panel);
+    overflow: clip;
+  }
+
+  .app-shell[data-scroll='content'] .app-shell-content {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  /* `page` lets the whole shell scroll; the content row grows instead of
+     scrolling inside itself, so a document-shaped page needs no second scroller. */
+  .app-shell[data-scroll='page'] {
+    grid-template-rows: auto auto;
+    overflow-y: auto;
+  }
+
+  .app-shell[data-scroll='page'] .app-shell-content { overflow: visible; }
+
+  .app-shell-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .app-shell-heading { min-inline-size: 0; }
+
+  .app-shell-title {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .app-shell-note {
+    margin: 2px 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+
+  .app-shell-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .app-shell-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--row-xs);
+    padding-inline: var(--space-3);
+    border-block-start: 1px solid var(--color-divider);
+
+    &:first-child { border-block-start: 0; }
+  }
+
+  .app-shell-row-name {
+    overflow: hidden;
+    flex: 1;
+    min-inline-size: 0;
+    font-size: var(--text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-shell-row-owner,
+  .app-shell-row-date {
+    flex: none;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+
+  .app-shell-row-date { font-variant-numeric: tabular-nums; }
+
+  .app-shell-menu,
+  .app-shell-close { display: none; }
+
+  .app-shell-close { margin-inline-start: auto; }
+
+  .app-shell-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: none;
+    padding: 0;
+    border: 0;
+    background: var(--color-overlay);
+  }
+
+  /* The right column needs room for a panel beside two other columns; below that
+     the content takes the space instead of squeezing all three. */
+  @container app-shell (inline-size < 800px) {
+    .app-shell-aside { display: none; }
+    .app-shell-row-date { display: none; }
+  }
+
+  @container app-shell (inline-size < 480px) {
+    .app-shell-row-owner { display: none; }
+  }
+
+  /* Icons only: the rail keeps its column, the content keeps 200px more. */
+  @container app-shell (400px <= inline-size < 720px) {
+    .app-shell .sidebar {
+      --_rail: 56px;
+      --_labels: none;
+      --_item-justify: center;
+      --_item-padding: 0;
+    }
+  }
+
+  /* The rail no longer fits beside the content: it becomes a drawer over it.
+     Width comes from the rail, not from a breakpoint table in JS. */
+  @container app-shell (inline-size < 400px) {
+    .app-shell {
+      grid-template-areas:
+        'navbar'
+        'content';
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .app-shell-sidebar {
+      position: absolute;
+      z-index: 2;
+      inset-block: 0;
+      inset-inline-start: 0;
+      display: none;
+      border-inline-end: 1px solid var(--color-line);
+      box-shadow: var(--shadow-overlay);
+    }
+
+    .app-shell[data-sidebar-open] .app-shell-sidebar { display: grid; }
+
+    .app-shell[data-sidebar='floating'] .app-shell-sidebar { padding: 0; }
+
+    .app-shell-menu,
+    .app-shell[data-sidebar-open] .app-shell-close { display: inline-flex; }
+
+    .app-shell[data-sidebar-open] .app-shell-scrim { display: block; }
+  }
+}

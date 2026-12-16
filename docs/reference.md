@@ -124,18 +124,25 @@
 | 类名 | 定义位置 |
 | --- | --- |
 | `.avatar-group` | `components/avatar.css` |
-| `.badge` | `components/badge.css` |
+| `.badge` | `components/badge.css`、`compositions/sidebar.css` |
 | `.badge-dot` | `components/badge.css` |
 | `.input-action` | `components/button.css`、`components/fields.css` |
 | `.calendar-head` | `components/calendar.css` |
+| `.carousel-demo` | `components/carousel.css` |
+| `.carousel-stage` | `components/carousel.css` |
+| `.carousel-cover` | `components/carousel.css` |
+| `.carousel-caption` | `components/carousel.css` |
+| `.carousel-bar` | `components/carousel.css` |
 | `.choice` | `components/choices.css` |
 | `.choice-stack` | `components/choices.css` |
 | `.choice-hint` | `components/choices.css` |
-| `.checkbox` | `components/choices.css`、`components/table.css` |
+| `.checkbox` | `components/choices.css`、`components/table.css`、`compositions/action-bar.css` |
 | `.radio` | `components/choices.css` |
 | `.switch` | `components/choices.css` |
 | `.command-search` | `components/command.css` |
 | `.dialog-actions` | `components/dialog.css` |
+| `.drawer-actions` | `components/drawer.css` |
+| `.drawer-head` | `components/drawer.css` |
 | `.field` | `components/fields.css` |
 | `.field-label` | `components/fields.css` |
 | `.field-hint` | `components/fields.css` |
@@ -145,6 +152,11 @@
 | `.textarea` | `components/fields.css` |
 | `.input-group` | `components/fields.css` |
 | `.input-addon` | `components/fields.css` |
+| `.file-dropzone-title` | `components/file-input.css` |
+| `.file-dropzone-hint` | `components/file-input.css` |
+| `.file-name` | `components/file-input.css` |
+| `.file-size` | `components/file-input.css` |
+| `.file-input-demo` | `components/file-input.css` |
 | `.popover-anchor` | `components/popover.css` |
 | `.table-frame` | `components/table.css` |
 | `.table` | `components/table.css` |
@@ -152,11 +164,175 @@
 | `.table-num` | `components/table.css` |
 | `.table-actions` | `components/table.css` |
 | `.toast-copy` | `components/toast.css` |
-| `.empty-state` | `compositions/empty-state.css` |
+| `.tree-demo` | `components/tree.css` |
+| `.action-bar` | `compositions/action-bar.css` |
+| `.action-bar-scroll` | `compositions/action-bar.css` |
+| `.action-bar-list` | `compositions/action-bar.css` |
+| `.action-bar-row` | `compositions/action-bar.css` |
+| `.action-bar-check` | `compositions/action-bar.css` |
+| `.action-bar-title` | `compositions/action-bar.css` |
+| `.action-bar-project` | `compositions/action-bar.css` |
+| `.action-bar-due` | `compositions/action-bar.css` |
+| `.action-bar-dock` | `compositions/action-bar.css` |
+| `.action-bar-count` | `compositions/action-bar.css` |
+| `.action-bar-actions` | `compositions/action-bar.css` |
+| `.app-shell` | `compositions/app-shell.css` |
+| `.app-shell-navbar` | `compositions/app-shell.css` |
+| `.app-shell-sidebar` | `compositions/app-shell.css` |
+| `.app-shell-content` | `compositions/app-shell.css` |
+| `.app-shell-aside` | `compositions/app-shell.css` |
+| `.app-shell-head` | `compositions/app-shell.css` |
+| `.app-shell-heading` | `compositions/app-shell.css` |
+| `.app-shell-title` | `compositions/app-shell.css` |
+| `.app-shell-note` | `compositions/app-shell.css` |
+| `.app-shell-rows` | `compositions/app-shell.css` |
+| `.app-shell-row` | `compositions/app-shell.css` |
+| `.app-shell-row-name` | `compositions/app-shell.css` |
+| `.app-shell-row-owner` | `compositions/app-shell.css` |
+| `.app-shell-row-date` | `compositions/app-shell.css` |
+| `.app-shell-menu` | `compositions/app-shell.css` |
+| `.app-shell-close` | `compositions/app-shell.css` |
+| `.app-shell-scrim` | `compositions/app-shell.css` |
+| `.sidebar` | `compositions/app-shell.css`、`compositions/sidebar.css` |
+| `.charts` | `compositions/charts.css` |
+| `.charts-head` | `compositions/charts.css` |
+| `.charts-heading` | `compositions/charts.css` |
+| `.charts-title` | `compositions/charts.css` |
+| `.charts-note` | `compositions/charts.css` |
+| `.charts-summary` | `compositions/charts.css` |
+| `.charts-summary-value` | `compositions/charts.css` |
+| `.charts-summary-label` | `compositions/charts.css` |
+| `.charts-summary-change` | `compositions/charts.css` |
+| `.charts-plot` | `compositions/charts.css` |
+| `.charts-svg` | `compositions/charts.css` |
+| `.charts-axis` | `compositions/charts.css` |
+| `.charts-line` | `compositions/charts.css` |
+| `.charts-dot` | `compositions/charts.css` |
+| `.charts-tick` | `compositions/charts.css` |
+| `.charts-plot-donut` | `compositions/charts.css` |
+| `.charts-ring` | `compositions/charts.css` |
+| `.charts-slice` | `compositions/charts.css` |
+| `.charts-center` | `compositions/charts.css` |
+| `.charts-center-value` | `compositions/charts.css` |
+| `.charts-center-label` | `compositions/charts.css` |
+| `.charts-legend` | `compositions/charts.css` |
+| `.charts-legend-item` | `compositions/charts.css` |
+| `.charts-swatch` | `compositions/charts.css` |
+| `.charts-legend-label` | `compositions/charts.css` |
+| `.charts-legend-value` | `compositions/charts.css` |
+| `.charts-empty` | `compositions/charts.css` |
+| `.charts-empty-title` | `compositions/charts.css` |
+| `.charts-empty-note` | `compositions/charts.css` |
+| `.chat` | `compositions/chat.css` |
+| `.chat-log` | `compositions/chat.css` |
+| `.chat-message` | `compositions/chat.css` |
+| `.chat-avatar` | `compositions/chat.css` |
+| `.chat-body` | `compositions/chat.css` |
+| `.chat-meta` | `compositions/chat.css` |
+| `.chat-author` | `compositions/chat.css` |
+| `.chat-time` | `compositions/chat.css` |
+| `.chat-text` | `compositions/chat.css` |
+| `.chat-attachment` | `compositions/chat.css` |
+| `.chat-attachment-icon` | `compositions/chat.css` |
+| `.chat-attachment-copy` | `compositions/chat.css` |
+| `.chat-attachment-name` | `compositions/chat.css` |
+| `.chat-attachment-meta` | `compositions/chat.css` |
+| `.chat-typing` | `compositions/chat.css` |
+| `.chat-dots` | `compositions/chat.css` |
+| `.chat-composer` | `compositions/chat.css` |
+| `.chat-input` | `compositions/chat.css` |
+| `.empty-state` | `compositions/chat.css`、`compositions/empty-state.css`、`compositions/file-tree.css`、`compositions/settings.css` |
 | `.empty-state-icon` | `compositions/empty-state.css` |
 | `.empty-state-title` | `compositions/empty-state.css` |
 | `.empty-state-description` | `compositions/empty-state.css` |
 | `.empty-state-actions` | `compositions/empty-state.css` |
+| `.file-tree` | `compositions/file-tree.css` |
+| `.file-tree-head` | `compositions/file-tree.css` |
+| `.file-tree-title` | `compositions/file-tree.css` |
+| `.file-tree-name` | `compositions/file-tree.css` |
+| `.file-tree-tree` | `compositions/file-tree.css` |
+| `.file-tree-blank` | `compositions/file-tree.css` |
+| `.item-cards` | `compositions/item-cards.css` |
+| `.item-cards-grid` | `compositions/item-cards.css` |
+| `.item-card` | `compositions/item-cards.css` |
+| `.item-card-media` | `compositions/item-cards.css` |
+| `.item-card-body` | `compositions/item-cards.css` |
+| `.item-card-title` | `compositions/item-cards.css` |
+| `.item-card-note` | `compositions/item-cards.css` |
+| `.item-card-foot` | `compositions/item-cards.css` |
+| `.item-card-meta` | `compositions/item-cards.css` |
+| `.item-cards-empty` | `compositions/item-cards.css` |
+| `.item-cards-empty-title` | `compositions/item-cards.css` |
+| `.item-cards-empty-note` | `compositions/item-cards.css` |
+| `.kanban` | `compositions/kanban.css` |
+| `.kanban-track` | `compositions/kanban.css` |
+| `.kanban-column` | `compositions/kanban.css` |
+| `.kanban-head` | `compositions/kanban.css` |
+| `.kanban-title` | `compositions/kanban.css` |
+| `.kanban-count` | `compositions/kanban.css` |
+| `.kanban-add` | `compositions/kanban.css` |
+| `.kanban-cards` | `compositions/kanban.css` |
+| `.kanban-card` | `compositions/kanban.css` |
+| `.kanban-project` | `compositions/kanban.css` |
+| `.kanban-mark` | `compositions/kanban.css` |
+| `.kanban-project-name` | `compositions/kanban.css` |
+| `.kanban-card-title` | `compositions/kanban.css` |
+| `.kanban-tags` | `compositions/kanban.css` |
+| `.kanban-meta` | `compositions/kanban.css` |
+| `.kanban-owner` | `compositions/kanban.css` |
+| `.kanban-due` | `compositions/kanban.css` |
+| `.kanban-empty` | `compositions/kanban.css` |
+| `.kpi` | `compositions/kpi.css` |
+| `.kpi-head` | `compositions/kpi.css` |
+| `.kpi-heading` | `compositions/kpi.css` |
+| `.kpi-title` | `compositions/kpi.css` |
+| `.kpi-note` | `compositions/kpi.css` |
+| `.kpi-stats` | `compositions/kpi.css` |
+| `.kpi-stat` | `compositions/kpi.css` |
+| `.kpi-label` | `compositions/kpi.css` |
+| `.kpi-body` | `compositions/kpi.css` |
+| `.kpi-reading` | `compositions/kpi.css` |
+| `.kpi-value` | `compositions/kpi.css` |
+| `.kpi-unit` | `compositions/kpi.css` |
+| `.kpi-meta` | `compositions/kpi.css` |
+| `.kpi-trend` | `compositions/kpi.css` |
+| `.kpi-note-text` | `compositions/kpi.css` |
+| `.kpi-spark` | `compositions/kpi.css` |
+| `.kpi-quota` | `compositions/kpi.css` |
+| `.kpi-foot` | `compositions/kpi.css` |
+| `.kpi-skeletons` | `compositions/kpi.css` |
+| `.kpi-skeleton` | `compositions/kpi.css` |
+| `.list-view` | `compositions/list-view.css` |
+| `.list-view-head` | `compositions/list-view.css` |
+| `.list-view-heading` | `compositions/list-view.css` |
+| `.list-view-title` | `compositions/list-view.css` |
+| `.list-view-note` | `compositions/list-view.css` |
+| `.list-view-toolbar` | `compositions/list-view.css` |
+| `.list-view-search` | `compositions/list-view.css` |
+| `.list-view-rows` | `compositions/list-view.css` |
+| `.list-view-row` | `compositions/list-view.css` |
+| `.list-view-avatar` | `compositions/list-view.css` |
+| `.list-view-copy` | `compositions/list-view.css` |
+| `.list-view-name` | `compositions/list-view.css` |
+| `.list-view-detail` | `compositions/list-view.css` |
+| `.list-view-trailing` | `compositions/list-view.css` |
+| `.list-view-meta` | `compositions/list-view.css` |
+| `.list-view-empty` | `compositions/list-view.css` |
+| `.list-view-empty-title` | `compositions/list-view.css` |
+| `.list-view-empty-note` | `compositions/list-view.css` |
+| `.list-view-foot` | `compositions/list-view.css` |
+| `.list-view-foot-selected` | `compositions/list-view.css` |
+| `.navbar` | `compositions/navbar.css` |
+| `.navbar-brand` | `compositions/navbar.css` |
+| `.navbar-brand-mark` | `compositions/navbar.css` |
+| `.navbar-start` | `compositions/navbar.css` |
+| `.navbar-path` | `compositions/navbar.css` |
+| `.navbar-path-parent` | `compositions/navbar.css` |
+| `.navbar-page` | `compositions/navbar.css` |
+| `.navbar-center` | `compositions/navbar.css` |
+| `.navbar-search` | `compositions/navbar.css` |
+| `.navbar-end` | `compositions/navbar.css` |
+| `.navbar-action-label` | `compositions/navbar.css` |
 | `.notice` | `compositions/notice.css` |
 | `.notice-icon` | `compositions/notice.css` |
 | `.notice-body` | `compositions/notice.css` |
@@ -169,16 +345,73 @@
 | `.panel-actions` | `compositions/panel.css` |
 | `.panel-body` | `compositions/panel.css` |
 | `.panel-footer` | `compositions/panel.css` |
-| `.settings-row` | `compositions/panel.css` |
+| `.settings-row` | `compositions/panel.css`、`compositions/settings.css` |
 | `.settings-copy` | `compositions/panel.css` |
-| `.settings-list` | `compositions/panel.css` |
+| `.settings-list` | `compositions/panel.css`、`compositions/settings.css` |
 | `.resizable-sidebar` | `compositions/resizable-sidebar.css` |
 | `.resizable-sidebar-content` | `compositions/resizable-sidebar.css` |
+| `.settings` | `compositions/settings.css` |
+| `.settings-shell` | `compositions/settings.css` |
+| `.settings-nav` | `compositions/settings.css` |
+| `.settings-link` | `compositions/settings.css` |
+| `.settings-body` | `compositions/settings.css` |
+| `.settings-head` | `compositions/settings.css` |
+| `.settings-title` | `compositions/settings.css` |
+| `.settings-note` | `compositions/settings.css` |
+| `.settings-label` | `compositions/settings.css` |
+| `.settings-control` | `compositions/settings.css` |
+| `.settings-bar` | `compositions/settings.css` |
+| `.settings-bar-count` | `compositions/settings.css` |
+| `.settings-bar-actions` | `compositions/settings.css` |
+| `.sidebar-header` | `compositions/sidebar.css` |
+| `.sidebar-mark` | `compositions/sidebar.css` |
+| `.sidebar-workspace` | `compositions/sidebar.css` |
+| `.sidebar-body` | `compositions/sidebar.css` |
+| `.sidebar-group` | `compositions/sidebar.css` |
+| `.sidebar-group-label` | `compositions/sidebar.css` |
+| `.sidebar-item` | `compositions/sidebar.css` |
+| `.sidebar-item-label` | `compositions/sidebar.css` |
+| `.sidebar-empty` | `compositions/sidebar.css` |
+| `.sidebar-empty-title` | `compositions/sidebar.css` |
+| `.sidebar-empty-note` | `compositions/sidebar.css` |
+| `.sidebar-footer` | `compositions/sidebar.css` |
+| `.sidebar-user` | `compositions/sidebar.css` |
+| `.sidebar-user-name` | `compositions/sidebar.css` |
+| `.sidebar-user-role` | `compositions/sidebar.css` |
+| `.stepper` | `compositions/stepper.css` |
+| `.stepper-step` | `compositions/stepper.css` |
+| `.stepper-copy` | `compositions/stepper.css` |
+| `.stepper-mark` | `compositions/stepper.css` |
+| `.stepper-line` | `compositions/stepper.css` |
+| `.stepper-title` | `compositions/stepper.css` |
+| `.stepper-note` | `compositions/stepper.css` |
+| `.stepper-action` | `compositions/stepper.css` |
 | `.toolbar-region` | `compositions/toolbar.css` |
 | `.toolbar` | `compositions/toolbar.css` |
 | `.toolbar-group` | `compositions/toolbar.css` |
 | `.toolbar-separator` | `compositions/toolbar.css` |
 | `.toolbar-spacer` | `compositions/toolbar.css` |
+| `.widget` | `compositions/widget.css` |
+| `.widget-head` | `compositions/widget.css` |
+| `.widget-heading` | `compositions/widget.css` |
+| `.widget-title` | `compositions/widget.css` |
+| `.widget-note` | `compositions/widget.css` |
+| `.widget-actions` | `compositions/widget.css` |
+| `.widget-body` | `compositions/widget.css` |
+| `.widget-rows` | `compositions/widget.css` |
+| `.widget-row` | `compositions/widget.css` |
+| `.widget-row-trailing` | `compositions/widget.css` |
+| `.widget-row-copy` | `compositions/widget.css` |
+| `.widget-row-title` | `compositions/widget.css` |
+| `.widget-row-detail` | `compositions/widget.css` |
+| `.widget-row-meta` | `compositions/widget.css` |
+| `.widget-foot` | `compositions/widget.css` |
+| `.widget-empty` | `compositions/widget.css` |
+| `.widget-empty-title` | `compositions/widget.css` |
+| `.widget-empty-note` | `compositions/widget.css` |
+| `.widget-empty-action` | `compositions/widget.css` |
+| `.widget-skeletons` | `compositions/widget.css` |
+| `.widget-skeleton` | `compositions/widget.css` |
 
 ## data 属性
 
@@ -186,48 +419,74 @@
 
 | 属性 | 取值 | 定义位置 |
 | --- | --- | --- |
-| `data-ui` | （存在即可） | `components/accordion.css`、`components/avatar.css`、`components/badge.css`、`components/button.css`、`components/calendar.css`、`components/choices.css`、`components/combobox.css`、`components/command.css`、`components/dialog.css`、`components/fields.css`、`components/menu.css`、`components/overlay.css`、`components/pagination.css`、`components/popover.css`、`components/progress.css`、`components/resizable.css`、`components/select.css`、`components/slider.css`、`components/table.css`、`components/tabs.css`、`components/toast.css`、`components/token-input.css`、`components/tooltip.css`、`components/trigger-menu.css`、`compositions/empty-state.css`、`compositions/notice.css`、`compositions/panel.css`、`compositions/resizable-sidebar.css`、`compositions/segmented.css`、`compositions/toolbar.css` |
-| `data-slot` | `accordion`、`accordion-item`、`accordion-header`、`accordion-trigger`、`collapsible-trigger`、`accordion-panel`、`collapsible-panel`、`avatar`、`avatar-image`、`avatar-fallback`、`button`、`tooltip-trigger`、`toggle`、`popover-trigger`、`popover-close`、`dialog-trigger`、`dialog-close`、`alert-dialog-trigger`、`alert-dialog-close`、`menu-trigger`、`menu-content`、`select-trigger`、`calendar-previous`、`calendar-next`、`toast-action`、`toast-close`、`input-clear`、`combobox-chip-remove`、`pagination-previous`、`pagination-next`、`pagination-first`、`pagination-last`、`pagination-link`、`calendar`、`calendar-heading`、`calendar-grid`、`calendar-weekday`、`calendar-day`、`date-picker`、`date-picker-content`、`checkbox`、`checkbox-indicator`、`switch`、`switch-thumb`、`combobox-content`、`combobox-list`、`combobox-empty`、`combobox-trigger`、`combobox-chips`、`combobox-input`、`combobox-chip`、`command`、`command-list`、`command-item`、`command-item-icon`、`command-shortcut`、`command-empty`、`dialog-backdrop`、`alert-dialog-backdrop`、`dialog-content`、`alert-dialog-content`、`dialog-title`、`alert-dialog-title`、`dialog-description`、`alert-dialog-description`、`field`、`field-label`、`field-description`、`input`、`textarea`、`input-group`、`trigger-menu-trigger`、`date-input`、`time-input`、`date-picker-input`、`date-input-segment`、`time-input-segment`、`menu-shortcut`、`menu-item-icon`、`trigger-menu-content`、`select-content`、`popover-content`、`menu-item`、`trigger-menu-item`、`menu-checkbox-item`、`menu-radio-item`、`select-item`、`combobox-item`、`menu-item-indicator`、`select-item-indicator`、`combobox-item-indicator`、`menu-separator`、`select-separator`、`combobox-separator`、`command-separator`、`menu-group-label`、`select-group-label`、`combobox-group-label`、`command-group-label`、`combobox-item-text`、`command-item-text`、`pagination`、`pagination-list`、`pagination-item`、`pagination-ellipsis`、`popover-title`、`popover-description`、`progress`、`progress-label`、`progress-value`、`progress-track`、`progress-indicator`、`resizable-handle`、`select-label`、`select-value-icon`、`select-item-icon`、`select-value`、`slider`、`slider-control`、`slider-track`、`slider-indicator`、`slider-thumb`、`slider-value`、`tabs`、`tabs-list`、`tabs-tab`、`tabs-indicator`、`tabs-panel`、`toast-region`、`toast-list`、`toast`、`toast-title`、`toast-description`、`token-input`、`token-input-editor`、`token-input-host`、`token-input-token`、`token-input-token-remove`、`tooltip-content`、`trigger-menu-list`、`trigger-menu-item-icon`、`trigger-menu-status`、`trigger-menu-empty`、`trigger-menu-hint`、`resizable-panel`、`segmented-control`、`segmented-control-item`、`segmented-control-indicator` | `components/accordion.css`、`components/avatar.css`、`components/button.css`、`components/calendar.css`、`components/choices.css`、`components/combobox.css`、`components/command.css`、`components/dialog.css`、`components/fields.css`、`components/menu.css`、`components/overlay.css`、`components/pagination.css`、`components/popover.css`、`components/progress.css`、`components/resizable.css`、`components/select.css`、`components/slider.css`、`components/table.css`、`components/tabs.css`、`components/toast.css`、`components/token-input.css`、`components/tooltip.css`、`components/trigger-menu.css`、`compositions/resizable-sidebar.css`、`compositions/segmented.css` |
-| `data-open` | （存在即可） | `components/accordion.css`、`components/button.css`、`components/combobox.css`、`components/fields.css`、`components/overlay.css`、`components/select.css` |
-| `data-disabled` | （存在即可） | `components/accordion.css`、`components/button.css`、`components/calendar.css`、`components/choices.css`、`components/command.css`、`components/fields.css`、`components/overlay.css`、`components/pagination.css`、`components/resizable.css`、`components/slider.css`、`components/tabs.css`、`components/token-input.css`、`compositions/segmented.css` |
+| `data-ui` | （存在即可） | `components/accordion.css`、`components/autocomplete.css`、`components/avatar.css`、`components/badge.css`、`components/button.css`、`components/calendar.css`、`components/carousel.css`、`components/choices.css`、`components/color-picker.css`、`components/combobox.css`、`components/command.css`、`components/dialog.css`、`components/drawer.css`、`components/field.css`、`components/fields.css`、`components/file-input.css`、`components/hover-card.css`、`components/image-cropper.css`、`components/listbox.css`、`components/menu.css`、`components/menubar.css`、`components/meter.css`、`components/navigation-menu.css`、`components/number-input.css`、`components/otp-input.css`、`components/overlay.css`、`components/pagination.css`、`components/password-input.css`、`components/popover.css`、`components/progress.css`、`components/rating.css`、`components/resizable.css`、`components/scroll-area.css`、`components/select.css`、`components/separator.css`、`components/slider.css`、`components/table.css`、`components/tabs.css`、`components/timeline.css`、`components/toast.css`、`components/toggle.css`、`components/token-input.css`、`components/tooltip.css`、`components/tree.css`、`components/trigger-menu.css`、`components/waterfall.css`、`compositions/action-bar.css`、`compositions/app-shell.css`、`compositions/charts.css`、`compositions/chat.css`、`compositions/empty-state.css`、`compositions/file-tree.css`、`compositions/item-cards.css`、`compositions/kanban.css`、`compositions/kpi.css`、`compositions/list-view.css`、`compositions/navbar.css`、`compositions/notice.css`、`compositions/panel.css`、`compositions/resizable-sidebar.css`、`compositions/segmented.css`、`compositions/settings.css`、`compositions/sidebar.css`、`compositions/stepper.css`、`compositions/toolbar.css`、`compositions/widget.css` |
+| `data-slot` | `accordion`、`accordion-item`、`accordion-header`、`accordion-trigger`、`collapsible-trigger`、`accordion-panel`、`collapsible-panel`、`autocomplete-label`、`autocomplete-content`、`autocomplete-list`、`autocomplete-item`、`autocomplete-item-text`、`autocomplete-item-icon`、`autocomplete-group-label`、`autocomplete-separator`、`autocomplete-empty`、`autocomplete-status`、`autocomplete-trigger`、`avatar`、`avatar-image`、`avatar-fallback`、`button`、`tooltip-trigger`、`toggle`、`popover-trigger`、`popover-close`、`dialog-trigger`、`dialog-close`、`alert-dialog-trigger`、`alert-dialog-close`、`menu-trigger`、`menu-content`、`select-trigger`、`calendar-previous`、`calendar-next`、`toast-action`、`toast-close`、`input-clear`、`combobox-chip-remove`、`pagination-previous`、`pagination-next`、`pagination-first`、`pagination-last`、`pagination-link`、`calendar`、`calendar-heading`、`calendar-grid`、`calendar-weekday`、`calendar-day`、`date-picker`、`date-picker-content`、`carousel`、`carousel-viewport`、`carousel-content`、`carousel-item`、`carousel-previous`、`carousel-next`、`carousel-indicator-group`、`carousel-indicator`、`carousel-play-toggle`、`checkbox`、`checkbox-indicator`、`switch`、`switch-thumb`、`color-picker`、`color-picker-area`、`color-picker-area-canvas`、`color-picker-area-thumb`、`color-picker-slider-thumb`、`color-picker-slider`、`color-picker-swatch`、`color-picker-swatch-item`、`color-picker-swatches`、`color-picker-input`、`color-picker-channel-input`、`combobox-content`、`combobox-list`、`combobox-empty`、`combobox-trigger`、`combobox-chips`、`combobox-input`、`combobox-chip`、`command`、`command-list`、`command-item`、`command-item-icon`、`command-shortcut`、`command-empty`、`dialog-backdrop`、`alert-dialog-backdrop`、`dialog-content`、`alert-dialog-content`、`dialog-title`、`alert-dialog-title`、`dialog-description`、`alert-dialog-description`、`drawer-backdrop`、`drawer-content`、`drawer-handle`、`drawer-title`、`drawer-description`、`field-set`、`field-legend`、`field-group`、`field-control`、`field`、`field-label`、`field-description`、`field-error`、`input`、`textarea`、`input-group`、`trigger-menu-trigger`、`date-input`、`time-input`、`date-picker-input`、`date-input-segment`、`time-input-segment`、`file-input`、`file-input-dropzone`、`file-input-trigger`、`file-input-list`、`file-input-item`、`file-input-item-remove`、`hover-card-trigger`、`hover-card-content`、`hover-card-arrow`、`image-cropper`、`image-cropper-viewport`、`image-cropper-selection`、`image-cropper-grid`、`image-cropper-handle`、`image-cropper-rotate`、`image-cropper-flip`、`image-cropper-zoom`、`listbox`、`listbox-item`、`listbox-item-icon`、`listbox-item-indicator`、`listbox-group-label`、`listbox-separator`、`menu-shortcut`、`menu-item-icon`、`menubar`、`meter`、`meter-label`、`meter-value`、`meter-track`、`meter-indicator`、`navigation-menu`、`navigation-menu-list`、`navigation-menu-item`、`navigation-menu-trigger`、`navigation-menu-indicator`、`navigation-menu-viewport`、`navigation-menu-content`、`navigation-menu-link`、`navigation-menu-link-icon`、`hint`、`number-input`、`number-input-group`、`number-input-control`、`number-input-increment`、`number-input-decrement`、`number-input-scrub-area`、`otp-input`、`otp-input-group`、`otp-input-slot`、`otp-input-separator`、`trigger-menu-content`、`select-content`、`popover-content`、`menu-item`、`trigger-menu-item`、`menu-checkbox-item`、`menu-radio-item`、`select-item`、`combobox-item`、`menu-item-indicator`、`select-item-indicator`、`combobox-item-indicator`、`menu-separator`、`select-separator`、`combobox-separator`、`command-separator`、`menu-group-label`、`select-group-label`、`combobox-group-label`、`command-group-label`、`combobox-item-text`、`command-item-text`、`pagination`、`pagination-list`、`pagination-item`、`pagination-ellipsis`、`password-input`、`password-input-control`、`password-input-toggle`、`popover-title`、`popover-description`、`progress`、`progress-label`、`progress-value`、`progress-track`、`progress-indicator`、`rating`、`rating-item`、`rating-radio`、`resizable-handle`、`scroll-area`、`scroll-area-viewport`、`scroll-area-scrollbar`、`scroll-area-thumb`、`scroll-area-scroll-to-end`、`select-label`、`select-value-icon`、`select-item-icon`、`select-value`、`separator`、`slider`、`slider-control`、`slider-track`、`slider-indicator`、`slider-thumb`、`slider-value`、`tabs`、`tabs-list`、`tabs-tab`、`tabs-indicator`、`tabs-panel`、`timeline`、`timeline-item`、`timeline-marker`、`timeline-connector`、`timeline-time`、`timeline-title`、`timeline-description`、`toast-region`、`toast-list`、`toast`、`toast-title`、`toast-description`、`toggle-group`、`toggle-icon`、`token-input`、`token-input-editor`、`token-input-host`、`token-input-token`、`token-input-token-remove`、`tooltip-content`、`tree`、`tree-item`、`tree-label`、`tree-indicator`、`tree-checkbox`、`tree-group`、`trigger-menu-list`、`trigger-menu-item-icon`、`trigger-menu-status`、`trigger-menu-empty`、`trigger-menu-hint`、`waterfall`、`waterfall-header-row`、`waterfall-row`、`waterfall-column-header`、`waterfall-row-header`、`waterfall-cell`、`waterfall-tick`、`waterfall-mark`、`waterfall-bar`、`waterfall-indicator`、`waterfall-axis`、`resizable-panel`、`segmented-control`、`segmented-control-item`、`segmented-control-indicator` | `components/accordion.css`、`components/autocomplete.css`、`components/avatar.css`、`components/button.css`、`components/calendar.css`、`components/carousel.css`、`components/choices.css`、`components/color-picker.css`、`components/combobox.css`、`components/command.css`、`components/dialog.css`、`components/drawer.css`、`components/field.css`、`components/fields.css`、`components/file-input.css`、`components/hover-card.css`、`components/image-cropper.css`、`components/listbox.css`、`components/menu.css`、`components/menubar.css`、`components/meter.css`、`components/navigation-menu.css`、`components/number-input.css`、`components/otp-input.css`、`components/overlay.css`、`components/pagination.css`、`components/password-input.css`、`components/popover.css`、`components/progress.css`、`components/rating.css`、`components/resizable.css`、`components/scroll-area.css`、`components/select.css`、`components/separator.css`、`components/slider.css`、`components/table.css`、`components/tabs.css`、`components/timeline.css`、`components/toast.css`、`components/toggle.css`、`components/token-input.css`、`components/tooltip.css`、`components/tree.css`、`components/trigger-menu.css`、`components/waterfall.css`、`compositions/file-tree.css`、`compositions/resizable-sidebar.css`、`compositions/segmented.css`、`compositions/settings.css` |
+| `data-open` | （存在即可） | `components/accordion.css`、`components/autocomplete.css`、`components/button.css`、`components/combobox.css`、`components/fields.css`、`components/hover-card.css`、`components/menubar.css`、`components/navigation-menu.css`、`components/overlay.css`、`components/select.css` |
+| `data-disabled` | （存在即可） | `components/accordion.css`、`components/autocomplete.css`、`components/button.css`、`components/calendar.css`、`components/carousel.css`、`components/choices.css`、`components/color-picker.css`、`components/command.css`、`components/field.css`、`components/fields.css`、`components/file-input.css`、`components/image-cropper.css`、`components/listbox.css`、`components/menubar.css`、`components/navigation-menu.css`、`components/number-input.css`、`components/otp-input.css`、`components/overlay.css`、`components/pagination.css`、`components/password-input.css`、`components/rating.css`、`components/resizable.css`、`components/slider.css`、`components/tabs.css`、`components/toggle.css`、`components/token-input.css`、`components/tree.css`、`compositions/file-tree.css`、`compositions/segmented.css`、`compositions/settings.css` |
 | `data-disclosure-icon` | `side` | `components/accordion.css` |
-| `data-starting-style` | （存在即可） | `components/accordion.css`、`components/dialog.css`、`components/overlay.css`、`components/toast.css`、`components/tooltip.css` |
-| `data-ending-style` | （存在即可） | `components/accordion.css`、`components/dialog.css`、`components/overlay.css`、`components/toast.css`、`components/tooltip.css` |
+| `data-starting-style` | （存在即可） | `components/accordion.css`、`components/autocomplete.css`、`components/dialog.css`、`components/hover-card.css`、`components/navigation-menu.css`、`components/overlay.css`、`components/toast.css`、`components/tooltip.css` |
+| `data-ending-style` | （存在即可） | `components/accordion.css`、`components/autocomplete.css`、`components/dialog.css`、`components/hover-card.css`、`components/navigation-menu.css`、`components/overlay.css`、`components/toast.css`、`components/tooltip.css` |
+| `data-highlighted` | （存在即可） | `components/autocomplete.css`、`components/listbox.css`、`components/overlay.css`、`components/rating.css` |
+| `data-loading` | （存在即可） | `components/autocomplete.css` |
 | `data-size` | `sm`、`lg`、`icon`、`icon-sm` | `components/avatar.css`、`components/button.css`、`components/fields.css` |
-| `data-tone` | `accent`、`success`、`warning`、`danger`、`info`、（存在即可） | `components/badge.css`、`components/button.css`、`compositions/notice.css` |
-| `data-variant` | `outline`、`ghost`、`solid`、`primary`、`danger`、`text` | `components/badge.css`、`components/button.css` |
-| `data-shape` | `pill` | `components/badge.css` |
+| `data-tone` | `accent`、`success`、`warning`、`danger`、`info`、（存在即可） | `components/badge.css`、`components/button.css`、`components/meter.css`、`compositions/item-cards.css`、`compositions/notice.css` |
+| `data-variant` | `outline`、`ghost`、`solid`、`primary`、`danger`、`text`、（存在即可）、`compact`、`panel` | `components/badge.css`、`components/button.css`、`components/toggle.css`、`compositions/chat.css`、`compositions/settings.css` |
+| `data-shape` | `pill`、`circle` | `components/badge.css`、`components/image-cropper.css` |
 | `data-pending` | （存在即可） | `components/button.css`、`components/overlay.css`、`components/token-input.css` |
 | `data-block` | （存在即可） | `components/button.css`、`compositions/segmented.css`、`compositions/toolbar.css` |
-| `data-pressed` | （存在即可） | `components/button.css` |
-| `data-outside` | （存在即可） | `components/calendar.css` |
+| `data-pressed` | （存在即可） | `components/button.css`、`components/toggle.css` |
+| `data-outside` | （存在即可） | `components/calendar.css`、`components/waterfall.css` |
 | `data-today` | （存在即可） | `components/calendar.css` |
-| `data-selected` | （存在即可）、`true` | `components/calendar.css`、`components/table.css`、`components/tabs.css`、`components/token-input.css` |
-| `data-readonly` | （存在即可） | `components/choices.css`、`components/fields.css`、`components/token-input.css`、`compositions/segmented.css` |
-| `data-checked` | （存在即可） | `components/choices.css`、`components/table.css`、`compositions/segmented.css` |
-| `data-indeterminate` | （存在即可） | `components/choices.css` |
-| `data-invalid` | （存在即可） | `components/fields.css` |
+| `data-selected` | （存在即可）、`true` | `components/calendar.css`、`components/carousel.css`、`components/color-picker.css`、`components/listbox.css`、`components/table.css`、`components/tabs.css`、`components/token-input.css`、`components/tree.css`、`components/waterfall.css`、`compositions/file-tree.css` |
+| `data-playing` | （存在即可） | `components/carousel.css` |
+| `data-readonly` | （存在即可） | `components/choices.css`、`components/field.css`、`components/fields.css`、`components/listbox.css`、`components/rating.css`、`components/token-input.css`、`compositions/segmented.css` |
+| `data-checked` | （存在即可） | `components/choices.css`、`components/table.css`、`components/tree.css`、`compositions/segmented.css` |
+| `data-indeterminate` | （存在即可） | `components/choices.css`、`components/tree.css` |
+| `data-channel` | `alpha` | `components/color-picker.css` |
+| `data-orientation` | `vertical`、`horizontal` | `components/color-picker.css`、`components/menubar.css`、`components/navigation-menu.css`、`components/number-input.css`、`components/resizable.css`、`components/scroll-area.css`、`components/separator.css`、`components/tabs.css`、`components/timeline.css`、`components/toggle.css`、`compositions/segmented.css`、`compositions/stepper.css` |
+| `data-side` | `bottom`、`top`、`left`、`right` | `components/drawer.css`、`components/hover-card.css` |
+| `data-dragging` | （存在即可） | `components/drawer.css`、`components/file-input.css`、`components/image-cropper.css`、`components/resizable.css`、`components/scroll-area.css`、`components/slider.css` |
+| `data-invalid` | （存在即可） | `components/field.css`、`components/fields.css`、`components/number-input.css`、`components/password-input.css` |
 | `data-type` | `literal`、`year`、`dayPeriod`、`success`、`info`、`warning`、`error`、`loading` | `components/fields.css`、`components/toast.css` |
-| `data-highlighted` | （存在即可） | `components/overlay.css` |
+| `data-drag-reject` | （存在即可） | `components/file-input.css` |
+| `data-has-icons` | （存在即可） | `components/listbox.css` |
+| `data-has-icon` | （存在即可） | `components/listbox.css` |
+| `data-visible` | （存在即可） | `components/navigation-menu.css`、`components/scroll-area.css` |
+| `data-current` | （存在即可） | `components/navigation-menu.css`、`components/pagination.css`、`components/timeline.css` |
+| `data-fake-caret` | （存在即可） | `components/otp-input.css` |
+| `data-active` | （存在即可） | `components/otp-input.css` |
+| `data-filled` | （存在即可） | `components/otp-input.css`、`components/rating.css` |
 | `data-destructive` | （存在即可） | `components/overlay.css` |
-| `data-current` | （存在即可） | `components/pagination.css` |
 | `data-complete` | （存在即可） | `components/progress.css` |
-| `data-orientation` | `horizontal`、`vertical` | `components/resizable.css`、`components/tabs.css`、`compositions/segmented.css` |
-| `data-hovering` | （存在即可） | `components/resizable.css` |
-| `data-dragging` | （存在即可） | `components/resizable.css`、`components/slider.css` |
+| `data-partial` | （存在即可） | `components/rating.css` |
+| `data-hovering` | （存在即可） | `components/resizable.css`、`components/scroll-area.css` |
+| `data-scrolling` | （存在即可） | `components/scroll-area.css` |
 | `data-placeholder` | （存在即可） | `components/select.css` |
-| `data-density` | `compact` | `components/table.css` |
-| `data-sticky` | （存在即可） | `components/table.css` |
-| `data-expanded` | （存在即可） | `components/toast.css` |
+| `data-density` | `compact` | `components/table.css`、`compositions/file-tree.css`、`compositions/kanban.css` |
+| `data-sticky` | （存在即可） | `components/table.css`、`compositions/navbar.css` |
+| `data-last` | （存在即可） | `components/timeline.css` |
+| `data-first` | （存在即可） | `components/timeline.css` |
+| `data-expanded` | （存在即可） | `components/toast.css`、`components/tree.css`、`components/waterfall.css` |
 | `data-front` | （存在即可） | `components/toast.css` |
 | `data-swiping` | （存在即可） | `components/toast.css` |
 | `data-empty` | （存在即可） | `components/token-input.css`、`components/trigger-menu.css` |
 | `data-token-type` | `mention` | `components/token-input.css` |
 | `data-unresolved` | （存在即可） | `components/token-input.css` |
 | `data-instant` | （存在即可） | `components/tooltip.css` |
+| `data-sidebar` | `inset`、`floating` | `compositions/app-shell.css` |
+| `data-scroll` | `content`、`page` | `compositions/app-shell.css` |
+| `data-sidebar-open` | （存在即可） | `compositions/app-shell.css` |
+| `data-series` | `1`、`2`、`3` | `compositions/charts.css` |
+| `data-slice` | `1`、`2`、`3` | `compositions/charts.css` |
+| `data-mine` | （存在即可） | `compositions/chat.css` |
+| `data-project` | `设计系统`、`发布面板`、`计费后台` | `compositions/kanban.css` |
+| `data-late` | （存在即可） | `compositions/kanban.css` |
+| `data-layout` | `list` | `compositions/kpi.css` |
+| `data-bordered` | （存在即可） | `compositions/navbar.css` |
 | `data-resizable-sidebar-edge` | `end` | `compositions/resizable-sidebar.css` |
-| `data-collapsed` | （存在即可） | `compositions/resizable-sidebar.css` |
+| `data-collapsed` | （存在即可） | `compositions/resizable-sidebar.css`、`compositions/sidebar.css` |
 | `data-resizing-transition` | （存在即可） | `compositions/resizable-sidebar.css` |
+| `data-status` | `done`、`current`、`error` | `compositions/stepper.css` |
 
 ## 已样式化的 SDK 部件
 
@@ -242,21 +501,32 @@
 | `collapsible-trigger` | `components/accordion.css` |
 | `accordion-panel` | `components/accordion.css` |
 | `collapsible-panel` | `components/accordion.css` |
+| `autocomplete-label` | `components/autocomplete.css` |
+| `autocomplete-content` | `components/autocomplete.css` |
+| `autocomplete-list` | `components/autocomplete.css` |
+| `autocomplete-item` | `components/autocomplete.css` |
+| `autocomplete-item-text` | `components/autocomplete.css` |
+| `autocomplete-item-icon` | `components/autocomplete.css` |
+| `autocomplete-group-label` | `components/autocomplete.css` |
+| `autocomplete-separator` | `components/autocomplete.css` |
+| `autocomplete-empty` | `components/autocomplete.css` |
+| `autocomplete-status` | `components/autocomplete.css` |
+| `autocomplete-trigger` | `components/autocomplete.css` |
 | `avatar` | `components/avatar.css` |
 | `avatar-image` | `components/avatar.css` |
 | `avatar-fallback` | `components/avatar.css` |
 | `button` | `components/button.css` |
 | `tooltip-trigger` | `components/button.css` |
-| `toggle` | `components/button.css` |
+| `toggle` | `components/button.css`、`components/toggle.css` |
 | `popover-trigger` | `components/button.css` |
 | `popover-close` | `components/button.css` |
 | `dialog-trigger` | `components/button.css` |
 | `dialog-close` | `components/button.css` |
 | `alert-dialog-trigger` | `components/button.css` |
 | `alert-dialog-close` | `components/button.css` |
-| `menu-trigger` | `components/button.css`、`components/menu.css`、`components/overlay.css` |
-| `menu-content` | `components/button.css`、`components/menu.css`、`components/overlay.css` |
-| `select-trigger` | `components/button.css`、`components/fields.css`、`components/select.css` |
+| `menu-trigger` | `components/button.css`、`components/menu.css`、`components/menubar.css`、`components/overlay.css` |
+| `menu-content` | `components/button.css`、`components/menu.css`、`components/menubar.css`、`components/overlay.css` |
+| `select-trigger` | `components/button.css`、`components/fields.css`、`components/select.css`、`compositions/settings.css` |
 | `calendar-previous` | `components/button.css`、`components/calendar.css` |
 | `calendar-next` | `components/button.css`、`components/calendar.css` |
 | `toast-action` | `components/button.css` |
@@ -275,10 +545,30 @@
 | `calendar-day` | `components/calendar.css` |
 | `date-picker` | `components/calendar.css` |
 | `date-picker-content` | `components/calendar.css`、`components/overlay.css` |
+| `carousel` | `components/carousel.css` |
+| `carousel-viewport` | `components/carousel.css` |
+| `carousel-content` | `components/carousel.css` |
+| `carousel-item` | `components/carousel.css` |
+| `carousel-previous` | `components/carousel.css` |
+| `carousel-next` | `components/carousel.css` |
+| `carousel-indicator-group` | `components/carousel.css` |
+| `carousel-indicator` | `components/carousel.css` |
+| `carousel-play-toggle` | `components/carousel.css` |
 | `checkbox` | `components/choices.css`、`components/table.css` |
 | `checkbox-indicator` | `components/choices.css` |
 | `switch` | `components/choices.css` |
 | `switch-thumb` | `components/choices.css` |
+| `color-picker` | `components/color-picker.css` |
+| `color-picker-area` | `components/color-picker.css` |
+| `color-picker-area-canvas` | `components/color-picker.css` |
+| `color-picker-area-thumb` | `components/color-picker.css` |
+| `color-picker-slider-thumb` | `components/color-picker.css` |
+| `color-picker-slider` | `components/color-picker.css` |
+| `color-picker-swatch` | `components/color-picker.css` |
+| `color-picker-swatch-item` | `components/color-picker.css` |
+| `color-picker-swatches` | `components/color-picker.css` |
+| `color-picker-input` | `components/color-picker.css` |
+| `color-picker-channel-input` | `components/color-picker.css` |
 | `combobox-content` | `components/combobox.css`、`components/overlay.css` |
 | `combobox-list` | `components/combobox.css` |
 | `combobox-empty` | `components/combobox.css` |
@@ -300,10 +590,20 @@
 | `alert-dialog-title` | `components/dialog.css` |
 | `dialog-description` | `components/dialog.css` |
 | `alert-dialog-description` | `components/dialog.css` |
-| `field` | `components/fields.css` |
-| `field-label` | `components/fields.css` |
-| `field-description` | `components/fields.css` |
-| `input` | `components/fields.css` |
+| `drawer-backdrop` | `components/drawer.css` |
+| `drawer-content` | `components/drawer.css` |
+| `drawer-handle` | `components/drawer.css` |
+| `drawer-title` | `components/drawer.css` |
+| `drawer-description` | `components/drawer.css` |
+| `field-set` | `components/field.css` |
+| `field-legend` | `components/field.css` |
+| `field-group` | `components/field.css` |
+| `field-control` | `components/field.css` |
+| `field` | `components/field.css`、`components/fields.css` |
+| `field-label` | `components/field.css`、`components/fields.css` |
+| `field-description` | `components/field.css`、`components/fields.css` |
+| `field-error` | `components/field.css` |
+| `input` | `components/fields.css`、`compositions/settings.css` |
 | `textarea` | `components/fields.css` |
 | `input-group` | `components/fields.css` |
 | `trigger-menu-trigger` | `components/fields.css` |
@@ -312,8 +612,57 @@
 | `date-picker-input` | `components/fields.css` |
 | `date-input-segment` | `components/fields.css` |
 | `time-input-segment` | `components/fields.css` |
+| `file-input` | `components/file-input.css` |
+| `file-input-dropzone` | `components/file-input.css` |
+| `file-input-trigger` | `components/file-input.css` |
+| `file-input-list` | `components/file-input.css` |
+| `file-input-item` | `components/file-input.css` |
+| `file-input-item-remove` | `components/file-input.css` |
+| `hover-card-trigger` | `components/hover-card.css` |
+| `hover-card-content` | `components/hover-card.css` |
+| `hover-card-arrow` | `components/hover-card.css` |
+| `image-cropper` | `components/image-cropper.css` |
+| `image-cropper-viewport` | `components/image-cropper.css` |
+| `image-cropper-selection` | `components/image-cropper.css` |
+| `image-cropper-grid` | `components/image-cropper.css` |
+| `image-cropper-handle` | `components/image-cropper.css` |
+| `image-cropper-rotate` | `components/image-cropper.css` |
+| `image-cropper-flip` | `components/image-cropper.css` |
+| `image-cropper-zoom` | `components/image-cropper.css` |
+| `listbox` | `components/listbox.css` |
+| `listbox-item` | `components/listbox.css` |
+| `listbox-item-icon` | `components/listbox.css` |
+| `listbox-item-indicator` | `components/listbox.css` |
+| `listbox-group-label` | `components/listbox.css` |
+| `listbox-separator` | `components/listbox.css` |
 | `menu-shortcut` | `components/menu.css` |
 | `menu-item-icon` | `components/menu.css` |
+| `menubar` | `components/menubar.css` |
+| `meter` | `components/meter.css` |
+| `meter-label` | `components/meter.css` |
+| `meter-value` | `components/meter.css` |
+| `meter-track` | `components/meter.css` |
+| `meter-indicator` | `components/meter.css` |
+| `navigation-menu` | `components/navigation-menu.css` |
+| `navigation-menu-list` | `components/navigation-menu.css` |
+| `navigation-menu-item` | `components/navigation-menu.css` |
+| `navigation-menu-trigger` | `components/navigation-menu.css` |
+| `navigation-menu-indicator` | `components/navigation-menu.css` |
+| `navigation-menu-viewport` | `components/navigation-menu.css` |
+| `navigation-menu-content` | `components/navigation-menu.css` |
+| `navigation-menu-link` | `components/navigation-menu.css` |
+| `navigation-menu-link-icon` | `components/navigation-menu.css` |
+| `hint` | `components/navigation-menu.css` |
+| `number-input` | `components/number-input.css` |
+| `number-input-group` | `components/number-input.css` |
+| `number-input-control` | `components/number-input.css` |
+| `number-input-increment` | `components/number-input.css` |
+| `number-input-decrement` | `components/number-input.css` |
+| `number-input-scrub-area` | `components/number-input.css` |
+| `otp-input` | `components/otp-input.css` |
+| `otp-input-group` | `components/otp-input.css` |
+| `otp-input-slot` | `components/otp-input.css` |
+| `otp-input-separator` | `components/otp-input.css` |
 | `trigger-menu-content` | `components/overlay.css`、`components/trigger-menu.css` |
 | `select-content` | `components/overlay.css`、`components/select.css` |
 | `popover-content` | `components/overlay.css`、`components/popover.css` |
@@ -340,6 +689,9 @@
 | `pagination-list` | `components/pagination.css` |
 | `pagination-item` | `components/pagination.css` |
 | `pagination-ellipsis` | `components/pagination.css` |
+| `password-input` | `components/password-input.css` |
+| `password-input-control` | `components/password-input.css` |
+| `password-input-toggle` | `components/password-input.css` |
 | `popover-title` | `components/popover.css` |
 | `popover-description` | `components/popover.css` |
 | `progress` | `components/progress.css` |
@@ -347,11 +699,20 @@
 | `progress-value` | `components/progress.css` |
 | `progress-track` | `components/progress.css` |
 | `progress-indicator` | `components/progress.css` |
+| `rating` | `components/rating.css` |
+| `rating-item` | `components/rating.css` |
+| `rating-radio` | `components/rating.css` |
 | `resizable-handle` | `components/resizable.css` |
+| `scroll-area` | `components/scroll-area.css` |
+| `scroll-area-viewport` | `components/scroll-area.css` |
+| `scroll-area-scrollbar` | `components/scroll-area.css` |
+| `scroll-area-thumb` | `components/scroll-area.css` |
+| `scroll-area-scroll-to-end` | `components/scroll-area.css` |
 | `select-label` | `components/select.css` |
 | `select-value-icon` | `components/select.css` |
 | `select-item-icon` | `components/select.css` |
 | `select-value` | `components/select.css` |
+| `separator` | `components/separator.css` |
 | `slider` | `components/slider.css` |
 | `slider-control` | `components/slider.css` |
 | `slider-track` | `components/slider.css` |
@@ -363,22 +724,48 @@
 | `tabs-tab` | `components/tabs.css` |
 | `tabs-indicator` | `components/tabs.css` |
 | `tabs-panel` | `components/tabs.css` |
+| `timeline` | `components/timeline.css` |
+| `timeline-item` | `components/timeline.css` |
+| `timeline-marker` | `components/timeline.css` |
+| `timeline-connector` | `components/timeline.css` |
+| `timeline-time` | `components/timeline.css` |
+| `timeline-title` | `components/timeline.css` |
+| `timeline-description` | `components/timeline.css` |
 | `toast-region` | `components/toast.css` |
 | `toast-list` | `components/toast.css` |
 | `toast` | `components/toast.css` |
 | `toast-title` | `components/toast.css` |
 | `toast-description` | `components/toast.css` |
+| `toggle-group` | `components/toggle.css` |
+| `toggle-icon` | `components/toggle.css` |
 | `token-input` | `components/token-input.css` |
 | `token-input-editor` | `components/token-input.css` |
 | `token-input-host` | `components/token-input.css` |
 | `token-input-token` | `components/token-input.css` |
 | `token-input-token-remove` | `components/token-input.css` |
 | `tooltip-content` | `components/tooltip.css` |
+| `tree` | `components/tree.css` |
+| `tree-item` | `components/tree.css`、`compositions/file-tree.css` |
+| `tree-label` | `components/tree.css`、`compositions/file-tree.css` |
+| `tree-indicator` | `components/tree.css` |
+| `tree-checkbox` | `components/tree.css` |
+| `tree-group` | `components/tree.css` |
 | `trigger-menu-list` | `components/trigger-menu.css` |
 | `trigger-menu-item-icon` | `components/trigger-menu.css` |
 | `trigger-menu-status` | `components/trigger-menu.css` |
 | `trigger-menu-empty` | `components/trigger-menu.css` |
 | `trigger-menu-hint` | `components/trigger-menu.css` |
+| `waterfall` | `components/waterfall.css` |
+| `waterfall-header-row` | `components/waterfall.css` |
+| `waterfall-row` | `components/waterfall.css` |
+| `waterfall-column-header` | `components/waterfall.css` |
+| `waterfall-row-header` | `components/waterfall.css` |
+| `waterfall-cell` | `components/waterfall.css` |
+| `waterfall-tick` | `components/waterfall.css` |
+| `waterfall-mark` | `components/waterfall.css` |
+| `waterfall-bar` | `components/waterfall.css` |
+| `waterfall-indicator` | `components/waterfall.css` |
+| `waterfall-axis` | `components/waterfall.css` |
 | `resizable-panel` | `compositions/resizable-sidebar.css` |
 | `segmented-control` | `compositions/segmented.css` |
 | `segmented-control-item` | `compositions/segmented.css` |

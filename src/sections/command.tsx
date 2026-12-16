@@ -3,7 +3,7 @@
 export const meta = {
   id: 'command',
   group: '输入',
-  order: 17,
+  order: 2090,
   title: '命令',
   note: '常驻的搜索框加动作列表；输入筛选，↑ ↓ 移动，Enter 执行。放进对话框就是命令面板。',
 };

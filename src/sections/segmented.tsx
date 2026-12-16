@@ -3,7 +3,7 @@
 export const meta = {
   id: 'segmented',
   group: '动作',
-  order: 4,
+  order: 1020,
   title: '分段控制',
   note: '同一组互斥选项；滑块位置由 SDK 测量，按下时和按钮一样有回弹。',
 };

@@ -3,7 +3,7 @@
 export const meta = {
   id: 'scroll-area',
   group: '结构',
-  order: 35,
+  order: 3120,
   title: '滚动区',
   note: '滚动仍然是原生滚动，我们只画那 6px 的条：静止时 4px 浅色，指针进入区域后变粗变深，不会藏起来挡住内容。',
 };

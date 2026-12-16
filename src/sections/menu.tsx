@@ -3,7 +3,7 @@
 export const meta = {
   id: 'menu',
   group: '动作',
-  order: 6,
+  order: 1040,
   title: '菜单',
   note: '一组操作放在按钮后面；方向键、类型筛选、复选和单选项都由 SDK 管理。',
 };

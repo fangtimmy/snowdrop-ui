@@ -3,7 +3,7 @@
 export const meta = {
   id: 'timeline',
   group: '结构',
-  order: 32,
+  order: 3090,
   title: '时间线',
   note: '按时间排的事件；当前那一步用强调点标出来，其余的点只是线的一部分。',
 };

@@ -308,35 +308,6 @@
       }
     ]
   },
-  "DrawerHandle": {
-    "native": "button",
-    "props": [
-      {
-        "name": "className",
-        "type": "string | ((state: DrawerHandleState) => string | undefined)",
-        "optional": true,
-        "summary": "Class names, or a function of the part's state that returns them."
-      },
-      {
-        "name": "style",
-        "type": "React.CSSProperties | ((state: DrawerHandleState) => React.CSSProperties | undefined)",
-        "optional": true,
-        "summary": "Styles, or a function of the part's state that returns them."
-      },
-      {
-        "name": "children",
-        "type": "React.ReactNode | ((state: DrawerHandleState) => React.ReactNode)",
-        "optional": true,
-        "summary": "Content, or a function of the part's state that returns it."
-      },
-      {
-        "name": "render",
-        "type": "RenderProp<DrawerHandleState>",
-        "optional": true,
-        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
-      }
-    ]
-  },
   "DrawerTitle": {
     "native": "h2",
     "props": [

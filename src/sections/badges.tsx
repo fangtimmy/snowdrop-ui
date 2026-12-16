@@ -3,7 +3,7 @@
 export const meta = {
   id: 'badges',
   group: '动作',
-  order: 3,
+  order: 1010,
   title: '标签',
   note: '状态、分类和胶囊标签共用一个类；颜色与形状分开选择。',
 };

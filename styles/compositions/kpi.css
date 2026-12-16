@@ -1,1 +1,220 @@
-/* kpi: the structure a copyable block needs. Published, so the copy works. */
+@scope ([data-ui]) {
+  /* KPI: a panel that holds readings. The four data blocks share one shell —
+     frame, heading with a divider, body, quiet foot — so a dashboard built from
+     them reads as one grid of panels and not four kinds of card. A block fills
+     the column it is put in: the dashboard sets the width once, on the grid. */
+  .kpi {
+    display: grid;
+    box-sizing: border-box;
+    inline-size: 100%;
+    /* The block fills the column it is put in and never grows to fit its
+       contents; that is what keeps a panel from widening the page on a phone. */
+    contain: inline-size;
+    align-content: start;
+    overflow: clip;
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+  }
+
+  .kpi-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-block-end: 1px solid var(--color-divider);
+  }
+
+  .kpi-heading {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .kpi-title {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .kpi-note {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.45;
+  }
+
+  .kpi-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
+    gap: var(--space-3) var(--space-5);
+    margin: 0;
+    padding: var(--space-4);
+  }
+
+  .kpi-stat {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  .kpi-label {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .kpi-body {
+    display: grid;
+    gap: 5px;
+    justify-items: start;
+    margin: 0;
+  }
+
+  .kpi-reading {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    min-inline-size: 0;
+  }
+
+  /* A reading is data: tabular figures so two panels side by side line up, and
+     one step above body text so the number is the thing you see first. */
+  .kpi-value {
+    font-size: var(--text-2xl);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .kpi-unit {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: 1.2;
+  }
+
+  .kpi-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-inline-size: 0;
+  }
+
+  .kpi-trend {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-note-text {
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+
+  /* The sparkline is a shape, not a figure: it fills its column and keeps one
+     text-free row, so a reading with and without one still line up. */
+  .kpi-spark {
+    inline-size: 100%;
+    block-size: 26px;
+    overflow: visible;
+  }
+
+  .kpi-spark polyline {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .kpi-quota {
+    inline-size: 100%;
+    padding-block-start: 1px;
+  }
+
+  .kpi-foot {
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border-block-start: 1px solid var(--color-divider);
+    background: var(--color-subtle);
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+  }
+
+  /* One line per reading: the label keeps the left edge, the number moves to the
+     right edge, and anything that is not a number runs under both. */
+  .kpi[data-layout='list'] .kpi-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-block: var(--space-2);
+  }
+
+  .kpi[data-layout='list'] .kpi-stat {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: var(--space-4);
+    padding-block: var(--space-3);
+    border-block-start: 1px solid var(--color-divider);
+  }
+
+  .kpi[data-layout='list'] .kpi-stat:first-child {
+    border-block-start: 0;
+  }
+
+  .kpi[data-layout='list'] .kpi-body {
+    justify-items: end;
+  }
+
+  .kpi[data-layout='list'] .kpi-reading {
+    justify-content: flex-end;
+  }
+
+  .kpi[data-layout='list'] .kpi-meta {
+    justify-content: flex-end;
+  }
+
+  .kpi[data-layout='list'] .kpi-value {
+    font-size: var(--text-xl);
+  }
+
+  .kpi[data-layout='list'] .kpi-spark,
+  .kpi[data-layout='list'] .kpi-quota {
+    grid-column: 1 / -1;
+  }
+
+  /* Loading keeps the panel's shape so the page does not jump when the numbers
+     land; the bars are the same height as the reading they stand in for. */
+  .kpi-skeletons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
+    gap: var(--space-3) var(--space-5);
+    padding: var(--space-4);
+  }
+
+  .kpi-skeleton {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .kpi-skeleton > span {
+    block-size: 10px;
+    border-radius: var(--radius-xs);
+    background: var(--color-subtle);
+
+    &:first-child { inline-size: 52%; }
+    &:nth-child(2) { block-size: 20px; inline-size: 72%; }
+    &:last-child { inline-size: 38%; }
+  }
+
+  @media (forced-colors: active) {
+    .kpi { border: 1px solid CanvasText; }
+    .kpi-skeleton > span { background: GrayText; }
+    .kpi-spark polyline { stroke: CanvasText; }
+  }
+}

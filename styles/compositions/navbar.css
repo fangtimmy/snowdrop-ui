@@ -1,1 +1,136 @@
-/* navbar: the structure a copyable block needs. Published, so the copy works. */
+/* navbar: the structure a copyable block needs. Published, so the copy works.
+
+   One 36px row. The bar is its own container so a bar inside a shell, a dialog
+   or a split pane adapts to the space it is given, not to the viewport. */
+@scope ([data-ui]) {
+  .navbar {
+    container: navbar / inline-size;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--control-lg);
+    padding-inline: var(--space-3);
+    border-block-end: 1px solid transparent;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+  }
+
+  .navbar[data-bordered] { border-block-end-color: var(--color-line); }
+
+  .navbar[data-sticky] {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+  }
+
+  .navbar-brand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .navbar-brand-mark {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--control-xs);
+    block-size: var(--control-xs);
+    border-radius: var(--radius-control);
+    background: var(--color-accent-soft);
+    color: var(--color-accent-text);
+
+    & > svg {
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
+    }
+  }
+
+  .navbar-start {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .navbar-path {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-inline-size: 0;
+    color: var(--color-muted);
+
+    & > svg {
+      flex: none;
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
+      color: var(--color-faint);
+    }
+  }
+
+  /* The page name is the part that gives way: the crumb above it keeps its
+     width so the reader can still tell where they are. */
+  .navbar-path-parent,
+  .navbar-page {
+    overflow: hidden;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .navbar-path-parent { flex: none; }
+
+  .navbar-page {
+    flex: 0 1 auto;
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  .navbar-center {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+  }
+
+  /* The field is the bar's own height, not the form's: a 32px field in a 36px
+     row leaves no room for the row to breathe. It gives way before the page
+     path does, down to the icon it started from. */
+  .navbar-search {
+    flex: 0 1 auto;
+    min-inline-size: var(--control-lg);
+    max-inline-size: 280px;
+    block-size: var(--control-sm);
+  }
+
+  .navbar-end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  /* Narrowing: the crumb loses its parent, then the search field goes, then the
+     action keeps only its icon. The brand and the account hold their places. */
+  @container navbar (inline-size < 560px) {
+    .navbar-action-label { display: none; }
+    .navbar-search { flex: 1; max-inline-size: none; }
+  }
+
+  @container navbar (inline-size < 420px) {
+    .navbar-path > svg,
+    .navbar-path-parent { display: none; }
+  }
+
+  @container navbar (inline-size < 360px) {
+    .navbar-center { display: none; }
+  }
+}

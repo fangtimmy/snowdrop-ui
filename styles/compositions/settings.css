@@ -1,1 +1,213 @@
-/* settings: the structure a copyable block needs. Published, so the copy works. */
+@scope ([data-ui]) {
+  /* A settings page is a panel: a rail, a body that scrolls, and a bar that is
+     a grid row and not an overlay, so the bar can never sit on top of the last
+     setting. 264px is the tallest frame that still fits a card plate at 1.5×;
+     set --settings-block-size: 100% to fill an application column instead. */
+  .settings {
+    --settings-aside: 112px;
+    --settings-block-size: 264px;
+    --settings-field: 120px;
+
+    block-size: var(--settings-block-size);
+    inline-size: 100%;
+    max-inline-size: 720px;
+    overflow: clip;
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    container: settings / inline-size;
+  }
+
+  .settings-shell {
+    display: grid;
+    grid-template-columns: var(--settings-aside) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    block-size: 100%;
+    min-block-size: 0;
+  }
+
+  .settings[data-variant='panel'] .settings-shell { grid-template-columns: minmax(0, 1fr); }
+
+  .settings-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-block-size: 0;
+    padding: var(--space-2);
+    border-inline-end: 1px solid var(--color-line);
+    background: var(--color-sunken);
+    overflow-y: auto;
+  }
+
+  .settings-link {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    block-size: var(--control-sm);
+    padding-inline: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-muted);
+    font: inherit;
+    font-size: var(--text-sm);
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-fast),
+      color var(--motion-fast);
+
+    & > svg {
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
+      flex: none;
+    }
+
+    /* The open section is a page, not a pressed button: it takes the body's
+       own surface so the two columns read as one card. */
+    &[aria-current='page'] {
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-weight: 500;
+    }
+
+    &[aria-current='page'] > svg { color: var(--color-accent-text); }
+
+    @media (hover: hover) {
+      &:hover:where(:not([aria-current='page'])) {
+        background: var(--color-hover);
+        color: var(--color-text);
+      }
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+
+    &:active { @media (prefers-reduced-motion: no-preference) { scale: .97; } }
+  }
+
+  .settings-body {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    min-block-size: 0;
+    padding: var(--space-3);
+  }
+
+  .settings-head { display: grid; gap: 2px; }
+
+  .settings-title {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+
+  .settings-note {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+
+  /* Rows are rows: --row-lg is the floor, and a note that wraps grows the row
+     instead of overflowing it. */
+  .settings .settings-row {
+    gap: var(--space-3);
+    min-block-size: var(--row-lg);
+  }
+
+  .settings-label {
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .settings-row[data-disabled] .settings-label { color: var(--color-muted); }
+
+  .settings-control {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+
+  /* The control column is one width for the whole panel, so the switches, the
+     selects and the fields line up on the right. A select's own 168px minimum is
+     the width it needs when nothing else is deciding. */
+  .settings-control :is([data-slot='select-trigger'], [data-slot='input']) {
+    inline-size: var(--settings-field);
+    min-inline-size: 0;
+  }
+
+  .settings .settings-list {
+    min-block-size: 0;
+    overflow-y: auto;
+  }
+
+  /* The system's own empty state, at the height a panel body can spare. */
+  .settings .empty-state {
+    min-block-size: 0;
+    padding: var(--space-3) var(--space-4);
+    overflow-y: auto;
+    align-content: center;
+  }
+
+  .settings-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-block-start: 1px solid var(--color-divider);
+    background: var(--color-subtle);
+  }
+
+  .settings-bar-count {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--text-xs);
+  }
+
+  .settings-bar-actions {
+    display: flex;
+    flex: none;
+    gap: var(--space-2);
+  }
+
+  /* Below 400px a 112px rail leaves a row no room for a control beside its
+     text: the rail becomes a bar above the body, which keeps the full width. */
+  @container settings (inline-size < 400px) {
+    .settings-shell {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .settings-nav {
+      flex-direction: row;
+      padding: var(--space-1) var(--space-2);
+      border-inline-end: 0;
+      border-block-end: 1px solid var(--color-line);
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .settings-link { transition: none; }
+  }
+
+  @media (forced-colors: active) {
+    .settings { border: 1px solid CanvasText; }
+
+    .settings-link[aria-current='page'] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+}

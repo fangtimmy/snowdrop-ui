@@ -144,6 +144,12 @@
         "default": "\"bottom\""
       },
       {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
         "name": "sideOffset",
         "type": "number",
         "optional": true,
@@ -170,12 +176,6 @@
         "optional": true,
         "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
         "default": "6"
-      },
-      {
-        "name": "container",
-        "type": "Element | DocumentFragment | null",
-        "optional": true,
-        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
       },
       {
         "name": "className",

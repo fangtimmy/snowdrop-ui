@@ -3,7 +3,7 @@
 export const meta = {
   id: 'password-input',
   group: '输入',
-  order: 20,
+  order: 2120,
   title: '密码',
   note: '就是普通输入加一个眼睛按钮；显示与否由 SDK 的 aria-pressed 表达，光标位置和密码管理器都不受影响。',
 };

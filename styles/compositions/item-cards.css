@@ -1,1 +1,159 @@
-/* item-cards: the structure a copyable block needs. Published, so the copy works. */
+@scope ([data-ui]) {
+  /* The wrapper is the measure: the grid inside it counts columns from the
+     width it was given, not from the page, so the same block works in a panel,
+     a preview frame or a card. */
+  .item-cards {
+    container: item-cards / inline-size;
+    inline-size: 100%;
+  }
+
+  .item-cards-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* One card per row until there is room for two 200px cards, then three, then
+     four: a card below 200px cannot hold a title, a line of text and its action. */
+  @container item-cards (inline-size >= 420px) {
+    .item-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @container item-cards (inline-size >= 640px) {
+    .item-cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @container item-cards (inline-size >= 820px) {
+    .item-cards-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  /* A card is one surface: a tinted strip names the project, the body is a
+     title and one line of description, the footer holds the only action. Two
+     lines of title is the ceiling, so a long name cannot make one card taller
+     than its neighbours. */
+  .item-card {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    /* Without this a card's own minimum (a nowrap description, the footer) sets
+       the width of the whole grid, and a narrow frame gets a grid wider than it. */
+    min-inline-size: 0;
+    overflow: clip;
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    transition:
+      border-color var(--motion-fast),
+      background var(--motion-fast);
+  }
+
+  /* Hover is a surface change only: no lift, no shadow, nothing moves under the
+     pointer while it travels to the action. */
+  @media (hover: hover) {
+    .item-card:hover {
+      border-color: var(--color-control-line-hover);
+      background: var(--color-hover);
+    }
+  }
+
+  .item-card-media {
+    display: grid;
+    place-items: center;
+    block-size: 36px;
+    margin: 0;
+    border-block-end: 1px solid var(--color-frame);
+    background: var(--color-subtle);
+    color: var(--color-text);
+  }
+
+  .item-card-media[data-tone='accent'] { background: var(--color-accent-soft); }
+  .item-card-media[data-tone='info'] { background: var(--color-info-soft); }
+  .item-card-media[data-tone='success'] { background: var(--color-success-soft); }
+  .item-card-media[data-tone='warning'] { background: var(--color-warning-soft); }
+
+  .item-card-body {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding: 8px 10px 4px;
+    min-inline-size: 0;
+  }
+
+  .item-card-title {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .item-card-note {
+    margin: 0;
+    overflow: hidden;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .item-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: 0 10px 8px;
+  }
+
+  .item-card-meta {
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* No result is a state, not an absence: the reason, then the way out. */
+  .item-cards-empty {
+    display: grid;
+    inline-size: 100%;
+    justify-items: center;
+    gap: 6px;
+    padding: var(--space-6) var(--space-4);
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-panel);
+    background: var(--color-sunken);
+    color: var(--color-muted);
+    text-align: center;
+  }
+
+  .item-cards-empty-title {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .item-cards-empty-note {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+
+  .item-cards-empty > button { margin-block-start: var(--space-2); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .item-card { transition: none; }
+  }
+
+  @media (forced-colors: active) {
+    .item-card { border-color: CanvasText; }
+    .item-cards-empty { border-color: CanvasText; }
+  }
+}

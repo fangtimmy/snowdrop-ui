@@ -1,1 +1,239 @@
-/* charts: the structure a copyable block needs. Published, so the copy works. */
+@scope ([data-ui]) {
+  /* Charts: the same shell as the other data blocks — frame, heading with a
+     divider, body, quiet foot — with one plot where the readings go. */
+  .charts {
+    /* One hue in three steps, so a legend never introduces a second palette: the
+       accent, the accent pulled toward the text colour, and the accent pulled
+       toward the surface. Two steps of the same mixture would sit within a few
+       points of lightness and read as one colour; a mix toward text darkens in
+       light mode and lightens in dark, and a mix toward surface does the
+       opposite, so the three marks stay apart in both schemes. */
+    --charts-series-1: var(--color-accent);
+    --charts-series-2: color-mix(in srgb, var(--color-accent) 58%, var(--color-text));
+    --charts-series-3: color-mix(in srgb, var(--color-accent) 34%, var(--color-surface));
+
+    display: grid;
+    box-sizing: border-box;
+    inline-size: 100%;
+    /* The block fills the column it is put in and never grows to fit its
+       contents; that is what keeps a panel from widening the page on a phone. */
+    contain: inline-size;
+    align-content: start;
+    overflow: clip;
+    border: 1px solid var(--color-frame);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+  }
+
+  .charts [data-series='1'],
+  .charts [data-slice='1'] { --_series: var(--charts-series-1); }
+  .charts [data-series='2'],
+  .charts [data-slice='2'] { --_series: var(--charts-series-2); }
+  .charts [data-series='3'],
+  .charts [data-slice='3'] { --_series: var(--charts-series-3); }
+
+  .charts-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-block-end: 1px solid var(--color-divider);
+  }
+
+  .charts-heading {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .charts-title {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .charts-note {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.45;
+  }
+
+  /* The summary is the figure the panel exists for: it takes the right edge and
+     the largest type in the head, the same seat the KPI value has. */
+  .charts-summary {
+    display: grid;
+    flex: none;
+    gap: 1px;
+    justify-items: end;
+    text-align: end;
+  }
+
+  .charts-summary-value {
+    font-size: var(--text-xl);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .charts-summary-label {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+
+  .charts-summary-change {
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .charts-plot {
+    min-inline-size: 0;
+    padding: var(--space-3) var(--space-4) 0;
+  }
+
+  /* The viewBox is measured in CSS pixels, so the drawing never distorts: a bar
+     stays a bar, a dot stays round, and the axis labels neither stretch nor
+     shrink with the panel. */
+  .charts-svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .charts-axis {
+    stroke: var(--color-line);
+    stroke-width: 1;
+  }
+
+  .charts rect { fill: var(--_series, var(--color-accent)); }
+
+  .charts-line {
+    fill: none;
+    stroke: var(--_series, var(--color-accent));
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
+  .charts-dot { fill: var(--_series, var(--color-accent)); }
+
+  .charts-tick {
+    fill: var(--color-faint);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The ring keeps a fixed square: a donut that stretched with the panel would
+     read as an oval, and its centre label would drift off centre. */
+  .charts-plot-donut {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding-block: var(--space-3);
+  }
+
+  .charts-ring {
+    inline-size: 132px;
+    block-size: 132px;
+  }
+
+  .charts-slice {
+    fill: none;
+    stroke: var(--_series, var(--color-accent));
+    stroke-width: 12;
+  }
+
+  .charts-center {
+    position: absolute;
+    display: grid;
+    gap: 1px;
+    margin: 0;
+    text-align: center;
+  }
+
+  .charts-center-value {
+    font-size: var(--text-lg);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .charts-center-label {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+
+  .charts-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    list-style: none;
+  }
+
+  .charts-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-inline-size: 0;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+
+  .charts-swatch {
+    inline-size: 8px;
+    block-size: 8px;
+    flex: none;
+    border-radius: 2px;
+    background: var(--_series, var(--color-accent));
+  }
+
+  .charts-legend-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .charts-legend-value {
+    color: var(--color-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .charts-empty {
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .charts-empty-title {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .charts-empty-note {
+    margin: 0;
+    max-inline-size: 42ch;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+
+  @media (forced-colors: active) {
+    .charts { border: 1px solid CanvasText; }
+    .charts rect,
+    .charts-dot,
+    .charts-swatch { fill: CanvasText; background: CanvasText; }
+    .charts-line,
+    .charts-slice { stroke: CanvasText; }
+    .charts-axis { stroke: GrayText; }
+    .charts-tick { fill: CanvasText; }
+  }
+}
