@@ -71,6 +71,13 @@ const keptTones = [
   { token: '--color-accent-solid', hero: [4, 133, 247, 1], ours: [21, 109, 200, 1] },
   { token: '--color-danger-solid', hero: [255, 56, 60, 1], ours: [219, 36, 44, 1] },
   { token: '--color-danger-solid', hero: [219, 59, 62, 1], ours: [204, 39, 44, 1] },
+  // The same decision read as text: a label and an error message carry the
+  // text-safe tone, the reference uses its fill colour on 13px type.
+  // --color-faint is the fourth tone: a step quieter than muted, used for group
+  // headings and placeholder text.
+  { token: '--color-faint', hero: [113, 113, 122, 1], ours: [100, 102, 106, 1] },
+  { token: '--color-danger', hero: [255, 56, 60, 1], ours: [207, 42, 46, 1] },
+  { token: '--color-danger', hero: [219, 59, 62, 1], ours: [253, 115, 107, 1] },
 ];
 const near1 = (a, b) => Array.isArray(a) && a.length === 4 && a.every((v, i) => Math.abs(v - b[i]) < 1.5);
 const keptTone = (a, b) => keptTones.find((tone) => near1(a, tone.hero) && near1(b, tone.ours));

@@ -1170,9 +1170,12 @@ test('progress exposes its value', async () => {
   await open('progress');
   const rings = page.locator('#progress [data-shape="circle"]');
   await assertAttribute(rings.first(), 'aria-valuenow', '72');
-  await assertVisible(rings.last().locator('[data-slot="progress-indicator"]'));
-  expect(await rings.last().getAttribute('aria-valuenow')).toBeNull();
-  expect(await rings.last().getAttribute('data-indeterminate')).not.toBeNull();
+  // A gauge inside a block is still one progressbar per ring, and the one that
+  // reports no value is the indeterminate ring, not whichever renders last.
+  const unknown = page.locator('#progress [data-shape="circle"][data-indeterminate]');
+  await assertVisible(unknown.locator('[data-slot="progress-indicator"]'));
+  expect(await unknown.getAttribute('aria-valuenow')).toBeNull();
+  expect(await unknown.getAttribute('data-indeterminate')).not.toBeNull();
 
   const bar = page.locator('#progress [data-slot="progress"]').first();
   expect(await bar.getAttribute('aria-valuenow')).toBe('64');
@@ -1708,7 +1711,7 @@ test('a month grid reads its own labels and moves by the keyboard', async () => 
   // and the selected day is the one the form would submit.
   expect(await grid.getAttribute('role')).toBe('grid');
   const heading = await example.locator('[data-slot="calendar-heading"]').textContent();
-  expect(await grid.getAttribute('aria-label')).toBe(heading?.trim());
+  expect(await grid.getAttribute('aria-label')).toBe((heading ?? '').trim());
   const selected = example.locator('[data-slot="calendar-day"][data-selected]');
   expect(await selected.getAttribute('data-value')).toBe('2026-11-12');
   expect(await selected.getAttribute('aria-selected')).toBe('true');

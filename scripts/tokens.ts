@@ -30,6 +30,7 @@ const RUNTIME_PROPERTIES = new Set([
   '--anchor-width',
   '--available-height',
   '--collapsible-panel-height',
+  '--color-slider-thumb-position',
   '--progress-value',
   '--resizable-sidebar-content-width',
   '--segmented-control-indicator-height',

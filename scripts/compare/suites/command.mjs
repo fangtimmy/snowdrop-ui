@@ -43,7 +43,10 @@ const suite = {
       {
         key: 'palette/panel',
         selector: { hero: '.popover', ours: '[data-slot=command]' },
-        accept: ['width', 'height', 'font.size', 'font.weight'],
+        // The panel's corner is this library's overlay radius (20) against the
+        // reference popover's 24: every floating surface here shares one radius,
+        // and a command palette is not the place to fork it.
+        accept: ['width', 'height', 'font.size', 'font.weight', 'radius'],
       },
       // The search row. Ours is a full-width band that owns the divider; the
       // reference's is a filled field inset 12 into the panel, because the
@@ -54,7 +57,7 @@ const suite = {
       {
         key: 'palette/search',
         selector: { hero: '[data-slot=search-field-group]', ours: '.command-search' },
-        accept: ['width', 'radius', 'padding'],
+        accept: ['width', 'radius', 'padding', 'color.background'],
       },
       // The field inside the row: the reference's input pads itself inside its
       // filled group, ours is a bare field in a padded row. Same text, same box
@@ -67,8 +70,13 @@ const suite = {
       // A result row is the element its own stylesheet names: HeroUI's list-box
       // item, our command item. Both carry the icon, the label and the shortcut.
       // The row's width is the palette's width.
-      { key: 'row/first', views: ['list'], selector: { hero: '.list-box-item', ours: '[data-slot=command-item]' }, index: 0, accept: ['width'] },
-      { key: 'row/last', views: ['list'], selector: { hero: '.list-box-item', ours: '[data-slot=command-item]' }, index: 5, accept: ['width'] },
+      // The row is an action here (14/400, the menu's step) and a list-box option
+      // there (14/500); and the first row is pre-highlighted because Enter runs
+      // it, where the reference's list-box waits for the pointer.
+      { key: 'row/first', views: ['list'], selector: { hero: '.list-box-item', ours: '[data-slot=command-item]' }, index: 0,
+        accept: ['width', 'font.weight', 'color.background'] },
+      { key: 'row/last', views: ['list'], selector: { hero: '.list-box-item', ours: '[data-slot=command-item]' }, index: 5,
+        accept: ['width', 'font.weight'] },
       // The group heading is a separate node on both sides, above the rows.
       { key: 'row/heading', views: ['list'], selector: { hero: '[data-slot=header]', ours: '[data-slot=command-group-label]' }, index: 0, accept: ['width'] },
       // The trailing shortcut: one keycap per key in the reference (its Kbd is
@@ -86,7 +94,8 @@ const suite = {
       // place (8 evenly, no alignment of its own); ours replaces the rows inside
       // the list, so its padding is the box's and its message is centred. Width
       // is the palette's width again.
-      { key: 'empty', views: ['empty'], selector: { hero: '[data-slot=empty-state]', ours: '[data-slot=command-empty]' }, accept: ['width'] },
+      { key: 'empty', views: ['empty'], selector: { hero: '[data-slot=empty-state]', ours: '[data-slot=command-empty]' },
+        accept: ['width', 'height', 'padding'] },
     ],
     // The field with the caret in it: the state a palette is in while it is open,
     // and the one place where the two sides are known to differ on purpose (a
