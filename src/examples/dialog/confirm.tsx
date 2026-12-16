@@ -12,7 +12,7 @@ import { Trash2, X } from 'lucide-react';
 export const meta = {
   order: 2,
   label: '危险操作确认',
-  note: '取消、Esc、遮罩或右上角关闭按钮均可退出，随后焦点回到触发按钮。',
+  note: '取消、Esc、遮罩或右上角关闭都能退出，随后焦点回到触发按钮。',
 };
 
 export default function DialogConfirm() {
@@ -26,15 +26,13 @@ export default function DialogConfirm() {
           </DialogTrigger>
           <DialogBackdrop />
           <DialogContent>
-            <div className="stack">
-              <DialogTitle>删除「手册改版」？</DialogTitle>
-              <DialogDescription>项目会移入回收站，30 天后永久删除。此操作无法撤销。</DialogDescription>
-            </div>
+            <DialogTitle>删除「手册改版」？</DialogTitle>
+            <DialogDescription>项目会移入回收站，30 天后永久删除。此操作无法撤销。</DialogDescription>
             <div className="dialog-actions">
               <DialogClose>取消</DialogClose>
               <DialogClose data-variant="danger">确认删除</DialogClose>
             </div>
-            <DialogClose data-size="icon-sm" data-variant="ghost" aria-label="关闭对话框">
+            <DialogClose data-size="icon-sm" aria-label="关闭对话框">
               <X aria-hidden="true" />
             </DialogClose>
           </DialogContent>

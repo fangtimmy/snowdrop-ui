@@ -32,10 +32,8 @@ export default function DialogAlert() {
             <span className="dialog-icon">
               <CircleAlert aria-hidden="true" />
             </span>
-            <div className="stack">
-              <AlertDialogTitle>删除「设计系统」工作区？</AlertDialogTitle>
-              <AlertDialogDescription>所有项目、成员和集成会永久删除。此操作无法撤销。</AlertDialogDescription>
-            </div>
+            <AlertDialogTitle>删除「设计系统」工作区？</AlertDialogTitle>
+            <AlertDialogDescription>所有项目、成员和集成会永久删除。此操作无法撤销。</AlertDialogDescription>
             <div className="dialog-actions">
               <AlertDialogClose>取消</AlertDialogClose>
               <AlertDialogClose
@@ -46,7 +44,7 @@ export default function DialogAlert() {
                 确认删除
               </AlertDialogClose>
             </div>
-            <AlertDialogClose data-size="icon-sm" data-variant="ghost" aria-label="关闭对话框">
+            <AlertDialogClose data-size="icon-sm" aria-label="关闭对话框">
               <X aria-hidden="true" />
             </AlertDialogClose>
           </AlertDialogContent>
