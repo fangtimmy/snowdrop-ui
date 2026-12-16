@@ -14,12 +14,16 @@ export function Code({ code, lang = 'tsx', plain = false }: { code: string; lang
 
   // A horizontally scrolling region has to be reachable from the keyboard —
   // otherwise a long line is visible but the end of it cannot be scrolled to
-  // without a pointer. Only a block that actually overflows becomes a stop, so
-  // the page does not fill up with empty tab stops.
+  // without a pointer. Either axis counts: a block file taller than its frame
+  // scrolls too, and axe reports that as the same violation. Only a block that
+  // actually overflows becomes a stop, so the page does not fill up with empty
+  // tab stops.
   useEffect(() => {
     const element = body.current;
     if (!element) return;
-    const measure = () => setScrollable(element.scrollWidth > element.clientWidth + 1);
+    const measure = () => setScrollable(
+      element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1,
+    );
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
@@ -64,7 +68,7 @@ export function Code({ code, lang = 'tsx', plain = false }: { code: string; lang
         ref={body}
         tabIndex={scrollable ? 0 : undefined}
         role={scrollable ? 'group' : undefined}
-        aria-label={scrollable ? '代码，可横向滚动' : undefined}
+        aria-label={scrollable ? '代码，可滚动' : undefined}
       >
         {html ? (
           // The markup is the highlighter's own output for a string we passed in;
