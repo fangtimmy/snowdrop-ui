@@ -1,10 +1,18 @@
 @scope ([data-ui]) {
+  /* A slider is a field: the question and its answer share the top row, the
+     control sits under them, and the marks are the caption row. 4 is the same
+     gap `.field` puts between a label and its control. */
   [data-slot='slider'] {
+    /* The thumb sits in the rail, so the rail is read in two places. */
+    --_rail: calc(20 * var(--ui-unit));
+
     display: grid;
-    gap: 8px;
+    gap: var(--space-1);
     inline-size: 100%;
   }
 
+  /* Presses land here. The band is the small control step even though the rail
+     inside it is 20: a rail-height hit area would be under the 24 floor. */
   [data-slot='slider-control'] {
     position: relative;
     display: flex;
@@ -13,14 +21,18 @@
     touch-action: none;
   }
 
-  /* The rail is the same 6 as progress and meter: one thickness for every value
-     that moves along a line. */
+  /* The rail is 20: thicker than the 8 the bar and the meter use, which is the
+     one place in this family where a value line is not a hairline. Those two
+     report a reading and only ever fill from one end; a slider is a control the
+     thumb has to sit *in*, so the rail takes the thumb's height instead of lying
+     under it. The family still reads as one set — same grey, same pill radius,
+     same marks under it — and HeroUI 3.2.9 draws the same 20 pill. */
   [data-slot='slider-track'] {
     position: relative;
     flex: 1;
-    block-size: calc(6 * var(--ui-unit));
+    block-size: var(--_rail);
     border-radius: var(--radius-pill);
-    background: var(--color-hover);
+    background: var(--color-default);
     overflow: visible;
   }
 
@@ -29,36 +41,53 @@
     background: var(--color-accent);
   }
 
-  /* The thumb is the 16 circle the selection marks use, in the thumb colour rather
-     than the surface: it has to stay visible over the filled half of the rail in
-     both schemes, where a surface-coloured knob reads as a hole. */
+  /* The thumb is a pill in the accent with a knob inside it. The rim is what
+     keeps the thumb visible where it stands on the unfilled rail; the knob is
+     what keeps it visible where it stands on the accent fill. One disc of a
+     single colour reads as a hole in the rail from one side or the other.
+
+     It is 28 by the rail's 20 — the reference's thumb width — and the knob is
+     24 by 14, a 2 rim on every side, which is also what keeps the focus line, 1
+     in from the edge, clear of the knob instead of merging with it. The examples
+     pass `thumbAlignment="edge"` so the thumb stays inside the rail at 0 and
+     100; the SDK's default centres it on the value and lets half hang out.
+   */
   [data-slot='slider-thumb'] {
-    inline-size: var(--icon-md);
-    block-size: var(--icon-md);
-    border-radius: 50%;
-    background: var(--color-thumb);
-    box-shadow: var(--shadow-thumb);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: calc(28 * var(--ui-unit));
+    block-size: var(--_rail);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
     cursor: grab;
-    transition: scale var(--motion-fast) var(--motion-spring);
 
-    /* The range input takes focus but is clipped inside the visible thumb, so the
-       focus is a line inside the circle rather than a halo around it. */
+    &::after {
+      content: '';
+      inline-size: calc(24 * var(--ui-unit));
+      block-size: calc(14 * var(--ui-unit));
+      border-radius: var(--radius-pill);
+      background: var(--color-thumb);
+      box-shadow: var(--shadow-thumb);
+    }
+
+    /* The range input fills the thumb but is clipped inside it, so focus is a
+       line inside the pill instead of a halo around it — the same rule as the
+       checkbox's, and it takes the fill's ink for the same reason. -1, not -2:
+       the knob starts 2 in from the edge, and the line has to stay clear of it. */
     &:has(:focus-visible) {
-      outline: 1px solid var(--color-focus-line);
-      outline-offset: -2px;
+      outline: 1px solid var(--color-on-accent);
+      outline-offset: -1px;
     }
 
-    /* A slider is dragged, not pressed: the thumb grows under the pointer and
-       again while it is held, and neither moves the thumb off its value. */
-    @media (hover: hover) {
-      &:hover:where(:not([data-disabled])) {
-        @media (prefers-reduced-motion: no-preference) { scale: 1.06; }
-      }
-    }
-
-    &:is(:active, [data-dragging]):where(:not([data-disabled])) {
+    /* A slider is dragged, not pressed: the knob compresses under the grab and
+       comes back on release, and the thumb never moves off its value. */
+    &[data-dragging] {
       cursor: grabbing;
-      @media (prefers-reduced-motion: no-preference) { scale: 1.12; }
+
+      &::after {
+        @media (prefers-reduced-motion: no-preference) { scale: .9; }
+      }
     }
 
     &[data-disabled] {
@@ -66,11 +95,38 @@
     }
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot='slider-thumb']::after { transition: scale var(--motion-fast) var(--motion-ease); }
+  }
+
+  /* The value is the answer to the label's question, so it is read at the same
+     size and weight as the label and as the numbers in a progress bar — 12 in the
+     faint tone made it a caption. */
   [data-slot='slider-value'] {
-    color: var(--color-faint);
-    font-size: var(--text-xs);
+    color: var(--color-text);
+    font-size: var(--text-md);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
+
+  /* Marks are a composition, not a part: the SDK has no steps or marks slot, so
+     a legend under the rail is markup plus these two classes. Equal columns put
+     a middle mark at the rail's centre; the ends pin to the rail's ends, so
+     neither caption hangs outside the field. */
+  .slider-marks {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: calc(16 * var(--ui-unit));
+
+    & > :first-child { justify-self: start; }
+    & > :last-child { justify-self: end; }
+  }
+
+  .slider-mark:not(:first-child, :last-child) { justify-self: center; }
 
   [data-slot='slider'][data-disabled] {
     opacity: var(--opacity-disabled);
@@ -91,12 +147,18 @@
       background: Highlight;
     }
 
+    /* The thumb is an edge around a filled knob: without both, one of the two
+       halves disappears into the canvas. */
     [data-slot='slider-thumb'] {
       forced-color-adjust: none;
-      background: Canvas;
       border: 1px solid CanvasText;
+      background: Canvas;
 
-      /* A border defines the thumb. Only keyboard focus has an outline. */
+      &::after {
+        background: CanvasText;
+        box-shadow: none;
+      }
+
       &:has(:focus-visible) {
         outline: 1px solid Highlight;
         outline-offset: -2px;

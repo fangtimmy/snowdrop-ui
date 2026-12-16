@@ -3,14 +3,14 @@ import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, Slide
 export const meta = {
   order: 2,
   label: '区间',
-  note: '两个拇指共用一个轨道，值在同一行连起来读；步长 10 让预算落在整十档。',
+  note: '两个拇指共用一个轨道，中间那段就是区间；读数由两个值拼成一句，拇指不会互相穿过。',
 };
 
-export default function SliderPriceRange() {
+export default function SliderBudgetRange() {
   return (
-    <Slider defaultValue={[240, 680]} min={0} max={1000} step={10} aria-label="价格区间">
+    <Slider defaultValue={[240, 680]} min={0} max={1000} step={10} aria-label="月度预算" thumbAlignment="edge">
       <div className="spread">
-        <span className="field-label">价格区间</span>
+        <span className="field-label">月度预算（元）</span>
         <SliderValue />
       </div>
       <SliderControl>
