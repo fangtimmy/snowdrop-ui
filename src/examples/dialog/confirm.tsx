@@ -27,7 +27,7 @@ export default function DialogConfirm() {
           <DialogBackdrop />
           <DialogContent>
             <div className="stack">
-              <DialogTitle>删除「设计系统」？</DialogTitle>
+              <DialogTitle>删除「手册改版」？</DialogTitle>
               <DialogDescription>项目会移入回收站，30 天后永久删除。此操作无法撤销。</DialogDescription>
             </div>
             <div className="dialog-actions">
