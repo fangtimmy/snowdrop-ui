@@ -14,6 +14,8 @@ export type SectionMeta = {
   note: string;
   /** Short mark on the card wall, e.g. `块` for a prebuilt block. Absent means a plain component. */
   badge?: string;
+  /** A prebuilt block's file name: its source is `templates/blocks/<block>.tsx`. */
+  block?: string;
 };
 
 type Metadata = SectionMeta & { sdk: Array<{ module: string; names: string[] }> };

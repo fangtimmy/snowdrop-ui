@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Section } from '../sections/parts';
 import { sectionSiblings, type SectionEntry } from '../sections';
 import Examples from '../docs/examples';
+import BlockSource from '../docs/BlockSource';
 import { usePreviewSearch } from '../docs/theme';
 import { PropsTables, type Spec } from './PropsTables';
 import './component-page.css';
@@ -25,8 +26,10 @@ export default function ComponentPage({ section, specs }: {
     <main className="page component-page">
       <p className="component-group">{section.group}</p>
       <Section id={section.id} title={section.title} note={section.note}>
-        <Examples id={section.id} code />
+        <Examples id={section.id} code={!section.block} />
       </Section>
+
+      {section.block && <BlockSource id={section.block} />}
 
       <PropsTables specs={specs} />
 

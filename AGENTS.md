@@ -98,11 +98,14 @@ bun run props          # 用了新 SDK 模块时，生成属性表（新文件�
 预制块是**可复制的源码**，不是 npm 导出：包仍然只发 `styles/`。一个块 = 两个文件。
 
 1. `templates/blocks/<id>.tsx`——块本身。默认导出，**自包含**：所有状态写在文件里，只 import `@ui-sdk/react/*` 和本包的公开类名。不 import `src/` 里的任何东西，不 import 其它块。读者复制这一个文件就能用。
-2. `src/examples/<id>/<slug>.tsx`——每个变体一个示例文件（和组件同一套规则）；示例只负责渲染块，不重复块的代码。
-3. `src/sections/<id>.tsx`——`meta`（带 `badge: '块'`）加上块源码本身：
+2. `src/examples/<id>/<slug>.tsx`——每个变体一个示例文件，只负责挂上块（和组件同一套自包含规则，但这里允许 `import Block from '../../../templates/blocks/<id>'`）。
+3. `src/sections/<id>.tsx`——只有 meta，用 `block` 字段指向块的文​​件名：
 
 ```tsx
-export const meta = { id: 'app-shell', group: '模板', order: 47, title: '应用外壳', badge: '块', note: '侧栏、栏顶、内容区、可选侧面板；内容区滚动。' };
+export const meta = {
+  id: 'app-shell', group: '模板', order: 51, title: '应用外壳', badge: '块', block: 'app-shell',
+  note: '侧栏、栏顶、内容区、可选侧面板；内容区滚动。',
+};
 ```
 
 ```tsx
@@ -116,9 +119,7 @@ export default function AppShellInset() {
 }
 ```
 
-块页面的「源码」不是示例，而是 `templates/blocks/<id>.tsx` 本身：在 `ComponentPage` 之外的块页面里用 `?raw` 读它（一个 `<Snippet code={source} />` 放在所有示例下面）。示例文件的 `meta` 不写 `source` 字段。
-
-`badge: '块'` 是卡片墙上的标记；组件不加 badge。
+带 `block` 的页面不显示示例自己的代码（那是五行代码，没用）；它在示例下面显示 `templates/blocks/<id>.tsx` 的整个文件（`BlockSource` 用 `?raw` 读），所以看到的源码就是那个文件本身。
 
 块需要的结构样式**必须发布**：写进 `styles/compositions/<块名>.css`（文件已建好、已 import），类名用 `.块名` 和 `.块名-部位`。因为读者会单独复制那个 tsx，把它依赖的类留在不发布的 `templates/templates.css` 里等于没给。
 

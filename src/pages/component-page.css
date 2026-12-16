@@ -18,6 +18,28 @@
     font-size: var(--text-xs);
   }
 
+  /* A block's one file, under its variants: the thing to copy is the block, not
+     the example that mounts it. */
+  .block-source {
+    display: grid;
+    gap: 8px;
+    margin: 32px 0 0;
+  }
+
+  .block-source figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: baseline;
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+
+  .block-source figcaption code {
+    font-family: var(--font-mono);
+    color: var(--color-text);
+  }
+
   .component-source a {
     color: var(--color-muted);
     text-decoration: none;

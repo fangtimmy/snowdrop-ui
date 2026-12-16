@@ -67,5 +67,6 @@
 @import './compositions/action-bar.css' layer(compositions);
 @import './compositions/widget.css' layer(compositions);
 @import './compositions/file-tree.css' layer(compositions);
+@import './compositions/settings.css' layer(compositions);
 @import './compositions/charts.css' layer(compositions);
 @import './compositions/chat.css' layer(compositions);
