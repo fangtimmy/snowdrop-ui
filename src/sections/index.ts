@@ -14,6 +14,8 @@ export type SectionMeta = {
   order: number;
   title: string;
   note: string;
+  /** Short mark on the card wall, e.g. `块` for a prebuilt block. Absent means a plain component. */
+  badge?: string;
 };
 
 type Metadata = SectionMeta & { sdk: Array<{ module: string; names: string[] }> };

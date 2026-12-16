@@ -67,6 +67,47 @@ bun run props          # 用了新 SDK 模块时，生成属性表（新文件�
 1. `docs/components.md` 的段落（放进对应大节的末尾，含最小代码块和一句「什么时候用它」）。
 2. `tests/browser.ts` 的一个 `test(...)` 块：只断言状态（属性、焦点、取值、可见性），不测颜色和像素；不写 `waitForTimeout`；数字和 token 比或 `toBeCloseTo`。
 
+## 加一个预制块（block）
+
+预制块是**可复制的源码**，不是 npm 导出：包仍然只发 `styles/`。一个块 = 两个文件。
+
+1. `templates/blocks/<id>.tsx`——块本身。默认导出，**自包含**：所有状态写在文件里，只 import `@ui-sdk/react/*` 和本包的公开类名。不 import `src/` 里的任何东西，不 import 其它块。读者复制这一个文件就能用。
+2. `src/sections/<id>.tsx`——预览 + 源码：
+
+```tsx
+import source from '../../templates/blocks/app-shell.tsx?raw';
+import AppShell from '../../templates/blocks/app-shell';
+
+export const meta = { id: 'app-shell', group: '模板', order: 47, title: '应用外壳', badge: '块', note: '侧栏、栏顶、内容区、可选侧面板；内容区滚动。' };
+
+export default function Demo_app_shell() {
+  return (
+    <>
+      <Demo label="内嵌侧栏" wide><AppShell /></Demo>
+      <Demo label="浮动侧栏 + 右侧面板" wide><AppShell variant="floating" aside="详情" /></Demo>
+      <Snippet code={source} />
+    </>
+  );
+}
+```
+
+`badge: '块'` 是卡片墙上的标记；组件不加 badge。
+
+块需要的结构样式**必须发布**：写进 `styles/compositions/<块名>.css`（文件已建好、已 import），类名用 `.块名` 和 `.块名-部位`。因为读者会单独复制那个 tsx，把它依赖的类留在不发布的 `templates/templates.css` 里等于没给。
+
+变体照 HeroUI 的解剖做：一个 `variant` / `size` / `collapsed` 之类的 props，默认值就是最常见的样子，`data-*` 属性表达状态，尺寸用 CSS 变量而不是写死的宽。同一块内的变体必须改变**结构或密度**，不能只换颜色。
+
+## 质量线
+
+这一条比进度重要。
+
+- **内容是真的。** 整个手册共用一个虚构产品（设计系统团队的项目管理工具）：项目名、人名、日期、状态、数字沿用已有示例（林知、陈默、周野、设计系统、发布面板、2026-11-12）。不写 示例 1、Item 1、Lorem、foo。
+- **每个块至少三种状态**：数据齐全的常态、空态或加载态、一个边界（长标题、溢出、禁用、错误）。只有常态的块不算做完。
+- **不发明图标**。一个动作最多一个图标，`--icon-sm` 起，用 kubai duotone 或 lucide，和已有示例同风格。
+- **不加装饰**：不要渐变、毛玻璃、额外的阴影或圆角自拍；阴影只有 `--shadow-*`，圆角只有 `--radius-*`。
+- **对齐阶梯**：栏与控制 28/32/36，行 30/32/34/38，间距 `--space-*`。任何 `13px` 这种「看着差不多」的数都是错的。
+- **一个块一个职责**。块之间不互相 import；重复的结构宁可各写一遍，也不要为一个块加抽象层。
+
 ## 常见坑
 
 - 忘记 `bun run props`：`tests/docs.ts` 会因为「示例里的 SDK 组件没有属性表」失败。

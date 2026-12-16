@@ -51,6 +51,7 @@
     "docs": "bun scripts/docs.ts",
     "tokens": "bun scripts/tokens.ts",
     "props": "bun scripts/props.ts",
+    "shots": "bun scripts/shots.ts",
     "test": "bun run build && bun run test:built",
     "test:built": "bun test --timeout 30000 ./tests/browser.ts ./tests/docs.ts ./tests/snippets.ts ./tests/skins.ts",
     "test:visual": "bunx --bun playwright test tests/visual.ts",
