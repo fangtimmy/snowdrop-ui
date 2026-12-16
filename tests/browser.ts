@@ -963,6 +963,9 @@ test('select works from the keyboard', async () => {
   const trigger = owner.locator('[data-slot="select-trigger"]');
   const content = owner.locator('[data-slot="select-content"]');
   // The example starts open, so close it and let the keyboard open it again.
+  // Escape is delivered to whatever has focus: without focusing the trigger the
+  // dismissal depends on where the page happened to leave it.
+  await trigger.focus();
   await page.keyboard.press('Escape');
   await assertHidden(content);
   await trigger.focus();
@@ -1103,7 +1106,9 @@ test('pagination follows page changes', async () => {
 test('accordion opens one section at a time', async () => {
   await open('accordion');
   const triggers = page.locator('#example-accordion-basics [data-slot="accordion-trigger"]');
-  expect(await triggers.count()).toBe(3);
+  // The example is a lazy chunk: the frame is on the page before its three rows
+  // are, and a count read in that gap is zero on a slow runner.
+  await waitFor(() => triggers.count(), (count) => count === 3);
   await assertAttribute(triggers.nth(0), 'aria-expanded', 'true');
   await assertAttribute(triggers.nth(1), 'aria-expanded', 'false');
 
