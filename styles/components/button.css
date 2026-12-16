@@ -209,12 +209,31 @@
       --_shadow: none;
     }
 
+    /* An action that needs to be found without competing: no fill, one line.
+       It sits between secondary (neutral surface) and ghost (no surface) and is
+       what a page uses when a grey button on a grey panel disappears. */
+    &[data-variant='outline'] {
+      --_fg: var(--color-text);
+      --_bg: transparent;
+      --_line: var(--color-line);
+      --_hover: var(--color-subtle);
+      --_hover-line: var(--color-control-line-hover);
+      --_shadow: none;
+    }
+
     /* A destructive action that should not shout: the colour carries the
        meaning at rest, the fill only appears under the pointer. */
     &[data-variant='ghost'][data-tone='danger'] {
       --_fg: var(--color-danger);
       --_hover: var(--color-danger-soft);
       --_active: var(--color-danger-soft);
+    }
+
+    &[data-variant='outline'][data-tone='danger'] {
+      --_fg: var(--color-danger);
+      --_line: color-mix(in oklab, var(--color-danger) 38%, var(--color-control-line));
+      --_hover: var(--color-danger-soft);
+      --_hover-line: color-mix(in oklab, var(--color-danger) 55%, var(--color-control-line-hover));
     }
 
     &[data-variant='danger'],

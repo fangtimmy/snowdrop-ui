@@ -19,6 +19,7 @@ export const suites = {
       { key: 'button/primary', within: '#actions', role: 'button', name: '保存更改' },
       { key: 'button/secondary', within: '#actions', role: 'button', name: '取消' },
       { key: 'button/ghost', within: '#actions', role: 'button', name: '更多' },
+      { key: 'button/outline', within: '#actions', role: 'button', name: '导出' },
       { key: 'button/danger', within: '#actions', role: 'button', name: '删除' },
       { key: 'button/sm', within: '#sizes', role: 'button', name: '上传', index: 0 },
       { key: 'button/md', within: '#sizes', role: 'button', name: '上传', index: 1 },

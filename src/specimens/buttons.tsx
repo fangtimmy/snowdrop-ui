@@ -15,6 +15,7 @@ export default {
       items: [
         { label: 'primary', node: <Button data-variant="primary">保存更改</Button> },
         { label: 'secondary', node: <Button>取消</Button> },
+        { label: 'outline', node: <Button data-variant="outline">导出</Button> },
         { label: 'ghost', node: <Button data-variant="ghost">更多</Button> },
         { label: 'text', node: <Button data-variant="text">查看全部</Button> },
       ],
@@ -26,6 +27,7 @@ export default {
         { label: 'primary · danger', node: <Button data-variant="primary" data-tone="danger">删除项目</Button> },
         { label: 'danger', node: <Button data-variant="danger">永久删除</Button> },
         { label: 'ghost · danger', node: <Button data-variant="ghost" data-tone="danger">移出列表</Button> },
+        { label: 'outline · danger', node: <Button data-variant="outline" data-tone="danger">撤销归档</Button> },
         { label: 'tone accent', node: <Button data-tone="accent">分配给林知</Button> },
       ],
     },

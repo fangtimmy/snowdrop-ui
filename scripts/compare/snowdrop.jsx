@@ -16,7 +16,7 @@ const labels = ['概览', '成员', '活动'];
 createRoot(document.querySelector('main')).render(<>
   <section id="actions">
     <Button data-variant="primary">保存更改</Button><Button>取消</Button>
-    <Button data-variant="ghost">更多</Button><Button data-variant="primary" data-tone="danger">删除</Button>
+    <Button data-variant="ghost">更多</Button><Button data-variant="outline">导出</Button><Button data-variant="primary" data-tone="danger">删除</Button>
   </section>
   <section id="sizes">
     <Button data-size="sm" data-variant="primary">上传</Button><Button data-variant="primary">上传</Button>

@@ -31,7 +31,7 @@ export const SPECIMENS: SpecimenManifest[] = [
     id: 'buttons',
     css: ['styles/components/button.css'],
     covers: {
-      variant: ['primary', 'secondary', 'ghost', 'text', 'danger'],
+      variant: ['primary', 'secondary', 'outline', 'ghost', 'text', 'danger'],
       size: ['sm', 'lg', 'icon', 'icon-sm'],
       tone: ['accent', 'danger'],
     },
