@@ -1488,7 +1488,10 @@ heavy('resizing across the drawer breakpoint preserves the draft and selection',
   const docs = await browser.newPage({ viewport: { width: 1200, height: 850 }, reducedMotion: 'reduce' });
   try {
     await docs.goto(`${server.url.origin}/components/fields`);
-    const input = docs.locator('#fields input[name="projectName"]').first();
+    // Two examples on this page carry a field called `projectName`, and which one
+    // the DOM lists first is the page's business: the draft is typed into the one
+    // in the text-field example, so the test names that example.
+    const input = docs.locator('#example-fields-text input[name="projectName"]');
     await input.waitFor();
     await docs.evaluate(() => document.fonts.ready);
     await input.fill('draft-2026');
