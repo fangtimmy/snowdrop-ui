@@ -75,12 +75,21 @@ afterAll(async () => {
 // waits for in the passing case.
 async function waitFor<T>(read: () => Promise<T>, ok: (value: T) => boolean, timeout = 15000) {
   const start = Date.now();
+  let last: T | undefined;
   while (Date.now() - start < timeout) {
-    const value = await read();
-    if (ok(value)) return value;
+    last = await read();
+    if (ok(last)) return last;
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
-  throw new Error('Timed out waiting for value');
+  // The last reading is the diagnosis: a CI log that says only "timed out" sends
+  // the next hour to a machine that cannot reproduce it.
+  throw new Error(`Timed out waiting for value; last saw ${(() => {
+    try {
+      return JSON.stringify(last);
+    } catch {
+      return String(last);
+    }
+  })()}`);
 }
 
 async function assertVisible(locator: Locator) {
@@ -732,13 +741,19 @@ const overlays: Overlay[] = [
 
 // One page and one colour scheme per test: the audit is scoped to the panel that
 // just opened, which is both the thing that can regress and the cheap half of the
-// tree. Each overlay is opened on its own page. Eight overlays in one test took
-// 41s on CI's WebKit — past the per-test budget, and a timeout says nothing about
-// accessibility — so the list is audited in halves.
-const HALF = Math.ceil(overlays.length / 2);
+// tree. Each overlay is opened on its own page. Two at a time, not eight: eight
+// took 41s of CI's WebKit budget, and a test that times out says nothing about
+// accessibility. Pairing also stops a slow date picker from spending the budget
+// of the dialog queued behind it.
+const GROUPS: Overlay[][] = [];
+for (const overlay of overlays) {
+  const last = GROUPS[GROUPS.length - 1];
+  if (last && last.length < 2) last.push(overlay);
+  else GROUPS.push([overlay]);
+}
 for (const colorScheme of ['light', 'dark'] as const) {
-  for (const [index, group] of [overlays.slice(0, HALF), overlays.slice(HALF)].entries()) {
-    heavy(`every overlay is accessible when open (${colorScheme}, ${index + 1}/2)`, async () => {
+  for (const [index, group] of GROUPS.entries()) {
+    heavy(`every overlay is accessible when open (${colorScheme}, ${index + 1}/${GROUPS.length})`, async () => {
       const context = await browser.newContext({ colorScheme, reducedMotion: 'reduce' });
       try {
         const auditPage = await context.newPage();
@@ -1232,18 +1247,21 @@ test('a vertical slider runs bottom-up and takes its column, not the page', asyn
 
 test('progress exposes its value', async () => {
   await open('progress');
-  const rings = page.locator('#progress [data-shape="circle"]');
+  // Scoped by example, not by "the first one on the page": which example the
+  // page mounts first is the page's business, and a test that means "the ring"
+  // should say so.
+  const rings = page.locator('#example-progress-indeterminate [data-shape="circle"]');
   await assertAttribute(rings.first(), 'aria-valuenow', '72');
   // A gauge inside a block is still one progressbar per ring, and the one that
   // reports no value is the indeterminate ring, not whichever renders last.
-  const unknown = page.locator('#progress [data-shape="circle"][data-indeterminate]');
+  const unknown = page.locator('#example-progress-indeterminate [data-shape="circle"][data-indeterminate]');
   await assertVisible(unknown.locator('[data-slot="progress-indicator"]'));
   expect(await unknown.getAttribute('aria-valuenow')).toBeNull();
   expect(await unknown.getAttribute('data-indeterminate')).not.toBeNull();
 
-  const bar = page.locator('#progress [data-slot="progress"]').first();
-  expect(await bar.getAttribute('aria-valuenow')).toBe('64');
-  expect(await bar.getAttribute('aria-valuemax')).toBe('100');
+  const bar = page.locator('#example-progress-uploading [data-slot="progress"]');
+  await assertAttribute(bar, 'aria-valuenow', '64');
+  await assertAttribute(bar, 'aria-valuemax', '100');
 });
 
 test('toasts show their type, keep a short stack, and dismiss', async () => {
