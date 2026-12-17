@@ -620,9 +620,8 @@
 | `data-filled` | （存在即可） | `components/rating.css` |
 | `data-partial` | （存在即可） | `components/rating.css` |
 | `data-hovering` | （存在即可） | `components/resizable.css`、`components/scroll-area.css` |
+| `data-overflow-x` | （存在即可） | `components/scroll-area.css` |
 | `data-overflow-y` | （存在即可） | `components/scroll-area.css` |
-| `data-at-y-start` | （存在即可） | `components/scroll-area.css` |
-| `data-at-y-end` | （存在即可） | `components/scroll-area.css` |
 | `data-scrolling` | （存在即可） | `components/scroll-area.css` |
 | `data-placeholder` | （存在即可） | `components/select.css` |
 | `data-index` | `1` | `components/slider.css` |

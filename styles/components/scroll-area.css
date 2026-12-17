@@ -4,40 +4,26 @@
      the keyboard and find-in-page never pass through here. */
   [data-slot='scroll-area'] {
     min-inline-size: 0;
-    /* One fade length for both edges. 40 is the reference's `--scroll-shadow-size`
-       and a rung of the space ladder here; the mask spends it on whichever edge
-       still has content behind it. */
-    --_fade: var(--space-10);
+    --_fade: min(var(--space-12), 25%);
+    --_start: min(var(--_fade), var(--scroll-area-overflow-x-start, 0px));
+    --_end: min(var(--_fade), var(--scroll-area-overflow-x-end, 0px));
+    --_top: min(var(--_fade), var(--scroll-area-overflow-y-start, 0px));
+    --_bottom: min(var(--_fade), var(--scroll-area-overflow-y-end, 0px));
   }
 
-  /* The reference draws this as `scroll-shadow--fade`: a list cut off mid-row
-     reads as "keep scrolling" rather than as a row somebody forgot to finish.
-     The mask goes on the viewport, not on the root, because the scrollbar is the
-     viewport's sibling — so the bar never fades with the content under it, and
-     no extra opaque lane is needed to hold it back. Which edge fades is the
-     SDK's own reading (`data-at-y-start` / `data-at-y-end`, present when the view
-     is parked at that end): a list scrolled to its end has no mask there, and a
-     list that fits has no mask at all. */
-  [data-slot='scroll-area'][data-overflow-y]:not([data-at-y-start]) > [data-slot='scroll-area-viewport'] {
-    --_fade-start: var(--_fade);
-  }
+  [data-slot='scroll-area-viewport']:is([data-overflow-x], [data-overflow-y]) {
+    --_direction: to right;
+    --_soft: color-mix(in srgb, currentColor 75%, transparent);
+    mask-image:
+      linear-gradient(var(--_direction),
+        transparent, var(--_soft) calc(var(--_start) * .55), currentColor var(--_start),
+        currentColor calc(100% - var(--_end)), var(--_soft) calc(100% - var(--_end) * .55), transparent),
+      linear-gradient(to bottom,
+        transparent, var(--_soft) calc(var(--_top) * .55), currentColor var(--_top),
+        currentColor calc(100% - var(--_bottom)), var(--_soft) calc(100% - var(--_bottom) * .55), transparent);
+    mask-composite: intersect;
 
-  [data-slot='scroll-area'][data-overflow-y]:not([data-at-y-end]) > [data-slot='scroll-area-viewport'] {
-    --_fade-end: var(--_fade);
-  }
-
-  /* Both stops collapse to a hard edge when that side has nothing behind it, so
-     one gradient covers the three cases. `currentColor` is the opaque stop: a
-     mask reads alpha only, and no theme colour belongs in it. */
-  [data-slot='scroll-area'][data-overflow-y]:where(:not([data-at-y-start]), :not([data-at-y-end]))
-    > [data-slot='scroll-area-viewport'] {
-    mask-image: linear-gradient(
-      to bottom,
-      transparent,
-      currentColor var(--_fade-start, 0px),
-      currentColor calc(100% - var(--_fade-end, 0px)),
-      transparent
-    );
+    &:dir(rtl) { --_direction: to left; }
   }
 
   [data-slot='scroll-area-viewport'] {
