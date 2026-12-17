@@ -79,6 +79,7 @@
     "@ui-sdk/core": "0.1.0-beta.25",
     "@ui-sdk/react": "0.1.0-beta.25",
     "@vitejs/plugin-react": "^5.1.4",
+    "fflate": "^0.8.4",
     "kubai-icons-react": "^0.24.0",
     "lucide-react": "^0.548.0",
     "oxlint": "^1.98.0",

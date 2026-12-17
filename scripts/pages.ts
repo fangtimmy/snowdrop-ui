@@ -1,6 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PAGES } from '../src/docs/nav';
+import { catalog } from '../templates/apps/catalog';
 import { inspectSection } from './section-metadata';
 
 // GitHub Pages serves directory indexes with a successful HTTP status. Keep the
@@ -19,6 +20,7 @@ function emit(path: string, label: string) {
 }
 
 for (const { path, label } of PAGES) emit(path, label);
+for (const app of catalog) emit('/templates/' + app.id, app.title);
 for (const name of readdirSync('src/sections').sort()) {
   if (!name.endsWith('.tsx')) continue;
   const path = join('src/sections', name);

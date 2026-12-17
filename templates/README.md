@@ -1,4 +1,20 @@
-# 页面模板
+# 应用模板与预制块
+
+在手册打开 `/templates`，可搜索应用、切换桌面 / 平板 / 手机预览，或独立打开。点「源码」可切换文件并下载整个 Atlas 示例工程。解压后运行 `bun install`、`bun run dev`，构建用 `bun run build`。工程包含当前样式、动效和 SDK 补丁，入口决定默认场景。
+
+| 路径（相对 `/templates/`） | 可以尝试 |
+| --- | --- |
+| `projects`、`dashboard`、`settings` | 同一个工作区的三个入口。新增任务、调整阶段、查看到期分布、编辑成员角色和通知偏好。 |
+| `inbox`、`chat` | 收藏、归档、保存草稿、附加文本、模拟收发邮件和流式回复。 |
+| `files`、`knowledge` | 整理文件和文章、讨论、还原旧版本、导入和导出文本。 |
+| `crm`、`finance` | 跟进客户、记录收支、调整预算、筛选和导出 CSV。 |
+| `console` | 分环境模拟部署、查看日志和回滚。 |
+
+数据保存在当前站点的 localStorage，使用 `snowdrop:atlas:v1:` 前缀。演示不连接邮件、模型、部署或身份服务。账户菜单的「恢复演示数据」会清空所有 Atlas 场景的本地修改。仅使用演示数据。
+
+`blocks/` 下每个 TSX 可单独复制，依赖已发布的组合样式，不依赖手册或其它块。`apps/` 是多文件应用，保留相对路径。两者都不作为 React 组件从 npm 导出。更新画廊图片时先构建手册，再运行 `bun scripts/template-shots.ts projects dashboard`（参数是场景 ID）。
+
+## 原有页面骨架
 
 两套可直接复制的页面骨架，使用 `snowdrop-ui` 的样式和 UI SDK 组件。
 

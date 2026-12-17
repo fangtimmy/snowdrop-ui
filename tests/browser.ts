@@ -1491,6 +1491,46 @@ pageTest('table selection spans filters and undo restores the deleted selection'
   await assertVisible(example.getByRole('button', { name: '设计系统的操作' }));
 });
 
+pageTest('Atlas moves a new task across views and keeps it after reload', async (page) => {
+  await page.goto(server.url.origin + '/templates/projects');
+  await page.getByRole('button', { name: '新建任务' }).click();
+  const task = '核对发布清单与回滚窗口';
+  await page.getByLabel('任务名称').fill(task);
+  await page.getByRole('button', { name: '创建任务' }).click();
+  await page.getByRole('button', { name: task }).click();
+  await page.getByRole('combobox', { name: '阶段' }).selectOption({ label: '已完成' });
+  await page.getByRole('button', { name: '保存更改' }).click();
+  await page.locator('.kanban-card').filter({ hasText: task }).waitFor();
+  await page.reload();
+  await page.getByRole('button', { name: /任务列表/ }).click();
+  await page.getByRole('searchbox', { name: '搜索任务' }).fill(task);
+  await assertVisible(page.getByRole('row').filter({ hasText: task }).getByText('已完成'));
+});
+
+pageTest('Atlas mobile project shortcut closes the drawer and filters the board', async (page) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto(server.url.origin + '/templates/settings');
+  await page.getByRole('button', { name: '切换导航' }).click();
+  const drawer = page.getByRole('dialog');
+  await drawer.getByRole('button', { name: /计费后台/ }).click();
+  await drawer.waitFor({ state: 'hidden' });
+  await assertVisible(page.getByRole('heading', { name: '看板', exact: true }));
+  expect(await page.getByLabel('按项目筛选').inputValue()).toBe('计费后台');
+});
+
+pageTest('Atlas gallery previews an app and offers its sources', async (page) => {
+  await page.goto(server.url.origin + '/templates');
+  await page.getByLabel('搜索模板').fill('收件箱');
+  await page.getByRole('button', { name: '预览收件箱' }).click();
+  await page.getByRole('button', { name: '手机', exact: true }).click();
+  await assertVisible(page.frameLocator('iframe[title="收件箱"]').getByRole('button', { name: '写邮件' }));
+  await page.getByRole('button', { name: '源码', exact: true }).click();
+  await page.getByLabel('源码文件').selectOption('apps/messages.tsx');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: '下载 ZIP' }).click();
+  expect((await download).suggestedFilename()).toBe('atlas-inbox.zip');
+});
+
 pageTest('the release panel reads its blockers as data', async (page) => {
   await open(page, 'release-panel');
   const ready = page.locator('#example-release-panel-ready');

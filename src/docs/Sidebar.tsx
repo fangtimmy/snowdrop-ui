@@ -56,7 +56,7 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
     if (!items.length) return null;
     return (
       <>
-        <div className="nav-group">{label}</div>
+        <div className="nav-group">{label === '模板' ? '预制块' : label}</div>
         {items.map((item) => (
           <NavLink key={item.path} to={{ pathname: item.path, search }} end className="nav-item">
             <item.icon size={16} trigger="auto" />
@@ -83,6 +83,7 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
         {renderGroup('主题')}
         {renderGroup('基础')}
 
+        {renderGroup('应用')}
         <div className="nav-group">组件</div>
         <div className="nav-disclosure">
           {/* The label navigates to the gallery; the caret is its own control. A

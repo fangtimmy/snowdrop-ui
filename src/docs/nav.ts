@@ -8,6 +8,7 @@ export const PAGES = [
   { id: 'theming', path: '/theming', group: '主题', label: '主题与皮肤', icon: Moon, source: 'theming.md' },
   { id: 'skins', path: '/skins', group: '主题', label: '皮肤工坊', icon: Pipette },
   { id: 'components', path: '/components', group: '组件', label: '组件总览', icon: Blocks },
+  { id: 'templates', path: '/templates', group: '应用', label: '应用模板', icon: Layers },
   { id: 'reference', path: '/reference', group: '参考', label: 'Token 参考', icon: Droplet, source: 'reference.md' },
 ] as const;
 

@@ -14,6 +14,7 @@ import { AccessibilityPage, ArchitecturePage, ReferencePage, StartPage, ThemingP
 import { ComponentRoute } from './pages/ComponentRoute';
 
 const ShotPage = lazy(() => import('./pages/ShotPage'));
+const Application = lazy(() => import('./pages/Application'));
 
 const views = {
   start: StartPage,
@@ -22,6 +23,7 @@ const views = {
   theming: ThemingPage,
   skins: lazy(() => import('./pages/Skins')),
   components: lazy(() => import('./App')),
+  templates: lazy(() => import('./pages/Templates')),
   reference: ReferencePage,
 };
 
@@ -60,6 +62,7 @@ createRoot(document.getElementById('root')!).render(
 function Handbook() {
   return (
     <Routes>
+      <Route path="templates/:id" element={<Suspense fallback={<p>载入应用…</p>}><Application /></Suspense>} />
       <Route path="shot/:id" element={<Suspense fallback={null}><ShotPage /></Suspense>} />
       <Route path="skins" element={
         <LoadBoundary fallback={<a href="">重新加载皮肤工坊</a>}>
