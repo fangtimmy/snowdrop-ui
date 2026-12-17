@@ -1,154 +1,185 @@
 @scope ([data-ui]) {
-  /* A slider is a field: the question and its answer share the top row, the
-     control sits under them, and the marks are the caption row. 4 is the same
-     gap `.field` puts between a label and its control. */
   [data-slot='slider'] {
-    /* The thumb sits in the rail, so the rail is read in two places. */
     --_rail: calc(20 * var(--ui-unit));
-    --_thumb-length: calc(28 * var(--ui-unit));
-    --_thumb-travel: calc(var(--_thumb-length) / 2);
+    --_length: calc(28 * var(--ui-unit));
+    --_thickness: calc(16 * var(--ui-unit));
+    --_half: calc(var(--_length) / 2);
+    --_inset: calc(2 * var(--ui-unit));
+    --_fill: var(--color-accent);
+    --_focus: var(--color-accent-solid);
+    --slider-track-background: var(--color-default);
 
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
     inline-size: 100%;
+    min-inline-size: 0;
+
+    &[data-disabled] { opacity: var(--opacity-disabled); }
+
+    &[data-orientation='vertical'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      block-size: 100%;
+      min-block-size: calc(160 * var(--ui-unit));
+      text-align: center;
+    }
   }
 
-  /* Presses land here. The band is the small control step even though the rail
-     inside it is 20: a rail-height hit area would be under the 24 floor. */
   [data-slot='slider-control'] {
     position: relative;
     display: flex;
     align-items: center;
     block-size: var(--control-xs);
     touch-action: none;
+    cursor: pointer;
+
+    &[data-orientation='vertical'] {
+      flex: 1;
+      flex-direction: column;
+      align-self: center;
+      inline-size: var(--control-xs);
+      block-size: auto;
+    }
   }
 
-  /* The rail is 20: thicker than the 8 the bar and the meter use, which is the
-     one place in this family where a value line is not a hairline. Those two
-     report a reading and only ever fill from one end; a slider is a control the
-     thumb has to sit *in*, so the rail takes the thumb's height instead of lying
-     under it. The family still reads as one set — same grey, same pill radius,
-     same marks under it — and HeroUI 3.2.9 draws the same 20 pill. */
-  /* The rail reserves half a thumb at each end as a transparent border, and
-     paints only its padding box. The SDK's edge alignment maps the thumb centre
-     across the travel between those insets, while its indicator fills a
-     percentage of the track's padding box — without the reserved border the
-     two scales disagree (a short vertical rail was off by 8 units at a fifth).
-     The visible rail therefore runs between the two end thumb centres. */
   [data-slot='slider-track'] {
     position: relative;
+    display: grid;
+    grid-template-columns: var(--_half) 1fr var(--_half);
     flex: 1;
-    box-sizing: border-box;
     block-size: var(--_rail);
-    border-block: 0 solid transparent;
-    border-inline: var(--_thumb-travel) solid transparent;
     border-radius: var(--radius-pill);
-    background: transparent;
-    overflow: visible;
+    background: var(--slider-track-background);
 
-    /* The visible rail is the padding box between the two reserved ends, painted
-       as a pill of its own: a background clipped to the border box would lose the
-       rounded corners where the transparent border begins. */
+    &[data-orientation='vertical'] {
+      grid-template-columns: auto;
+      grid-template-rows: var(--_half) 1fr var(--_half);
+      inline-size: var(--_rail);
+      block-size: auto;
+    }
+  }
+
+  [data-slot='slider-indicator'] {
+    grid-column: 2 / 3;
+    background: var(--_fill);
+    pointer-events: none;
+
+    &[data-orientation='vertical'] {
+      grid-column: auto;
+      grid-row: 2 / 3;
+    }
+  }
+
+  [data-slot='slider']:not(:has([data-slot='slider-thumb'][data-index='1'])) [data-slot='slider-indicator'] {
     &::before {
       content: '';
       position: absolute;
-      inset: 0;
-      border-radius: var(--radius-pill);
-      background: var(--color-default);
-      pointer-events: none;
+      inset-block: 0;
+      inset-inline-end: 100%;
+      inline-size: var(--_half);
+      border-start-start-radius: var(--radius-pill);
+      border-end-start-radius: var(--radius-pill);
+      background: inherit;
+    }
+
+    &[data-orientation='vertical']::before {
+      inset: 100% 0 auto;
+      inline-size: auto;
+      block-size: var(--_half);
+      border-radius: 0 0 var(--radius-pill) var(--radius-pill);
     }
   }
 
-  /* The fill ends *under* the thumb, so only the end at the rail's own capsule is
-     round. A pill end drawn at the thumb's centre curves away from the thumb's
-     round corner and leaves a wedge of grey rail in each corner of the join — the
-     notch that made the fill look like a separate object sitting beside the knob.
-     The end that meets the thumb is square and stays covered by it; the end at the
-     rail's start is the rail's own capsule. */
-  [data-slot='slider-indicator'] {
-    border-start-start-radius: var(--radius-pill);
-    border-end-start-radius: var(--radius-pill);
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
-    background: var(--color-accent);
-  }
-
-  /* Turned, the fill grows along the block axis from the bottom: the rounded end is
-     the rail's lower capsule and the square one is the end under the thumb. */
-  [data-orientation='vertical'] [data-slot='slider-indicator'] {
-    border-start-start-radius: 0;
-    border-start-end-radius: 0;
-    border-end-start-radius: var(--radius-pill);
-    border-end-end-radius: var(--radius-pill);
-  }
-
-  /* A range fills between two thumbs, so both ends sit under a thumb: neither is
-     the rail's capsule and both are square. The second thumb is what says so. */
-  [data-slot='slider']:has([data-slot='slider-thumb'][data-index='1']) [data-slot='slider-indicator'] {
-    border-radius: 0;
-  }
-
-  /* The thumb is a pill in the accent with a knob inside it. The rim is what
-     keeps the thumb visible where it stands on the unfilled rail; the knob is
-     what keeps it visible where it stands on the accent fill. One disc of a
-     single colour reads as a hole in the rail from one side or the other.
-
-     It is 28 by the rail's 20 — the reference's thumb width — and the knob is
-     24 by 14, a 2 rim on every side, which is also what keeps the focus line, 1
-     in from the edge, clear of the knob instead of merging with it. The examples
-     pass `thumbAlignment="edge"` so the thumb stays inside the rail at 0 and
-     100; the SDK's default centres it on the value and lets half hang out.
-   */
   [data-slot='slider-thumb'] {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: var(--_thumb-length);
-    block-size: var(--_rail);
+    inline-size: var(--_length);
+    block-size: var(--_thickness);
     border-radius: var(--radius-pill);
-    background: var(--color-accent);
     cursor: grab;
 
-    &::after {
+    &::before, &::after {
       content: '';
-      inline-size: calc(24 * var(--ui-unit));
-      block-size: calc(14 * var(--ui-unit));
-      border-radius: var(--radius-pill);
+      position: absolute;
+      z-index: -1;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    &::before {
+      inset: calc(-1 * var(--_inset)) 0;
+      background: var(--_fill);
+    }
+
+    &::after {
+      inset: 0 var(--_inset);
       background: var(--color-thumb);
-      box-shadow: var(--shadow-knob);
     }
 
-    /* The range input fills the thumb but is clipped inside it, so focus is a
-       line inside the pill instead of a halo around it — the same rule as the
-       checkbox's, and it takes the fill's ink for the same reason. -1, not -2:
-       the knob starts 2 in from the edge, and the line has to stay clear of it. */
+    &[data-orientation='vertical'] {
+      inline-size: var(--_thickness);
+      block-size: var(--_length);
+
+      &::before { inset: 0 calc(-1 * var(--_inset)); }
+      &::after { inset: var(--_inset) 0; }
+    }
+
     &:has(:focus-visible) {
-      outline: 1px solid var(--color-on-accent);
-      outline-offset: -1px;
+      outline: 1px solid var(--_focus);
+      outline-offset: -2px;
     }
+  }
 
-    /* A slider is dragged, not pressed: the knob compresses under the grab and
-       comes back on release, and the thumb never moves off its value. */
-    &[data-dragging] {
-      cursor: grabbing;
+  :is([data-slot='slider-control'], [data-slot='slider-thumb']) {
+    &[data-dragging] { cursor: grabbing; }
+    &[data-disabled] { cursor: not-allowed; }
+  }
 
-      &::after {
-        @media (prefers-reduced-motion: no-preference) { scale: .9; }
-      }
+  [data-slot='slider']:has([aria-readonly='true']) :is([data-slot='slider-control'], [data-slot='slider-thumb']) {
+    cursor: default;
+  }
+
+  [data-slot='slider']:is([data-variant='ring'], [data-variant='color'], [data-variant='line']) {
+    --_thickness: var(--_rail);
+    --_focus: var(--color-text);
+
+    [data-slot='slider-thumb']::before { content: none; }
+
+    [data-slot='slider-thumb']::after {
+      inset: 0;
+      background: transparent;
+      border: var(--_inset) solid var(--color-thumb);
+      box-shadow: var(--shadow-thumb);
     }
+  }
 
-    &[data-disabled] {
-      cursor: not-allowed;
+  [data-slot='slider'][data-variant='color'] {
+    --_length: var(--_rail);
+
+    [data-slot='slider-indicator'] { display: none; }
+
+    [data-slot='slider-thumb']::after {
+      inset: var(--_inset);
+      border-width: calc(3 * var(--ui-unit));
+    }
+  }
+
+  [data-slot='slider'][data-variant='line'] {
+    --_rail: calc(4 * var(--ui-unit));
+    --_length: calc(18 * var(--ui-unit));
+    --_thickness: var(--_length);
+
+    [data-slot='slider-thumb']::after {
+      background: var(--color-thumb);
+      border: 1px solid var(--color-control-line-hover);
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
     [data-slot='slider-thumb']::after { transition: scale var(--motion-fast) var(--motion-ease); }
+    [data-slot='slider-thumb'][data-dragging]::after { scale: .9; }
   }
 
-  /* The value is the answer to the label's question, so it is read at the same
-     size and weight as the label and as the numbers in a progress bar — 12 in the
-     faint tone made it a caption. */
   [data-slot='slider-value'] {
     color: var(--color-text);
     font-size: var(--text-md);
@@ -156,11 +187,9 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Equal thumb widths put each caption on its travel coordinate in both directions. */
   .slider-marks {
     display: flex;
     justify-content: space-between;
-    min-inline-size: 0;
     color: var(--color-muted);
     font-size: var(--text-xs);
     font-variant-numeric: tabular-nums;
@@ -168,100 +197,28 @@
   }
 
   .slider-mark {
-    flex: 0 1 var(--_thumb-length);
+    flex: 0 1 var(--_length);
     min-inline-size: 0;
     text-align: center;
   }
 
-  [data-slot='slider'][data-disabled] {
-    opacity: var(--opacity-disabled);
-  }
-
-  /* A vertical slider is the same four parts turned: the rail takes the height
-     its parent gives it, the control is the 24 band across that rail, and the
-     thumb is 20 by 28 with a 14 by 24 knob — the pill rotated, same 2 rim, same
-     1 focus line inside it. Nothing is re-composed, so a page can turn one on
-     and keep the rest of the family.
-
-     The SDK asks the page for a height. A bare vertical slider has none, so it
-     floors at 160: a rail with no travel is not a control. 100% wins where the
-     page does give one, which is the documented use. */
-  [data-slot='slider'][data-orientation='vertical'] {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    inline-size: 100%;
-    block-size: 100%;
-    gap: var(--space-2);
-    /* The reading and the name are centred lines across the column, the way the
-       reference centres them; only the rail and its hit band stay narrow. */
-    text-align: center;
-
-    min-block-size: calc(160 * var(--ui-unit));
-  }
-
-  [data-orientation='vertical'] [data-slot='slider-control'] {
-    align-self: center;
-    flex: 1;
-    flex-direction: column;
-    justify-content: center;
-    inline-size: var(--control-xs);
-    block-size: auto;
-  }
-
-  [data-orientation='vertical'] [data-slot='slider-track'] {
-    align-self: center;
-    flex: 1;
-    inline-size: var(--_rail);
-    block-size: auto;
-    border-block: var(--_thumb-travel) solid transparent;
-    border-inline: 0 solid transparent;
-  }
-
-  [data-orientation='vertical'] [data-slot='slider-thumb'] {
-    inline-size: var(--_rail);
-    block-size: var(--_thumb-length);
-
-    &::after {
-      inline-size: calc(14 * var(--ui-unit));
-      block-size: calc(24 * var(--ui-unit));
-    }
-  }
-
   @media (forced-colors: active) {
-    /* The rail and what fills it are backgrounds, which forced colours repaint as
-       the canvas: the track keeps a CanvasText edge and the fill a Highlight one,
-       the same pairing progress and meter use. */
+    [data-slot='slider-control'] {
+      forced-color-adjust: none;
+      --_fill: Highlight;
+      --_focus: Highlight;
+    }
+
     [data-slot='slider-track'] {
-      forced-color-adjust: none;
-      &::before {
-        background: Canvas;
-        outline: 1px solid CanvasText;
-        outline-offset: -1px;
-      }
+      background: Canvas;
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
     }
 
-    [data-slot='slider-indicator'] {
-      forced-color-adjust: none;
-      background: Highlight;
-    }
-
-    /* The thumb is an edge around a filled knob: without both, one of the two
-       halves disappears into the canvas. */
-    [data-slot='slider-thumb'] {
-      forced-color-adjust: none;
+    [data-slot='slider'] [data-slot='slider-control'] [data-slot='slider-thumb']::after {
       border: 1px solid CanvasText;
       background: Canvas;
-
-      &::after {
-        background: CanvasText;
-        box-shadow: none;
-      }
-
-      &:has(:focus-visible) {
-        outline: 1px solid Highlight;
-        outline-offset: -2px;
-      }
+      box-shadow: none;
     }
   }
 }

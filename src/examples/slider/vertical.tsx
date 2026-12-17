@@ -3,7 +3,7 @@ import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, Slide
 export const meta = {
   order: 4,
   label: '纵向',
-  note: '流量按环境排成三列：轨道竖起来，读数在上、名字在下，上下方向键改值，拖的是同一根拇指。',
+  note: '分别调节三个环境的流量比例，按 ↑ 增加，按 ↓ 减少。',
 };
 
 const lanes = [
@@ -16,9 +16,7 @@ export default function SliderVertical() {
   return (
     <div className="row">
       {lanes.map((lane) => (
-        // The column the page would give it: a vertical slider takes its width
-        // from here, not from the rail.
-        <div key={lane.label} style={{ inlineSize: '96px' }}>
+        <div key={lane.label} style={{ flex: '1 1 0', maxInlineSize: 'calc(96 * var(--ui-unit))' }}>
           <Slider
             defaultValue={lane.value}
             min={0}

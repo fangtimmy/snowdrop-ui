@@ -1302,15 +1302,26 @@ test('slider keeps the thumb inside the rail, its marks in order, and a disabled
 
   // `thumbAlignment="edge"` is what the examples use, and what the rail's pill
   // shape needs: at either end the thumb must stay between the rail's edges.
-  const thumb = slider.locator('[data-slot="slider-thumb"]');
-  const track = slider.locator('[data-slot="slider-track"]');
-  await slider.locator('[data-slot="slider-thumb-input"]').focus();
-  await page.keyboard.press('Home');
-  const [edge, rail] = [await thumb.boundingBox(), await track.boundingBox()];
-  expect(edge!.x).toBeGreaterThanOrEqual(rail!.x - 0.5);
-  await page.keyboard.press('End');
-  const [far, end] = [await thumb.boundingBox(), await track.boundingBox()];
-  expect(far!.x + far!.width).toBeLessThanOrEqual(end!.x + end!.width + 0.5);
+  const input = slider.locator('[data-slot="slider-thumb-input"]');
+  await input.focus();
+  for (const key of ['Home', 'End'] as const) {
+    await page.keyboard.press(key);
+    const geometry = await slider.evaluate((el) => {
+      const box = (selector: string) => {
+        const rect = el.querySelector(selector)!.getBoundingClientRect();
+        return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+      };
+      return { rail: box('[data-slot="slider-track"]'), thumb: box('[data-slot="slider-thumb"]') };
+    });
+    expect(geometry.thumb.x).toBeGreaterThanOrEqual(geometry.rail.x - 0.5);
+    expect(geometry.thumb.x + geometry.thumb.width).toBeLessThanOrEqual(
+      geometry.rail.x + geometry.rail.width + 0.5,
+    );
+    expect(geometry.thumb.y).toBeGreaterThanOrEqual(geometry.rail.y - 0.5);
+    expect(geometry.thumb.y + geometry.thumb.height).toBeLessThanOrEqual(
+      geometry.rail.y + geometry.rail.height + 0.5,
+    );
+  }
 
   // Disabled: out of the tab order, and the value is still text rather than a
   // position the reader has to estimate from the thumb.
@@ -1368,11 +1379,12 @@ test('a vertical slider runs bottom-up and takes its column, not the page', asyn
   const { rail: turnedRail, thumb } = await column.evaluate((el) => {
     const box = (selector: string) => {
       const rect = el.querySelector(selector)!.getBoundingClientRect();
-      return { width: rect.width, height: rect.height };
+      return { x: rect.x, width: rect.width, height: rect.height };
     };
     return { rail: box('[data-slot="slider-track"]'), thumb: box('[data-slot="slider-thumb"]') };
   });
-  expect(thumb.width).toBeCloseTo(turnedRail.width, 0);
+  expect(thumb.x + thumb.width / 2).toBeCloseTo(turnedRail.x + turnedRail.width / 2, 0);
+  expect(thumb.width).toBeLessThan(turnedRail.width);
   expect(thumb.height).toBeGreaterThan(thumb.width);
 });
 
@@ -1396,6 +1408,29 @@ test('progress exposes its value', async () => {
 });
 
 test('toasts show their type, keep a short stack, and dismiss', async () => {
+test('slider variants keep every handle on its horizontal travel', async () => {
+  await open('slider');
+  const variants = page.locator('#example-slider-variants [data-slot="slider"]');
+  expect(await variants.count()).toBe(3);
+  expect(await variants.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-variant'))))
+    .toEqual(['ring', 'line', 'color']);
+
+  for (let index = 0; index < await variants.count(); index++) {
+    const slider = variants.nth(index);
+    const input = slider.locator('[data-slot="slider-thumb-input"]');
+    await input.focus();
+    for (const key of ['Home', 'End'] as const) {
+      await page.keyboard.press(key);
+      const { rail, thumb } = await slider.evaluate((el) => {
+        const box = (selector: string) => el.querySelector(selector)!.getBoundingClientRect();
+        return { rail: box('[data-slot="slider-track"]'), thumb: box('[data-slot="slider-thumb"]') };
+      });
+      expect(thumb.left).toBeGreaterThanOrEqual(rail.left - 0.5);
+      expect(thumb.right).toBeLessThanOrEqual(rail.right + 0.5);
+    }
+  }
+});
+
   await open('toasts');
   // Each example owns a separate queue.
   const feedback = page.locator('#example-toasts-feedback');

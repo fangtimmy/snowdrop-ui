@@ -105,13 +105,14 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 </Slider>
 ```
 
-滑块来自 `@ui-sdk/react/slider`：`Slider` 管值、键盘和表单，`SliderControl` 收按压，`SliderTrack` / `SliderIndicator` 是轨道和填充，`SliderThumb` 里的透明原生范围输入拿焦点，`SliderValue` 是读数。轨道 20、把手 28 × 20、内芯 24 × 14 个设计单位，随缩放变化、不随密度变化；控件区高一档读 `--control-xs`。区间用两个 `SliderThumb` 加 `index`，`SliderValue` 自动用短横线连接，拇指的 `min` / `max` 就是邻居的值。
+用滑块调整连续数值或区间。`@ui-sdk/react/slider` 的 `Slider` 管理数值、键盘和表单，`SliderValue` 显示读数。区间用两个带 `index` 的 `SliderThumb`，每个把手的取值范围受另一个把手限制。
 
-- 轨道是这一族里唯一粗的一条：进度和度量条只报读数、永远从一端长满，滑块是被拖的控件，把手要坐进轨道里；颜色、胶囊圆角和刻度仍与它们同一套。轨道两端各留半个把手的透明边框（14 个设计单位），可见的轨道只画中间那段：SDK 的 `edge` 对齐把把手中心映射到这段行程上，填充按同一条可见轨道算百分比，所以把手中心与蓝条端点始终重合。
+- 默认轨道铺满控件宽度，高 20 个设计单位。把手外形 28 × 20，白色内芯 24 × 16，四周各留 2。`SliderIndicator` 在两个端点的把手中心之间计算填充，区间只填充两个把手之间的部分。
 - `thumbAlignment="edge"` 让把手在 0 和 100 时留在轨道内；默认的 `center` 让把手中心对准值，两端会各伸出一半。
+- `data-variant="ring"` 用 28 × 20 的白色胶囊环，`line` 用 4 高细轨道和 18 圆把手，`color` 用 16 圆环标出颜色。用 `--slider-track-background` 传入渐变，展示完整色带时省略 `SliderIndicator`。
 - 横向等距刻度用 `.slider-marks` 包住一组 `.slider-mark`。首尾刻度的中心对准把手行程两端，中间按数量均分。竖向滑块用读数表达大小。
 - 读数和标签同一档（`--text-md`、500、等宽数字）；键盘焦点是把手内 1px 的一条线，不画外扩光圈。
-- `orientation="vertical"` 把同一套部件竖起来：轨道 20 宽、把手 20 × 28、内芯 14 × 24，底部是最小值、`ArrowUp` 加值。列宽由容器给（手册的示例给 96），读数在上、名字在下；容器不给高度时列自己站 160，因为一根没有行程的轨道不是控件。
+- `orientation="vertical"` 将轨道和把手转为纵向，底部是最小值，按 `ArrowUp` 增加读数。列宽由容器决定，最小高度为 160 个设计单位。
 
 **字段族。** `@ui-sdk/react/field` 提供 `Field`、`FieldLabel`、`FieldControl`、`FieldDescription`、`FieldError`，以及分组的 `FieldSet` / `FieldLegend` / `FieldGroup`。手写 `.field` 的标记仍然可用，两者外观相同；区别在关联：`Field` 把标签、说明和错误绑到控件上，`data-invalid` 挂在外层时整条字段的标签、说明和边界一起变色，而不是只红一个框。
 
