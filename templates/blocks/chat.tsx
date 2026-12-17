@@ -92,16 +92,8 @@ const thread: Message[] = [
     initials: '周',
     time: '10:11',
     day: '2026-11-12',
-    body: '用量报表加好了：配额过 80% 走 warning，过 100% 直接拦住发送。附件是昨天导出的数据。',
+    body: '用量报表加好了：配额过 80% 走 warning，过 100% 直接拦住发送。',
     attachment: { name: '发布面板-用量导出-2026-11-12.csv', meta: 'CSV · 48 KB · 33,120 次调用' },
-  },
-  {
-    id: 'm5',
-    author: '林知',
-    initials: '林',
-    time: '10:26',
-    day: '2026-11-12',
-    body: '好。设计评审挪到 21:00 之前，吴桐今天在发布面板那边。',
   },
 ];
 
@@ -164,10 +156,34 @@ export default function ChatBlock({
   const log = useRef<HTMLOListElement>(null);
 
   // A conversation is read from its newest line: it opens scrolled all the way
-  // down, and a message the reader just sent is what scrolls it next.
+  // down, and a message the reader just sent is what scrolls it next. A one-shot
+  // scroll on mount is not enough — the webfont lands after the first paint and
+  // an attachment can grow a row, both of which leave the log a few pixels short
+  // of its own end — so the log follows its content as long as the reader is
+  // already at the bottom. Scrolling up is a decision; a font arriving is not a
+  // reason to undo it.
   useEffect(() => {
     const element = log.current;
-    if (element) element.scrollTop = element.scrollHeight;
+    if (!element) return;
+
+    let follow = true;
+    const pin = () => {
+      if (follow) element.scrollTop = element.scrollHeight;
+    };
+    const onScroll = () => {
+      follow = element.scrollHeight - element.scrollTop - element.clientHeight < 24;
+    };
+
+    element.addEventListener('scroll', onScroll, { passive: true });
+    const content = new ResizeObserver(pin);
+    for (const child of element.children) content.observe(child);
+    document.fonts?.ready.then(pin).catch(() => {});
+    pin();
+
+    return () => {
+      element.removeEventListener('scroll', onScroll);
+      content.disconnect();
+    };
   }, [messages.length]);
 
   function send() {

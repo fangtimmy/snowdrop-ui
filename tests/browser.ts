@@ -1437,8 +1437,8 @@ test('a conversation groups its runs and answers the line you quote', async () =
   const frame = page.locator('#example-chat-release');
   const runs = frame.locator('.chat-run');
 
-  // 林知 writes twice and gets one avatar: five messages, four runs.
-  expect(await runs.count()).toBe(4);
+  // 林知 writes twice and gets one avatar: four messages, three runs.
+  expect(await runs.count()).toBe(3);
   expect(await frame.locator('.chat-day').count()).toBe(1);
   expect(await runs.first().locator('.chat-text').count()).toBe(2);
 
@@ -1453,7 +1453,7 @@ test('a conversation groups its runs and answers the line you quote', async () =
 
   // Sending adds the person to the log, carries the quote, and clears both the
   // field and the chip: one state change, not three.
-  await waitFor(() => runs.count(), (count) => count === 5);
+  await waitFor(() => runs.count(), (count) => count === 4);
   const sent = runs.last();
   expect(await sent.locator('.chat-author').textContent()).toBe('你');
   expect(await sent.locator('.chat-quote-author').textContent()).toBe('周野：');
