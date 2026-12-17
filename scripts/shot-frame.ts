@@ -37,41 +37,50 @@ export function framePlate(): ShotFrame | null {
   const bounds = () => {
     const rect = root.getBoundingClientRect();
     const frame = plate.getBoundingClientRect();
-    const style = getComputedStyle(root);
-    // A root that paints (a card, a bordered panel) is part of the picture; a
-    // bare layout wrapper is not, or a four-button row would be framed as the
-    // empty 640px column it sits in.
-    const paints = style.backgroundColor !== 'rgba(0, 0, 0, 0)'
-      || style.borderBlockStartWidth !== '0px'
-      || style.borderInlineStartWidth !== '0px'
-      || style.boxShadow !== 'none';
-    let left = paints ? rect.left : Infinity;
-    let top = paints ? rect.top : Infinity;
-    let right = paints ? rect.right : -Infinity;
-    let bottom = paints ? rect.bottom : -Infinity;
-    // Raw extents before clamping: a candidate whose content runs off the plate
-    // is being cropped, and that is what the width search must avoid.
-    let rawLeft = left;
-    let rawTop = top;
-    let rawRight = right;
-    let rawBottom = bottom;
-    for (const element of root.querySelectorAll('*')) {
+    let left = Infinity;
+    let top = Infinity;
+    let right = -Infinity;
+    let bottom = -Infinity;
+    const include = (box: DOMRect) => {
+      if (!box.width || !box.height) return;
+      left = Math.min(left, box.left);
+      top = Math.min(top, box.top);
+      right = Math.max(right, box.right);
+      bottom = Math.max(bottom, box.bottom);
+    };
+
+    // The same transparent row or caption can be nested several levels deep.
+    // Measure its text and children, not the empty space at the end of a line.
+    const range = document.createRange();
+    const clippedParents = new Set<Element>();
+    for (const element of [root, ...root.querySelectorAll('*')]) {
+      if (clippedParents.has(element.parentElement!) && !element.matches(':popover-open')) {
+        clippedParents.add(element);
+        continue;
+      }
+      const style = getComputedStyle(element);
+      const clipped = style.overflowX !== 'visible' && style.overflowY !== 'visible';
+      if (clipped) clippedParents.add(element);
+      if (style.visibility === 'hidden' || style.opacity === '0') continue;
       const box = element.getBoundingClientRect();
-      if (!box.width && !box.height) continue;
-      rawLeft = Math.min(rawLeft, box.left);
-      rawTop = Math.min(rawTop, box.top);
-      rawRight = Math.max(rawRight, box.right);
-      rawBottom = Math.max(rawBottom, box.bottom);
-      // Only what lands on the plate is in the picture: a carousel's track is
-      // 1584px wide, but the card shows the slides that fit the frame, and
-      // framing the hidden rest would shrink the visible slide to a stamp.
-      left = Math.min(left, Math.max(box.left, frame.left));
-      top = Math.min(top, Math.max(box.top, frame.top));
-      right = Math.max(right, Math.min(box.right, frame.right));
-      bottom = Math.max(bottom, Math.min(box.bottom, frame.bottom));
+      if (box.width <= 1 && box.height <= 1) continue;
+      const paints = clipped || style.backgroundColor !== 'rgba(0, 0, 0, 0)'
+        || style.backgroundImage !== 'none' || style.boxShadow !== 'none'
+        || style.borderWidth !== '0px' || element.matches('svg, img, canvas, video, input, textarea');
+      if (paints) {
+        include(box);
+        continue;
+      }
+      for (const child of element.childNodes) {
+        if (child.nodeType !== Node.TEXT_NODE || !child.textContent?.trim()) continue;
+        range.selectNodeContents(child);
+        include(range.getBoundingClientRect());
+      }
     }
+    // Keep the full bounds even for oversized candidates. If none fits at 1×,
+    // we still need the last row of a grid when scaling the example down.
     const measured = Number.isFinite(left) && right > left && bottom > top;
-    const clipped = rawRight - rawLeft > frame.width + 0.5 || rawBottom - rawTop > frame.height + 0.5;
+    const clipped = right - left > frame.width + 0.5 || bottom - top > frame.height + 0.5;
     return {
       box: rect,
       width: measured ? right - left : rect.width,
