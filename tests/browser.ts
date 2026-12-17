@@ -1388,26 +1388,6 @@ test('a vertical slider runs bottom-up and takes its column, not the page', asyn
   expect(thumb.height).toBeGreaterThan(thumb.width);
 });
 
-test('progress exposes its value', async () => {
-  await open('progress');
-  // Scoped by example, not by "the first one on the page": which example the
-  // page mounts first is the page's business, and a test that means "the ring"
-  // should say so.
-  const rings = page.locator('#example-progress-indeterminate [data-shape="circle"]');
-  await assertAttribute(rings.first(), 'aria-valuenow', '72');
-  // A gauge inside a block is still one progressbar per ring, and the one that
-  // reports no value is the indeterminate ring, not whichever renders last.
-  const unknown = page.locator('#example-progress-indeterminate [data-shape="circle"][data-indeterminate]');
-  await assertVisible(unknown.locator('[data-slot="progress-indicator"]'));
-  expect(await unknown.getAttribute('aria-valuenow')).toBeNull();
-  expect(await unknown.getAttribute('data-indeterminate')).not.toBeNull();
-
-  const bar = page.locator('#example-progress-uploading [data-slot="progress"]');
-  await assertAttribute(bar, 'aria-valuenow', '64');
-  await assertAttribute(bar, 'aria-valuemax', '100');
-});
-
-test('toasts show their type, keep a short stack, and dismiss', async () => {
 test('slider variants keep every handle on its horizontal travel', async () => {
   await open('slider');
   const variants = page.locator('#example-slider-variants [data-slot="slider"]');
@@ -1431,6 +1411,26 @@ test('slider variants keep every handle on its horizontal travel', async () => {
   }
 });
 
+test('progress exposes its value', async () => {
+  await open('progress');
+  // Scoped by example, not by "the first one on the page": which example the
+  // page mounts first is the page's business, and a test that means "the ring"
+  // should say so.
+  const rings = page.locator('#example-progress-indeterminate [data-shape="circle"]');
+  await assertAttribute(rings.first(), 'aria-valuenow', '72');
+  // A gauge inside a block is still one progressbar per ring, and the one that
+  // reports no value is the indeterminate ring, not whichever renders last.
+  const unknown = page.locator('#example-progress-indeterminate [data-shape="circle"][data-indeterminate]');
+  await assertVisible(unknown.locator('[data-slot="progress-indicator"]'));
+  expect(await unknown.getAttribute('aria-valuenow')).toBeNull();
+  expect(await unknown.getAttribute('data-indeterminate')).not.toBeNull();
+
+  const bar = page.locator('#example-progress-uploading [data-slot="progress"]');
+  await assertAttribute(bar, 'aria-valuenow', '64');
+  await assertAttribute(bar, 'aria-valuemax', '100');
+});
+
+test('toasts show their type, keep a short stack, and dismiss', async () => {
   await open('toasts');
   // Each example owns a separate queue.
   const feedback = page.locator('#example-toasts-feedback');
