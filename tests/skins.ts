@@ -1,6 +1,7 @@
-import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { afterAll, beforeAll, expect } from 'bun:test';
 import { chromium, firefox, webkit, type Browser, type Page } from 'playwright';
 import { serveHandbook } from './handbook';
+import { browserTest as workshopTest } from './browser-pool';
 
 let browser: Browser;
 let server: ReturnType<typeof serveHandbook>;
@@ -18,7 +19,7 @@ afterAll(async () => {
   server?.stop(true);
 });
 
-test('the document uses the requested or saved theme before React mounts', async () => {
+workshopTest('the document uses the requested or saved theme before React mounts', async () => {
   const page = await browser.newPage({ colorScheme: 'light' });
   try {
     await page.addInitScript(() => localStorage.setItem('snowdrop-ui:theme', 'dark'));
@@ -33,7 +34,7 @@ test('the document uses the requested or saved theme before React mounts', async
   }
 });
 
-test('an unsupported or unavailable skin keeps the default workshop usable', async () => {
+workshopTest('an unsupported or unavailable skin keeps the default workshop usable', async () => {
   const page = await browser.newPage();
   try {
     await page.route('**/soft-*.css', (route) => route.abort());
@@ -73,7 +74,7 @@ async function previewStyles(page: Page) {
 }
 
 for (const skin of ['flat', 'soft']) {
-  test(`Skins preview matches the exported :root CSS over ${skin} in both themes`, async () => {
+  workshopTest(`Skins preview matches the exported :root CSS over ${skin} in both themes`, async () => {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     try {
       await page.goto(`${server.url.origin}/skins?skin=${skin}&theme=light`);
@@ -133,7 +134,7 @@ for (const skin of ['flat', 'soft']) {
   });
 }
 
-test('the selection preference travels from the workshop to the linked example and resets', async () => {
+workshopTest('the selection preference travels from the workshop to the linked example and resets', async () => {
   const page = await browser.newPage();
   try {
     await page.goto(`${server.url.origin}/skins?compare=feedback`);
@@ -157,7 +158,7 @@ test('the selection preference travels from the workshop to the linked example a
   }
 });
 
-test('density changes padding, not type; roundness leaves the choice mark alone', async () => {
+workshopTest('density changes padding, not type; roundness leaves the choice mark alone', async () => {
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   try {
     await page.goto(`${server.url.origin}/skins`);
@@ -191,7 +192,7 @@ test('density changes padding, not type; roundness leaves the choice mark alone'
   }
 });
 
-test('Skins sliders keep exact steps, keyboard focus and reset values on mobile', async () => {
+workshopTest('Skins sliders keep exact steps, keyboard focus and reset values on mobile', async () => {
   const page = await browser.newPage({ viewport: { width: 320, height: 800 }, reducedMotion: 'reduce' });
   try {
     await page.goto(`${server.url.origin}/skins?theme=light`);
@@ -254,7 +255,7 @@ test('Skins sliders keep exact steps, keyboard focus and reset values on mobile'
   }
 });
 
-test('business previews keep a dragged width across scenes and reset to the desktop preset', async () => {
+workshopTest('business previews keep a dragged width across scenes and reset to the desktop preset', async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 850 }, reducedMotion: 'reduce' });
   try {
     await page.goto(server.url.origin + '/skins?scene=workspace');
@@ -287,7 +288,7 @@ test('business previews keep a dragged width across scenes and reset to the desk
   }
 });
 
-test('changing the skin preserves the wall and its inputs, including across a saved draft', async () => {
+workshopTest('changing the skin preserves the wall and its inputs, including across a saved draft', async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 850 }, reducedMotion: 'reduce' });
   try {
     await page.goto(server.url.origin + '/skins');

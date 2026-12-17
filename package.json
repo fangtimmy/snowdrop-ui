@@ -56,7 +56,7 @@
     "parity": "bun scripts/compare/run.mjs 1200",
     "parity:mobile": "bun scripts/compare/run.mjs 390",
     "test": "bun run build && bun run test:built",
-    "test:built": "bun test --timeout 60000 ./tests/browser.ts ./tests/docs.ts ./tests/snippets.ts ./tests/skins.ts ./tests/specimens.ts"
+    "test:built": "bun test --parallel=2 --max-concurrency=10 --timeout 60000 ./tests/browser.ts ./tests/docs.ts ./tests/snippets.ts ./tests/skins.ts ./tests/specimens.ts"
   },
   "patchedDependencies": {
     "@ui-sdk/core@0.1.0-beta.25": "patches/@ui-sdk%2Fcore@0.1.0-beta.25.patch"

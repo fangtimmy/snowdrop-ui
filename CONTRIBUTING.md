@@ -38,7 +38,7 @@ CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 3. **数字要么和 token 比，要么 `toBeCloseTo`。** 写死 `toBe(32)` 在下次调阶梯时就成了改数字的活。
 4. **改组件必须截图目检。** `bun run look slider variants` 构建最新手册并只截取指定示例，`bun run look slider` 截取该组件的全部示例。打开输出的临时图片，检查改动涉及的状态。交互测试可按用例名筛选，如 `bun test --timeout 60000 -t 'slider variants' ./tests/browser.ts`。
 
-`tests/browser.ts` 里打开自己页面的测试用 `heavy(...)` 声明，它们会进一个小并发池（3 路）。共用同一个页面的测试必须留在 `test(...)`。
+`tests/browser.ts` 中用 `pageTest(name, async (page) => …)` 获取独立页面，每条用例自行导航到起始页。需要自定义上下文时用 `heavy(...)` 并自行关闭。Chromium 有限并发，Firefox 和 WebKit 依次执行。
 
 推送到 `main` 或提交 PR 时，CI 跑常规检查和 Chromium。需要 Firefox、WebKit 时，在 Actions → CI 里选择 Run workflow。
 
