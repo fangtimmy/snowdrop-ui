@@ -17,6 +17,8 @@
     margin-block: max(var(--space-4), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-bottom));
     margin-inline: max(var(--space-4), env(safe-area-inset-left)) max(var(--space-4), env(safe-area-inset-right));
     block-size: var(--toast-front-height);
+
+    &[data-align='center'] { margin-inline: 0; }
   }
 
   [data-slot='toast-region'][data-expanded] {
