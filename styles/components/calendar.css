@@ -101,6 +101,8 @@
   }
 
   [data-slot='calendar-day'] {
+    position: relative;
+    isolation: isolate;
     display: grid;
     aspect-ratio: 1;
     min-inline-size: 0;
@@ -150,6 +152,54 @@
       }
     }
 
+    /* A range is one object: two solid endpoints joined by a soft band, not a
+       string of selected days. The band is drawn behind the day numbers by a
+       pseudo-element one pixel wider than the cell on each side, which covers the
+       grid's 2px gap so the strip is continuous across a row. */
+    &[data-range-start],
+    &[data-range-end],
+    &[data-range-middle] { color: var(--color-accent-text); }
+
+    &[data-range-start]::before,
+    &[data-range-end]::before,
+    &[data-range-middle]::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset-block: 0;
+      background: var(--color-accent-soft);
+    }
+
+    &[data-range-middle] {
+      background: transparent;
+
+      &::before { inset-inline: -1px; }
+    }
+
+    &[data-range-start] {
+      &::before { inset-inline-start: 50%; inset-inline-end: -1px; }
+    }
+
+    &[data-range-end] {
+      &::before { inset-inline-start: -1px; inset-inline-end: 50%; }
+    }
+
+    /* One-day range: both marks land on one cell, and that cell is an endpoint,
+       not a band. */
+    &[data-range-start][data-range-end]::before { display: none; }
+
+    &[data-range-start],
+    &[data-range-end] {
+      background: var(--color-accent-solid);
+      color: var(--color-on-accent);
+    }
+
+    /* Today inside the band keeps its own circle, lighter than an endpoint, as in
+       the reference: the band says "in range", the circle says "this is today". */
+    &[data-today][data-range-middle] { background: var(--color-accent-line); }
+
+    &[data-range-middle]:active { background: transparent; }
+
     @media (hover: hover) {
       &:hover:where(:not([data-selected], [data-disabled], [data-unavailable], [aria-disabled='true'])) {
         background: var(--color-hover);
@@ -171,6 +221,43 @@
     &[aria-disabled='true'] {
       opacity: var(--opacity-disabled);
       cursor: not-allowed;
+    }
+  }
+
+  /* A preset is a way out of picking a day by hand: a quiet control on the
+     panel's footer, one step under a filled button. It carries its own small
+     button recipe because the SDK renders it as a plain <button>. */
+  [data-slot='date-picker-preset'] {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    block-size: var(--control-sm);
+    padding-inline: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-fast),
+      color var(--motion-fast);
+
+    @media (hover: hover) {
+      &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) { background: var(--color-hover); }
+    }
+
+    &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+      background: var(--color-pressed);
+      transition-duration: var(--motion-press);
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
     }
   }
 
@@ -209,6 +296,18 @@
         forced-color-adjust: none;
         background: Highlight;
         color: HighlightText;
+
+        &:focus-visible { outline-color: HighlightText; }
+      }
+
+      /* The band is a tint, and forced colours flatten tints: without this a
+         range reads as loose days again. */
+      &[data-range-middle] {
+        forced-color-adjust: none;
+        background: transparent;
+        color: HighlightText;
+
+        &::before { background: Highlight; opacity: .35; }
 
         &:focus-visible { outline-color: HighlightText; }
       }

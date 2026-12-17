@@ -16,7 +16,7 @@ export interface ShotFrame {
   scale: number;
   width: number;
   height: number;
-  layout: number;
+  layout: number | 'auto';
 }
 
 export function framePlate(): ShotFrame | null {
@@ -49,9 +49,19 @@ export function framePlate(): ShotFrame | null {
     let top = paints ? rect.top : Infinity;
     let right = paints ? rect.right : -Infinity;
     let bottom = paints ? rect.bottom : -Infinity;
+    // Raw extents before clamping: a candidate whose content runs off the plate
+    // is being cropped, and that is what the width search must avoid.
+    let rawLeft = left;
+    let rawTop = top;
+    let rawRight = right;
+    let rawBottom = bottom;
     for (const element of root.querySelectorAll('*')) {
       const box = element.getBoundingClientRect();
       if (!box.width && !box.height) continue;
+      rawLeft = Math.min(rawLeft, box.left);
+      rawTop = Math.min(rawTop, box.top);
+      rawRight = Math.max(rawRight, box.right);
+      rawBottom = Math.max(rawBottom, box.bottom);
       // Only what lands on the plate is in the picture: a carousel's track is
       // 1584px wide, but the card shows the slides that fit the frame, and
       // framing the hidden rest would shrink the visible slide to a stamp.
@@ -61,38 +71,61 @@ export function framePlate(): ShotFrame | null {
       bottom = Math.max(bottom, Math.min(box.bottom, frame.bottom));
     }
     const measured = Number.isFinite(left) && right > left && bottom > top;
+    const clipped = rawRight - rawLeft > frame.width + 0.5 || rawBottom - rawTop > frame.height + 0.5;
     return {
       box: rect,
       width: measured ? right - left : rect.width,
       height: measured ? bottom - top : rect.height,
       x: measured ? left - rect.left : 0,
       y: measured ? top - rect.top : 0,
+      clipped,
     };
   };
 
   let frame = bounds();
-  let layout = 640;
+  let layout: number | 'auto' = 640;
   if (!block) {
     // A grid of swatches is two columns at 640 and four at 1120, so the width
     // whose painted box is closest to the plate's 3:2 is the one that lets the
-    // component fill the card without being cropped.
-    let best = Number.POSITIVE_INFINITY;
+    // component fill the card without being cropped. The component's own width
+    // (`auto`) is the first candidate: a picker or a slider has a natural size,
+    // and forcing 800 on it turned a 240px panel into a field of gradient that
+    // the plate then had to crop. Candidates that overflow the plate are skipped
+    // unless every one of them does.
+    const candidates: { width: number | 'auto'; fit: ReturnType<typeof bounds> }[] = [];
+    root.style.inlineSize = 'auto';
+    candidates.push({ width: 'auto', fit: bounds() });
     for (const width of [520, 640, 800, 960, 1120]) {
       root.style.inlineSize = `${width}px`;
-      const candidate = bounds();
-      if (!candidate.width || !candidate.height) continue;
-      const error = Math.abs(Math.log((candidate.height / candidate.width) / (384 / 592)));
+      candidates.push({ width, fit: bounds() });
+    }
+    // Widths first: a layout wrapper (a row, a grid) is meant to be given a
+    // width, and 640–1120 is what makes its 3:2. The intrinsic width is the
+    // fallback for a component that has one of its own (a picker, a slider): the
+    // forced widths grow it past the plate, so every one of them is clipped.
+    const usable = ({ width, fit }: (typeof candidates)[number]) =>
+      Boolean(fit.width && fit.height && !fit.clipped) && width !== 'auto';
+    const forced = candidates.filter(usable);
+    const intrinsic = candidates.filter(({ width, fit }) => width === 'auto' && fit.width && fit.height && !fit.clipped);
+    const pool = forced.length
+      ? forced
+      : intrinsic.length
+        ? intrinsic
+        : candidates.filter(({ fit }) => fit.width && fit.height);
+    let best = Number.POSITIVE_INFINITY;
+    for (const candidate of pool) {
+      const error = Math.abs(Math.log((candidate.fit.height / candidate.fit.width) / (384 / 592)));
       if (error < best) {
         best = error;
-        frame = candidate;
-        layout = width;
+        frame = candidate.fit;
+        layout = candidate.width;
       }
     }
   } else {
     root.style.inlineSize = '640px';
     frame = bounds();
   }
-  root.style.inlineSize = `${block ? 640 : layout}px`;
+  root.style.inlineSize = block ? '640px' : layout === 'auto' ? 'auto' : `${layout}px`;
 
   // Fitted whole, never cropped: a thumbnail that shows a control's edges is a
   // broken control, while letterboxing is just air around the object. A block is

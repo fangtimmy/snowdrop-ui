@@ -71,6 +71,8 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 
 日历日期格以 `--row-xs` 为上限，翻页按钮用 `--control-sm`；月份标题是格的标签而不是页标题——14/500，和日期数字同档，免得月份压过它自己的内容。相邻月份的日期用与星期名相同的 muted 色（参照把它们淡到 50%，那在仍可点击的文字上低于 AA），不可选的日期只取本库统一的禁用透明度，不再叠一层浅色。七列轨道加上两侧 1px 边框正好等于 `--row-xs` 的整数倍，所以整块最大宽度比只有内边距时多 2px。这些部件分别从 `@ui-sdk/react/calendar` 或 `@ui-sdk/react/date-picker` 导入。
 
+范围选择（`DatePicker mode="range"`）不是一串实心圆：起点和终点是实心圆，中间日期只染一条浅色带，带子由一个贴在格子后面的伪元素向两侧各伸出 1px、盖住网格的 2px 缝隙，所以跨单元格是连续的一条；起点只伸向右、终点只伸向左，单日范围两边重合就不画带子。今天落在带子中间时保留自己的浅圆（`--color-accent-line`），和端点区分开。`forced-colors` 下浅色带会被压平，于是带子改用 `Highlight` 30% 的底、数字用 `HighlightText`。底部预设（`DatePickerPreset`）是一颗 32 高的幽灵按钮，读 14/500，不再是一颗浏览器默认的灰按钮。
+
 ```tsx
 <Slider defaultValue={42} min={0} max={100} thumbAlignment="edge" aria-label="发布面板灰度">
   <div className="spread">

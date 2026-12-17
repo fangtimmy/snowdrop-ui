@@ -36,9 +36,33 @@
     overflow: visible;
   }
 
+  /* The fill ends *under* the thumb, so only the end at the rail's own capsule is
+     round. A pill end drawn at the thumb's centre curves away from the thumb's
+     round corner and leaves a wedge of grey rail in each corner of the join — the
+     notch that made the fill look like a separate object sitting beside the knob.
+     The end that meets the thumb is square and stays covered by it; the end at the
+     rail's start is the rail's own capsule. */
   [data-slot='slider-indicator'] {
-    border-radius: inherit;
+    border-start-start-radius: var(--radius-pill);
+    border-end-start-radius: var(--radius-pill);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
     background: var(--color-accent);
+  }
+
+  /* Turned, the fill grows along the block axis from the bottom: the rounded end is
+     the rail's lower capsule and the square one is the end under the thumb. */
+  [data-orientation='vertical'] [data-slot='slider-indicator'] {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--radius-pill);
+    border-end-end-radius: var(--radius-pill);
+  }
+
+  /* A range fills between two thumbs, so both ends sit under a thumb: neither is
+     the rail's capsule and both are square. The second thumb is what says so. */
+  [data-slot='slider']:has([data-slot='slider-thumb'][data-index='1']) [data-slot='slider-indicator'] {
+    border-radius: 0;
   }
 
   /* The thumb is a pill in the accent with a knob inside it. The rim is what
@@ -68,7 +92,7 @@
       block-size: calc(14 * var(--ui-unit));
       border-radius: var(--radius-pill);
       background: var(--color-thumb);
-      box-shadow: var(--shadow-thumb);
+      box-shadow: var(--shadow-knob);
     }
 
     /* The range input fills the thumb but is clipped inside it, so focus is a
