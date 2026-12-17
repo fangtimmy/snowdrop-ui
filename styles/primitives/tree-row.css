@@ -1,0 +1,133 @@
+/* Tree row primitive: the SDK Tree supplies the hierarchy and state; every row's
+   geometry, selection and focus is owned here. The file-tree block composes on
+   these rows and adds only its file columns and panel chrome. */
+/* The SDK writes each row's depth inline as `--tree-level`, starting at 1, so a
+   single calc owns the indent instead of one rule per level. Registered as a
+   number so the substitution is a length the engine computes. */
+@property --tree-level {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+@scope ([data-ui]) {
+  [data-slot='tree'] {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    color: var(--color-text);
+    font-size: var(--text-md);
+  }
+
+  /* An item sits inside its parent's group, so the parent's margin is already on
+     the way in: each item adds one step, not its absolute depth. */
+  [data-slot='tree-item'] {
+    min-inline-size: 0;
+    margin-inline-start: calc(min(var(--tree-level) - 1, 1) * var(--space-4));
+
+    &:focus-visible > [data-slot='tree-label'] {
+      outline: 1px solid var(--color-focus-line);
+      outline-offset: -1px;
+    }
+    &[data-disabled] { opacity: var(--opacity-disabled); }
+  }
+
+  /* The label is the row. The SDK copies the item's state onto it, so one rule
+     paints a row without reaching the rows nested under the same item. The
+     twisty's slot is reserved on every row, so a leaf and a branch at the same
+     depth start their text at the same x. */
+  [data-slot='tree-label'] {
+    --_lead: calc(var(--space-5) + var(--space-1));
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    block-size: var(--row-md);
+    padding-inline: var(--_lead) var(--space-2);
+    border-radius: var(--radius-control);
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: default;
+    transition: background-color var(--motion-fast);
+
+    /* Three states, three weights: where the pointer is (hover), which row was
+       chosen (selection), and where the keyboard is (the inset ring above).
+       Expansion is the twisty's rotation, not a fourth fill. */
+    &[data-current] { background: var(--color-current); }
+    &[data-selected] { background: var(--color-selection); }
+
+    /* Filling only the label under the pointer keeps an ancestor's row quiet
+       while a child row is hovered: tested on the item, the two are the same
+       element. */
+    @media (hover: hover) {
+      &:hover:where(:not([data-disabled], [data-selected])) { background: var(--color-hover); }
+
+      /* A chosen row deepens instead of losing its wash under the pointer. */
+      &[data-selected]:hover:where(:not([data-disabled])) {
+        background: color-mix(in srgb, var(--color-selection) 95%, var(--color-text));
+      }
+    }
+
+    & > :where(svg) {
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
+      flex: none;
+      color: var(--color-faint);
+    }
+  }
+
+  /* The arrow sits in the label's leading padding: it is a press target, not a
+     flex item, so the checkbox beside it starts at the same x on every row. */
+  [data-slot='tree-indicator'] {
+    position: absolute;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    inline-size: var(--space-5);
+    block-size: 100%;
+    color: var(--color-icon);
+
+    & > :where(svg) {
+      inline-size: var(--icon-sm);
+      block-size: var(--icon-sm);
+      transition: rotate var(--motion-fast) var(--motion-ease);
+    }
+  }
+
+  [data-slot='tree-item'][data-expanded] > [data-slot='tree-label'] > [data-slot='tree-indicator'] > svg {
+    rotate: 90deg;
+  }
+
+  /* The tree's checkbox is the shared choice mark (primitives/choice-mark.css),
+     so its 16-unit box, tick and indeterminate bar cannot drift from a form's. */
+
+  [data-slot='tree-group'] {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  /* The gallery's column: a file tree is read at panel width, not full bleed. */
+  .tree-demo { inline-size: min(100%, 420px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='tree-label'],
+    [data-slot='tree-indicator'] > svg,
+    [data-slot='tree-checkbox'] { transition: none; }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='tree-label']:is([data-selected], [data-current]) { background: Highlight; color: HighlightText; }
+    [data-slot='tree-item']:focus-visible > [data-slot='tree-label'] { outline-color: CanvasText; }
+
+    /* A chosen row is a Highlight fill, and CanvasText on Highlight is 1.7:1: the
+       keyboard's line has to take the fill's own ink to stay visible. */
+    [data-slot='tree-item']:focus-visible > [data-slot='tree-label']:is([data-selected], [data-current]) {
+      outline-color: HighlightText;
+    }
+
+  }
+}

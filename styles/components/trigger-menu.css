@@ -1,22 +1,7 @@
 @scope ([data-ui]) {
   /* The trigger is a field, not a capsule: fields.css owns that box, and nothing
      here restyles it. This file only adds the attached list. */
-  [data-slot='trigger-menu-content'] {
-    inline-size: max-content;
-    min-inline-size: 180px;
-    max-inline-size: min(320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
-    /* The menu family's cap, narrowed to the room the anchor has: the list
-       scrolls inside it instead of leaving the viewport. */
-    max-block-size: min(320px, var(--available-height, 320px));
-    padding: var(--overlay-inset);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  [data-slot='trigger-menu-list'] {
-    display: flex;
-    flex-direction: column;
-  }
+  /* Measure, cap and padding are primitives/surface.css's collection panel. */
 
   /* One line per item: the list is anchored to a field, so a wrapped item would
      read as a second result. */

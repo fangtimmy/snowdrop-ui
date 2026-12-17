@@ -20,9 +20,6 @@
     gap: var(--space-2);
     padding: var(--space-6);
     border: 1px solid var(--color-overlay-line);
-    background: var(--color-surface);
-    color: var(--color-text);
-    box-shadow: var(--shadow-overlay);
     font-size: var(--text-md);
     overflow: auto;
     overscroll-behavior: contain;

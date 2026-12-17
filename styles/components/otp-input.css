@@ -17,24 +17,20 @@
     gap: var(--space-2);
   }
 
+  /* The cell's shell — border, radius, fill, editing and invalid states — is
+     the shared field primitive; a slot only adds its square size and type. */
   [data-slot='otp-input-slot'] {
-    box-sizing: border-box;
     display: inline-grid;
     place-items: center;
     min-inline-size: 0;
     inline-size: var(--control-lg);
     block-size: var(--control-lg);
-    border: var(--field-border) solid var(--color-field-line);
-    border-radius: var(--radius-control);
-    background: var(--_field-rest, var(--color-field-fill));
-    color: var(--color-text);
     font-size: var(--text-lg);
     font-variant-numeric: tabular-nums;
     /* The digit is the cell's only content, so it carries the emphasis a value
        has: semibold, the weight the reference uses for the same character. */
     font-weight: 600;
     line-height: 1;
-    transition: border-color var(--motion-fast), background var(--motion-fast);
 
     /* The caret is a 1px bar in the slot that typing would fill. It does not
        blink: the active slot already says where the next digit goes, and a
@@ -46,8 +42,6 @@
       block-size: 1em;
       background: currentColor;
     }
-
-    &[data-active] { border-color: var(--color-accent); background: var(--color-field-editing); }
 
     @media (forced-colors: active) {
       border-color: CanvasText;

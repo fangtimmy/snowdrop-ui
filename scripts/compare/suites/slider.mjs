@@ -22,11 +22,14 @@ const suite = {
       // where they live differs, so each probe names its own node.
       { key: 'slider/label', within: '#canary', selector: { hero: '[data-slot=label]', ours: '.field-label' } },
       { key: 'slider/output', within: '#canary', selector: { hero: '[data-slot=slider-output]', ours: '[data-slot=slider-value]' } },
-      { key: 'slider/track', within: '#canary', selector: '[data-slot=slider-track]' },
-      // The reference insets the value space by half a thumb and paints the
-       // inset with the accent; we keep the SDK's thumb-centre-on-value mapping,
-       // so the fill is 10 wider and pill-capped. The visible accent is the same:
-       // the fill's end is always under the thumb.
+      // The rail's visible pill is painted by the track's `::before` (the
+      // transparent border reserves half a thumb at each end for the scale); the
+      // token is the same, but the track box itself is transparent.
+      { key: 'slider/track', within: '#canary', selector: '[data-slot=slider-track]', accept: ['color.background'] },
+      // Both sides reserve half a thumb at each end so the fill and the thumb
+       // centre share one scale; the reference uses 12 of padding for its 24
+       // thumb and we use 14 of transparent border for our 28 thumb, so the fill
+       // is a little narrower and pill-capped. Its end is always on the thumb.
        { key: 'slider/fill', within: '#canary', selector: { hero: '[data-slot=slider-fill]', ours: '[data-slot=slider-indicator]' }, accept: ['width', 'radius'] },
       { key: 'slider/thumb', within: '#canary', selector: '[data-slot=slider-thumb]' },
       // The knob is a pseudo-element on both sides, so this row's box is the
@@ -43,11 +46,11 @@ const suite = {
       // rotated with them. The three columns also prove one height reaches all
       // of them, which is the thing a vertical slider cannot be used without.
       { key: 'channels/root', within: '#channels', selector: '[data-slot=slider]' },
-      // The reference reserves half a thumb inside the track (12 of transparent
-      // border) and ours keeps the thumb's edge on the rail's edge, so the
-      // padding is the same accepted structural difference as the horizontal
-      // track above; the visible rail, the 20 across and the 28 thumb are not.
-      { key: 'channels/track', within: '#channels', selector: '[data-slot=slider-track]', accept: ['padding'] },
+      // The reference reserves half a thumb inside the track as padding (12 for
+      // its 24 thumb); ours reserves it as a transparent border (14 for our 28),
+      // so computed padding differs while the travel and scale agree. The 20
+      // across, the 28 thumb and the visible rail are the same.
+      { key: 'channels/track', within: '#channels', selector: '[data-slot=slider-track]', accept: ['padding', 'color.background'] },
       { key: 'channels/thumb', within: '#channels', selector: '[data-slot=slider-thumb]' },
       { key: 'channels/knob', within: '#channels', selector: '[data-slot=slider-thumb]', pseudo: { hero: '::after', ours: '::after' } },
       { key: 'channels/output', within: '#channels', selector: { hero: '[data-slot=slider-output]', ours: '[data-slot=slider-value]' } },

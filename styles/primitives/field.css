@@ -1,0 +1,348 @@
+/* Field primitive: one shell and one state machine for every field-shaped
+   control, plus the SDK Field anatomy (set, legend, group, error, invalid and
+   disabled state). Component sheets only map their own slots and add structure
+   (steppers, toggles, chips, slots). */
+@scope ([data-ui]) {
+  .field,
+  :where([data-slot='field']) { display: grid; min-inline-size: 0; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+
+  /* One label for every field, whether it comes from the SDK's own label part
+     or from the `.field-label` class in a composed field. */
+  .field-label,
+  :where(
+    [data-slot='field-label'], [data-slot='select-label'],
+    [data-slot='combobox-label'], [data-slot='autocomplete-label']
+  ) {
+    color: var(--color-text);
+    font-size: var(--text-md);
+    font-weight: 500;
+    line-height: calc(20 * var(--ui-unit));
+  }
+  .field-hint,
+  :where([data-slot='field-description']) { margin: 0; color: var(--color-muted); font-size: var(--text-xs); line-height: 1.5; }
+  .field-error { margin: 0; color: var(--color-danger); font-size: var(--text-xs); line-height: 1.5; }
+  .field-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+
+  /* A select is a field. Its trigger wears the same chrome as an input, or a
+     form mixing the two looks like two different kinds of question. */
+  :where(
+    .input, .textarea, [data-slot='input'], [data-slot='textarea'], [data-slot='field-control'],
+    .input-group, [data-slot='input-group'], [data-slot='combobox-chips'],
+    [data-slot='number-input-group'], [data-slot='password-input'], [data-slot='token-input-editor'],
+    [data-slot='otp-input-slot'],
+    [data-slot='select-trigger'], [data-slot='trigger-menu-trigger'],
+    [data-slot='date-input'], [data-slot='time-input']
+  ) {
+    box-sizing: border-box;
+    border: var(--field-border) solid var(--color-field-line);
+    border-radius: var(--radius-control);
+    background: var(--_field-rest, var(--color-field-fill));
+    color: var(--color-text);
+    box-shadow: var(--shadow-small);
+    font: inherit;
+    font-size: var(--text-md);
+    line-height: 1.4;
+
+    @media (width < 40rem) {
+      &:where(:not([data-size='sm'], .input-group > *, [data-slot='input-group'] > *)) {
+        font-size: var(--text-lg);
+        min-block-size: var(--control-lg);
+      }
+    }
+
+    transition: border-color var(--motion-fast), background var(--motion-fast);
+
+    @media (hover: hover) {
+      &:where(:hover):where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-slot='otp-input-slot'], :has(> input:not([type='hidden']):is(:disabled, [aria-disabled='true'])))) {
+        border-color: var(--color-field-line-hover);
+        background: var(--_field-hover, var(--color-field-fill-hover));
+      }
+    }
+
+    /* Only actual editing activates the border, not a focused clear/trigger button. */
+    &:where(:focus:is(input, textarea, [data-slot='token-input-editor']), [data-active], :has(> :is(input, textarea):focus)):where(:not(
+      :disabled, [data-disabled], [aria-disabled='true'], [readonly], [data-readonly], [aria-readonly='true'],
+      :has(> :focus:is(:disabled, [data-disabled], [aria-disabled='true'], [readonly], [data-readonly], [aria-readonly='true']))
+    )) {
+      border-color: var(--color-accent);
+      background: var(--color-field-editing);
+    }
+
+    &:where([aria-invalid='true'], [data-invalid], :has(> :where(input:not([type='hidden']), textarea):is([data-invalid], [aria-invalid='true']))) {
+      border-color: var(--color-danger);
+    }
+
+    /* An open popup is a choice in progress, not typing. Keep the resting fill
+       so the trigger and the panel below it stay two surfaces; the focus line
+       still says which control is being operated. */
+    &:where(.input-group, [data-slot='input-group'], [data-slot='combobox-chips']):has([aria-expanded='true']) {
+      background: var(--_field-rest, var(--color-field-fill));
+    }
+
+    &:where([readonly], [data-readonly], [aria-readonly='true']) { background: var(--color-sunken); }
+
+    &:where(:disabled, [data-disabled], [aria-disabled='true'], :has(> input:not([type='hidden']):is(:disabled, [aria-disabled='true']))) {
+      opacity: var(--opacity-disabled);
+      cursor: not-allowed;
+
+      & > :where(.input, [data-slot='input'], .input-action, [data-slot='input-clear'], [data-slot='combobox-chip-remove']) { opacity: 1; }
+    }
+
+    @media (forced-colors: active) {
+      border-color: CanvasText;
+      &:focus-within { border-color: Highlight; }
+    }
+  }
+
+  :where(.input, .textarea, [data-slot='input'], [data-slot='textarea'], [data-slot='field-control']) {    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: var(--control-md);
+    padding: 0 calc(var(--space-3) - var(--field-border));
+
+    &::placeholder { color: var(--color-faint); }
+  }
+
+  /* One shell for embedded steppers and password toggles. Only the inner
+     input activates the shared editing state, never its adjacent button. */
+  :where([data-slot='number-input-group'], [data-slot='password-input']) {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--space-1) / 2);
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: var(--control-md);
+    padding-inline: calc(var(--space-3) - var(--field-border)) var(--space-1);
+  }
+
+  /* Compact fields align with the small action beside them. */
+  :where(.input, [data-slot='input'])[data-size='sm'] {
+    block-size: var(--control-sm);
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  :where([data-slot='select-trigger'], [data-slot='trigger-menu-trigger']) {
+    block-size: var(--control-md);
+    box-shadow: var(--shadow-small);
+
+    &[data-size='sm'] {
+      block-size: var(--control-sm);
+      font-size: var(--text-sm);
+    }
+  }
+
+  :where(.textarea, [data-slot='textarea']) {
+    /* The line the text grows by, so the floor and the leading cannot drift
+       apart: 20 for the desktop 14, 24 for the 16 a narrow viewport switches
+       the field to. */
+    --_textarea-line: calc(20 * var(--ui-unit));
+    block-size: auto;
+    /* Three rows and the block inset, at any scale: a `rows={3}` textarea is 76
+       on a wide viewport and 88 on a narrow one. */
+    min-block-size: calc(3 * var(--_textarea-line) + var(--space-2) * 2);
+    /* The reserved 2px line counts as inset, not as extra: the first row starts
+       one step in, and three rows plus the insets land on the reference's box. */
+    padding: calc(var(--space-2) - var(--field-border)) calc(var(--space-3) - var(--field-border));
+    line-height: var(--_textarea-line);
+    resize: vertical;
+
+    @media (width < 40rem) {
+      --_textarea-line: calc(24 * var(--ui-unit));
+    }
+  }
+
+  :where(.input-group, [data-slot='input-group'], [data-slot='combobox-chips'], [data-slot='date-input'], [data-slot='time-input']) {
+    display: flex;
+    align-items: center;
+  }
+
+  :where(.input-group, [data-slot='input-group']) {
+    gap: var(--space-2);
+    block-size: var(--control-md);
+    padding-inline: calc(var(--space-3) - var(--field-border));
+
+    & > svg {
+      inline-size: var(--icon-md);
+      block-size: var(--icon-md);
+      flex: none;
+      color: var(--color-icon);
+    }
+
+    & > :where(.input, [data-slot='input'], [data-slot='combobox-input'], [data-slot='date-picker-input']) {
+      flex: 1;
+      min-inline-size: 0;
+      block-size: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      font-size: inherit;
+    }
+  }
+
+  :where([data-slot='date-input'], [data-slot='time-input']) {
+    min-inline-size: 0;
+    block-size: var(--control-md);
+    padding-inline: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where([data-slot='date-input-segment'], [data-slot='time-input-segment']) {
+    &[data-type='literal'] { color: var(--color-faint); }
+
+    &:where(input) {
+      box-sizing: content-box;
+      inline-size: 2.2ch;
+      min-inline-size: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: center;
+
+      &[data-type='year'] { inline-size: 4.4ch; }
+      &[data-type='dayPeriod'] { inline-size: 3em; }
+      &::placeholder { color: var(--color-faint); }
+    }
+  }
+
+  .input-addon {
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+    flex: none;
+  }
+
+  /* The fill variant drops the rim and keeps one step of the sunken fill even
+     while focused. It is what the finder inside a picker wears: a second white
+     box inside a white panel would read as another layer, not as a filter. */
+  :where(
+    .input, .textarea, .input-group, [data-slot='input'], [data-slot='textarea'],
+    [data-slot='input-group'], [data-slot='select-trigger'], [data-slot='trigger-menu-trigger']
+  )[data-variant='secondary'] {
+    border-color: transparent;
+    background: var(--color-field-fill);
+    box-shadow: none;
+
+    @media (hover: hover) {
+      &:where(:hover):where(:not(:disabled, [data-disabled], [aria-disabled='true'], :has(> input:not([type='hidden']):is(:disabled, [aria-disabled='true'])))) {
+        border-color: transparent;
+        background: var(--color-field-fill-hover);
+      }
+    }
+
+    &:where(:focus, :has(> :is(input, textarea):focus)) {
+      border-color: var(--color-accent);
+      background: var(--color-field-fill);
+    }
+  }
+
+  :where(.input-action, [data-slot='input-clear'], [data-slot='combobox-chip-remove']) {
+    --_action-size: var(--control-xs);
+    --_action-icon: var(--icon-sm);
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--_action-size);
+    block-size: var(--_action-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: var(--color-icon);
+    cursor: pointer;
+    flex: none;
+
+    &[data-open] { background: transparent; color: var(--color-text); }
+    @media (hover: hover) {
+      &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+        background: var(--color-hover);
+        color: var(--color-text);
+      }
+    }
+    &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+      background: var(--color-pressed);
+      color: var(--color-text);
+    }
+    &:is(:disabled, [data-disabled], [aria-disabled='true']) {
+      opacity: var(--opacity-disabled);
+      cursor: not-allowed;
+    }
+    & > svg { inline-size: var(--_action-icon); block-size: var(--_action-icon); }
+  }
+
+  /* `fields.css` already shapes `.field`, `.field-label`, `.field-hint` and the
+     `field-description` slot, so the hand-written markup keeps its look —
+     including the description's `muted`, which is the tone that survives on a
+     tinted panel fill where `faint` does not. What it did not know is the rest
+     of the SDK anatomy: the set, the legend, the group, the native control a
+     Field binds, the error element, and the invalid state that has to reach
+     every line of the field at once. */
+
+  [data-slot='field-set'] {
+    display: grid;
+    gap: var(--space-3);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* The legend names the group, so it sits one step above the field labels it
+     heads: 16/24 against their 14/20. Same size as the labels made it read as
+     one more row of the group. */
+  [data-slot='field-legend'] {
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    line-height: calc(24 * var(--ui-unit));
+  }
+
+  [data-slot='field-group'] {
+    display: grid;
+    gap: var(--space-4);
+    min-inline-size: 0;
+  }
+
+  /* One state for the whole field. A red border with a grey label and a grey
+     explanation underneath reads as two separate problems, so the label and the
+     description take the same ink as the control and the error line. */
+  [data-slot='field']:is([data-invalid], [aria-invalid='true']) :is([data-slot='field-label'], [data-slot='field-description']),
+  :is([data-slot='field-label'], [data-slot='field-description']):is([data-invalid], [aria-invalid='true']) {
+    color: var(--color-danger);
+  }
+
+  /* A disabled control dims its own ink; the label and the description above it
+     have to follow, or the caption promises a field that will not take a value. */
+  :is([data-slot='field-label'], [data-slot='field-description']):where([data-disabled]),
+  [data-slot='field']:where([data-disabled]) :is([data-slot='field-label'], [data-slot='field-description']) {
+    opacity: var(--opacity-disabled);
+  }
+
+  [data-slot='field-error'] {
+    margin: 0;
+    color: var(--color-danger);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+
+  /* A field that opens a popup points its chevron at the list while it is open:
+     the same rotation for Select, Combobox and Autocomplete, independent of how
+     each trigger is composed. */
+  :where(
+    [data-slot='select-trigger'],
+    [data-slot='combobox-trigger'],
+    [data-slot='autocomplete-trigger']
+  ) > svg {
+    transition: rotate var(--motion-fast) var(--motion-ease);
+    rotate: 0deg;
+  }
+
+  :where(
+    [data-slot='select-trigger'],
+    [data-slot='combobox-trigger'],
+    [data-slot='autocomplete-trigger']
+  )[data-open] > svg { rotate: 180deg; }
+}

@@ -2,9 +2,16 @@
 
 ## 未发布
 
+### 架构
+
+- **视觉原语层。** 样式链变成 tokens → base → primitives → components → compositions：`styles/primitives/` 里是 surface、field、choice-mark、selection-strip、menu-bar、tree-row、rail 七份配方，各自拥有一类视觉决定。组件表只留 SDK slot 适配与属于自己的几何：`overlay.css` 的表面与行、`fields.css` / `field.css` 的字段外壳、`tree.css` 的树行已移入原语（旧文件保留注释入口）；combobox / autocomplete / select / trigger-menu 的弹出面板尺寸、留白、上限、列表与空态合并到 surface；导航菜单面板、对话框、抽屉、toast 的背景/阴影/圆角由 surface 统一；combobox / autocomplete / select 的下拉箭头旋转与 `Select` 搜索框字段样式合到 field；Tabs `primary` 与 SegmentedControl 共用选择条的轨道、单元格和滑动胶囊；Menubar 与 NavigationMenu 的触发器状态共用 `menu-bar.css`；树的复选框复用表单的选择标记；Timeline 与纵向 Stepper 共用竖轨节奏。
+- **文档按视觉家族重排。** 手册分组改为 动作 / 选择与菜单 / 字段 / 浮层与层级 / 反馈与数据 / 模板，相关部件相邻；新增「视觉原语」页（`docs/architecture.md`）写明四层、每份原语的 owner 与明确不合并的语义边界，`docs/components.md` 开头加家族索引，`docs/design-rules.md` 与 `AGENTS.md` 登记 owner 规则。
+
 ### 组件
 
 - **复选框、单选框、开关不再套一圈灰边。** 它们在 `--shadow-thumb` 上叠了一层 1px 的环，自己又画了 1px 边框，于是选中/悬停时看起来是两圈；去掉的是环而不是框：边框改用可见的 `--color-control-line`（之前是透明的 `--color-field-line`，环一去掉整个框就没了），`box-sizing: border-box` 加 1px 框，外框尺寸仍是 16 × 16。开关拇指从距顶 4 改成上下各 2——之前 16 高的拇指贴着 20 高轨道的底边。滑轨上的圆点改用新的 `--shadow-knob`（只有下垂的投影，没有边环），分段控件这类需要和轨道分离的拇指继续用 `--shadow-thumb`。
+- **滑块轨道刻度。** 轨道两端之前没有给把手留位，SDK 的 `edge` 对齐把把手中心按「轨道长 − 把手长」映射，填充却按轨道全长算百分比：竖轨只有 104 高时，20% 的把手中心比填充端点高出 8 个单位。现在轨道两端各留半个把手的透明边框（14），可见轨道只画中间段（`::before` 胶囊），填充按可见段计算；横向、竖向、区间与 `forced-colors` 一起对齐，测试按可见行程断言填充比例与把手中心。
+- **树的复选框补回勾。** 重构把树复选框并入 `choice-mark` 时只保留了原生 `:checked` 的伪元素，`[data-slot='tree-checkbox'][data-checked]` 的勾与横线没有画；现在两种入口都画同一个勾。
 - **滑块轨道与把手的接缝。** 填充条的圆角之前整圈都是胶囊，在把手旁边会从把手圆角下面露出两个灰色楔子；现在填充只在轨道起点（竖轨是底端）是圆的，接把手的那一端是直角并压在把手下面；范围滑块两端都在把手下面，两端都是直角。竖轨和 `forced-colors` 照旧。
 - **日期范围。** `DatePicker mode="range"` 之前是每个选中的日子都画实心圆，现在起止是实心圆、中间是一条连续的浅色带（伪元素伸进网格的 2px 缝），今天在带里保留自己的浅圆；`DatePickerPreset` 是一颗 32 高的幽灵按钮，不再是浏览器默认样式。`dates/range` 示例改成参考的单月面板：11 月 12 日到 24 日，今天 18 日。`forced-colors` 下带子用 `Highlight` 的浅底、数字用 `HighlightText`。
 - **卡片缩略图的取景。** 宽度搜索会把组件拉到 800 宽，对有色阶区域这种本身 240 宽的组件来说就是把它放大到超出画板再裁掉——`color-picker` 的卡片因此只剩一块渐变。现在先试强制宽度，全部超出画板时退回组件自己的宽度；`color-picker`、`slider` 等卡片因此重拍。

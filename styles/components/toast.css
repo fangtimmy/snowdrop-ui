@@ -51,10 +51,6 @@
     padding: var(--space-3) var(--space-4);
     overflow: hidden;
     border: 1px solid var(--color-overlay-line);
-    border-radius: var(--radius-overlay);
-    background: var(--color-surface);
-    color: var(--color-text);
-    box-shadow: var(--shadow-overlay);
     font-size: var(--text-md);
     translate: var(--toast-swipe-x, 0px) calc(var(--_y) + var(--toast-swipe-y, 0px));
     /* The taper is the stack's shape, not its animation: a toast two rows back

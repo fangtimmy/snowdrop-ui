@@ -48,54 +48,17 @@
     min-inline-size: 0;
   }
 
+  /* States, inks and focus come from primitives/menu-bar.css; the bar owns the
+     trigger's box, its type rhythm and its chevron. */
   [data-slot='navigation-menu-trigger'] {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
     block-size: var(--control-md);
 
     /* Below 48rem a bar label is a thumb target, and the reference's own bar
        rises one rung there (40 against 36). The desktop stays at control-md so
        a chrome strip does not grow taller than the title beside it. */
     @media (width < 48rem) { block-size: var(--control-lg); }
-    padding-inline: var(--space-3);
-    border: 0;
     border-radius: var(--radius-control);
-    background: transparent;
-    /* A resting label is body ink, as in the sidebar and the ghost button: the
-       fill and the indicator say which item is open, not a lighter type colour. */
-    color: var(--color-text);
-    font: inherit;
-    font-size: var(--text-md);
-    font-weight: 500;
     line-height: 1;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color var(--motion-fast);
-
-    /* Where the open panel hangs from: the fill says "this one" and the bar
-       itself stays put. No accent pill and no press scale — a pill here would
-       read as a selected tab, and a moving anchor would drag the panel. */
-    &[data-open] { background: var(--color-current); }
-
-    &:focus-visible {
-      outline: 1px solid var(--color-focus-line);
-      outline-offset: -1px;
-    }
-
-    @media (hover: hover) {
-      &:hover:where(:not([data-open], [data-disabled], :disabled)) { background: var(--color-hover); }
-    }
-
-    &:active:where(:not([data-disabled], :disabled)) {
-      background: var(--color-pressed);
-      transition-duration: var(--motion-press);
-    }
-
-    &:is([data-disabled], :disabled) {
-      opacity: var(--opacity-disabled);
-      cursor: not-allowed;
-    }
 
     & > svg {
       inline-size: var(--icon-sm);
@@ -134,35 +97,6 @@
     /* A vertical menu opens its panels beside its items; a rule underneath one
        reads as a divider between rows, not as a marker. */
     &[data-orientation='vertical'] { display: none; }
-  }
-
-  /* The panel surface. With a viewport there is one popup for every panel, so
-     the surface is the viewport's; without one each panel is its own popup.
-     Same border, radius, shadow and inset as a menu, so the two read as one
-     floating layer: the corner is the menu's outer corner (the row radius plus
-     the inset), not a second value. */
-  :where(
-    [data-slot='navigation-menu-viewport'],
-    [data-slot='navigation-menu-content']:not([data-slot='navigation-menu-viewport'] *)
-  ) {
-    z-index: var(--z-overlay);
-    border: 1px solid var(--color-overlay-line);
-    border-radius: calc(var(--radius-panel) + var(--radius-xs));
-    background: var(--color-surface);
-    color: var(--color-text);
-    box-shadow: var(--shadow-overlay);
-    transform-origin: var(--transform-origin, center);
-    transition:
-      opacity var(--motion-fast) var(--motion-ease),
-      scale var(--motion-fast) var(--motion-ease);
-
-    &[data-starting-style],
-    &[data-ending-style] {
-      opacity: 0;
-      @media (prefers-reduced-motion: no-preference) { scale: .98; }
-    }
-
-    @media (forced-colors: active) { border: 1px solid CanvasText; }
   }
 
   /* Every panel shares the cell, so the viewport takes the open panel's size

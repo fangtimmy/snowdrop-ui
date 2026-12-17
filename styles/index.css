@@ -1,8 +1,15 @@
-@layer ui-sdk, tokens, base, components, compositions;
+@layer ui-sdk, tokens, base, primitives, components, compositions;
 
 @import './tokens.css' layer(tokens);
 /* base.css declares both the global ui-sdk compatibility layer and base. */
 @import './base.css';
+@import './primitives/surface.css' layer(primitives);
+@import './primitives/field.css' layer(primitives);
+@import './primitives/choice-mark.css' layer(primitives);
+@import './primitives/selection-strip.css' layer(primitives);
+@import './primitives/menu-bar.css' layer(primitives);
+@import './primitives/tree-row.css' layer(primitives);
+@import './primitives/rail.css' layer(primitives);
 @import './components/button.css' layer(components);
 @import './components/badge.css' layer(components);
 @import './components/fields.css' layer(components);

@@ -1,0 +1,176 @@
+/* Choice mark primitive: the 16-unit box and its tick/dot, shared by form
+   checkboxes, radios and the tree's checkbox. Shape stays semantic (a checkbox
+   stays square at every roundness; a radio is always a circle). */
+@scope ([data-ui]) {
+  /* A checkbox and a radio are the same square: 16 at scale 1, aligned with the
+     cap height of the first line rather than with the line box, so a row whose
+     text runs to two lines still reads as one paragraph. The native input and
+     the SDK button differ only in where the mark is drawn. */
+  :where(.checkbox, [data-slot='checkbox'], [data-slot='tree-checkbox'], .radio, [data-slot='radio']) {
+    --_mark: calc(16 * var(--ui-unit));
+
+    box-sizing: border-box;
+    appearance: none;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--_mark);
+    block-size: var(--_mark);
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--color-control-line);
+    background: var(--color-surface);
+    cursor: pointer;
+    flex: none;
+    transition:
+      background var(--motion-fast),
+      border-color var(--motion-fast),
+      scale var(--motion-fast) var(--motion-ease);
+
+    @media (hover: hover) {
+      &:hover:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) {
+        border-color: var(--color-control-line-hover);
+      }
+    }
+
+    &:active:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) {
+      background: var(--color-pressed);
+      transition-duration: var(--motion-press);
+      @media (prefers-reduced-motion: no-preference) { scale: .9; }
+    }
+
+    &:is(:disabled, [data-disabled], [aria-disabled='true']) {
+      opacity: var(--opacity-disabled);
+      cursor: not-allowed;
+    }
+    &[data-readonly] { cursor: default; }
+  }
+
+  /* Roundness is a skin knob, but a checkbox stays square: the skin's radius is
+     capped at 5/16 of the side, so no skin can turn it into a radio. */
+  :where(.checkbox, [data-slot='checkbox'], [data-slot='tree-checkbox']) {
+    border-radius: clamp(0px, var(--radius-checkbox), calc(5 * var(--ui-unit)));
+
+    &:is(:checked, :indeterminate, [data-checked], [data-indeterminate]) {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+
+      /* The inset focus line lands on the accent fill, so it takes the fill's ink. */
+      &:focus-visible { outline-color: var(--color-on-accent); }
+    }
+
+    @media (hover: hover) {
+      &:is(:checked, :indeterminate, [data-checked], [data-indeterminate]):hover:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) {
+        border-color: var(--color-accent-hover);
+        background: var(--color-accent-hover);
+      }
+    }
+
+    &:is(:checked, :indeterminate, [data-checked], [data-indeterminate]):active:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) {
+      border-color: var(--color-accent-active);
+      background: var(--color-accent-active);
+    }
+
+    /* The native input draws its own tick; the SDK checkbox mounts an indicator
+       while its value is on, and that empty indicator draws the same tick. */
+    &:checked::after,
+    &[data-slot='tree-checkbox'][data-checked]::after,
+    & > [data-slot='checkbox-indicator'][data-checked]:empty::after {
+      content: '';
+      box-sizing: content-box;
+      display: block;
+      inline-size: calc(4 * var(--ui-unit));
+      block-size: calc(8 * var(--ui-unit));
+      margin-block-start: calc(-2 * var(--ui-unit));
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg);
+    }
+
+    &:indeterminate::after,
+    &[data-slot='tree-checkbox'][data-indeterminate]::after,
+    & > [data-slot='checkbox-indicator'][data-indeterminate]:empty::after {
+      content: '';
+      display: block;
+      inline-size: calc(8 * var(--ui-unit));
+      block-size: 1.5px;
+      border-radius: 1px;
+      background: currentColor;
+    }
+  }
+
+  /* A radio is a circle at every roundness: its shape is its meaning, so neither
+     --ui-roundness nor --radius-checkbox may reach it. The ring is the border and
+     the dot is the mark; both take their colour from one declaration. */
+  :where(.radio, [data-slot='radio']) {
+    border-radius: 50%;
+
+    &:is(:checked, [data-checked]) {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+
+    @media (hover: hover) {
+      &:is(:checked, [data-checked]):hover:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) {
+        border-color: var(--color-accent-hover);
+        color: var(--color-accent-hover);
+      }
+    }
+
+    &:is(:checked, [data-checked]):active:where(:not(:disabled, [data-disabled], [data-readonly], [aria-disabled='true'])) {
+      border-color: var(--color-accent-active);
+      color: var(--color-accent-active);
+    }
+
+    &:checked::after,
+    & > [data-slot='radio-indicator'][data-checked]:empty::after {
+      content: '';
+      display: block;
+      inline-size: calc(7 * var(--ui-unit));
+      block-size: calc(7 * var(--ui-unit));
+      border-radius: 50%;
+      background: currentColor;
+    }
+  }
+
+  /* The SDK draws its mark inside an indicator instead of on the control, so the
+     indicator covers the box and centres whatever the mark is: the tick the
+     theme draws when it is empty, or an icon the consumer put in it. */
+  :where([data-slot='checkbox-indicator'], [data-slot='radio-indicator']) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  :where([data-slot='checkbox-indicator']) {
+    color: var(--color-on-accent);
+
+    & > svg { inline-size: calc(12 * var(--ui-unit)); block-size: calc(12 * var(--ui-unit)); }
+  }
+
+  @media (forced-colors: active) {
+    :where(.checkbox, .radio, [data-slot='checkbox'], [data-slot='radio'], [data-slot='tree-checkbox']) {
+      border: 1px solid CanvasText;
+    }
+
+    :is(.checkbox, .radio, [data-slot='checkbox'], [data-slot='radio'], [data-slot='tree-checkbox']) {
+      forced-color-adjust: none;
+      background: Canvas;
+      border-color: CanvasText;
+      color: CanvasText;
+
+      &:is(:checked, [data-checked], :indeterminate, [data-indeterminate]) {
+        border-color: Highlight;
+        color: Highlight;
+      }
+    }
+
+    :is([data-slot='checkbox-indicator'], [data-slot='radio-indicator']) { color: inherit; }
+
+    :is(.checkbox, .radio, [data-slot='checkbox'], [data-slot='radio'], [data-slot='tree-checkbox']):focus-visible {
+      outline-color: CanvasText;
+    }
+  }
+}

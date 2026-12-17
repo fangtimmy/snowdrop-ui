@@ -1,19 +1,10 @@
 @scope ([data-ui]) {
+  /* SegmentedControl is the boxed selection strip: track, items and indicator
+     come from primitives/selection-strip.css. This adapter maps the SDK's
+     measured indicator variables and adds the behaviour of a value picker. */
   [data-slot='segmented-control'] {
-    --_inset: var(--space-1);
-    --_item-radius: max(0px, calc(var(--radius-overlay) - var(--_inset)));
-
-    position: relative;
-    display: inline-flex;
-    box-sizing: border-box;
-    max-inline-size: 100%;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: calc(var(--_inset) - 1px);
-    border: 1px solid var(--color-segmented-line);
-    border-radius: var(--radius-overlay);
-    background: var(--color-fill);
-    isolation: isolate;
 
     &[data-block] {
       display: flex;
@@ -30,120 +21,29 @@
     }
   }
 
-  /* Same label size and press curve as a tab: the segmented control is the
-     boxed form of the same choice. */
-  [data-slot='segmented-control-item'] {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    flex: 1;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    block-size: var(--control-sm);
-    padding-inline: var(--space-4);
-    border: 0;
-    border-radius: var(--_item-radius);
-    background: transparent;
-    color: var(--color-muted);
-    font: inherit;
-    font-size: var(--text-md);
-    font-weight: 500;
-    line-height: 1;
-    white-space: nowrap;
-    cursor: pointer;
-    user-select: none;
-    transition:
-      background-color var(--motion-fast),
-      color var(--motion-fast),
-      scale var(--motion-fast) var(--motion-ease);
-
-    /* Horizontal items share one lane, so they grow to equal widths. Stacked
-       ones are rows: growing along the block axis would collapse each row to
-       its label instead of the row height. */
-    [data-orientation='vertical'] & { flex: none; }
-
-    &[data-checked] { color: var(--color-text); }
-    @media (hover: hover) {
-      &:hover:where(:not(:disabled, [data-disabled], [data-readonly])) { color: var(--color-text); }
-      &:hover:where(:not(:disabled, [data-disabled], [data-readonly], [data-checked])) { background: var(--color-hover); }
-    }
-    &:active:where(:not(:disabled, [data-disabled], [data-readonly])) {
-      color: var(--color-text);
-      transition-duration: var(--motion-press);
-
-      &:where(:not([data-checked])) { background: var(--color-pressed); }
-      @media (prefers-reduced-motion: no-preference) { scale: .97; }
-    }
-
-    &:is(:disabled, [data-disabled]) {
-      opacity: var(--opacity-disabled);
-      cursor: not-allowed;
-    }
-  }
-
+  /* The SDK writes its measurement variables on the indicator itself, so the
+     adapter maps them there, not on the track. */
   [data-slot='segmented-control-indicator'] {
-    position: absolute;
-    /* The indicator's box is its border box: its geometry comes from the item it
-       covers, and a 1px border on each side must not make it taller than the
-       row and push it past the track's rounded edge. */
-    box-sizing: border-box;
-    inset-block-start: var(--segmented-control-indicator-top);
-    /* The SDK measures --segmented-control-indicator-left from the physical
-       left in both directions, so this is `left`, not an inline inset. */
-    left: var(--segmented-control-indicator-left);
-    inline-size: var(--segmented-control-indicator-width);
-    block-size: var(--segmented-control-indicator-height);
-    border: 1px solid var(--color-segmented-line);
-    border-radius: var(--_item-radius);
-    background: var(--color-segmented-selected);
-    box-shadow: var(--shadow-thumb);
-    transition:
-      left var(--motion-base) var(--motion-ease),
-      inset-block-start var(--motion-base) var(--motion-ease),
-      inline-size var(--motion-base) var(--motion-ease),
-      block-size var(--motion-base) var(--motion-ease),
-      background var(--motion-fast);
+    --_strip-indicator-left: var(--segmented-control-indicator-left);
+    --_strip-indicator-top: var(--segmented-control-indicator-top);
+    --_strip-indicator-width: var(--segmented-control-indicator-width);
+    --_strip-indicator-height: var(--segmented-control-indicator-height);
   }
+
+  /* Horizontal items share one lane, so they grow to equal widths. Stacked
+     ones are rows: growing along the block axis would collapse each row to
+     its label instead of the row height. */
+  [data-orientation='vertical'] [data-slot='segmented-control-item'] { flex: none; }
 
   /* Horizontal: the pill is centred in the track instead of trusting the
      measured vertical offset. The primitive reads item offsets from
      offsetTop/offsetLeft, which are whole CSS pixels, so under a non-integer
-     page zoom (a 90% browser zoom is enough) the 2px pad rounds away and the
-     pill is drawn a pixel high — the one position the operator then sees is
-     the initial paint, because a later click re-measures at rest. Padding here
-     is symmetric, so the padding-box centre is exactly the centre of the
-     horizontal row of items, and the vertical axis needs no measurement at all.
-     A vertical control stacks rows, so it keeps the offset that follows the
-     selection. */
+     page zoom the 2px pad rounds away and the pill is drawn a pixel high; the
+     padding here is symmetric, so the padding-box centre is exact. A vertical
+     control keeps the measured offset. */
   [data-slot='segmented-control']:not([data-orientation='vertical'])
     [data-slot='segmented-control-indicator'] {
-    inset-block-start: 50%;
+    --_strip-indicator-top: 50%;
     translate: 0 -50%;
-  }
-
-  /* The indicator only reacts while interacting with the already checked item. */
-  @media (hover: hover) {
-    [data-slot='segmented-control']:has([data-slot='segmented-control-item'][data-checked]:hover:not(:disabled, [data-disabled], [data-readonly]))
-      [data-slot='segmented-control-indicator'] { background: var(--color-segmented-selected-hover); }
-  }
-
-  [data-slot='segmented-control']:has([data-slot='segmented-control-item'][data-checked]:active:not(:disabled, [data-disabled], [data-readonly]))
-    [data-slot='segmented-control-indicator'] {
-    background: var(--color-pressed);
-  }
-
-  /* `none` is the first placement. Sliding in from an unset position on load
-     would read as a selection being made; the SDK names a direction after a
-     switch. */
-  [data-slot='segmented-control-indicator'][data-activation-direction='none'] { transition: none; }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-slot='segmented-control-indicator'] { transition: none; }
-  }
-
-  @media (forced-colors: active) {
-    [data-slot='segmented-control'] { border: 1px solid CanvasText; }
-    [data-slot='segmented-control-indicator'] { border-color: Highlight; }
   }
 }

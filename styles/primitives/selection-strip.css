@@ -1,0 +1,141 @@
+/* Selection strip primitive: one boxed choice bar for both SDK behaviours.
+   SegmentedControl selects a form value; Tabs (data-variant="primary") switches
+   a panel. Their ARIA and keyboard rules stay with the SDK; the track, item,
+   pill indicator and its travel are owned here. Each adapter maps its own SDK
+   measurement variables to the four `--_strip-indicator-*` slots below. */
+@scope ([data-ui]) {
+  :where(
+    [data-slot='segmented-control'],
+    [data-slot='tabs'][data-variant='primary'] [data-slot='tabs-list']
+  ) {
+    --_strip-inset: var(--space-1);
+    --_strip-item-radius: max(0px, calc(var(--radius-overlay) - var(--_strip-inset)));
+
+    position: relative;
+    display: inline-flex;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    padding: calc(var(--_strip-inset) - 1px);
+    border: 1px solid var(--color-segmented-line);
+    border-radius: var(--radius-overlay);
+    background: var(--color-fill);
+    isolation: isolate;
+  }
+
+  :where(
+    [data-slot='segmented-control-item'],
+    [data-slot='tabs'][data-variant='primary'] [data-slot='tabs-tab']
+  ) {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    block-size: var(--control-sm);
+    padding-inline: var(--space-4);
+    border: 0;
+    border-radius: var(--_strip-item-radius);
+    background: transparent;
+    color: var(--color-muted);
+    font: inherit;
+    font-size: var(--text-md);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--motion-fast),
+      color var(--motion-fast),
+      scale var(--motion-fast) var(--motion-ease);
+
+    &:is([data-checked], [data-selected]) { color: var(--color-text); }
+
+    @media (hover: hover) {
+      &:hover:where(:not(:disabled, [data-disabled], [data-readonly])) { color: var(--color-text); }
+      &:hover:where(:not(:disabled, [data-disabled], [data-readonly], [data-checked], [data-selected])) {
+        background: var(--color-hover);
+      }
+    }
+
+    &:active:where(:not(:disabled, [data-disabled], [data-readonly])) {
+      color: var(--color-text);
+      transition-duration: var(--motion-press);
+
+      &:where(:not([data-checked], [data-selected])) { background: var(--color-pressed); }
+      @media (prefers-reduced-motion: no-preference) { scale: .97; }
+    }
+
+    &:is(:disabled, [data-disabled]) {
+      opacity: var(--opacity-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  :where(
+    [data-slot='segmented-control-indicator'],
+    [data-slot='tabs'][data-variant='primary'] [data-slot='tabs-indicator']
+  ) {
+    position: absolute;
+    z-index: 0;
+    box-sizing: border-box;
+    inset-block-start: var(--_strip-indicator-top);
+    left: var(--_strip-indicator-left);
+    inline-size: var(--_strip-indicator-width);
+    block-size: var(--_strip-indicator-height);
+    border: 1px solid var(--color-segmented-line);
+    border-radius: var(--_strip-item-radius);
+    background: var(--color-segmented-selected);
+    box-shadow: var(--shadow-thumb);
+    pointer-events: none;
+    transition:
+      left var(--motion-base) var(--motion-ease),
+      inset-block-start var(--motion-base) var(--motion-ease),
+      inline-size var(--motion-base) var(--motion-ease),
+      block-size var(--motion-base) var(--motion-ease),
+      background var(--motion-fast);
+
+    /* The first placement is not a selection being made. */
+    &[data-activation-direction='none'] { transition: none; }
+
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+  }
+
+  /* Hover and press on the already-checked item tint the pill. */
+  @media (hover: hover) {
+    :where([data-slot='segmented-control'], [data-slot='tabs'][data-variant='primary']):has(
+      :where([data-slot='segmented-control-item'], [data-slot='tabs-tab']):is([data-checked], [data-selected]):hover:not(:disabled, [data-disabled], [data-readonly])
+    ) :where([data-slot='segmented-control-indicator'], [data-slot='tabs-indicator']) {
+      background: var(--color-segmented-selected-hover);
+    }
+  }
+
+  :where([data-slot='segmented-control'], [data-slot='tabs'][data-variant='primary']):has(
+    :where([data-slot='segmented-control-item'], [data-slot='tabs-tab']):is([data-checked], [data-selected]):active:not(:disabled, [data-disabled], [data-readonly])
+  ) :where([data-slot='segmented-control-indicator'], [data-slot='tabs-indicator']) {
+    background: var(--color-pressed);
+  }
+
+  /* Forced colours flatten the pill; the system pair keeps the selected label
+     readable on the Highlight fill. */
+  @media (forced-colors: active) {
+    :where(
+      [data-slot='segmented-control-indicator'],
+      [data-slot='tabs'][data-variant='primary'] [data-slot='tabs-indicator']
+    ) {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+    }
+
+    :where(
+      [data-slot='segmented-control-item'],
+      [data-slot='tabs'][data-variant='primary'] [data-slot='tabs-tab']
+    ):is([data-checked], [data-selected]) {
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+  }
+}

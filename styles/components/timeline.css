@@ -15,10 +15,10 @@
 
       position: relative;
       display: grid;
-      grid-template-columns: 1px minmax(0, 1fr);
-      column-gap: var(--space-3);
-      row-gap: var(--space-1);
-      padding-block-end: var(--space-4);
+      grid-template-columns: var(--_rail-line, 1px) minmax(0, 1fr);
+      column-gap: var(--_rail-gap, var(--space-3));
+      row-gap: var(--_rail-copy-gap, var(--space-1));
+      padding-block-end: var(--_rail-item-end, var(--space-4));
 
       &:is([data-last], :last-child) { padding-block-end: 0; }
 
@@ -56,7 +56,7 @@
       /* The item has no inline padding, so the content box starts where its 1px
          first column does. */
       inset-inline-start: 0;
-      inline-size: 1px;
+      inline-size: var(--_rail-line, 1px);
       background: var(--color-line);
     }
 

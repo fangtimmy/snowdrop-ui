@@ -27,13 +27,36 @@
      thumb has to sit *in*, so the rail takes the thumb's height instead of lying
      under it. The family still reads as one set — same grey, same pill radius,
      same marks under it — and HeroUI 3.2.9 draws the same 20 pill. */
+  /* The rail reserves half a thumb at each end as a transparent border, and
+     paints only its padding box. The SDK's edge alignment maps the thumb centre
+     across the travel between those insets, while its indicator fills a
+     percentage of the track's padding box — without the reserved border the
+     two scales disagree (a short vertical rail was off by 8 units at a fifth).
+     The visible rail therefore runs between the two end thumb centres. */
   [data-slot='slider-track'] {
+    --_thumb-travel: calc(14 * var(--ui-unit));
+
     position: relative;
     flex: 1;
+    box-sizing: border-box;
     block-size: var(--_rail);
+    border-block: 0 solid transparent;
+    border-inline: var(--_thumb-travel) solid transparent;
     border-radius: var(--radius-pill);
-    background: var(--color-default);
+    background: transparent;
     overflow: visible;
+
+    /* The visible rail is the padding box between the two reserved ends, painted
+       as a pill of its own: a background clipped to the border box would lose the
+       rounded corners where the transparent border begins. */
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-pill);
+      background: var(--color-default);
+      pointer-events: none;
+    }
   }
 
   /* The fill ends *under* the thumb, so only the end at the rail's own capsule is
@@ -193,6 +216,8 @@
     flex: 1;
     inline-size: var(--_rail);
     block-size: auto;
+    border-block: var(--_thumb-travel) solid transparent;
+    border-inline: 0 solid transparent;
   }
 
   [data-orientation='vertical'] [data-slot='slider-thumb'] {
@@ -212,7 +237,9 @@
     [data-slot='slider-track'] {
       forced-color-adjust: none;
       outline: 1px solid CanvasText;
-      background: Canvas;
+      outline-offset: calc(var(--_thumb-travel) * -1);
+
+      &::before { background: Canvas; }
     }
 
     [data-slot='slider-indicator'] {

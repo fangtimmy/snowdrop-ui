@@ -28,7 +28,10 @@ const suite = {
       { key: 'chip/neutral', within: '#chips', selector: ':scope > *', index: 0 },
       { key: 'chip/success', within: '#chips', selector: ':scope > *', index: 2 },
       { key: 'avatar/md', within: '#avatars', selector: ':scope > *', index: 1 },
-      { key: 'checkbox/off', within: '#choices', selector: { hero: '[data-slot=checkbox-control]', ours: '[data-slot=checkbox]' }, index: 0 },
+      // `color.border` is accepted: the reference draws its unchecked edge with a
+      // shadow ring over a transparent border; ours is one explicit 1px border in
+      // `--color-control-line` so there is never a ring and a border at once.
+      { key: 'checkbox/off', within: '#choices', selector: { hero: '[data-slot=checkbox-control]', ours: '[data-slot=checkbox]' }, index: 0, accept: ['color.border'] },
       { key: 'checkbox/on', within: '#choices', selector: { hero: '[data-slot=checkbox-control]', ours: '[data-slot=checkbox]' }, index: 1, pseudo: { hero: '::before' } },
       { key: 'switch/off', within: '#choices', selector: { hero: '[data-slot=switch-control]', ours: '[data-slot=switch]' }, index: 0 },
       { key: 'switch/on', within: '#choices', selector: { hero: '[data-slot=switch-control]', ours: '[data-slot=switch]' }, index: 1 },

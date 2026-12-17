@@ -1,39 +1,9 @@
 @scope ([data-ui]) {
-  /* The popup's surface is overlay.css's; what is set here is the anchor width
-     and the inset its rows nest inside. */
-  [data-slot='combobox-content'] {
-    inline-size: min(var(--anchor-width, 100%), 320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
-    min-inline-size: 220px;
-    padding: var(--overlay-inset);
-    font-size: var(--text-md);
-  }
+  /* Measure, list and empty state are primitives/surface.css's anchored
+     collection panel; only the trigger and chips below are combobox-specific. */
 
-  [data-slot='combobox-list'] {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    max-block-size: min(calc(var(--row-md) * 6), calc(var(--available-height, 100dvh) - 2 * var(--overlay-inset)));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    outline: none;
-  }
-
-  [data-slot='combobox-empty'] {
-    padding: var(--space-4) var(--space-2);
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-    text-align: center;
-
-    &:empty { display: none; }
-  }
-
-  /* The trigger is the field's `.input-action`; only its chevron belongs here. */
-  [data-slot='combobox-trigger'] > svg {
-    transition: rotate var(--motion-fast) var(--motion-ease);
-    rotate: 0deg;
-  }
-
-  [data-slot='combobox-trigger'][data-open] > svg { rotate: 180deg; }
+  /* The trigger chevron's rotation is the field primitive's, shared with Select
+     and Autocomplete; the trigger itself is the field's `.input-action`. */
 
   /* A chips field is the same field as `.input-group` — its border, radius and
      fill come from fields.css — whose content wraps instead of staying on one

@@ -10,11 +10,6 @@
        --row-xs, which is a ladder value going missing, not a rounding detail. */
     max-inline-size: calc(7 * var(--row-xs) + 6 * 2px + 2 * var(--space-3) + 2px);
     padding: var(--space-3);
-    border: 1px solid var(--color-frame);
-    border-radius: var(--radius-overlay);
-    background: var(--color-surface);
-    color: var(--color-text);
-    box-shadow: var(--shadow-small);
     font-size: var(--text-sm);
   }
 

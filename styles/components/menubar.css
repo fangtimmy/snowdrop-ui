@@ -29,39 +29,15 @@
        rests at body ink like every other ghost control here — dimming a resting
        menu name reads as disabled. The dropdown itself is menu.css's — no row or
        panel rule belongs here. */
+    /* States, inks and focus come from primitives/menu-bar.css; the bar owns
+       only its trigger's box. */
     & [data-slot='menu-trigger']:not([data-slot='menu-content'] *) {
       block-size: var(--control-sm);
+      border-radius: max(0px, calc(var(--radius-control) - var(--space-1)));
 
       /* A bar label is a thumb target below 48rem: the reference's own bar goes
          36 to our 32 there, and its bar grows to 44 with the same 4 of inset. */
       @media (width < 48rem) { block-size: var(--control-md); }
-      padding-inline: var(--space-3);
-      border: 0;
-      border-radius: max(0px, calc(var(--radius-control) - var(--space-1)));
-      background: transparent;
-      box-shadow: none;
-      color: var(--color-text);
-      font-size: var(--text-md);
-      font-weight: 500;
-
-      &[data-open] { background: var(--color-current); }
-
-      &:focus-visible {
-        outline: 1px solid var(--color-focus-line);
-        outline-offset: -1px;
-      }
-
-      @media (hover: hover) {
-        &:hover:where(:not([data-open], [data-disabled], :disabled)) { background: var(--color-hover); }
-      }
-
-      &:active:where(:not([data-disabled], :disabled)) { background: var(--color-pressed); }
-
-      /* Both fills are flattened to Canvas, so the open menu keeps its state as
-         an inset line rather than a wash. */
-      @media (forced-colors: active) {
-        &[data-open] { outline: 1px solid Highlight; outline-offset: -1px; }
-      }
     }
   }
 }

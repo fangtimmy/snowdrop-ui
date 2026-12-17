@@ -1,23 +1,6 @@
 @scope ([data-ui]) {
-  /* The field itself is `.input` (or a `.input-group`); only the popup belongs
-     to this file. The label is fields.css's. */
-  [data-slot='autocomplete-content'] {
-    inline-size: min(var(--anchor-width, 100%), 320px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
-    max-block-size: min(320px, var(--available-height, 320px));
-    padding: var(--overlay-inset);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    font-size: var(--text-md);
-  }
-
-  /* The list never takes focus: the field keeps it and points at a row, so a
-     focus ring here would draw a second target. */
-  [data-slot='autocomplete-list'] {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    outline: none;
-  }
+  /* The field itself is `.input` (or a `.input-group`); the popup, its list and
+     the empty state are primitives/surface.css's collection panel. */
 
   @media (hover: hover) {
     [data-slot='autocomplete-item']:hover:where(:not(:active, [data-disabled], [aria-disabled='true'])) {
@@ -30,17 +13,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  [data-slot='autocomplete-empty'] {
-    padding: var(--space-4) var(--space-2);
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-    text-align: center;
-
-    /* The part stays mounted while suggestions match; only its message
-       disappears, so the padding must not leave a strip above the rows. */
-    &:empty { display: none; }
   }
 
   /* A line above the suggestions, not a banner: searching and counts are
@@ -72,14 +44,7 @@
     }
   }
 
-  /* The chevron is the select's chevron: it points at the list while it's open. */
-  [data-slot='autocomplete-trigger'] > svg {
-    transition: rotate var(--motion-fast) var(--motion-ease);
-    rotate: 0deg;
-  }
-
-  [data-slot='autocomplete-trigger'][data-open] > svg { rotate: 180deg; }
-}
+  /* The trigger chevron's rotation is the field primitive's. */}
 
 @keyframes autocomplete-spin {
   to { transform: rotate(1turn); }

@@ -1286,16 +1286,25 @@ test('a vertical slider runs bottom-up and takes its column, not the page', asyn
   // the fill grows from, and the rail is taller than it is wide. Both boxes come
   // from one frame: two `boundingBox()` calls can straddle a reflow and compare a
   // box with a box that has already moved.
-  const { rail, fill } = await column.evaluate((el) => {
+  const { rail, fill, thumb: thumbBox } = await column.evaluate((el) => {
     const box = (selector: string) => {
       const rect = el.querySelector(selector)!.getBoundingClientRect();
       return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
     };
-    return { rail: box('[data-slot="slider-track"]'), fill: box('[data-slot="slider-indicator"]') };
+    return {
+      rail: box('[data-slot="slider-track"]'),
+      fill: box('[data-slot="slider-indicator"]'),
+      thumb: box('[data-slot="slider-thumb"]'),
+    };
   });
   expect(rail.width).toBeLessThan(rail.height);
-  expect(fill.y + fill.height).toBeCloseTo(rail.y + rail.height, 0);
-  expect(fill.height / rail.height).toBeCloseTo(0.2, 1);
+  // The rail reserves half a thumb at each end as a transparent border; the
+  // visible scale runs between the two end thumb centres. A fifth of the value
+  // is a fifth of that travel, and the fill ends on the thumb's centre.
+  const travel = rail.height - thumbBox.height;
+  expect(fill.y + fill.height).toBeCloseTo(rail.y + rail.height - (rail.height - travel) / 2, 0);
+  expect(fill.height / travel).toBeCloseTo(0.2, 1);
+  expect(fill.y).toBeCloseTo(thumbBox.y + thumbBox.height / 2, 0);
 
   // Up is more, which is the only thing that tells a reader the axis is turned.
   const input = column.locator('[data-slot="slider-thumb-input"]');
@@ -1999,7 +2008,7 @@ test('touch baseline drops the native tap flash and keeps gestures native', asyn
   if (values.textSize) expect(values.textSize).toBe('100%');
   else expect(readFileSync(join(root, 'styles/base.css'), 'utf8')).toContain('text-size-adjust: 100%');
   // Blink does not reflect the WebKit-only callout property, so check the source.
-  for (const file of ['styles/base.css', 'styles/components/button.css', 'styles/components/overlay.css']) {
+  for (const file of ['styles/base.css', 'styles/components/button.css', 'styles/primitives/surface.css']) {
     expect(readFileSync(join(root, file), 'utf8')).toContain('-webkit-touch-callout: none');
   }
   // Notches and the home indicator must stay outside dialogs, overlays and toasts.
@@ -2012,7 +2021,7 @@ test('touch baseline drops the native tap flash and keeps gestures native', asyn
 });
 
 test('every hover rule sits behind a hover-capable pointer', () => {
-  const folders = ['styles', 'styles/components', 'styles/compositions', 'styles/skins'];
+  const folders = ['styles', 'styles/primitives', 'styles/components', 'styles/compositions', 'styles/skins'];
   const files = folders.flatMap((folder) =>
     readdirSync(join(root, folder))
       .filter((name) => name.endsWith('.css'))

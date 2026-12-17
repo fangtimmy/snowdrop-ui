@@ -45,7 +45,7 @@
   .stepper[data-orientation='vertical'] .stepper-step {
     position: relative;
     align-items: start;
-    padding-block-end: var(--space-4);
+    padding-block-end: var(--_rail-item-end, var(--space-4));
   }
 
   .stepper[data-orientation='vertical'] .stepper-step:last-child { padding-block-end: 0; }
@@ -103,8 +103,8 @@
   .stepper[data-orientation='vertical'] .stepper-line {
     position: absolute;
     inset-block: calc(var(--_mark) + var(--space-1)) var(--space-2);
-    inset-inline-start: calc(var(--_mark) / 2 - 0.5px);
-    inline-size: 1px;
+    inset-inline-start: calc(var(--_mark) / 2 - var(--_rail-line, 1px) / 2);
+    inline-size: var(--_rail-line, 1px);
   }
 
   .stepper-copy {

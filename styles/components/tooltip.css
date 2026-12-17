@@ -5,44 +5,15 @@
      The step is the same 8 on every side, which is what the reference's one-line
      bubble measures (32 tall); a tighter 4/8 made the text look cramped against
      a two-line neighbour at the same width. */
+  /* The compact popup surface (background, shadow, radius, entrance) is owned by
+     primitives/surface.css; this file adds only what a hint needs. */
   [data-slot='tooltip-content'] {
-    z-index: var(--z-tooltip);
     max-inline-size: min(calc(320 * var(--ui-unit)), calc(100vw - var(--space-6) - env(safe-area-inset-left) - env(safe-area-inset-right)));
     padding: var(--space-2);
-    border-radius: var(--radius-control);
-    /* A hint is a surface, like every other floating panel: in both themes the
-       reference paints it with the surface colour and holds it off the page with
-       the shadow alone. Ink-with-inverted-type was the one bubble in this system
-       that inverted, which read as a light-mode chip dropped into the dark page;
-       the shadow (soft, one line of `inset 0 0 1px` in dark) is what separates
-       it, the same as menus and popovers. */
-    background: var(--color-surface);
-    color: var(--color-text);
     font-size: var(--text-xs);
     line-height: 1.35;
     /* A token, a path or a command has no break opportunity: wrap it rather
        than overflow the bubble. */
     overflow-wrap: anywhere;
-    box-shadow: var(--shadow-popup);
-    transform-origin: var(--transform-origin, center);
-    transition:
-      opacity var(--motion-fast) var(--motion-ease),
-      scale var(--motion-fast) var(--motion-ease);
-
-    &[data-starting-style],
-    &[data-ending-style] {
-      opacity: 0;
-      @media (prefers-reduced-motion: no-preference) { scale: .96; }
-    }
-
-    &[data-instant] { transition: none; }
-
-    /* Forced colours throw the shadow away and paint the surface with the page's
-       own Canvas, so an outline is what still tells the bubble apart from its
-       trigger. It is drawn inside, so it costs no size. */
-    @media (forced-colors: active) {
-      outline: 1px solid CanvasText;
-      outline-offset: -1px;
-    }
   }
 }

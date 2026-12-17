@@ -1,0 +1,16 @@
+/* Vertical rail primitive: one rhythm for any list that hangs items off a 1px
+   spine — a timeline's event dots and a vertical stepper's numbered marks share
+   the column width, the gap between spine and copy and the block padding that
+   makes consecutive connectors meet. Markers themselves stay semantic: an 8px
+   event dot and an 18px numbered step are different objects. */
+@scope ([data-ui]) {
+  :where(
+    [data-slot='timeline'][data-orientation='vertical'],
+    .stepper[data-orientation='vertical']
+  ) {
+    --_rail-line: 1px;
+    --_rail-gap: var(--space-3);
+    --_rail-copy-gap: var(--space-1);
+    --_rail-item-end: var(--space-4);
+  }
+}
