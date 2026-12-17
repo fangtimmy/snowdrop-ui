@@ -11,7 +11,7 @@ import type { CSSProperties } from 'react';
 export const meta = {
   order: 3,
   label: '长资料',
-  note: '长简介在上限宽内换行，底部两个动作仍并排，不被文字挤下去。',
+  note: '长简介在上限宽内换行，底部两个动作仍并排，不被文字挤下去；指针停在 林知 上就能看到。',
 };
 
 const line: CSSProperties = { margin: 0, fontSize: 'var(--text-md)', lineHeight: 1.8 };
@@ -26,7 +26,7 @@ export default function HoverCardLong() {
     <div className="stack">
       <p style={line}>
         浮层规则这一版由{' '}
-        <HoverCard defaultOpen>
+        <HoverCard>
           <HoverCardTrigger href="#hover-card-long">@林知</HoverCardTrigger>
           <HoverCardContent side="bottom" align="start">
             <HoverCardArrow />

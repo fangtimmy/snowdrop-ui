@@ -596,7 +596,7 @@ function Workspace() {
 
 大小限制、拖拽阈值、方向键、Enter 折叠/恢复和 Escape 取消都由 SDK 管理；分隔线视觉上只有 1px，保留 SDK 的指针和触屏命中区。动效是可选的：宽度随指针即时变化，只在进入或退出 0 宽度时过渡，动画期间裁切内容。使用不带 `defaultSize` 的主区吸收剩余空间；`onLayoutCommit` 可用于保存偏好。右侧栏在面板上加 `data-resizable-sidebar-edge="end"`，使内容固定在行尾并从靠近分隔线的一侧裁切。窄屏何时换成抽屉由应用决定。
 
-- `.toolbar-region` + `.toolbar` + `.toolbar-group`：把图标按钮、分段控制和浮层放在一起。`toolbar-group` 内的控件不会被换行拆开，把 `.toolbar-separator` 放在相邻组的边缘，让竖线随组一起换行。外层 `.toolbar-region` 在自身不超过 380px 时隐藏分隔线，即使视口很宽也生效。`data-block` 撑满可用宽度，`.toolbar-spacer` 把后面的主操作推到右侧。分隔线高 18px。
+- `.toolbar-region` + `.toolbar` + `.toolbar-group`：把图标按钮、分段控制和浮层放在一起。`toolbar-group` 内的控件不会被换行拆开，把 `.toolbar-separator` 放在相邻组的边缘，让竖线随组一起换行。外层 `.toolbar-region` 在自身不超过 380px 时隐藏分隔线，即使视口很宽也生效。`data-block` 撑满可用宽度，`.toolbar-spacer` 把后面的主操作推到右侧。分隔线高 `calc(18 * var(--ui-unit))`。
 
 **其余结构部件。**
 

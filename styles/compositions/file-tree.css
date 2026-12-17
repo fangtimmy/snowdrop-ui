@@ -154,5 +154,12 @@
     }
 
     .file-tree [data-slot='tree-label'][data-selected]::before { background: Highlight; }
+
+    /* The open file already wears a Highlight ring here, so the keyboard needs a
+       line of its own: the same ring in the row's ink, over the Canvas backplate. */
+    .file-tree [data-slot='tree-item']:focus-visible > [data-slot='tree-label'] {
+      outline: 2px dashed CanvasText;
+      outline-offset: -2px;
+    }
   }
 }

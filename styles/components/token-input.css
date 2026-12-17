@@ -36,7 +36,8 @@
     align-items: center;
     gap: 1px;
     box-sizing: border-box;
-    max-inline-size: calc(100% - 2px);
+    /* The field's reserved inner border is what a token may not grow into. */
+    max-inline-size: calc(100% - var(--field-border));
     min-block-size: calc(20 * var(--ui-unit));
     margin-inline: 1px;
     padding-inline: var(--space-1);
@@ -57,7 +58,20 @@
     &:where([data-unresolved]) { outline: 1px dashed var(--color-danger); }
     &:where([data-disabled], [data-readonly]) { opacity: var(--opacity-disabled); }
 
-    @media (forced-colors: active) { border: 1px solid CanvasText; }
+    @media (forced-colors: active) {
+      border: 1px solid CanvasText;
+
+      /* A picked chip is a palette fill, and forced colours flattens both the fill
+         and the text to the same ground: the system pair is what still reads as
+         "this one is selected". */
+      &:where([data-selected]) {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+
+        & [data-slot='token-input-token-remove'] { color: HighlightText; }
+      }
+    }
   }
 
   [data-slot='token-input-token-remove'] {

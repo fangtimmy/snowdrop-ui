@@ -121,13 +121,16 @@
     }
   }
 
-  /* The name column: one ellipsis per row, indented by the span's depth, with 18px
-     reserved for the indicator so leaves and branches keep the same text edge. */
+  /* The name column: one ellipsis per row, indented by the span's depth, with the
+     indicator's own width and gap reserved so leaves and branches keep the same
+     text edge — at any --ui-scale, not just the default one. */
   [data-slot='waterfall-row-header'] {
     position: relative;
     min-inline-size: 0;
     overflow: hidden;
-    padding-inline-start: calc((var(--waterfall-level) - 1) * var(--space-4) + 18px);
+    padding-inline-start: calc(
+      (var(--waterfall-level) - 1) * var(--space-4) + var(--icon-sm) + var(--space-1)
+    );
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -187,7 +190,9 @@
       content: '';
       position: absolute;
       inset-block-start: 50%;
-      block-size: 8px;
+      /* The same strip the progress bar reads at: a span's extent is a value line,
+         not a control, so it takes the 8 share of the scale. */
+      block-size: calc(8 * var(--ui-unit));
       translate: 0 -50%;
       border-radius: var(--radius-xs);
     }
@@ -234,7 +239,7 @@
     position: absolute;
     inset-block: 0;
     inset-inline-start: var(--waterfall-mark);
-    padding-inline-start: 4px;
+    padding-inline-start: var(--space-1);
     border-inline-start: 1px solid var(--color-accent-line);
     color: var(--color-accent-text);
     line-height: 1;

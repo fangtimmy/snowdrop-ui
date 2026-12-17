@@ -56,10 +56,12 @@
     &[data-dragging] { --_line: var(--color-accent); }
   }
 
-  /* An 8px square centred on the point the SDK places on its edge or corner. */
+  /* An 8-unit square centred on the point the SDK places on its edge or corner.
+     A mark, not a rung: 8 is the size at scale 1 and follows --ui-scale with the
+     rest of the small marks on this page. */
   [data-slot='image-cropper-handle'] {
-    inline-size: 8px;
-    block-size: 8px;
+    inline-size: calc(8 * var(--ui-unit));
+    block-size: calc(8 * var(--ui-unit));
     translate: -50% -50%;
     border: 1px solid var(--color-accent);
     background: var(--color-surface);
@@ -91,15 +93,15 @@
     }
 
     &::-webkit-slider-runnable-track {
-      block-size: 4px;
+      block-size: calc(4 * var(--ui-unit));
       border-radius: var(--radius-pill);
       background: var(--color-hover);
     }
 
     &::-webkit-slider-thumb {
-      inline-size: 12px;
-      block-size: 12px;
-      margin-block-start: -4px;
+      inline-size: calc(12 * var(--ui-unit));
+      block-size: calc(12 * var(--ui-unit));
+      margin-block-start: calc(-4 * var(--ui-unit));
       border: 0;
       border-radius: var(--radius-pill);
       background: var(--color-accent);
@@ -108,14 +110,14 @@
     }
 
     &::-moz-range-track {
-      block-size: 4px;
+      block-size: calc(4 * var(--ui-unit));
       border-radius: var(--radius-pill);
       background: var(--color-hover);
     }
 
     &::-moz-range-thumb {
-      inline-size: 12px;
-      block-size: 12px;
+      inline-size: calc(12 * var(--ui-unit));
+      block-size: calc(12 * var(--ui-unit));
       border: 0;
       border-radius: var(--radius-pill);
       background: var(--color-accent);
