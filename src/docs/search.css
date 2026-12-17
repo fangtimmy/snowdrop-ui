@@ -25,7 +25,10 @@
     .docs-search-trigger:hover { background: var(--color-hover); color: var(--color-text); }
   }
 
-  .docs-search-trigger kbd { margin-inline-start: auto; }
+  .docs-search-trigger kbd {
+    margin-inline-start: auto;
+    color: var(--color-text);
+  }
 
   @container bar (inline-size < 660px) {
     .docs-search-trigger { inline-size: auto; padding-inline: var(--space-3); }
