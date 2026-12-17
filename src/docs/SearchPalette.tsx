@@ -7,16 +7,16 @@ import {
   Command, CommandEmpty, CommandGroup, CommandGroupLabel, CommandInput,
   CommandItem, CommandItemIcon, CommandList, CommandSeparator,
 } from '@ui-sdk/react/command';
-import { Search as SearchIcon } from 'kubai-icons-react/duotone';
+import { Search as SearchIcon } from 'kubai-icons-react/line';
 import { PAGES } from './nav';
-import { SECTIONS } from '../sections';
+import { matchesSection, SECTIONS, type SectionEntry } from '../sections';
 import { previewSearch } from './theme';
 import { useModifier } from './Search';
 import tokenNames from '../../docs/reference.md?tokens';
 
-type Entry = { label: string; path: string; detail?: string };
+type Entry = { label: string; path: string; detail?: string; section?: SectionEntry };
 const pages = PAGES.map(({ label, path }) => ({ label, path }));
-const sections = SECTIONS.map(({ id, title }) => ({ label: title, path: `/components/${id}` }));
+const sections = SECTIONS.map((section) => ({ label: section.title, path: '/components/' + section.id, section }));
 
 // A toolbar can use a Button, but a search for Button should go to its own page.
 // Prefer the demo with the matching module name, then the most focused example.
@@ -41,7 +41,8 @@ function results(text: string) {
   // A full name should open its table even when a route also matches “button”.
   const matches: typeof groups = [];
   for (const [label, entries] of groups) {
-    const rows = entries.filter((entry) => entry.label.toLowerCase().includes(query) ||
+    const rows = entries.filter((entry) => entry.section ? matchesSection(entry.section, query) :
+      entry.label.toLowerCase().includes(query) ||
       (!entry.detail && entry.path.includes(query)));
     if (!rows.length) continue;
     const exact = rows.findIndex((entry) => entry.label.toLowerCase() === query);
@@ -99,7 +100,7 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
             }}
           >
             <div className="docs-search-field">
-              <SearchIcon size={16} aria-hidden="true" />
+              <SearchIcon size={16} trigger="auto" />
               <CommandInput aria-label="搜索页面和组件" placeholder="搜索页面、组件、API 或变量…" />
             </div>
             <CommandEmpty>没有匹配的页面、部件或变量。</CommandEmpty>

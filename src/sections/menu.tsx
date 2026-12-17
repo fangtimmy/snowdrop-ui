@@ -2,8 +2,9 @@
  *  `src/examples/menu/`; the card wall photographs the first one. */
 export const meta = {
   id: 'menu',
-  group: '选择与菜单',
-  order: 1120,
+  group: '导航与菜单',
+  order: 1410,
   title: '菜单',
-  note: '一组操作放在按钮后面；方向键、类型筛选、复选和单选项都由 SDK 管理。',
+  keywords: '下拉菜单 二级菜单',
+  note: '把导出、复制或删除等动作收进菜单。需要保存选项值时用选择器。',
 };

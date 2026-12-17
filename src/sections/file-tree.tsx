@@ -2,7 +2,7 @@
 export const meta = {
   id: 'file-tree',
   group: '模板',
-  order: 5080,
+  order: 5090,
   title: '文件树',
   badge: '块',
   block: 'file-tree',

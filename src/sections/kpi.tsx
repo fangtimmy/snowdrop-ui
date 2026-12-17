@@ -2,8 +2,8 @@
  *  the examples in `src/examples/kpi/` only mount it. */
 export const meta = {
   id: 'kpi',
-  group: '反馈与数据',
-  order: 4100,
+  group: '数据展示',
+  order: 4050,
   title: '指标卡',
   badge: '块',
   block: 'kpi',

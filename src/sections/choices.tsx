@@ -2,8 +2,9 @@
  *  `src/examples/choices/`; the card wall photographs the first one. */
 export const meta = {
   id: 'choices',
-  group: '字段',
-  order: 2020,
+  group: '选择',
+  order: 1200,
   title: '选择控件',
-  note: '原生与 SDK 的复选框和开关共用外观：复选框按住微缩，开关滑块向内拉长。',
+  keywords: '复选框 单选框 开关 多选 单选',
+  note: '复选框允许多选，单选框提交一个值，开关适合立即生效的设置。',
 };

@@ -2,8 +2,8 @@
  *  the examples in `src/examples/list-view/` only mount it. */
 export const meta = {
   id: 'list-view',
-  group: '反馈与数据',
-  order: 4130,
+  group: '数据展示',
+  order: 4080,
   title: '列表视图',
   badge: '块',
   block: 'list-view',

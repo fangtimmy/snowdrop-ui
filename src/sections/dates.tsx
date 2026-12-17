@@ -2,8 +2,9 @@
  *  `src/examples/dates/`; the card wall photographs the first one. */
 export const meta = {
   id: 'dates',
-  group: '字段',
-  order: 2040,
-  title: '日期',
-  note: '内联日历和日期选择都使用 SDK 的网格与键盘行为；输入框仍可手动输入，表单里提交 ISO 值。',
+  group: '日期与时间',
+  order: 1300,
+  title: '日历与日期选择',
+  keywords: '日期选择器 日历 日期范围 区间',
+  note: '用日历查看整月，单选安排截止日期，区间选择设定发布窗口。',
 };

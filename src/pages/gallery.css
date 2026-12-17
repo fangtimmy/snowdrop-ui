@@ -5,34 +5,31 @@
 .gallery-index {
   display: grid;
   gap: var(--space-8);
-  margin-block-end: var(--space-12);
 }
 
 .gallery-index-head {
-  padding-block-end: var(--space-3);
-  border-block-end: 1px solid var(--color-divider);
-}
-
-.gallery-index-head p {
-  color: var(--color-faint);
-  font-size: var(--text-xs);
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .gallery-group {
   display: grid;
   gap: var(--space-3);
+  scroll-margin-block-start: var(--space-3);
 }
 
 .gallery-group-label {
-  color: var(--color-faint);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 600;
 }
 
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
   gap: var(--space-3);
   padding: 0;
   margin: 0;
@@ -41,23 +38,39 @@
 
 .gallery-card {
   display: grid;
-  border: 1px solid var(--color-frame);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
-  color: inherit;
-  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
   text-decoration: none;
-  transition: border-color var(--motion-fast), background-color var(--motion-fast);
+  color: var(--color-text);
+  transition: background-color var(--motion-fast);
+}
+
+.gallery-copy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-2);
+  min-block-size: var(--control-lg);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.gallery-copy svg {
+  margin-inline-start: auto;
+  inline-size: var(--icon-md);
+  block-size: var(--icon-md);
+  color: var(--color-muted);
+}
+
+.gallery-badge {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--color-muted);
 }
 
 .gallery-thumb {
-  position: relative;
   display: block;
-  /* The shots are 3:2; matching the box means nothing is cropped, so the
-     component sits where the example put it. */
   aspect-ratio: 3 / 2;
-  background: var(--color-sunken);
-  border-block-end: 1px solid var(--color-divider);
+  overflow: clip;
 }
 
 .gallery-thumb img {
@@ -67,36 +80,9 @@
   object-fit: contain;
 }
 
-.gallery-badge {
-  position: absolute;
-  inset-block-start: var(--space-2);
-  inset-inline-end: var(--space-2);
-  padding-inline: var(--space-2);
-  block-size: var(--control-xs);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  line-height: var(--control-xs);
-}
-
-.gallery-copy {
-  display: grid;
-  gap: 2px;
-  padding: var(--space-2) var(--space-3);
-}
-
-.gallery-title {
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-
 @media (hover: hover) {
-  .gallery-card:hover {
-    border-color: var(--color-line);
-    background: var(--color-canvas);
-  }
+  .gallery-card:hover { background: var(--color-hover); }
+  .gallery-card:hover .gallery-copy svg { color: var(--color-text); }
 }
 
 @media (prefers-reduced-motion: reduce) {

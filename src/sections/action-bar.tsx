@@ -2,7 +2,7 @@
 export const meta = {
   id: 'action-bar',
   group: '模板',
-  order: 5070,
+  order: 5080,
   title: '批量操作条',
   badge: '块',
   block: 'action-bar',

@@ -2,8 +2,9 @@
  *  `src/examples/progress/`; the card wall photographs the first one. */
 export const meta = {
   id: 'progress',
-  group: '反馈与数据',
-  order: 4030,
+  group: '反馈',
+  order: 3030,
   title: '进度',
-  note: '进度条和进度环表达任务进度；未知时显示加载状态，完成后切换成功色。',
+  keywords: '加载圈 进度条 加载 进度环',
+  note: '显示上传、同步等任务的完成比例，暂时无法估计时显示加载动画。',
 };

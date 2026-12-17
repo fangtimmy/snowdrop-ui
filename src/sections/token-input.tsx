@@ -2,8 +2,8 @@
  *  `src/examples/token-input/`; the card wall photographs the first one. */
 export const meta = {
   id: 'token-input',
-  group: '字段',
-  order: 2110.5,
+  group: '输入',
+  order: 1150,
   title: '行内标记输入',
   note: '把光标放在文件名末尾，继续输入文字，或按 Backspace 移除整个引用。按 Ctrl+Z 或 ⌘Z 撤销。',
 };

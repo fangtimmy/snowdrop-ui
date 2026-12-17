@@ -2,8 +2,8 @@
  *  the examples in `src/examples/charts/` only mount it. */
 export const meta = {
   id: 'charts',
-  group: '反馈与数据',
-  order: 4120,
+  group: '数据展示',
+  order: 4070,
   title: '图表',
   badge: '块',
   block: 'charts',

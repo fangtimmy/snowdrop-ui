@@ -2,7 +2,7 @@
 export const meta = {
   id: 'chat',
   group: '模板',
-  order: 5090,
+  order: 5100,
   title: '会话',
   badge: '块',
   block: 'chat',

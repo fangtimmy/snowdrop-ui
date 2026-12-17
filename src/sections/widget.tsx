@@ -2,8 +2,8 @@
  *  the examples in `src/examples/widget/` only mount it. */
 export const meta = {
   id: 'widget',
-  group: '反馈与数据',
-  order: 4110,
+  group: '数据展示',
+  order: 4060,
   title: '小组件面板',
   badge: '块',
   block: 'widget',

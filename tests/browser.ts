@@ -1724,6 +1724,42 @@ heavy('the drawer keeps keyboard focus inside the panel', async () => {
   }
 });
 
+test('gallery search keeps fast keystrokes and restores the filter on Back', async () => {
+  await page.goto(`${server.url.origin}/components`);
+  const query = page.getByRole('textbox', { name: '筛选组件和模板' });
+  const result = page.locator('.gallery-card').filter({ hasText: '组合框' });
+  await query.pressSequentially('combobox');
+  expect(await query.inputValue()).toBe('combobox');
+  await page.waitForURL((url) => url.searchParams.get('q') === 'combobox');
+  await result.click();
+  await assertVisible(page.locator('#combobox-title'));
+  await page.goBack();
+  await assertVisible(result);
+  expect(await query.inputValue()).toBe('combobox');
+  await page.getByRole('button', { name: '清除筛选' }).click();
+  await assertVisible(page.locator('.gallery-card').filter({ hasText: '日程' }));
+});
+
+test('gallery photos follow the selected scheme and the system setting', async () => {
+  const gallery = await browser.newPage({ colorScheme: 'dark' });
+  try {
+    await gallery.goto(`${server.url.origin}/components?theme=light`);
+    const photo = gallery.locator('.gallery-card img').first();
+    const source = () => photo.evaluate((img: HTMLImageElement) => img.naturalWidth ? img.currentSrc : '');
+    const light = await waitFor(source, (src) => src.includes('/shots/') && !src.includes('/shots/dark/'));
+    await gallery.getByRole('button', { name: /^配色/ }).click();
+    await gallery.getByRole('menuitemradio', { name: '系统' }).click();
+    await waitFor(source, (src) => src === light.replace('/shots/', '/shots/dark/'));
+    await gallery.emulateMedia({ colorScheme: 'light' });
+    await waitFor(source, (src) => src === light);
+    await gallery.getByRole('button', { name: /^配色/ }).click();
+    await gallery.getByRole('menuitemradio', { name: '深色' }).click();
+    await waitFor(source, (src) => src.includes('/shots/dark/'));
+  } finally {
+    await gallery.close();
+  }
+});
+
 test('usage controls update the preview and the copyable code, then reset together', async () => {
   await open('buttons');
   const example = page.locator('#example-buttons-usage');

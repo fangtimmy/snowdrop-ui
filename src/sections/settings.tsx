@@ -2,7 +2,7 @@
 export const meta = {
   id: 'settings',
   group: '模板',
-  order: 5060,
+  order: 5070,
   title: '设置页',
   badge: '块',
   block: 'settings',

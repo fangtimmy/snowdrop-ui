@@ -2,8 +2,9 @@
  *  `src/examples/field/`; the card wall photographs the first one. */
 export const meta = {
   id: 'field',
-  group: '字段',
-  order: 2010,
-  title: '字段',
-  note: '手写的 .field 只管外观，Field 还会把标签、说明和错误真正绑到控件上，并让整条字段一起报错。',
+  group: '输入',
+  order: 1110,
+  title: '表单与校验',
+  keywords: '字段 表单字段 校验错误 表单验证',
+  note: '用 Field 关联标签、说明和错误，多个相关字段可以一起提交和重试。',
 };

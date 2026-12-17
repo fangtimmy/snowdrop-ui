@@ -3,8 +3,9 @@
  *  the list already open. */
 export const meta = {
   id: 'select',
-  group: '字段',
-  order: 2050,
+  group: '选择',
+  order: 1230,
   title: '选择器',
-  note: '灰底是当前高亮，勾号是已选值；输入首字母可跳到相应选项。',
+  keywords: '下拉框 下拉选择 单选',
+  note: '从已知选项中选择一个值。长列表可在面板里搜索，需要边输入边筛选时用组合框。',
 };
