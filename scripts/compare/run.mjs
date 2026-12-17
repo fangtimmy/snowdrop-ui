@@ -184,10 +184,10 @@ async function runSteps(page, steps, side = 'ours', { strict = false, label = 'o
   }
 }
 
-async function render(theme, isHero, suite, view, bundles, sheets) {
+async function render(theme, width, isHero, suite, view, bundles, sheets) {
   const name = isHero ? 'HeroUI' : 'Snowdrop';
   const page = await browser.newPage({
-    viewport: { width: widths[0], height: suite.height },
+    viewport: { width, height: suite.height },
     deviceScaleFactor: 2,
     reducedMotion: 'reduce',
     colorScheme: theme,
@@ -234,7 +234,7 @@ async function render(theme, isHero, suite, view, bundles, sheets) {
     if (suite.opened) await page.locator(suite.opened).first().waitFor({ timeout: 4000 });
     await page.evaluate(async () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   }
-  const stem = out + '/' + name + '-' + theme + '-' + widths[0] + (view ? '-' + view : '');
+  const stem = out + '/' + name + '-' + theme + '-' + width + (view ? '-' + view : '');
   // A suite whose subject leaves `main` — a dialog in the top layer, say — names
   // the node the pair image should show, or every pair would be an empty page.
   const pairTarget = suite.pair ? page.locator(suite.pair).first() : page.locator('main');
@@ -346,8 +346,8 @@ try {
       for (const [key, suite] of Object.entries(selected)) {
         for (const view of suite.views ?? ['']) {
           const pair = await Promise.all([
-            render(theme, true, suite, view, bundles[key], { hero: heroCss, ours: ourCss }),
-            render(theme, false, suite, view, bundles[key], { hero: heroCss, ours: ourCss }),
+            render(theme, viewport, true, suite, view, bundles[key], { hero: heroCss, ours: ourCss }),
+            render(theme, viewport, false, suite, view, bundles[key], { hero: heroCss, ours: ourCss }),
           ]).catch((error) => { console.error(key, theme, viewport, view, error.message || error.errors?.[0]?.message || error); return null; });
           if (!pair) {
             results.push({ suite: key, theme, viewport, view, rows: [{ key: '-', field: '-', verdict: 'missing', note: 'render failed' }] });
