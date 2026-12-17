@@ -4,7 +4,7 @@ import { useLayoutEffect, type RefObject } from 'react';
  * both boxes so font loading and sidebar resizing also update the result. */
 export function useTableScroll(host: RefObject<HTMLElement | null>, content: unknown) {
   useLayoutEffect(() => {
-    const frames = host.current?.querySelectorAll<HTMLElement>('.table-scroll, .props-frame');
+    const frames = host.current?.querySelectorAll<HTMLElement>('.table-scroll');
     if (!frames?.length) return;
     const measure = () => {
       for (const frame of frames) {

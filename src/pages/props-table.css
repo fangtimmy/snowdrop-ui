@@ -1,197 +1,124 @@
 @layer app {
-  /* The reference half of a component page: what the component takes. Tables,
-     because this is looked up rather than read. */
-
   .props {
-    margin-block-start: 40px;
+    margin-block-start: var(--space-10);
+    overflow-wrap: anywhere;
   }
 
   .props h2 {
-    margin: 0;
+    margin: 0 0 var(--space-5);
     font-size: var(--text-xl);
     font-weight: 600;
-    letter-spacing: -0.01em;
+  }
+
+  .props-block { scroll-margin-block-start: var(--space-4); }
+  .props-block + .props-block { margin-block-start: var(--space-3); }
+  .props-block:has(> .props-frame) + .props-block { margin-block-start: var(--space-6); }
+  .props code { font-family: var(--font-mono); }
+
+  .props-block > .props-name, .props-common summary:has(.props-name) {
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-control);
+    background: var(--color-fill);
+    min-block-size: var(--row-lg);
+  }
+
+  .props-name {
+    display: flex;
+    align-items: baseline;
+    align-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+
+  .props-name a { color: var(--color-text); text-decoration: none; }
+  .props-block[data-anchor] .props-name a { color: var(--color-accent-text); }
+  .props-native { color: var(--color-muted); font-size: var(--text-sm); font-weight: 400; }
+
+  .props-frame { margin: 0 var(--space-4); }
+  .props-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-4);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  .props-row + .props-row, .props-frame + .props-common[open] .props-frame {
+    border-block-start: 1px solid var(--color-divider);
+  }
+
+  .props-frame:has(+ details) { border-block-end: 1px solid var(--color-divider); }
+
+  .props-row dt {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    font-size: var(--text-xs);
+  }
+
+  .props-row dt code {
+    color: var(--color-text);
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+
+  .props-required { color: var(--color-danger); }
+  .props-row dd { margin: 0; min-inline-size: 0; }
+  .props-type { color: var(--color-accent-text); }
+  .props-row .props-default { margin-inline-start: auto; }
+  .props-default code { color: var(--color-text); }
+  .props-summary { flex-basis: 100%; font-size: var(--text-md); }
+  .props-summary code {
+    display: inline-block;
+    max-inline-size: 100%;
+    line-height: 1.4;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-xs);
+    background: var(--color-fill);
+    color: var(--color-text);
+    font-size: var(--text-sm);
   }
 
   .props-common summary {
-    inline-size: fit-content;
-    margin-block: 4px;
-    padding-block: 5px;
-    color: var(--color-muted);
-    font-size: var(--text-xs);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-block-size: var(--row-lg);
+    padding-inline: var(--space-4);
     cursor: pointer;
+    list-style: none;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
   }
 
+  .props-common summary::-webkit-details-marker { display: none; }
+  .props-common summary span { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .props-common summary svg { inline-size: var(--icon-sm); block-size: var(--icon-sm); }
+  .props-common[open] summary svg { rotate: 180deg; }
   .props-common summary:focus-visible {
     outline: 1px solid var(--color-focus-line);
     outline-offset: -1px;
   }
 
-  .props-name a { text-decoration: none; }
-  .props-name a:focus-visible,
-  .props-name a:hover { text-decoration: underline; }
-  .props-block[data-anchor] .props-name a { color: var(--color-accent-text); }
+  .props-note { font-size: var(--text-sm); color: var(--color-muted); }
 
-  .props-block {
-    margin-block-start: 20px;
+  @media (hover: hover) {
+    .props-name a:hover, .props-common summary:hover { color: var(--color-accent-text); }
   }
 
-  .props-name {
-    display: flex;
-    gap: 10px;
-    align-items: baseline;
-    flex-wrap: wrap;
-    overflow-wrap: anywhere;
-    margin: 0 0 8px;
-    font-size: var(--text-sm);
-    font-weight: 600;
-  }
-
-  .props-name code {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-  }
-
-  .props-native {
-    color: var(--color-muted);
-    font-size: var(--text-xs);
-    font-weight: 400;
-  }
-
-  /* The table keeps the demo frame's outlines, so a page of demos and a page of
-     reference read as the same material. */
-  .props-frame {
-    overflow-x: auto;
-    border: 1px solid var(--color-frame);
-    border-radius: var(--radius-panel);
-    background: var(--color-surface);
-    /* The table switches layout on its own width, not the window's: the same
-       table sits in a narrow panel on a wide screen. */
-    container: props / inline-size;
-  }
-
-  .props-frame table {
-    inline-size: 100%;
-    border-collapse: collapse;
-    font-size: var(--text-xs);
-    text-align: start;
-    table-layout: fixed;
-  }
-
-  /* Fixed widths so a long generic signature gets room instead of squeezing the
-     description into a column of one-word lines. The name column is wide enough
-     for the longest adapter prop (\`focusableWhenDisable\`) at 12px mono. */
-  .props-frame col:nth-child(1) {
-    inline-size: 26%;
-  }
-
-  .props-frame col:nth-child(2) {
-    inline-size: 28%;
-  }
-
-  .props-frame col:nth-child(3) {
-    inline-size: max(72px, 9%);
-  }
-
-  .props-frame th {
-    padding: 8px 12px;
-    border-block-end: 1px solid var(--color-line);
-    background: var(--color-subtle);
-    color: var(--color-muted);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-align: start;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  .props-frame td {
-    padding: 8px 12px;
-    border-block-end: 1px solid var(--color-line);
-    color: var(--color-muted);
-    line-height: 1.5;
-    vertical-align: top;
-    /* Prose wraps at its spaces; only an identifier has no spaces to wrap at.
-       Breaking every cell anywhere used to leave a lone `d` on its own line. */
-    overflow-wrap: break-word;
-  }
-
-  .props-frame td code {
-    overflow-wrap: anywhere;
-  }
-
-  .props-frame tr:last-child td {
-    border-block-end: 0;
-  }
-
-  .props-frame td:first-child {
-    color: var(--color-text);
-  }
-
-  .props-frame code {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--color-text);
-  }
-
-  /* A type signature can be a whole sentence; let it break instead of pushing the
-     table sideways. */
-  .props-type {
-    display: inline-block;
-    overflow-wrap: anywhere;
-    color: var(--color-muted) !important;
-    line-height: 1.45;
-  }
-
-  .props-required,
-  .props-tag {
-    margin-inline-start: 6px;
-    padding: 0 4px;
-    border-radius: 4px;
-    background: var(--color-subtle);
-    color: var(--color-muted);
-    font-size: var(--text-xs);
-    font-weight: 500;
-    white-space: nowrap;
-    letter-spacing: 0.02em;
-    vertical-align: 1px;
-  }
-
-  .props-none {
-    color: var(--color-faint);
-  }
-
-  .props-note {
-    margin: 6px 0 0;
-    font-size: var(--text-xs);
-    line-height: 1.6;
-    color: var(--color-faint);
-  }
-
-  @container props (inline-size <= 680px) {
-    /* A table narrower than its fixed columns cannot honour the column widths:
-       hand it back to auto layout and give it a floor, so it scrolls inside its
-       frame instead of squeezing the signatures into two lines each. */
-    .props-frame table {
-      table-layout: auto;
-      min-inline-size: 640px;
-    }
-
-    .props-frame col,
-    .props-frame col:nth-child(1),
-    .props-frame col:nth-child(2),
-    .props-frame col:nth-child(3) {
-      inline-size: auto;
-    }
-  }
-
-  @container props (inline-size <= 520px) {
-    /* Four columns do not fit a phone: the table keeps its shape and scrolls,
-       because a stacked one loses the row a reader is comparing. */
-    .props-frame td,
-    .props-frame th {
-      padding: 8px 10px;
-    }
+  @container main (inline-size < 640px) {
+    .props-frame { margin-inline: var(--space-2); }
+    .props-block > .props-name, .props-common summary:has(.props-name) { padding-inline: var(--space-3); }
+    .props-common summary { padding-inline: var(--space-2); }
   }
 }

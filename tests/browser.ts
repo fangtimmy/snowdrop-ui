@@ -1672,7 +1672,7 @@ heavy('the drawer keeps keyboard focus inside the panel', async () => {
     expect(await focus()).toBe('docs-toggle');
     await docs.keyboard.press('Escape');
     await waitFor(focus, (id) => id === 'docs-open');
-    await assertAttribute(docs.locator('.props-frame').first(), 'tabindex', '0');
+    await assertVisible(docs.locator('.props-frame').first());
   } finally {
     await docs.close();
   }
@@ -1843,7 +1843,7 @@ heavy('exact search results reveal the SDK part or token and preserve the previe
       expect(new URL(docs.url()).hash).toBe('#' + name);
       if (name === 'SwitchThumb') {
         await target.locator('summary').press('Enter');
-        await assertAttribute(target.locator('.props-frame'), 'tabindex', '0');
+        await assertVisible(target.locator('dt').getByText('className'));
       }
     }
     // Repeating a search should work even if the URL is already correct.
@@ -1870,28 +1870,25 @@ heavy('exact search results reveal the SDK part or token and preserve the previe
   }
 });
 
-heavy('long prop names wrap and a narrow prop table can scroll from the keyboard', async () => {
-  const docs = await browser.newPage({ viewport: { width: 901, height: 800 }, reducedMotion: 'reduce' });
+heavy('narrow prop lists keep the type, default and inline identifiers with their description', async () => {
+  const docs = await browser.newPage({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' });
   try {
-    await docs.goto(`${server.url.origin}/components/overlays`);
-    await assertVisible(docs.locator('.props-frame').first());
-    await docs.evaluate(() => document.fonts.ready);
-    const overflowing = await docs.locator('.props-frame :is(td, th)').evaluateAll((cells) =>
-      cells.filter((cell) => cell.scrollWidth > cell.clientWidth + 1).map((cell) => cell.textContent),
-    );
-    expect(overflowing).toEqual([]);
-    await docs.setViewportSize({ width: 320, height: 640 });
-    // A frame that hides a column is a keyboard stop; the prop tables are the
-    // wide tables left in the handbook now that the template pages are gone.
-    const table = docs.locator('.props-frame').first();
-    await assertAttribute(table, 'tabindex', '0');
-    await table.scrollIntoViewIfNeeded();
-    await table.focus();
-    // WebKit on macOS scrolls by a page with Option+ArrowRight.
-    await docs.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+ArrowRight' : 'ArrowRight');
-    await waitFor(() => table.evaluate((el) => el.scrollLeft), (value) => value > 0);
-    await docs.setViewportSize({ width: 1440, height: 900 });
-    await waitFor(() => table.getAttribute('tabindex'), (value) => value === null);
+    await docs.goto(`${server.url.origin}/components/buttons#Button`);
+    const part = docs.locator('#Button');
+    const disabled = part.locator('.props-row').filter({ has: docs.locator('dt').getByText('disabled', { exact: true }) });
+    await assertVisible(disabled.locator('dt'));
+    expect(await disabled.locator('.props-type').textContent()).toBe('boolean');
+    expect(await disabled.locator('.props-default code').textContent()).toBe('false');
+    expect(await disabled.locator('.props-summary code').textContent()).toBe('focusableWhenDisabled');
+    await assertVisible(part.locator('dt').getByText('focusableWhenDisabled'));
+    expect(await part.locator('.props-frame').first().getAttribute('tabindex')).toBeNull();
+    const summary = part.locator('summary');
+    const children = part.locator('dt').getByText('children');
+    await assertHidden(children);
+    await summary.press('Enter');
+    await assertVisible(children);
+    await summary.press('Space');
+    await assertHidden(children);
   } finally {
     await docs.close();
   }
