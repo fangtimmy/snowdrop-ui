@@ -83,10 +83,19 @@ for (const skin of ['flat', 'soft']) {
       await page.getByRole('slider', { name: '间距密度' }).fill('0.75');
       await page.getByRole('slider', { name: '整体缩放' }).fill('1.1');
       await page.getByRole('radio', { name: '跟随圆角' }).click();
-      await page.getByRole('checkbox', { name: '给面板和浮层描边' }).press('Space');
-      await page.getByRole('checkbox', { name: '保留日常浅阴影' }).press('Space');
+      const frame = page.getByRole('checkbox', { name: '面板描边' });
+      const shadow = page.getByRole('checkbox', { name: '保留日常浅阴影' });
+      expect(await frame.isChecked()).toBe(skin === 'soft');
+      expect(await shadow.isChecked()).toBe(skin === 'soft');
+      if (skin === 'flat') {
+        await frame.press('Space');
+        await shadow.press('Space');
+      }
+      await page.getByRole('checkbox', { name: '浮层描边' }).press('Space');
       const code = page.locator('.skins-output .code-highlighted code');
-      const css = await code.filter({ hasText: '--shadow-small: 0' }).innerText();
+      const css = await code.filter({ hasText: '--color-overlay-line: var(--color-line)' }).innerText();
+      expect(css).toContain('--color-frame: var(--color-line);');
+      expect(css).toContain('--shadow-small: 0');
       expect(css).toContain('--ui-roundness: 1.6;');
       expect(css).toContain('--ui-density: 0.75;');
       expect(css).toContain('--ui-scale: 1.1;');
@@ -115,6 +124,26 @@ for (const skin of ['flat', 'soft']) {
     }
   });
 }
+
+test('the selection preference travels from the workshop to the linked example and resets', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(`${server.url.origin}/skins?compare=feedback`);
+    const selection = page.locator('[aria-label="选中行"]');
+    await selection.getByRole('radio', { name: '主题色' }).click();
+    const code = page.locator('.skins-output code').filter({ hasText: '--color-table-selection' });
+    expect(await code.innerText()).toContain('--color-table-selection: var(--color-selection);');
+    await page.locator('.skin-comparisons').getByRole('link', { name: '表格' }).click();
+    const preview = page.locator('#example-table-projects .example-preview:not(.example-pending)');
+    expect(await preview.getAttribute('style')).toContain('--color-table-selection: var(--color-selection)');
+    await page.getByRole('button', { name: '恢复默认皮肤' }).click();
+    expect(await preview.getAttribute('data-ui-theme')).toBeNull();
+    await page.locator('.compare-link').click();
+    expect(await code.innerText()).toContain('--color-table-selection: var(--color-current-neutral);');
+  } finally {
+    await page.close();
+  }
+});
 
 test('density changes padding, not type; roundness leaves the choice mark alone', async () => {
   const page = await browser.newPage({ reducedMotion: 'reduce' });

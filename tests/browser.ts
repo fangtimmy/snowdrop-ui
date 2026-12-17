@@ -210,7 +210,7 @@ test('popover opens, closes on an outside press, and returns focus', async () =>
 
   await trigger.click();
   await assertVisible(content);
-  await page.locator('.section-head h2').click();
+  await page.getByRole('heading', { level: 1 }).click();
   await assertHidden(content);
 
   await trigger.click();
@@ -1607,6 +1607,50 @@ heavy('skipping navigation keeps the shared anchor and starts Tab in the reading
   }
 });
 
+heavy('both sidebar controls stay in the header and the contents follow the current route', async () => {
+  const docs = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  try {
+    await docs.goto(`${server.url.origin}/accessibility?theme=light`);
+    const bar = docs.locator('.docs-bar');
+    const left = bar.locator('#docs-open');
+    const right = bar.locator('#docs-contents');
+    const contents = docs.getByRole('navigation', { name: '本页目录' });
+    await assertVisible(docs.locator('.prose .code-highlighted'));
+    await assertVisible(docs.locator('[data-kubai-trigger] .brand-mark.kubai-icon-snowflake'));
+    await assertAttribute(left, 'aria-expanded', 'true');
+    await left.press('Enter');
+    await assertAttribute(left, 'aria-expanded', 'false');
+    await left.press('Enter');
+    await assertAttribute(left, 'aria-expanded', 'true');
+    await right.press('Enter');
+    await assertHidden(contents);
+    await right.press('Enter');
+    const keyboard = contents.getByRole('link', { name: '只用键盘检查' });
+    await keyboard.click();
+    await assertAttribute(keyboard, 'aria-current', 'true');
+    await docs.locator('.side-nav').getByRole('link', { name: '按钮', exact: true }).click();
+    await assertVisible(contents.getByRole('link', { name: '用法' }));
+    await assertHidden(keyboard);
+    await docs.setViewportSize({ width: 390, height: 844 });
+    await assertHidden(contents);
+    await right.press('Enter');
+    const drawer = docs.getByRole('dialog', { name: '本页目录' });
+    await assertVisible(drawer);
+    await docs.keyboard.press('Escape');
+    await assertHidden(drawer);
+    await waitFor(() => right.evaluate((el) => document.activeElement === el), Boolean);
+    await right.press('Enter');
+    await drawer.getByRole('link', { name: '尺寸', exact: true }).click();
+    await assertHidden(drawer);
+    await assertVisible(docs.locator('#example-buttons-sizes[data-anchor]'));
+    expect(new URL(docs.url()).search).toBe('?theme=light');
+    await docs.locator('.docs-foot-link[rel="next"]').click();
+    await assertVisible(docs.locator('#toggle-title'));
+  } finally {
+    await docs.close();
+  }
+});
+
 heavy('a shared reference link opens at its heading and keeps the preview on navigation', async () => {
   const docs = await browser.newPage({ viewport: { width: 1440, height: 800 } });
   try {
@@ -1675,6 +1719,70 @@ heavy('the drawer keeps keyboard focus inside the panel', async () => {
     await docs.keyboard.press('Escape');
     await waitFor(focus, (id) => id === 'docs-open');
     await assertVisible(docs.locator('.props-frame').first());
+  } finally {
+    await docs.close();
+  }
+});
+
+test('usage controls update the preview and the copyable code, then reset together', async () => {
+  await open('buttons');
+  const example = page.locator('#example-buttons-usage');
+  const button = example.getByRole('button', { name: '保存项目' });
+  const preview = example.getByRole('button', { name: '预览', exact: true });
+  const source = example.getByRole('button', { name: '代码', exact: true });
+  const reset = example.getByRole('button', { name: '重置参数' });
+  const code = example.locator('.code code');
+  await assertAttribute(preview, 'aria-pressed', 'true');
+  await assertAttribute(example.getByRole('button', { name: '调节参数' }), 'aria-expanded', 'true');
+  expect(await reset.isDisabled()).toBe(true);
+  await example.getByRole('combobox', { name: 'variant' }).click();
+  await example.getByRole('option', { name: 'outline' }).click();
+  await example.getByRole('radio', { name: 'lg' }).click();
+  await example.getByRole('switch', { name: 'disabled' }).click();
+  await assertAttribute(button, 'data-variant', 'outline');
+  await assertAttribute(button, 'data-size', 'lg');
+  expect(await button.isDisabled()).toBe(true);
+
+  await source.click();
+  await assertAttribute(source, 'aria-pressed', 'true');
+  await assertHidden(example.locator('.example-live'));
+  await assertVisible(code);
+  expect(await code.textContent()).toMatch(/variant = ['"]outline['"], size = ['"]lg['"], disabled = true/);
+  await example.getByRole('button', { name: '展开' }).click();
+  await assertAttribute(example.getByRole('button', { name: '收起' }), 'aria-expanded', 'true');
+  await preview.click();
+  await assertHidden(code);
+  await assertAttribute(button, 'data-size', 'lg');
+  await reset.click();
+  await assertAttribute(button, 'data-variant', 'primary');
+  await assertAttribute(button, 'data-size', 'md');
+  expect(await button.isEnabled()).toBe(true);
+  await source.click();
+  await assertAttribute(example.getByRole('button', { name: '展开' }), 'aria-expanded', 'false');
+  expect(await code.textContent()).toMatch(/variant = ['"]primary['"], size = ['"]md['"], disabled = false/);
+});
+
+heavy('narrow usage keeps form values through parameter and code toggles', async () => {
+  const docs = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await docs.goto(`${server.url.origin}/components/fields`);
+    const example = docs.locator('#example-fields-text');
+    const input = example.locator('input[name="projectName"]');
+    const toggle = example.getByRole('button', { name: '调节参数' });
+    await assertAttribute(toggle, 'aria-expanded', 'false');
+    await input.fill('发布面板');
+    await toggle.press('Enter');
+    await example.getByRole('switch', { name: 'readOnly' }).click();
+    expect(await input.isEditable()).toBe(false);
+    await example.getByRole('button', { name: '代码', exact: true }).press('Enter');
+    await assertVisible(example.locator('.code code'));
+    await assertHidden(input);
+    await example.getByRole('button', { name: '预览', exact: true }).press('Enter');
+    await assertAttribute(toggle, 'aria-expanded', 'true');
+    await toggle.click();
+    await assertHidden(example.getByRole('group', { name: '示例参数' }));
+    expect(await input.inputValue()).toBe('发布面板');
+    expect(await input.isEditable()).toBe(false);
   } finally {
     await docs.close();
   }

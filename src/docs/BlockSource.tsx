@@ -1,5 +1,5 @@
-import { Suspense, lazy, type ComponentType } from 'react';
-import { Snippet } from '../sections/parts';
+import { lazy, type ComponentType } from 'react';
+import { Code } from './Code';
 
 /**
  * The source of a prebuilt block.
@@ -16,7 +16,7 @@ for (const [path, load] of Object.entries(blocks)) {
   const id = path.slice('../../templates/blocks/'.length, -'.tsx'.length);
   sources.set(id, lazy(async () => {
     const code = await load();
-    return { default: () => <Snippet code={code} /> };
+    return { default: () => <Code code={code} /> };
   }));
 }
 
@@ -24,16 +24,11 @@ export default function BlockSource({ id }: { id: string }) {
   const Source = sources.get(id);
   if (!Source) return null;
   return (
-    <figure className="block-source">
-      <figcaption>
-        <code>templates/blocks/{id}.tsx</code>
-        <span>复制这一个文件；它需要的类在 <code>styles/compositions/{id}.css</code>。</span>
-      </figcaption>
-      {/* A lookup in a map built at module scope, not a component created here. */}
-      <Suspense fallback={<div className="example-code-pending" aria-hidden="true" />}>
-        {/* oxlint-disable-next-line react/static-components */}
-        <Source />
-      </Suspense>
-    </figure>
+    <>
+      <span className="example-file">templates/blocks/{id}.tsx</span>
+      {/* The component is cached in the module-level source registry. */}
+      {/* oxlint-disable-next-line react/static-components */}
+      <Source />
+    </>
   );
 }

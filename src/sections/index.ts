@@ -12,16 +12,17 @@ export type SectionMeta = {
   order: number;
   title: string;
   note: string;
+  keywords?: string;
   /** Short mark on the card wall, e.g. `块` for a prebuilt block. Absent means a plain component. */
   badge?: string;
   /** A prebuilt block's file name: its source is `templates/blocks/<block>.tsx`. */
   block?: string;
 };
 
-type Metadata = SectionMeta & { sdk: Array<{ module: string; names: string[] }> };
+type Metadata = SectionMeta & { labels: string[]; sdk: Array<{ module: string; names: string[] }> };
 
 // The Vite plugin extracts the small, static portion of each section at build time.
-const metadata = import.meta.glob<Metadata>(['./*.tsx', '!./parts.tsx'], {
+const metadata = import.meta.glob<Metadata>('./*.tsx', {
   query: '?section', import: 'default', eager: true,
 });
 
@@ -39,6 +40,12 @@ for (const section of SECTIONS) {
   const group = SECTION_GROUPS.find((item) => item.label === section.group);
   if (group) group.sections.push(section);
   else SECTION_GROUPS.push({ label: section.group, sections: [section] });
+}
+
+export function matchesSection(section: SectionEntry, query: string) {
+  const terms = [section.title, section.group, section.id, section.keywords, section.badge,
+    ...section.labels, ...section.sdk.map(({ module }) => module)];
+  return terms.join(' ').toLowerCase().includes(query.trim().toLowerCase());
 }
 
 export function sectionById(id: string) {

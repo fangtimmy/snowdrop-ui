@@ -1,9 +1,14 @@
+import { useMemo } from 'react';
+import { PageFoot } from '../docs/PageFoot';
+import { usePageHeadings, type Heading } from '../docs/PageContents';
 import { Link } from 'react-router-dom';
-import { Section } from '../sections/parts';
 import { sectionSiblings, type SectionEntry } from '../sections';
-import Examples from '../docs/examples';
-import BlockSource from '../docs/BlockSource';
+import Examples, { examplesOf } from '../docs/examples';
 import { usePreviewSearch } from '../docs/theme';
+import { useSkin } from '../docs/skin';
+import { Button } from '@ui-sdk/react/button';
+import { specimenManifest } from '../specimens/manifest';
+import { comparisonFor } from '../docs/comparisons';
 import { PropsTables, type Spec } from './PropsTables';
 import Specimen from './Specimen';
 import './component-page.css';
@@ -21,22 +26,50 @@ export default function ComponentPage({ section, specs }: {
   specs: Spec | null;
 }) {
   const search = usePreviewSearch();
+  const { preview, resetSkin } = useSkin();
+  const comparison = comparisonFor(section.id);
+  const examples = examplesOf(section.id);
+  const manifest = specimenManifest(section.id);
+  const headings = useMemo(() => {
+    const list: Heading[] = examples.map(({ slug, meta }, index) => ({
+      id: 'example-' + section.id + '-' + slug,
+      text: index === 0 ? '用法' : meta.label,
+    }));
+    if (manifest) list.push({ id: 'variants-title', text: '全部变体与尺寸' });
+    const names = Object.keys(specs ?? {});
+    if (names.length) {
+      list.push({ id: 'props-title', text: '属性' });
+      for (const name of names) list.push({ id: name, text: name, nested: true });
+    }
+    return list;
+  }, [examples, section.id, manifest, specs]);
+  usePageHeadings(headings);
   const { previous, next } = sectionSiblings(section.id);
 
   return (
     <main className="page component-page">
-      <p className="component-group">{section.group}</p>
-      <Section id={section.id} title={section.title} note={section.note}>
-        <Examples id={section.id} code={!section.block} />
-        {/* The inventory is a reference, not the first thing a reader needs:
-            the examples are what a page is for. Kept one click away, after them. */}
-        <details className="specimen-drawer">
-          <summary>全部变体与尺寸</summary>
-          <Specimen id={section.id} />
-        </details>
-      </Section>
-
-      {section.block && <BlockSource id={section.block} />}
+      <section className="section" id={section.id} aria-labelledby={section.id + '-title'}>
+        <header className="component-head">
+          <div className="spread">
+            <Link className="component-group" to={{ pathname: '/components', search, hash: section.group }}>{section.group}</Link>
+            <div className="row">
+              {preview && <Button data-size="sm" data-variant="ghost" onClick={resetSkin}>恢复默认皮肤</Button>}
+              <Link className="compare-link" to={{ pathname: '/skins', search: comparison.search(search) }}>
+                {preview ? '编辑工坊皮肤' : comparison.label}
+              </Link>
+            </div>
+          </div>
+          <h1 id={section.id + '-title'}>{section.title}</h1>
+          <p>{section.note}</p>
+        </header>
+        <Examples id={section.id} block={section.block} />
+        {manifest && (
+          <details className="specimen-drawer">
+            <summary id="variants-title">全部变体与尺寸</summary>
+            <Specimen id={section.id} />
+          </details>
+        )}
+      </section>
 
       <PropsTables specs={specs} />
 
@@ -46,24 +79,10 @@ export default function ComponentPage({ section, specs }: {
         </a>
       </p>
 
-      <nav className="component-siblings" aria-label="相邻组件">
-        {previous ? (
-          <Link className="docs-foot-link" to={{ pathname: `/components/${previous.id}`, search }}>
-            <span className="docs-foot-label">上一个</span>
-            <span className="docs-foot-title">{previous.title}</span>
-          </Link>
-        ) : (
-          <span />
-        )}
-        {next ? (
-          <Link className="docs-foot-link" data-dir="next" to={{ pathname: `/components/${next.id}`, search }}>
-            <span className="docs-foot-label">下一个</span>
-            <span className="docs-foot-title">{next.title}</span>
-          </Link>
-        ) : (
-          <span />
-        )}
-      </nav>
+      <PageFoot component
+        previous={previous && { path: '/components/' + previous.id, label: previous.title }}
+        next={next && { path: '/components/' + next.id, label: next.title }}
+      />
     </main>
   );
 }

@@ -1,4 +1,12 @@
-import { useState } from 'react';
+import { usePageHeadings } from '../docs/PageContents';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Select, SelectContent, SelectItem, SelectItemIndicator, SelectTrigger, SelectValue } from '@ui-sdk/react/select';
+import { Check, ChevronDown } from 'kubai-icons-react/line';
+import { comparisons } from '../docs/comparisons';
+import { usePreviewSearch } from '../docs/theme';
+import { accent, declarations, useSkin } from '../docs/skin';
+import { ExamplePreview, examplesOf } from '../docs/examples';
+import { sectionById } from '../sections';
 import { Button } from '@ui-sdk/react/button';
 import { Input } from '@ui-sdk/react/input';
 import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
@@ -11,7 +19,10 @@ import {
 import { Code } from '../docs/Code';
 import './skins.css';
 
-const softSkin = document.documentElement.dataset.skin === 'soft';
+const headings = [
+  { id: 'skin-preview', text: '皮肤预览' },
+  { id: 'skin-css', text: '复制到你的样式表' },
+];
 
 const ACCENTS: Array<{ label: string; hue: number; chroma: number }> = [
   { label: '雪蓝', hue: 254, chroma: 0.195 },
@@ -35,49 +46,6 @@ const OPTIONS = [
   { key: 'selection', label: '选中行', values: ['中性', '主题色'] },
 ] as const;
 
-type Skin = {
-  hue: number;
-  chroma: number;
-  radius: number;
-  density: number;
-  scale: number;
-  checkbox: number;
-  pill: boolean;
-  nav: boolean;
-  selection: boolean;
-  framed: boolean;
-  shadowed: boolean;
-};
-
-const DEFAULT: Skin = {
-  hue: 254, chroma: 0.195, radius: 1, density: 1, scale: 1, checkbox: 4,
-  pill: true, nav: false, selection: true, framed: false, shadowed: false,
-};
-
-function accent({ hue, chroma }: Pick<Skin, 'hue' | 'chroma'>) {
-  // Keep the mark stable across schemes. CSS derives text and solid fills.
-  const cyan = Math.max(0, 1 - Math.abs(hue - 185) / 69);
-  const lightness = Number((0.6204 - chroma * 0.35 * cyan).toFixed(4));
-  return `oklch(${lightness} ${chroma} ${hue})`;
-}
-
-function declarations(skin: Skin) {
-  const frame = skin.framed ? 'var(--color-line)' : 'transparent';
-  return {
-    '--color-accent': accent(skin),
-    '--ui-scale': skin.scale,
-    '--ui-density': skin.density,
-    '--ui-roundness': skin.radius,
-    '--radius-checkbox': `calc(${skin.checkbox} * var(--ui-unit))`,
-    '--radius-button': skin.pill ? 'var(--radius-pill)' : 'var(--radius-control)',
-    ...(skin.nav && { '--color-current': 'var(--color-accent-soft)' }),
-    ...(!skin.selection && { '--color-selection': 'var(--color-current-neutral)' }),
-    '--color-frame': frame,
-    '--color-overlay-line': frame,
-    '--shadow-small': skin.shadowed ? '0 1px 2px light-dark(oklch(0.18 0.01 265 / 0.05), rgb(0 0 0 / 0.3))' : 'none',
-  };
-}
-
 function Row({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) {
   return (
     <div className="skin-row">
@@ -91,7 +59,26 @@ function Row({ label, hint, children }: { label: string; hint: string; children:
 }
 
 export default function SkinsPage() {
-  const [skin, setSkin] = useState<Skin>(DEFAULT);
+  const { skin, setSkin, resetSkin, softSkin } = useSkin();
+  const search = usePreviewSearch();
+  const [params, setParams] = useSearchParams();
+  const groups = comparisons.map(({ id, label }) => ({ value: id, label }));
+  const key = params.get('compare') ?? '';
+  const section = sectionById(key);
+  const family = comparisons.find((group) => group.id === key);
+  const samples = family?.examples ?? (section ? [section.id] : []);
+  const choices = [
+    { value: 'overview', label: '工作区概览' },
+    ...groups,
+    ...(section && !family ? [{ value: section.id, label: section.title }] : []),
+  ];
+  function choose(next: string | null) {
+    const query = new URLSearchParams(params);
+    if (!next || next === 'overview') query.delete('compare');
+    else query.set('compare', next);
+    setParams(query, { replace: true });
+  }
+  usePageHeadings(headings);
   const tokens = declarations(skin);
   const generated = [
     ':root {',
@@ -100,15 +87,15 @@ export default function SkinsPage() {
   ].join('\n');
 
   return (
-    <div className="skins">
-      <header className="skins-head">
+    <main className="skins">
+      <header id="skin-preview" className="skins-head">
         <h1>皮肤工坊</h1>
-        <p>调整强调色、形状和层次，切换顶部配色查看效果。下方的 CSS 可直接复制。</p>
+        <p>选一组真实示例，调整皮肤。切换组件页可继续预览，生成的 CSS 在页底。</p>
       </header>
 
       <div className="skins-grid">
-        <div className="skins-panel">
-          <div className="skins-panel-head">强调色</div>
+        <div className="skins-panel" role="region" tabIndex={0} aria-label="皮肤参数">
+          <div className="skins-panel-head">主题色</div>
           <Row label="色相" hint={`${skin.hue}°`}>
             <input
               className="skin-range"
@@ -175,107 +162,128 @@ export default function SkinsPage() {
           ))}
 
           <div className="skins-panel-head">层次</div>
-          <label className="skin-check">
-            <Checkbox
-              checked={skin.framed}
-              onCheckedChange={(checked) => setSkin({ ...skin, framed: checked === true })}
-            >
-              <CheckboxIndicator />
-            </Checkbox>
-            <span>给面板和浮层描边</span>
-          </label>
-          <label className="skin-check">
-            <Checkbox
-              checked={skin.shadowed}
-              onCheckedChange={(checked) => setSkin({ ...skin, shadowed: checked === true })}
-            >
-              <CheckboxIndicator />
-            </Checkbox>
-            <span>保留日常浅阴影</span>
-          </label>
+          {([
+            ['framed', '面板描边'],
+            ['overlay', '浮层描边'],
+            ['shadowed', '保留日常浅阴影'],
+          ] as const).map(([key, label]) => (
+            <label className="skin-check" key={key}>
+              <Checkbox checked={skin[key]} onCheckedChange={(checked) => setSkin({ ...skin, [key]: checked === true })}>
+                <CheckboxIndicator />
+              </Checkbox>
+              <span>{label}</span>
+            </label>
+          ))}
 
           <div className="skins-actions">
-            <Button data-size="sm" onClick={() => setSkin(DEFAULT)}>
+            <Button data-size="sm" onClick={resetSkin}>
               恢复默认
             </Button>
           </div>
         </div>
 
-        <div className="skins-preview" style={tokens as React.CSSProperties} data-skin-preview data-ui-theme="">
+        <div className="skin-stage">
           <div className="skins-preview-head">
-            <span>预览</span>
+            <Select value={family?.id ?? section?.id ?? 'overview'} items={choices} onValueChange={choose}>
+              <SelectTrigger aria-label="对照场景"><SelectValue /><ChevronDown trigger="auto" /></SelectTrigger>
+              <SelectContent align="start" sideOffset={8}>
+                {choices.map(({ value, label }) => (
+                  <SelectItem value={value} key={value} label={label}>
+                    {label}<SelectItemIndicator><Check trigger="auto" /></SelectItemIndicator>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <span className="skin-hint">{softSkin ? '基于柔和皮肤' : '基于默认皮肤'}</span>
           </div>
-
-          <div className="panel skin-card">
-            <div className="panel-head">
-              <strong className="panel-title">新建项目</strong>
-              <span className="badge" data-tone="success">草稿</span>
+          {samples.length ? (
+            <div className="skin-comparisons" key={key}>
+              {samples.map((sample) => {
+                const [id, slug] = sample.split('/');
+                const entry = examplesOf(id!).find((item) => !slug || item.slug === slug)!;
+                return (
+                  <section key={sample}>
+                    <Link to={{ pathname: '/components/' + id, search, hash: 'example-' + id + '-' + entry.slug }}>
+                      {sectionById(id!)?.title}
+                    </Link>
+                    <ExamplePreview entry={entry} />
+                  </section>
+                );
+              })}
             </div>
-            <div className="panel-body">
-              <label className="field">
-                <span className="field-label">项目名称</span>
-                <Input defaultValue="雪滴计划" />
-                <span className="field-hint">显示在侧栏和页面标题上。</span>
-              </label>
-              <div className="skin-inline">
-                <Button data-variant="primary" data-size="sm">保存</Button>
-                <Button data-size="sm">取消</Button>
-                <Button data-variant="ghost" data-size="sm">稍后</Button>
+          ) : (
+            <div className="skins-preview" style={tokens as React.CSSProperties} data-skin-preview data-ui-theme="">
+              <div className="panel skin-card">
+                <div className="panel-head">
+                  <strong className="panel-title">新建项目</strong>
+                  <span className="badge" data-tone="success">草稿</span>
+                </div>
+                <div className="panel-body">
+                  <label className="field">
+                    <span className="field-label">项目名称</span>
+                    <Input defaultValue="雪滴计划" />
+                    <span className="field-hint">显示在侧栏和页面标题上。</span>
+                  </label>
+                  <div className="skin-inline">
+                    <Button data-variant="primary" data-size="sm">保存</Button>
+                    <Button data-size="sm">取消</Button>
+                    <Button data-variant="ghost" data-size="sm">稍后</Button>
+                  </div>
+                  <div className="skin-inline">
+                    <span className="badge">默认</span>
+                    <span className="badge" data-tone="info">信息</span>
+                    <span className="badge" data-tone="warning">风险</span>
+                    <span className="badge" data-tone="danger">失败</span>
+                  </div>
+                  <label className="settings-row">
+                    <span className="settings-copy">
+                      <span className="field-label">桌面通知</span>
+                      <span className="field-hint">只在被提及时提醒。</span>
+                    </span>
+                    <Switch defaultChecked aria-label="桌面通知"><SwitchThumb /></Switch>
+                  </label>
+                  <SegmentedControl defaultValue="week" aria-label="视图">
+                    <SegmentedControlIndicator />
+                    <SegmentedControlItem value="day">日</SegmentedControlItem>
+                    <SegmentedControlItem value="week">周</SegmentedControlItem>
+                    <SegmentedControlItem value="month">月</SegmentedControlItem>
+                  </SegmentedControl>
+                </div>
               </div>
-              <div className="skin-inline">
-                <span className="badge">默认</span>
-                <span className="badge" data-tone="info">信息</span>
-                <span className="badge" data-tone="warning">风险</span>
-                <span className="badge" data-tone="danger">失败</span>
+
+              <div className="skin-current" aria-current="page">发布面板</div>
+              <div className="table-frame">
+                <table className="table" aria-label="项目选择">
+                  <tbody>
+                    {['设计系统', '手册改版'].map((name, i) => (
+                      <tr key={name}>
+                        <td className="table-check">
+                          <Checkbox aria-label={`选择${name}`} defaultChecked={i === 0}><CheckboxIndicator /></Checkbox>
+                        </td>
+                        <td>{name}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <label className="settings-row">
-                <span className="settings-copy">
-                  <span className="field-label">桌面通知</span>
-                  <span className="field-hint">只在被提及时提醒。</span>
-                </span>
-                <Switch defaultChecked aria-label="桌面通知"><SwitchThumb /></Switch>
-              </label>
-              <SegmentedControl defaultValue="week" aria-label="视图">
-                <SegmentedControlIndicator />
-                <SegmentedControlItem value="day">日</SegmentedControlItem>
-                <SegmentedControlItem value="week">周</SegmentedControlItem>
-                <SegmentedControlItem value="month">月</SegmentedControlItem>
-              </SegmentedControl>
-            </div>
-          </div>
 
-          <div className="skin-current" aria-current="page">发布面板</div>
-          <div className="table-frame">
-            <table className="table" aria-label="项目选择">
-              <tbody>
-                {['设计系统', '手册改版'].map((name, i) => (
-                  <tr key={name}>
-                    <td className="table-check">
-                      <Checkbox aria-label={`选择${name}`} defaultChecked={i === 0}><CheckboxIndicator /></Checkbox>
-                    </td>
-                    <td>{name}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="panel skin-panel">
-            <div className="panel-head"><strong className="panel-title">成员</strong></div>
-            <div className="settings-row">
-              <span>林知</span>
-              <span className="field-hint">今天 10:24</span>
+              <div className="panel skin-panel">
+                <div className="panel-head"><strong className="panel-title">成员</strong></div>
+                <div className="settings-row">
+                  <span>林知</span>
+                  <span className="field-hint">今天 10:24</span>
+                </div>
+                <div className="settings-row">
+                  <span>陈默</span>
+                  <span className="field-hint">昨天 16:02</span>
+                </div>
+              </div>
             </div>
-            <div className="settings-row">
-              <span>陈默</span>
-              <span className="field-hint">昨天 16:02</span>
-            </div>
-          </div>
+          )}
         </div>
       </div>
 
-      <section className="skins-output" aria-label="生成的样式">
+      <section id="skin-css" className="skins-output" aria-label="生成的样式">
         <h2>复制到你的样式表</h2>
         <p className="skins-output-note">
           先导入 <code>snowdrop-ui/styles.css</code>
@@ -284,6 +292,6 @@ export default function SkinsPage() {
         </p>
         <Code lang="css" code={generated} />
       </section>
-    </div>
+    </main>
   );
 }

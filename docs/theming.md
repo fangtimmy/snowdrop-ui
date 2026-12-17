@@ -26,6 +26,7 @@
 
 | 变量 | 影响范围 |
 | --- | --- |
+| `--color-table-selection` | 表格选中行的背景，默认取 `--color-current-neutral`。表格上的 `data-selection="accent"` 直接读取 `--color-selection`。 |
 | `--color-frame` | 面板、工具栏、表格、命令面板、内联日历等的外框。不影响分隔线、浮层外框或明确要求描边的变体。 |
 | `--color-overlay-line` | 菜单、选择器、Popover、对话框、Toast 等的外框。默认透明，靠阴影区分层级；如需描边，可单独设置。 |
 | `--color-accent`、`--color-accent-solid`、`--color-accent-text` | 选中标记、白字实底、浅底或深底上的强调文字。后两者从第一项派生；自定义实底时一并检查 `--color-on-accent`。 |
@@ -49,10 +50,12 @@
   --ui-roundness: .75;
   --radius-button: var(--radius-control);
   --radius-checkbox: calc(3 * var(--ui-unit));
-  --color-selection: var(--color-current-neutral);
+  --color-table-selection: var(--color-current-neutral);
 }
 ```
 
-默认按钮为胶囊，复选框圆角为 4 个设计单位，上限为 5。当前导航读 `--color-current`，选中行独立读 `--color-selection`。局部调整基础参数时，在该元素上加 `data-ui-theme` 重新计算派生变量；可用 `data-ui-theme="dark"` 或 `"light"` 指定配色。这个边界会按默认公式重算派生值，直接覆盖的派生角色需在边界上再声明。Portal 若挂到区域外不会继承局部值，请选择同主题挂载点。
+默认按钮为胶囊，复选框圆角为 4 个设计单位，上限为 5。当前导航读 `--color-current`，表格选中行独立读 `--color-table-selection`。局部调整基础参数时，在该元素上加 `data-ui-theme` 重新计算派生变量；可用 `data-ui-theme="dark"` 或 `"light"` 指定配色。这个边界会按默认公式重算派生值，直接覆盖的派生角色需在边界上再声明。Portal 若挂到区域外不会继承局部值，请选择同主题挂载点。
+
+工坊按已加载的皮肤初始化，柔和皮肤默认开启面板描边和浅阴影，浮层描边可单独开关。选择一组示例，调整主题色、尺寸和选中行等参数，再点示例标题进入组件页。站内跳转会保留这份草稿，刷新或点击「恢复默认皮肤」可清除。要在自己的项目复用设置，复制工坊页底部的 CSS 到主题样式之后。
 
 更多角色见 [设计规则](https://github.com/fangtimmy/snowdrop-ui/blob/main/docs/design-rules.md)。

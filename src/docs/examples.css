@@ -1,114 +1,243 @@
 @layer app {
-  /* One example: a label, the component, and the file that made it. The frame is
-     the page's, so a demo file holds the example and nothing about being a demo. */
-
   .examples {
     display: grid;
-    gap: 32px;
-    /* A wide example (a horizontal scroll area, a table, a carousel) is as
-       narrow as its own column, and scrolls inside it; it does not widen the
-       grid track it lives in. Without this the widest example on a page sets
-       the width of every figure on it. */
-    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-10);
   }
 
   .example {
-    display: grid;
-    gap: 10px;
+    min-inline-size: 0;
     margin: 0;
-    min-inline-size: 0;
-    scroll-margin-block-start: 24px;
+    scroll-margin-block-start: var(--space-6);
+    container: example / inline-size;
   }
 
-  .example-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-  }
-
-  .example-copy {
-    display: grid;
-    gap: 2px;
-    min-inline-size: 0;
-  }
-
+  .example-head { margin-block-end: var(--space-3); }
   .example-label {
     margin: 0;
-    font-size: var(--text-md);
+    font-size: var(--text-xl);
     font-weight: 600;
+    line-height: 1.4;
   }
 
   .example-note {
-    margin: 0;
+    margin: var(--space-1) 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .example-bar, .example-actions, .example-views {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .example-bar {
+    justify-content: space-between;
+    margin-block-end: var(--space-2);
+  }
+
+  .example-bar [data-slot='button'] {
+    gap: var(--space-1);
     color: var(--color-muted);
     font-size: var(--text-sm);
   }
 
-  /* A 28px control beside a 20px line of text: the toggle sits on the label's
-     line, not the note's, so the head does not grow with the description. */
-  .example-code-toggle {
-    flex: none;
-    align-self: start;
-    margin-block-start: -4px;
+  .example-bar [data-slot='button'] > svg {
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
   }
 
+  .example-views [aria-pressed='true'], .example-actions [aria-expanded='true'] {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-small);
+  }
+
+  .example-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    position: relative;
+  }
+
+  .example-live {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+    min-block-size: 13.75rem;
+  }
+
+  .example[data-usage] .example-live { min-block-size: 17rem; }
+
+  /* The preview stays in flow while code is visible. Inert takes it out of tab
+     order, and visibility also hides open SDK popovers in the top layer. */
+  .example-live[inert], .example-live[inert] :popover-open { visibility: hidden; }
+
   .example-preview {
-    padding: 24px 20px;
+    padding: var(--space-6) var(--space-5);
+    color: var(--color-text);
+    font-size: var(--text-md);
     border: 1px solid var(--color-frame);
     border-radius: var(--radius-panel);
     background: var(--color-surface);
     min-inline-size: 0;
   }
 
-  /* Default-open examples are anchored below. Never move a trigger to
-     accommodate a transient flip above it, e.g. while scrolling the page. */
+  .example-live > .example-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    padding: var(--space-8);
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+  }
+
+  .example-live > .example-preview > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .example-live > .example-preview > :where(.row, .choice-stack, .carousel-demo, .tree-demo, .file-input-demo,
+    [data-slot='button'], [data-slot='calendar'], [data-slot='color-picker'], [data-slot='navigation-menu'], .badge) {
+    justify-self: center;
+  }
+
+  /* Layout wrappers fill the column until they reach the example's own cap. */
+  .example-live > .example-preview > :where(.stack, .grid, .field, .timeline, div:not([class], [data-slot])) {
+    inline-size: 100%;
+    justify-self: center;
+  }
+
+  /* Only panels that mount open take part in layout. Opening a menu by hand
+     must leave the trigger where the user clicked it. */
   .example-preview[data-popup] {
-    background: var(--color-canvas);
-    border-color: var(--color-line);
-    padding-block-end: calc(var(--space-6) + var(--space-2) + var(--preview-popup, 0px));
+    align-content: start;
+    padding-block-end: calc(var(--preview-popup, 0px) + var(--space-10));
   }
 
-  /* Keep the height a preview is about to occupy, so a slow chunk cannot move
-     the page under the reader's cursor. */
-  .example-pending {
-    block-size: 96px;
+  .example-pending { min-block-size: 6rem; }
+
+  .example-options {
+    display: grid;
+    align-content: center;
+    gap: var(--space-4);
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-6);
   }
 
-  .example-code-pending {
-    block-size: 120px;
-    margin-block-start: 12px;
-    border: 1px solid var(--color-frame);
-    border-radius: var(--radius-panel);
-    background: var(--color-sunken);
+  .example-option {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .example-switch {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-block-size: var(--control-xs);
+    cursor: pointer;
+  }
+
+  .example-option code {
+    color: var(--color-muted);
+    font: 400 var(--text-sm)/1.5 var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+
+  .example-option [data-slot='select-trigger'] { inline-size: 100%; }
+  .example-option [data-slot='segmented-control-item'] {
+    padding-inline: var(--space-1);
+    font-size: var(--text-sm);
+  }
+
+  @container example (inline-size >= 640px) {
+    .example-live[data-editing] { grid-template-columns: minmax(0, 1fr) clamp(14rem, 32cqi, 16rem); }
+    .example-live[data-editing] > .example-preview { padding-inline-end: var(--space-3); }
+  }
+
+  @container example (inline-size < 640px) {
+    .example-live { min-block-size: 11rem; }
+    .example[data-usage] .example-live { min-block-size: 13rem; }
+    .example-live > .example-preview { padding-inline: var(--space-2); padding-block-start: var(--space-5); }
+    .example-live > .example-preview:not([data-popup]) { padding-block-end: var(--space-5); }
+    .example-live[data-editing] > .example-preview { min-block-size: 11rem; }
+    .example-options {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+      margin-inline: var(--space-3);
+      padding: var(--space-4) 0;
+      border-block-start: 1px solid var(--color-line);
+    }
+  }
+
+  @container example (inline-size < 390px) {
+    .example-actions span { display: none; }
+    .example-bar [data-slot='button']:not([data-size='icon-sm']) { padding-inline: var(--space-2); }
+    .example-actions [data-slot='button'] { inline-size: var(--control-md); }
   }
 
   .example-source {
-    display: grid;
-    gap: 6px;
+    grid-area: 1 / 1;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+    border-radius: inherit;
+    background: var(--color-canvas);
   }
 
-  /* The demo and the file it came from, named once so the pair is obvious
-     without a second heading. */
-  .example-file {
+  .example-frame[data-expanded] .example-source { position: relative; }
+  .example-source .code {
+    position: static;
+    display: flex;
+    flex: auto;
+    min-block-size: 0;
     margin: 0;
-    color: var(--color-faint);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
+    padding: 0;
+    background: transparent;
+    border-radius: inherit;
   }
 
-  .examples .snippet {
-    margin-block-start: 0;
+  /* Put copy beside expand so long lines can use the full scroll area. */
+  .example-bar .example-expand { margin-inline-end: calc(var(--control-md) + var(--space-1)); }
+  .example-source .code-language { display: none; }
+  .example-source .code-actions {
+    position: absolute;
+    inset-block-end: calc(100% + var(--space-2));
+    inset-inline-end: 0;
+    margin: 0;
+    padding: 0;
   }
 
-  /* The card wall's photograph: the first example alone, centred on a soft
-     surface, with no page around it. 720×480 is 3:2, the size the cards expect.
-     The plate is one step darker than a card so a white control still has an
-     edge, the way a catalogue photographs a white object on grey.
+  .example-source .code-body {
+    flex: auto;
+    min-inline-size: 0;
+    overscroll-behavior: contain;
+  }
 
-     Scale is set by the script, not here: it measures the example and zooms it
-     until it occupies the frame, because a 32px control left at 1× reads as a
-     speck once the card shows the plate at a third of its width. */
+  .example-code-pending { min-block-size: 6rem; }
+  .example-file {
+    margin: var(--space-4) var(--space-5) 0;
+    font: 400 var(--text-xs)/1.5 var(--font-mono);
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  @media (forced-colors: active) {
+    .example-bar [aria-pressed='true'], .example-actions [aria-expanded='true'] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  /* The photograph includes its background, so it must match the live canvas. */
   .shot-page {
     display: grid;
     place-items: center;
@@ -117,13 +246,14 @@
   }
 
   .shot-plate {
+    font-size: var(--text-md);
     position: relative;
     display: grid;
     place-items: center;
     inline-size: 720px;
     block-size: 480px;
     overflow: clip;
-    background: var(--color-sunken);
+    background: var(--color-canvas);
   }
 
   /* The example is laid out at the size it would get in the page, then the

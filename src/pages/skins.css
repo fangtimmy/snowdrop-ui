@@ -47,6 +47,8 @@
     background: var(--color-surface);
   }
 
+  .skins-panel:focus-visible { outline: 1px solid var(--color-focus-line); outline-offset: -1px; }
+
   .skins-panel-head {
     padding: 10px 4px 6px;
     color: var(--color-muted);
@@ -79,8 +81,8 @@
 
   .skin-range:focus-visible,
   .skin-swatch:focus-visible {
-    outline: 2px solid var(--color-text);
-    outline-offset: 2px;
+    outline: 1px solid var(--color-focus-line);
+    outline-offset: -2px;
   }
 
   .skin-range {
@@ -145,7 +147,7 @@
   }
 
   .skin-swatch:active {
-    scale: 0.94;
+    scale: .98;
   }
 
   .skin-check {
@@ -163,6 +165,28 @@
     padding: 8px 4px 2px;
   }
 
+  .skin-stage, .skin-comparisons {
+    display: grid;
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .skin-comparisons section {
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .skin-comparisons a {
+    justify-self: start;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    text-underline-offset: .25em;
+  }
+
+  .skin-stage .example-preview:not([data-popup]) { padding: var(--space-3); }
+
   .skins-preview {
     min-inline-size: 0;
     grid-template-columns: minmax(0, 1fr);
@@ -176,6 +200,8 @@
 
   .skins-preview-head {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: baseline;
     gap: 8px;
     color: var(--color-muted);
@@ -231,11 +257,25 @@
     font-size: var(--text-sm);
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .skin-swatch { transition: none; }
+    .skin-swatch:active { scale: none; }
+  }
+
   @media (forced-colors: active) {
     .skin-range { appearance: auto; }
     .skin-swatch { forced-color-adjust: none; }
     .skin-swatch[aria-pressed='true'] { box-shadow: 0 0 0 2px CanvasText; }
     .skin-swatch:focus-visible { outline-color: Highlight; }
+  }
+
+  @container skins (inline-size > 700px) {
+    .skins-panel {
+      position: sticky;
+      inset-block-start: var(--space-3);
+      max-block-size: calc(100dvh - 5rem);
+      overflow-y: auto;
+    }
   }
 
   @container skins (inline-size <= 700px) {

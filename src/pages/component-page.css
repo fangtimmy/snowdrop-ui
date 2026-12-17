@@ -1,14 +1,40 @@
 @layer app {
-  /* A single component page: the same section frame the gallery uses, with the
-     group as a kicker and the neighbours below. */
+  .component-head {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-end: var(--space-6);
+  }
 
   .component-group {
-    margin: 0 0 8px;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .component-head h1 {
+    margin: 0;
+    font-size: var(--text-3xl);
+    letter-spacing: -.025em;
+    line-height: 1.25;
+  }
+
+  .component-head p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-md);
+    line-height: 1.6;
+  }
+
+  .compare-link {
     color: var(--color-accent-text);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .compare-link:hover, .component-group:hover { color: var(--color-text); }
+    .component-source a:hover { color: var(--color-text); }
   }
 
   /* The specimen is an inventory: one line below the examples, opened when a
@@ -34,35 +60,9 @@
     font-size: var(--text-xs);
   }
 
-  /* A block's one file, under its variants: the thing to copy is the block, not
-     the example that mounts it. */
-  .block-source {
-    display: grid;
-    gap: 8px;
-    margin: 32px 0 0;
-  }
-
-  .block-source figcaption {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: baseline;
-    font-size: var(--text-xs);
-    color: var(--color-muted);
-  }
-
-  .block-source figcaption code {
-    font-family: var(--font-mono);
-    color: var(--color-text);
-  }
-
   .component-source a {
     color: var(--color-muted);
     text-decoration: none;
-  }
-
-  .component-source a:hover {
-    color: var(--color-text);
   }
 
   .component-source code {
@@ -70,18 +70,5 @@
     font-size: var(--text-xs);
     color: inherit;
     overflow-wrap: anywhere;
-  }
-
-  .component-siblings {
-    display: flex;
-    gap: 12px;
-    justify-content: space-between;
-    margin-block-start: 32px;
-    padding-block-start: 20px;
-    border-block-start: 1px solid var(--color-line);
-  }
-
-  .component-siblings .docs-foot-link {
-    flex: 0 1 200px;
   }
 }

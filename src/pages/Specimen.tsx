@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useSkin } from '../docs/skin';
 import { specimenManifest } from '../specimens/manifest';
 import './specimen.css';
 
@@ -51,6 +52,7 @@ const THEMES = [['both', '并排'], ['light', '浅色'], ['dark', '深色']] as 
  * tests/specimens.ts, so it cannot quietly fall behind the CSS.
  */
 export default function Specimen({ id }: { id: string }) {
+  const { preview } = useSkin();
   const manifest = specimenManifest(id);
   const catalogue = catalogues.get(id);
   const [theme, setTheme] = useState<(typeof THEMES)[number][0]>('both');
@@ -74,13 +76,13 @@ export default function Specimen({ id }: { id: string }) {
       </header>
       <div className="specimen-columns" data-theme-mode={theme}>
         {theme !== 'dark' && (
-          <div className="specimen-column" data-ui-theme="light">
+          <div className="specimen-column" style={preview} data-ui-theme="light">
             <p className="specimen-column-label">浅色</p>
             <Grid groups={catalogue.groups} />
           </div>
         )}
         {theme !== 'light' && (
-          <div className="specimen-column" data-ui-theme="dark">
+          <div className="specimen-column" style={preview} data-ui-theme="dark">
             <p className="specimen-column-label">深色</p>
             <Grid groups={catalogue.groups} />
           </div>

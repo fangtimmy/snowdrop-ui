@@ -78,10 +78,10 @@ export function exampleFiles(sectionPath: string) {
   }).sort((a, b) => a.order - b.order);
 }
 
-/** Every section file, with the shared fixture module left out. */
+/** Every section is a metadata file. */
 export function sectionPaths(directory: string) {
   return readdirSync(directory)
-    .filter((name) => name.endsWith('.tsx') && name !== 'parts.tsx')
+    .filter((name) => name.endsWith('.tsx'))
     .sort()
     .map((name) => join(directory, name));
 }
@@ -93,9 +93,11 @@ export function sectionPaths(directory: string) {
 export function sectionSpec(sectionPath: string) {
   const { meta } = inspectSection(sectionPath, readFileSync(sectionPath, 'utf8'));
   if (!meta?.id || !meta.title) throw new Error(`${sectionPath}: a section needs an exported meta object literal with id and title.`);
+  const labels: string[] = [];
   const merged = new Map<string, Set<string>>();
   for (const file of exampleFiles(sectionPath)) {
     const example = inspectSection(file.path, readFileSync(file.path, 'utf8'));
+    labels.push(String(example.meta!.label));
     for (const { module, names } of example.sdk) {
       const set = merged.get(module) ?? new Set<string>();
       for (const name of names) set.add(name);
@@ -104,6 +106,7 @@ export function sectionSpec(sectionPath: string) {
   }
   return {
     meta,
+    labels,
     sdk: [...merged].map(([module, names]) => ({ module, names: [...names] })),
   };
 }
@@ -122,6 +125,44 @@ function withoutMeta(code: string, path: string) {
   return (code.slice(0, start) + code.slice(end)).replace(/\n{3,}/g, '\n\n').trim();
 }
 
+// An example opts into controls with ordinary optional props. The literal
+// defaults also locate the only edits needed in the copyable source. Measure
+// them after removing meta so Chinese prose never shifts the offsets.
+export function exampleControls(source: string, path: string) {
+  const { program } = parseSync(path, source);
+  const component = program.body.find((node) => node.type === 'ExportDefaultDeclaration')?.declaration;
+  if (component?.type !== 'FunctionDeclaration') return [];
+  const props = component.params[0];
+  if (props?.type !== 'ObjectPattern') return [];
+  const shape = props.typeAnnotation?.typeAnnotation;
+  if (shape?.type !== 'TSTypeLiteral') return [];
+  return props.properties.map((prop) => {
+    if (prop.type !== 'Property' || prop.key.type !== 'Identifier' || prop.value.type !== 'AssignmentPattern') {
+      throw new Error(path + ': adjustable props need literal defaults');
+    }
+    const name = prop.key.name;
+    const initial = prop.value.right;
+    const member = shape.members.find((item) => item.type === 'TSPropertySignature' &&
+      item.key.type === 'Identifier' && item.key.name === name);
+    const type = member?.type === 'TSPropertySignature' && member.optional ? member.typeAnnotation?.typeAnnotation : null;
+    const values: (string | number | boolean)[] = [];
+    if (type?.type === 'TSBooleanKeyword') values.push(false, true);
+    if (type?.type === 'TSUnionType') {
+      for (const option of type.types) {
+        if (option.type !== 'TSLiteralType' || option.literal.type !== 'Literal' ||
+          (typeof option.literal.value !== 'string' && typeof option.literal.value !== 'number')) {
+          throw new Error(path + ': use string or number literals for ' + name);
+        }
+        values.push(option.literal.value);
+      }
+    }
+    if (initial.type !== 'Literal' || !values.some((value) => value === initial.value)) {
+      throw new Error(path + ': invalid default for ' + name);
+    }
+    return { name, values, initial: initial.value, start: initial.start, end: initial.end };
+  });
+}
+
 /** Keep navigation synchronous without shipping every example and its source. */
 export function sectionMetadata(): Plugin {
   return {
@@ -135,11 +176,12 @@ export function sectionMetadata(): Plugin {
         if (typeof meta?.order !== 'number' || typeof meta.label !== 'string' || typeof meta.note !== 'string') {
           this.error(`${basename(path)} needs literal order, label and note in meta.`);
         }
-        return `export default ${JSON.stringify({ order: meta.order, label: meta.label, note: meta.note })};`;
+        const controls = exampleControls(withoutMeta(code, path), path);
+        return `export default ${JSON.stringify({ ...meta, controls })};`;
       }
       if (query !== 'section') return;
-      const { meta, sdk } = sectionSpec(path);
-      return `export default ${JSON.stringify({ ...meta, sdk })};`;
+      const { meta, sdk, labels } = sectionSpec(path);
+      return `export default ${JSON.stringify({ ...meta, sdk, labels })};`;
     },
   };
 }
