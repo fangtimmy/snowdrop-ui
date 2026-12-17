@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   ImageCropper,
   ImageCropperGrid,
@@ -9,8 +10,8 @@ import {
 
 export const meta = {
   order: 1,
-  label: '16:9 封面',
-  note: '16:9 的取景框，四个角各有一个把手；结果只是图片像素里的一个框，图片本身不动。',
+  label: '封面比例',
+  note: '按固定比例或自由裁剪封面，也可以输入宽高比。拖动四条边或四个角调整选区。',
 };
 
 /** A drawn stand-in for a screenshot — a plate, one large glyph, one label. A
@@ -40,8 +41,10 @@ const shot = (width: number, height: number, label: string) => {
 
 const cover = shot(640, 360, '发布面板 · 概览');
 
-const corners = ['nw', 'ne', 'se', 'sw'] as const;
-const cornerNames = { nw: '左上角', ne: '右上角', se: '右下角', sw: '左下角' } as const;
+const handles = [
+  ['nw', '左上角'], ['n', '上边'], ['ne', '右上角'], ['e', '右边'],
+  ['se', '右下角'], ['s', '下边'], ['sw', '左下角'], ['w', '左边'],
+] as const;
 
 export default function ImageCropperCover({
   shape = 'rectangle', grid = true, disabled = false,
@@ -50,23 +53,50 @@ export default function ImageCropperCover({
   grid?: boolean;
   disabled?: boolean;
 }) {
-  // The demo owns its width: a cropper fills the frame it is given, and a 440px
-  // stage keeps the 16:9 plate the size of a cover picker rather than a page.
+  const [mode, setMode] = useState('16:9');
+  const [width, setWidth] = useState('4');
+  const [height, setHeight] = useState('3');
+  const custom = mode === 'custom';
+  const valid = Number(width) > 0 && Number(height) > 0 && Number.isFinite(Number(width) / Number(height));
+  const ratio = custom ? (valid ? Number(width) / Number(height) : undefined) :
+    mode === 'free' ? undefined : mode === '16:9' ? 16 / 9 : 1;
+
   return (
     <div className="stack" style={{ inlineSize: 'min(100%, 440px)' }}>
+      {shape !== 'circle' && (
+        <div className="row">
+          <select className="input" style={{ inlineSize: 'auto' }} aria-label="裁剪比例" disabled={disabled}
+            value={mode} onChange={(event) => setMode(event.target.value)}>
+            <option value="16:9">16:9</option>
+            <option value="1:1">1:1</option>
+            <option value="free">自由比例</option>
+            <option value="custom">自定义</option>
+          </select>
+          {custom && (
+            <>
+              <input type="number" className="input" style={{ inlineSize: '5rem' }} aria-label="比例宽度" min="1"
+                disabled={disabled} value={width} onChange={(event) => setWidth(event.target.value)} />
+              <span aria-hidden="true">:</span>
+              <input type="number" className="input" style={{ inlineSize: '5rem' }} aria-label="比例高度" min="1"
+                disabled={disabled} value={height} onChange={(event) => setHeight(event.target.value)} />
+              {!valid && <span className="field-error">宽高都需要大于零。</span>}
+            </>
+          )}
+        </div>
+      )}
       <ImageCropper key={shape} shape={shape} disabled={disabled} aria-label="封面图裁剪" src={cover}
-        aspectRatio={shape === 'circle' ? 1 : 16 / 9} minWidth={160} minHeight={90}>
+        aspectRatio={shape === 'circle' ? 1 : ratio} minWidth={48} minHeight={48}>
         <ImageCropperViewport>
           <ImageCropperImage alt="发布面板概览的占位截图" />
           <ImageCropperSelection aria-label="裁剪区域">
             {grid && <ImageCropperGrid />}
           </ImageCropperSelection>
-          {corners.map((position) => (
-            <ImageCropperHandle key={position} position={position} aria-label={cornerNames[position]} />
+          {handles.map(([position, label]) => (
+            <ImageCropperHandle key={position} position={position} aria-label={label} />
           ))}
         </ImageCropperViewport>
       </ImageCropper>
-      <span className="field-hint">拖动选区或四个角；方向键移动，Shift 一次走十倍。</span>
+      <span className="field-hint">拖动选区、四边或四角；方向键移动，Shift 一次走十倍。</span>
     </div>
   );
 }

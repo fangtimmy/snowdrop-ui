@@ -42,8 +42,10 @@ const shot = (width: number, height: number, label: string) => {
 
 const cover = shot(640, 360, '发布面板 · 概览');
 
-const corners = ['nw', 'ne', 'se', 'sw'] as const;
-const cornerNames = { nw: '左上角', ne: '右上角', se: '右下角', sw: '左下角' } as const;
+const handles = [
+  ['nw', '左上角'], ['n', '上边'], ['ne', '右上角'], ['e', '右边'],
+  ['se', '右下角'], ['s', '下边'], ['sw', '左下角'], ['w', '左边'],
+] as const;
 
 export default function ImageCropperReadOnly() {
   return (
@@ -54,8 +56,8 @@ export default function ImageCropperReadOnly() {
           <ImageCropperSelection aria-label="裁剪区域">
             <ImageCropperGrid />
           </ImageCropperSelection>
-          {corners.map((position) => (
-            <ImageCropperHandle key={position} position={position} aria-label={cornerNames[position]} />
+          {handles.map(([position, label]) => (
+            <ImageCropperHandle key={position} position={position} aria-label={label} />
           ))}
         </ImageCropperViewport>
         <div className="toolbar" role="group" aria-label="裁剪工具">
