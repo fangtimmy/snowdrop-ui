@@ -212,7 +212,7 @@ async function parkPointer(page: Page) {
 /** Opens an overlay through its trigger and waits until its own panel is painted. */
 async function openOverlay(page: Page, trigger: Locator, panel: Locator) {
   await trigger.scrollIntoViewIfNeeded();
-  await trigger.click();
+  if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
   await panel.waitFor({ state: 'visible' });
   await waitForStableLayout(page);
   await parkPointer(page);
