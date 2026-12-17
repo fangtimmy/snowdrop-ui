@@ -2,7 +2,10 @@
 html { block-size: 100%; scroll-padding-block-start: 24px; }
 body { margin: 0; block-size: 100%; }
 #root { block-size: 100%; }
-@layer app { :where(a) { color: inherit; } }
+@layer app {
+  :root { --handbook-bar-height: var(--space-12); }
+  :where(a) { color: inherit; }
+}
 
 .page {
   min-inline-size: 0;

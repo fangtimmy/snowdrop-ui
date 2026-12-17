@@ -5,7 +5,7 @@
     --workshop-offset: 0px;
     position: relative;
     display: grid;
-    grid-template-rows: 60px minmax(0, 1fr);
+    grid-template-rows: var(--handbook-bar-height) minmax(0, 1fr);
     height: 100dvh;
     overflow: clip;
     font-size: var(--text-md);
@@ -27,7 +27,7 @@
     border-block-end: 1px solid var(--color-divider);
   }
 
-  .workshop-start, .workshop-brand, .workshop-icons, .workshop-library,
+  .workshop-start, .workshop-icons, .workshop-library,
   .workstation-tools, .skin-download a, .skin-comparisons a {
     display: flex;
     align-items: center;
@@ -35,8 +35,6 @@
     text-decoration: none;
   }
   .workshop-start { gap: var(--space-4); }
-  .workshop-brand { gap: var(--space-2); font-size: var(--text-lg); font-weight: 600; letter-spacing: -.03em; }
-  .workshop-brand svg { color: var(--color-accent); flex: none; }
   .workshop-icons { color: var(--color-muted); }
   .workshop-end { justify-self: end; }
   .workshop-library { justify-content: center; width: var(--control-sm); height: var(--control-sm); border-radius: var(--radius-pill); }
@@ -64,11 +62,11 @@
     color: var(--color-text);
   }
   .skins-panel {
-    inset: calc(60px + var(--workshop-edge)) auto auto var(--workshop-edge);
+    inset: calc(var(--handbook-bar-height) + var(--workshop-edge)) auto auto var(--workshop-edge);
     display: flex;
     flex-direction: column;
     width: var(--workshop-panel);
-    max-height: calc(100% - 60px - 2 * var(--workshop-edge));
+    max-height: calc(100% - var(--handbook-bar-height) - 2 * var(--workshop-edge));
     border-radius: var(--radius-overlay);
     font-size: var(--text-sm);
     overflow: clip;
@@ -91,91 +89,37 @@
   .skin-row { gap: var(--space-1); }
   .skin-hint, .skin-color-value { font-variant-numeric: tabular-nums; color: var(--color-muted); font-size: var(--text-xs); }
   .skin-color-value {
-    width: 10ch;
+    width: 12ch;
+    max-width: 60%;
     font-family: var(--font-mono);
     text-align: end;
-    padding: var(--space-1) var(--space-2);
-    background: var(--color-subtle);
-    border: 0;
-    border-radius: var(--radius-xs);
   }
   .skin-color-value:focus { width: 16ch; }
-  .skin-color-value[aria-invalid] { color: var(--color-danger); }
   .skin-font { display: grid; grid-template-columns: 1fr minmax(0, 62%); align-items: center; }
-  .skin-font [data-slot='select-trigger'] { font-size: var(--text-sm); }
-  .workshop-lock, .skin-swatch { border: 0; padding: 0; cursor: pointer; }
+  .skin-font [data-slot='select-trigger'] { min-inline-size: 0; inline-size: 100%; font-size: var(--text-sm); }
   .workshop-lock {
-    display: inline-grid;
-    place-items: center;
     vertical-align: middle;
-    width: var(--control-xs);
-    height: var(--control-xs);
+    inline-size: var(--control-xs);
+    block-size: var(--control-xs);
     margin-inline-start: var(--space-1);
-    color: var(--color-muted);
-    border-radius: var(--radius-xs);
-    background: transparent;
   }
-  .workshop-lock[aria-pressed='true'] { color: var(--color-accent-text); background: var(--color-accent-soft); }
+  .workshop-lock[aria-pressed='false'] { color: var(--color-muted); }
   .skin-swatches { display: flex; justify-content: space-between; gap: var(--space-2); }
-  .skin-swatch {
-    width: var(--control-sm);
-    aspect-ratio: 1;
-    display: grid;
-    place-items: center;
-    border-radius: var(--radius-pill);
-    color: var(--color-on-accent);
-  }
-  .skin-range {
-    width: 100%;
-    height: var(--icon-lg);
-    margin: 0;
-    background: none;
-    color: var(--workshop-accent, var(--color-text));
-    appearance: none;
-    cursor: pointer;
-    --track: var(--color-line);
-  }
-  .skin-range[data-channel='hue'] { --track: linear-gradient(to right in oklch longer hue, var(--hue-start), var(--hue-end)); }
-  .skin-range[data-channel='chroma'] { --track: linear-gradient(to right, var(--color-line), currentColor); }
-  .skin-range[data-channel='neutral'] { color: var(--color-muted); }
-  .skin-range::-webkit-slider-runnable-track { height: var(--space-1); border-radius: var(--radius-pill); background: var(--track); }
-  .skin-range::-moz-range-track { height: var(--space-1); border-radius: var(--radius-pill); background: var(--track); }
-  .skin-range::-webkit-slider-thumb {
-    margin-top: calc((var(--space-1) - var(--icon-md)) / 2);
-    width: var(--icon-md);
-    height: var(--icon-md);
-    border: 2px solid var(--color-surface);
-    border-radius: var(--radius-pill);
-    background: currentColor;
-    box-shadow: var(--shadow-thumb);
-    appearance: none;
-  }
-  .skin-range::-moz-range-thumb {
-    box-sizing: border-box;
-    width: var(--icon-md);
-    height: var(--icon-md);
-    border: 2px solid var(--color-surface);
-    border-radius: var(--radius-pill);
-    background: currentColor;
-    box-shadow: var(--shadow-thumb);
-  }
+  .skin-swatch { color: var(--color-on-accent); border-radius: var(--radius-pill); }
   .skin-more { border-block-start: 1px solid var(--color-divider); padding-top: var(--space-2); }
-  .skin-more summary {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: var(--control-md);
-    border-radius: var(--radius-control);
-    cursor: pointer;
+  .skin-more [data-slot='collapsible-trigger'] {
+    padding: var(--space-2) 0;
     color: var(--color-muted);
-    list-style: none;
+    font-size: var(--text-sm);
+    border-radius: var(--radius-control);
   }
-  .skin-more summary::-webkit-details-marker { display: none; }
-  .skin-more summary svg:last-child { margin-inline-start: auto; }
-  .skin-more[open] summary svg:last-child { rotate: 180deg; }
-  .skin-more .skin-group { border: none; }
+  .skin-more [data-slot='collapsible-panel'] { padding-inline: 0; font: inherit; color: inherit; }
+  .skin-more .skin-group { border: none; padding-block: var(--space-2) 0; }
   .skin-check { cursor: pointer; }
-  .workshop .open-skin-panel { inset: calc(60px + var(--workshop-edge)) auto auto var(--workshop-edge); }
+  .workshop .open-skin-panel { inset: calc(var(--handbook-bar-height) + var(--workshop-edge)) auto auto var(--workshop-edge); }
+  @media (width > 760px) {
+    .workshop:has(.business-window) .open-skin-panel { inset-block: auto calc(var(--workshop-edge) + var(--space-1)); }
+  }
   .workshop-status { inset: calc(100% + var(--space-2)) var(--space-4) auto auto; padding: var(--space-3); border-radius: var(--radius-control); }
   .workshop-dialog[data-slot='dialog-content'] { width: min(44rem, 94vw); gap: var(--space-4); }
   .workshop-dialog .code-body { max-height: 55dvh; }
@@ -191,12 +135,43 @@
   }
   .workshop-page:has(.business-window) { padding-bottom: 80px; }
   .workshop-compare { border-radius: var(--radius-panel); }
+  .preview-resizer {
+    inline-size: 50%;
+    block-size: 100%;
+    margin-inline-start: auto;
+  }
   .business-window {
     height: 100%;
-    margin-inline: auto;
+    margin-inline-start: -100%;
     border-radius: var(--radius-panel);
     overflow: auto;
     border: 1px solid var(--color-line);
+  }
+  .preview-grip {
+    display: grid;
+    place-items: center;
+    align-self: center;
+    inline-size: var(--workshop-edge);
+    margin-inline-end: calc(-1 * var(--workshop-edge));
+    block-size: min(100%, 2 * var(--space-10));
+    background: transparent;
+    color: var(--color-icon);
+  }
+  .preview-grip::after {
+    content: '';
+    inline-size: var(--space-1);
+    block-size: 80%;
+    border-radius: var(--radius-pill);
+    background: currentColor;
+  }
+  .preview-grip[data-disabled] { visibility: hidden; }
+  .preview-grip:is([data-hovering], [data-dragging], :focus-visible) { color: var(--color-accent); }
+  .preview-width {
+    min-inline-size: 7ch;
+    margin-inline-start: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    text-align: center;
   }
   .business-window :is(.settings, .chat) { max-width: none; height: 100%; }
   .business-window .kanban-card { cursor: grab; }
@@ -278,41 +253,40 @@
   @media (hover: hover) {
     .wall-card:hover { z-index: 1; }
     .wall-card:hover .wall-actions { opacity: 1; pointer-events: auto; }
-    .workshop-lock:hover, .workshop-library:hover { background: var(--color-hover); color: var(--color-text); }
+    .workshop-library:hover { background: var(--color-hover); color: var(--color-text); }
     .skin-comparisons a:hover, .skin-download a:hover { text-decoration: underline; }
   }
-  .skin-range:focus,
-  :is(.wall, .skin-more summary, .skin-color-value, .skin-swatch, .workshop-lock):focus-visible {
+  .wall:focus-visible {
     outline: 2px solid var(--color-focus-line);
     outline-offset: -2px;
   }
   @media (forced-colors: active) {
-    .skin-range { appearance: auto; }
     .skin-swatch { forced-color-adjust: none; }
+    .preview-grip { color: CanvasText; }
+    .preview-grip:is([data-hovering], [data-dragging], :focus-visible) { color: Highlight; }
     .workshop [aria-pressed='true'], .workshop :focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
     .wall-card.panel { border: 1px solid CanvasText; }
   }
   @media (width <= 1120px) {
     .scene-picker [data-slot='segmented-control-item'] { padding-inline: var(--space-2); }
-    .workshop-brand span, .workshop-start .tool-divider { display: none; }
+    .workshop-start .snowdrop-brand-name, .workshop-start .tool-divider { display: none; }
     .workshop-start { gap: var(--space-2); }
   }
   @media (width <= 940px) {
     .scene-picker { display: none; }
     .scene-select { display: block; width: 8rem; }
-    .workshop-brand span { display: inline; }
+    .workshop-start .snowdrop-brand-name { display: inline; }
   }
   @media (width <= 760px) {
-    .workshop { --workshop-edge: var(--space-3); grid-template-rows: 56px minmax(0, 1fr); }
+    .workshop { --workshop-edge: var(--space-3); }
     .workshop[data-panel] { --workshop-offset: 0px; }
     .workshop-top { grid-template-columns: auto 1fr auto; gap: var(--space-2); padding: 0 var(--space-3); }
-    .workshop-brand span, .workshop-start .history-tools, .skin-export span { display: none; }
+    .workshop-start .snowdrop-brand-name, .workshop-start .history-tools, .skin-export span { display: none; }
     .workshop-top .scene-select { width: min(8rem, 100%); min-width: 0; }
     .workshop-top .scene-select [data-slot='select-trigger'] { min-width: 0; padding-inline: var(--space-2); }
     .workshop-top .skin-export { width: var(--control-md); padding-inline: 0; margin: 0; }
     .skins-panel { inset: auto var(--workshop-edge) var(--workshop-edge); width: auto; max-height: 48dvh; }
-    .mobile-history { inset: 66px auto auto var(--space-3); border-radius: var(--radius-pill); }
-    .workshop .open-skin-panel { inset: 66px auto auto var(--space-3); }
+    .mobile-history { inset: calc(var(--handbook-bar-height) + var(--workshop-edge)) auto auto var(--workshop-edge); border-radius: var(--radius-pill); }
     .workstation-tools { max-width: calc(100vw - 2 * var(--workshop-edge)); overflow-x: auto; scrollbar-width: none; }
     .workstation-tools:has([aria-pressed]) { gap: 0; }
     .wall-tools button[aria-pressed] { padding-inline: var(--space-2); }

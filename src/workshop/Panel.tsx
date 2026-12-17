@@ -1,9 +1,13 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Button } from '@ui-sdk/react/button';
 import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import { convertColor, formatColor, parseColor } from '@ui-sdk/react/color';
+import { Input } from '@ui-sdk/react/input';
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem, SelectItemIndicator } from '@ui-sdk/react/select';
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, SliderValue } from '@ui-sdk/react/slider';
+import { Toggle } from '@ui-sdk/react/toggle';
 import { CircleCheck, CircleChevronDown, Dice, Lock, LockOpen, PanelLeftClose, RotateCcw, Sliders } from 'kubai-icons-react/duotone';
 import { accent, accentLightness, fonts, matches, ranges, type Skin } from '../docs/skin';
 import { locks, presets, type Editor, type Lock as LockGroup } from './editor';
@@ -41,30 +45,50 @@ function LockButton({ editor, group }: { editor: Editor; group: LockGroup }) {
   const locked = editor.locked.includes(group);
   const title = (locked ? '解锁' : '锁定') + group;
   const Icon = locked ? Lock : LockOpen;
-  return <button type="button" className="workshop-lock" aria-label={title} title={title + '，随机时保留锁定项'}
-    aria-pressed={locked} onClick={() => editor.toggleLock(group)}><Icon size={14} trigger="auto" /></button>;
+  return (
+    <Toggle className="workshop-lock" data-variant="ghost" data-size="icon-sm" aria-label={title} title={title + '，随机时保留锁定项'}
+      pressed={locked} onPressedChange={() => editor.toggleLock(group)}>
+      <Icon size={14} trigger="auto" />
+    </Toggle>
+  );
 }
 
-function Range({ editor, name, label, step = 0.01, group }: {
+function SkinSlider({ editor, name, label, step = 0.01, group }: {
   editor: Editor; name: keyof typeof ranges; label: string; step?: number; group?: LockGroup;
 }) {
   const { skin, begin, change } = editor;
   const [min, max] = ranges[name];
   const value = name === 'lightness' ? accentLightness(skin) : skin[name];
-  const text = name === 'hue' ? Math.round(value) + '°' : name === 'chroma' ? value.toFixed(3) : name === 'checkbox' ? value + ' / 16'
-    : name === 'neutral' ? (value === 0 ? '自然' : (value < 0 ? '冷灰 ' : '暖灰 ') + Math.round(Math.abs(value) * 100) + '%')
-    : Math.round(value * 100) + '%';
+  const colorChannel = name === 'hue' || name === 'chroma';
+  const title = colorChannel ? '强调色' + label : label;
+  const trackStyle = colorChannel ? {
+    '--slider-track-background': name === 'hue'
+      ? 'linear-gradient(to right in oklch longer hue, var(--hue-start), var(--hue-end))'
+      : 'linear-gradient(to right, var(--color-line), var(--workshop-accent))',
+  } as CSSProperties : undefined;
+  function format(number: number) {
+    if (name === 'hue') return Math.round(number) + '°';
+    if (name === 'chroma') return number.toFixed(3);
+    if (name === 'checkbox') return number + ' / 16';
+    const percent = Math.round(Math.abs(number) * 100) + '%';
+    if (name !== 'neutral') return percent;
+    if (number === 0) return '自然';
+    return (number < 0 ? '冷灰 ' : '暖灰 ') + percent;
+  }
   return (
-    <div className="skin-row">
+    <Slider data-channel={name} data-variant={colorChannel ? 'color' : undefined} style={trackStyle}
+      aria-label={title} value={value} format={format} thumbAlignment="edge"
+      min={name === 'lightness' ? 0.01 : min} max={name === 'chroma' ? Math.max(value, 0.26) : max} step={step}
+      onValueChange={(next) => change({ [name]: next })}>
       <div className="spread">
         <span>{label}{group && <LockButton editor={editor} group={group} />}</span>
-        <span className="skin-hint">{text}</span>
+        <SliderValue className="skin-hint" />
       </div>
-      <input type="range" className="skin-range" data-channel={name} aria-valuetext={text}
-        aria-label={name === 'hue' || name === 'chroma' ? '强调色' + label : label}
-        min={name === 'lightness' ? 0.01 : min} max={name === 'chroma' ? Math.max(value, 0.26) : max} step={step} value={value}
-        onPointerDown={begin} onChange={(event) => change({ [name]: event.currentTarget.valueAsNumber })} />
-    </div>
+      <SliderControl onPointerDownCapture={begin}>
+        <SliderTrack>{!colorChannel && <SliderIndicator />}</SliderTrack>
+        <SliderThumb index={0} aria-label={title} />
+      </SliderControl>
+    </Slider>
   );
 }
 
@@ -91,7 +115,7 @@ function ColorValue({ editor }: { editor: Editor }) {
     edit(undefined);
   }
   return (
-    <input className="skin-color-value" aria-label="主题色 HEX 或 OKLCH" title="输入 HEX 或 OKLCH 颜色值"
+    <Input className="skin-color-value" data-size="sm" aria-label="主题色 HEX 或 OKLCH" title="输入 HEX 或 OKLCH 颜色值"
       aria-invalid={invalid || undefined} value={draft ?? hex} onFocus={(e) => e.currentTarget.select()}
       onChange={(e) => { edit(e.target.value); setInvalid(false); }} onBlur={commit}
       onKeyDown={(event) => {
@@ -108,6 +132,7 @@ const options = [
 ] as const;
 
 export function Panel({ editor, onClose }: { editor: Editor; onClose: () => void }) {
+  const advanced = useRef<HTMLDivElement>(null);
   const { skin, base, change } = editor;
   const selected = presets.find((preset) => matches(preset.skin, skin))?.name ?? '自定义';
   const styles = presets.map(({ name, skin: sample }) => ({
@@ -149,16 +174,16 @@ export function Panel({ editor, onClose }: { editor: Editor; onClose: () => void
           <div className="skin-swatches">
             {colors.map((color) => {
               const pressed = accent(skin) === accent(color);
-              return <button key={color.label} type="button" className="skin-swatch" title={color.label} aria-label={color.label}
+              return <Button key={color.label} data-size="icon-sm" className="skin-swatch" title={color.label} aria-label={color.label}
                 style={{ background: accent(color) }} aria-pressed={pressed}
                 onClick={() => change({ hue: color.hue, chroma: color.chroma, lightness: 0 })}>
                 {pressed && <CircleCheck size={16} trigger="auto" />}
-              </button>;
+              </Button>;
             })}
           </div>
-          <Range editor={editor} name="hue" label="色相" step={1} />
-          <Range editor={editor} name="chroma" label="色度" step={0.005} />
-          <Range editor={editor} name="neutral" label="中性色" group="中性色" />
+          <SkinSlider editor={editor} name="hue" label="色相" step={1} />
+          <SkinSlider editor={editor} name="chroma" label="色度" step={0.005} />
+          <SkinSlider editor={editor} name="neutral" label="中性色" group="中性色" />
         </section>
         <section className="skin-group">
           <div className="skin-font">
@@ -167,36 +192,41 @@ export function Panel({ editor, onClose }: { editor: Editor; onClose: () => void
               value: name, label: name, sample: <span style={{ fontFamily: font }}>Aa</span>,
             }))} onChange={(font) => change({ font: font as Skin['font'] })} />
           </div>
-          <Range editor={editor} name="radius" label="通用圆角" group="圆角" />
-          <Range editor={editor} name="density" label="间距密度" group="密度" />
+          <SkinSlider editor={editor} name="radius" label="通用圆角" group="圆角" />
+          <SkinSlider editor={editor} name="density" label="间距密度" group="密度" />
         </section>
-        <details className="skin-more" onToggle={(event) => {
-          if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: 'nearest' });
+        <Collapsible className="skin-more" ref={advanced} onOpenChangeComplete={(open) => {
+          if (open) advanced.current?.scrollIntoView({ block: 'nearest' });
         }}>
-          <summary><Sliders size={16} trigger="auto" />高级设置<CircleChevronDown size={16} trigger="auto" /></summary>
-          <div className="skin-group">
-            <Range editor={editor} name="lightness" label="主题色明度" />
-            <Range editor={editor} name="scale" label="整体缩放" />
-            <Range editor={editor} name="checkbox" step={0.5} label="复选框圆角" />
-            {options.map(({ key, label, values }) => (
-              <div className="skin-row" key={key}>
-                {label}
-                <SegmentedControl data-block aria-label={label} value={String(skin[key])} onValueChange={(v) => v && change({ [key]: v === 'true' })}>
-                  <SegmentedControlIndicator />
-                  {values.map((text, i) => <SegmentedControlItem key={text} value={String(Boolean(i))}>{text}</SegmentedControlItem>)}
-                </SegmentedControl>
-              </div>
-            ))}
-            <span>层次<LockButton editor={editor} group="层次" /></span>
-            {([['framed', '面板描边'], ['overlay', '浮层描边'], ['shadowed', '保留日常浅阴影']] as const).map(([key, label]) => (
-              <label className="row skin-check" key={key}>
-                <Checkbox checked={skin[key]} onCheckedChange={(checked) => change({ [key]: checked === true })}>
-                  <CheckboxIndicator />
-                </Checkbox>{label}
-              </label>
-            ))}
-          </div>
-        </details>
+          <CollapsibleTrigger>
+            <span className="row"><Sliders size={16} trigger="auto" />高级设置</span>
+            <CircleChevronDown size={16} trigger="auto" />
+          </CollapsibleTrigger>
+          <CollapsiblePanel>
+            <div className="skin-group">
+              <SkinSlider editor={editor} name="lightness" label="主题色明度" />
+              <SkinSlider editor={editor} name="scale" label="整体缩放" />
+              <SkinSlider editor={editor} name="checkbox" step={0.5} label="复选框圆角" />
+              {options.map(({ key, label, values }) => (
+                <div className="skin-row" key={key}>
+                  {label}
+                  <SegmentedControl data-block aria-label={label} value={String(skin[key])} onValueChange={(v) => v && change({ [key]: v === 'true' })}>
+                    <SegmentedControlIndicator />
+                    {values.map((text, i) => <SegmentedControlItem key={text} value={String(Boolean(i))}>{text}</SegmentedControlItem>)}
+                  </SegmentedControl>
+                </div>
+              ))}
+              <span>层次<LockButton editor={editor} group="层次" /></span>
+              {([['framed', '面板描边'], ['overlay', '浮层描边'], ['shadowed', '保留日常浅阴影']] as const).map(([key, label]) => (
+                <label className="row skin-check" key={key}>
+                  <Checkbox checked={skin[key]} onCheckedChange={(checked) => change({ [key]: checked === true })}>
+                    <CheckboxIndicator />
+                  </Checkbox>{label}
+                </label>
+              ))}
+            </div>
+          </CollapsiblePanel>
+        </Collapsible>
       </div>
     </aside>
   );

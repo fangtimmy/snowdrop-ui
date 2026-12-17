@@ -84,7 +84,7 @@ for (const skin of ['flat', 'soft']) {
       await page.getByRole('button', { name: '青瓷' }).click();
       await page.getByRole('slider', { name: '通用圆角' }).fill('1.6');
       await page.getByRole('slider', { name: '间距密度' }).fill('0.75');
-      await page.locator('.skin-more summary').click();
+      await page.getByRole('button', { name: '高级设置' }).click();
       await page.getByRole('slider', { name: '整体缩放' }).fill('1.1');
       await page.getByRole('radio', { name: '跟随圆角' }).click();
       const frame = page.getByRole('checkbox', { name: '面板描边' });
@@ -137,7 +137,7 @@ test('the selection preference travels from the workshop to the linked example a
   const page = await browser.newPage();
   try {
     await page.goto(`${server.url.origin}/skins?compare=feedback`);
-    await page.locator('.skin-more summary').click();
+    await page.getByRole('button', { name: '高级设置' }).click();
     const selection = page.locator('[aria-label="选中行"]');
     await selection.getByRole('radio', { name: '主题色' }).click();
     await page.getByRole('button', { name: '获取代码' }).click();
@@ -179,7 +179,7 @@ test('density changes padding, not type; roundness leaves the choice mark alone'
     expect(dense.height).toBeLessThan(normal.height);
     expect(dense.font).toBeCloseTo(normal.font);
     expect(dense.radius).toBeCloseTo(normal.radius);
-    await page.locator('.skin-more summary').click();
+    await page.getByRole('button', { name: '高级设置' }).click();
     await page.getByRole('slider', { name: '整体缩放' }).fill('1.25');
     const larger = await measure();
     expect(larger.height).toBeCloseTo(dense.height * 1.25);
@@ -211,9 +211,11 @@ test('Skins sliders keep exact steps, keyboard focus and reset values on mobile'
     const hue = page.getByRole('slider', { name: '强调色色相' });
     const chroma = page.getByRole('slider', { name: '强调色色度' });
     expect(await chroma.inputValue()).toBe('0.195');
+    await hue.press('Tab');
     await chroma.press('ArrowRight');
     expect(await chroma.inputValue()).toBe('0.2');
-    expect(await chroma.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
+    expect(await chroma.getAttribute('aria-valuetext')).toBe('0.200');
+    expect(await chroma.evaluate((el) => el.matches(':focus-visible'))).toBe(true);
     await chroma.press('ArrowLeft');
     expect(await page.getByRole('button', { name: '雪蓝' }).getAttribute('aria-pressed')).toBe('true');
     await page.getByRole('button', { name: '青瓷' }).press('Enter');
@@ -247,6 +249,39 @@ test('Skins sliders keep exact steps, keyboard focus and reset values on mobile'
     expect(await height()).toBeCloseTo(initialHeight);
     expect(await chroma.inputValue()).toBe('0.195');
     expect(await hue.inputValue()).toBe('254');
+  } finally {
+    await page.close();
+  }
+});
+
+test('business previews keep a dragged width across scenes and reset to the desktop preset', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 850 }, reducedMotion: 'reduce' });
+  try {
+    await page.goto(server.url.origin + '/skins?scene=workspace');
+    const handle = page.getByRole('separator', { name: '调整画布宽度' });
+    const devices = page.getByRole('group', { name: '预览宽度' });
+    const desktop = devices.getByRole('button', { name: '桌面' });
+    const width = () => handle.getAttribute('aria-valuetext');
+    await devices.getByRole('button', { name: '平板' }).click();
+    expect(await width()).toBe('768 px');
+    await devices.getByRole('button', { name: '手机' }).click();
+    expect(await width()).toBe('390 px');
+    const box = (await handle.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 60, y, { steps: 4 });
+    await page.mouse.up();
+    expect(await width()).toBe('510 px');
+    expect(await devices.locator('[aria-pressed="true"]').count()).toBe(0);
+    await page.getByRole('radio', { name: '看板', exact: true }).click();
+    await page.waitForURL((url) => url.searchParams.get('scene') === 'board');
+    expect(await width()).toBe('510 px');
+    await handle.press('ArrowRight');
+    expect(await width()).toBe('511 px');
+    await handle.dblclick();
+    expect(await desktop.getAttribute('aria-pressed')).toBe('true');
   } finally {
     await page.close();
   }

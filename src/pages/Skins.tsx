@@ -1,11 +1,14 @@
 import { Activity, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@ui-sdk/react/button';
+import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@ui-sdk/react/dialog';
+import { Input } from '@ui-sdk/react/input';
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
-import { ClipboardCheck, Code as CodeIcon, Eye, LayoutGrid, Redo, Share, Sliders, Snowflake, Undo } from 'kubai-icons-react/duotone';
+import { ClipboardCheck, Code as CodeIcon, Eye, LayoutGrid, Redo, Share, Sliders, Undo } from 'kubai-icons-react/duotone';
 import { Download, X } from 'kubai-icons-react/line';
 import { ThemeMenu } from '../docs/DocsShell';
+import { Brand } from '../docs/Brand';
 import { Code } from '../docs/Code';
 import { usePreviewSearch, useTheme } from '../docs/theme';
 import { comparisons } from '../docs/comparisons';
@@ -42,7 +45,9 @@ function ExportSkin({ editor }: { editor: Editor }) {
         <Code lang="css" code={css} />
         <div className="spread skin-download">
           <label className="choice">
-            <input className="checkbox" type="checkbox" disabled={!changes.length} checked={all || !changes.length} onChange={(e) => setAll(e.target.checked)} />
+            <Checkbox disabled={!changes.length} checked={all || !changes.length} onCheckedChange={(value) => setAll(value === true)}>
+              <CheckboxIndicator />
+            </Checkbox>
             包含默认值
           </label>
           <a download="skin.css" href={'data:text/css;charset=utf-8,' + encodeURIComponent(css + '\n')}>
@@ -81,7 +86,7 @@ function ShareSkin({ editor }: { editor: Editor }) {
         <DialogBackdrop />
         <DialogContent>
           <DialogTitle>复制分享链接</DialogTitle>
-          <input className="input" readOnly aria-label="分享链接" onFocus={(event) => event.currentTarget.select()} value={link} />
+          <Input readOnly aria-label="分享链接" onFocus={(event) => event.currentTarget.select()} value={link} />
           <DialogClose>完成</DialogClose>
         </DialogContent>
       </Dialog>
@@ -165,13 +170,12 @@ export default function SkinsPage() {
   return (
     <main className="workshop" data-panel={open || undefined} data-view={scene} aria-label="皮肤工坊"
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && !event.defaultPrevented && open && !document.querySelector('[role="dialog"], [popover]:popover-open')) closePanel();
+        if (event.key !== 'Escape' || event.defaultPrevented || !open) return;
+        if (!document.querySelector('[role="dialog"], [popover]:popover-open, .preview-grip[data-dragging]')) closePanel();
       }}>
       <header className="workshop-top">
         <div className="workshop-start">
-          <Link className="workshop-brand" to={{ pathname: '/', search }} aria-label="返回 Snowdrop UI 手册" title="返回手册" data-kubai-trigger>
-            <Snowflake size={24} trigger="auto" /><span>Snowdrop UI</span>
-          </Link>
+          <Brand linked />
           <span className="tool-divider" />
           <History editor={editor} />
         </div>
@@ -203,7 +207,7 @@ export default function SkinsPage() {
           <Wall active={scene === 'wall'} seed={seed} shuffle={shuffle} panel={open} style={tokens as CSSProperties} />
         </Activity>
         {scene !== 'wall' && (
-          <div className="workshop-page" key={scene}>
+          <div className="workshop-page">
             {scene === 'compare'
               ? <div className="workshop-compare" data-skin-preview data-ui-theme="" style={tokens as CSSProperties}>
                 <Comparisons group={group} choose={(key) => choose('compare', key)} />

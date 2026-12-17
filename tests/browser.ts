@@ -115,6 +115,26 @@ async function assertAttribute(locator: Locator, name: string, value: string) {
 const computed = (locator: Locator, property: string) =>
   locator.evaluate((el, prop) => getComputedStyle(el).getPropertyValue(prop), property);
 
+test('the manual and skin workshop share one brand lockup', async () => {
+  async function measure(path: string) {
+    await page.goto(server.url.origin + path);
+    await page.evaluate(() => document.fonts.ready);
+    return page.locator('.snowdrop-brand').evaluate((brand) => {
+      const pick = (element: Element) => {
+        const rect = element.getBoundingClientRect();
+        return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+      };
+      return {
+        brand: pick(brand),
+        mark: pick(brand.querySelector('.snowdrop-brand-mark')!),
+        text: pick(brand.querySelector('.snowdrop-brand-name')!),
+      };
+    });
+  }
+
+  expect(await measure('/')).toEqual(await measure('/skins'));
+});
+
 const assertStyle = (locator: Locator, property: string, value: string) =>
   waitFor(() => computed(locator, property), (actual) => actual === value);
 
@@ -1651,7 +1671,7 @@ heavy('both sidebar controls stay in the header and the contents follow the curr
     const right = bar.locator('#docs-contents');
     const contents = docs.getByRole('navigation', { name: '本页目录' });
     await assertVisible(docs.locator('.prose .code-highlighted'));
-    await assertVisible(docs.locator('[data-kubai-trigger] .brand-mark.kubai-icon-snowflake'));
+    await assertVisible(docs.locator('.snowdrop-brand-mark.kubai-icon-snowflake'));
     await assertAttribute(left, 'aria-expanded', 'true');
     await left.press('Enter');
     await assertAttribute(left, 'aria-expanded', 'false');
@@ -1703,7 +1723,7 @@ heavy('a shared reference link opens at its heading and keeps the preview on nav
     await docs.waitForURL('**/theming?skin=soft&theme=dark');
     await docs.locator('.prose a[data-route="/skins"]').click();
     await docs.waitForURL('**/skins?skin=soft&theme=dark');
-    await docs.locator('.skin-more summary').click();
+    await docs.getByRole('button', { name: '高级设置' }).click();
     await docs.getByText('保留日常浅阴影').click();
     await docs.getByRole('button', { name: '获取代码' }).click();
     await assertVisible(docs.locator('.skins-output .code-highlighted'));

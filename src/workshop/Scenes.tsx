@@ -1,9 +1,10 @@
-import { lazy, Suspense, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@ui-sdk/react/button';
 import { Input } from '@ui-sdk/react/input';
 import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle } from '@ui-sdk/react/dialog';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu';
+import { Resizable, ResizableHandle, ResizablePanel } from '@ui-sdk/react/resizable';
 import { Monitor, Smartphone, Tablet, MoreHorizontal, ArrowUpRight } from 'kubai-icons-react/line';
 import { ExamplePreview, examplesOf } from '../docs/examples';
 import { comparisons } from '../docs/comparisons';
@@ -23,10 +24,11 @@ export const scenes = [
   { label: '会话', value: 'chat' }, { label: '设置', value: 'settings' },
 ];
 const devices = [
-  { label: '桌面', icon: Monitor, width: '100%' },
-  { label: '平板', icon: Tablet, width: '768px' },
-  { label: '手机', icon: Smartphone, width: '390px' },
+  { label: '桌面', icon: Monitor, width: null },
+  { label: '平板', icon: Tablet, width: 768 },
+  { label: '手机', icon: Smartphone, width: 390 },
 ];
+const minWidth = 320;
 
 function Board() {
   const [columns, update] = useState(board);
@@ -103,11 +105,56 @@ export function Comparisons({ group, choose }: { group: string; choose: (name: s
   );
 }
 
-export function Business({ scene, style }: { scene: string; style: CSSProperties }) {
-  const [device, select] = useState(devices[0]!);
+function PreviewFrame({ children }: { children: ReactNode }) {
+  const group = useRef<HTMLDivElement>(null);
+  const [available, setAvailable] = useState(0);
+  const [requested, setRequested] = useState<number | null>(null);
+
+  // Resize the right half and mirror it to the left of the centre line. A
+  // percentage of this half is the same percentage of the whole canvas.
+  useLayoutEffect(() => {
+    const element = group.current!;
+    const measure = () => setAvailable(Math.round(element.getBoundingClientRect().width * 2));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const width = Math.min(requested ?? available, available);
+  const percent = available ? width / available * 100 : 100;
+  const pixel = 100 / Math.max(available, 1);
   return (
     <>
-      <div className="business-window" style={{ ...style, maxWidth: device.width }} data-skin-preview data-ui-theme="" data-scene={scene}>
+      <Resizable className="preview-resizer" ref={group} layout={[percent, 100 - percent]}
+        step={pixel} largeStep={pixel * 10} onLayoutChange={([size], { reason }) => {
+          if (reason === 'resize' || size == null) return;
+          const next = Math.round(available * size / 100);
+          setRequested(reason === 'handle-reset' || next >= available ? null : next);
+        }}>
+        <ResizablePanel defaultSize={100} minSize={`${minWidth / 2}px`}>{children}</ResizablePanel>
+        <ResizableHandle className="preview-grip" aria-label="调整画布宽度" aria-valuetext={width + ' px'}
+          title="拖动调整画布宽度，双击恢复桌面" disabled={available <= minWidth} />
+        <ResizablePanel defaultSize={0} aria-hidden="true" />
+      </Resizable>
+      <div className="workstation-tools device-controls" role="group" aria-label="预览宽度">
+        <span className="preview-width">{width} px</span>
+        <span className="tool-divider" />
+        {devices.map((item) => (
+          <Button key={item.label} data-size="icon-sm" data-variant="ghost" title={item.label}
+            aria-label={item.label} aria-pressed={requested === item.width} onClick={() => setRequested(item.width)}>
+            <item.icon trigger="auto" />
+          </Button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+export function Business({ scene, style }: { scene: string; style: CSSProperties }) {
+  return (
+    <PreviewFrame>
+      <div key={scene} className="business-window" style={style} data-skin-preview data-ui-theme="" data-scene={scene}>
         <Suspense fallback={<span className="field-hint">载入中…</span>}>
           {scene === 'workspace' && <Workbench />}
           {scene === 'board' && <Board />}
@@ -116,14 +163,6 @@ export function Business({ scene, style }: { scene: string; style: CSSProperties
           {scene === 'settings' && <Settings />}
         </Suspense>
       </div>
-      <div className="workstation-tools device-controls" role="group" aria-label="预览宽度">
-        {devices.map((item) => (
-          <Button key={item.label} data-size="icon-sm" data-variant="ghost" title={item.label}
-            aria-label={item.label} aria-pressed={device === item} onClick={() => select(item)}>
-            <item.icon trigger="auto" />
-          </Button>
-        ))}
-      </div>
-    </>
+    </PreviewFrame>
   );
 }

@@ -1,0 +1,36 @@
+@layer app {
+  .snowdrop-brand {
+    display: flex;
+    min-inline-size: 0;
+    align-items: center;
+    gap: var(--space-2);
+    white-space: nowrap;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: -.01em;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .snowdrop-brand-mark {
+    flex: none;
+    color: var(--color-accent);
+  }
+
+  .snowdrop-brand-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .snowdrop-brand-mark {
+      transition: transform var(--motion-button) var(--motion-ease);
+    }
+
+    .snowdrop-brand:hover .snowdrop-brand-mark {
+      transform: rotate(-12deg) scale(1.06);
+    }
+
+  }
+}

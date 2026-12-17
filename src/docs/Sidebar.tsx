@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Button } from '@ui-sdk/react/button';
 import {
-  Snowflake,
   Hash as HashIcon,
   Layers as LayersIcon,
   LayoutGrid as LayoutIcon,
@@ -15,6 +14,7 @@ import { version } from '../../package.json';
 import { PAGES } from './nav';
 import { SECTIONS, SECTION_GROUPS } from '../sections';
 import { usePreviewSearch } from './theme';
+import { Brand } from './Brand';
 import './sidebar.css';
 
 // Foundations and templates sit beside the collapsible list of controls.
@@ -70,10 +70,7 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
   return (
     <aside className="side">
       <div className="side-brand">
-        <span className="brand" data-kubai-trigger>
-          <Snowflake className="brand-mark" size={20} trigger="auto" />
-          <span className="brand-name">Snowdrop UI</span>
-        </span>
+        <Brand />
         {onCollapse && (
           <Button id="docs-toggle" data-size="icon-sm" data-variant="ghost" aria-label="收起导航" onClick={onCollapse}>
             <CircleX trigger="auto" />
