@@ -4,6 +4,7 @@
 /* base.css declares both the global ui-sdk compatibility layer and base. */
 @import './base.css';
 @import './primitives/surface.css' layer(primitives);
+@import './primitives/collection.css' layer(primitives);
 @import './primitives/field.css' layer(primitives);
 @import './primitives/choice-mark.css' layer(primitives);
 @import './primitives/selection-strip.css' layer(primitives);

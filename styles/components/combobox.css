@@ -1,5 +1,5 @@
 @scope ([data-ui]) {
-  /* Measure, list and empty state are primitives/surface.css's anchored
+  /* Measure, list and empty state are primitives/collection.css's anchored
      collection panel; only the trigger and chips below are combobox-specific. */
 
   /* The trigger chevron's rotation is the field primitive's, shared with Select

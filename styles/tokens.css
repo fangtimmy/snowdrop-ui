@@ -110,6 +110,7 @@
   --color-current-neutral: color-mix(in srgb, var(--color-text) 12%, transparent);
   --color-current: var(--color-current-neutral);
   --color-selection: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  --color-table-selection: var(--color-current-neutral);
   --color-control-line-hover: color-mix(in srgb, var(--color-control-line) 66%, var(--color-icon));
   --color-segmented-selected-hover: color-mix(in srgb, var(--color-segmented-selected) 80%, var(--color-hover));
   --color-button-fill-hover: color-mix(in oklab, var(--color-button-fill) 96%, var(--color-text));
@@ -161,7 +162,7 @@
   --radius-button: var(--radius-pill);
   /* Independent of --ui-roundness: a checkbox is square-ish by convention, and
      a pill button next to it should not round it. HeroUI uses 6 at default scale. */
-  --radius-checkbox: calc(6 * var(--ui-curve-unit));
+  --radius-checkbox: calc(4 * var(--ui-unit));
 
   /* Separate the content floor from flexible padding. */
   --control-xs: max(24px, calc(16 * var(--ui-unit) + var(--space-2)));

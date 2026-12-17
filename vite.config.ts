@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { renderToHtml } from '@pierre/words';
 import react from '@vitejs/plugin-react';
@@ -7,6 +8,16 @@ export default defineConfig({
   // The deployed build is served from a subpath, given by PAGES_BASE.
   base: process.env.PAGES_BASE ?? '/',
   plugins: [
+    {
+      name: 'snowdrop-layer-order',
+      transformIndexHtml() {
+        // Shared chunks may register their layers before the theme loads.
+        const css = readFileSync(new URL('./styles/index.css', import.meta.url), 'utf8');
+        const order = css.match(/^@layer [^;]+;/)?.[0];
+        if (!order) throw new Error('styles/index.css must declare the cascade order first');
+        return [{ tag: 'style', children: order + ' @layer app;', injectTo: 'head-prepend' }];
+      },
+    },
     sectionMetadata(),
     {
       name: 'snowdrop-prose',

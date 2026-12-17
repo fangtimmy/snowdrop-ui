@@ -1,0 +1,224 @@
+/* Shared geometry and row states for inline and floating collections. */
+@scope ([data-ui]) {
+  /* Anchored collection panels share one measure: as wide as the anchor up to
+     the 320-unit cap, never wider than the viewport. The row list inside them
+     shares one scroll and one cap. */
+  :where(
+    [data-slot='select-content'],
+    [data-slot='combobox-content'],
+    [data-slot='autocomplete-content']
+  ) {
+    inline-size: min(var(--anchor-width, 100%), var(--_panel-max));
+    min-inline-size: min(calc(220 * var(--ui-unit)), var(--_panel-max));
+  }
+
+  [data-slot='trigger-menu-content'] {
+    inline-size: max-content;
+    min-inline-size: min(calc(180 * var(--ui-unit)), var(--_panel-max));
+    max-inline-size: var(--_panel-max);
+  }
+
+  :where(
+    [data-slot='menu-content'], [data-slot='select-content'], [data-slot='combobox-content'],
+    [data-slot='autocomplete-content'], [data-slot='trigger-menu-content']
+  ) {
+    --_panel-max: min(calc(320 * var(--ui-unit)), calc(100vw - 2 * var(--space-3) - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    max-block-size: min(calc(320 * var(--ui-unit)), var(--available-height, 100dvh));
+    padding: var(--overlay-inset);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: var(--text-md);
+  }
+
+  :where(
+    [data-slot='select-list'],
+    [data-slot='combobox-list'],
+    [data-slot='autocomplete-list'],
+    [data-slot='trigger-menu-list']
+  ) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    outline: none;
+  }
+
+  :where([data-slot='select-empty'], [data-slot='combobox-empty'], [data-slot='autocomplete-empty']) {
+    padding: var(--space-4) var(--space-2);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+
+    &:empty { display: none; }
+  }
+
+  /* Inline and floating collections share the same rows. Only the surface floats. */
+  :where(
+    [data-slot='menu-content'] [data-slot='menu-trigger'],
+    [data-slot='menu-item'],
+    [data-slot='trigger-menu-item'],
+    [data-slot='menu-checkbox-item'],
+    [data-slot='menu-radio-item'],
+    [data-slot='select-item'],
+    [data-slot='combobox-item'],
+    [data-slot='autocomplete-item'],
+    [data-slot='listbox-item'],
+    [data-slot='command-item']
+  ) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: var(--row-sm);
+    padding: calc(var(--overlay-inset) + 1px) calc(var(--space-2) + var(--space-1) / 2);
+    border-radius: var(--radius-panel);
+    background: transparent;
+    color: var(--color-text);
+    font-size: var(--text-md);
+    font-weight: 400;
+    line-height: calc(20 * var(--ui-unit));
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    user-select: none;
+    -webkit-touch-callout: none;
+    outline: none;
+
+    &:where([data-open]) { background: var(--color-subtle); }
+    &[data-highlighted]:where(:not([data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
+      background: var(--color-default);
+      @media (forced-colors: active) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+    }
+    &:active:where(:not([data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
+      background: var(--color-pressed);
+      transition-duration: var(--motion-press);
+    }
+    &:is([data-disabled], [aria-disabled='true']):not([data-pending], [aria-busy='true']) {
+      opacity: var(--opacity-disabled);
+      cursor: not-allowed;
+    }
+    &:is([data-pending], [aria-busy='true']) { background: var(--color-subtle); cursor: progress; }
+    &[data-destructive] {
+      color: var(--color-danger);
+      & > :is(svg, [data-slot='menu-item-icon'], [data-slot='trigger-menu-item-icon']) { color: inherit; }
+    }
+
+    & > svg {
+      inline-size: var(--icon-md);
+      block-size: var(--icon-md);
+      flex: none;
+      color: var(--color-muted);
+    }
+  }
+
+  :where(
+    [data-slot='select-item-icon'], [data-slot='select-value-icon'],
+    [data-slot='listbox-item-icon'],
+    [data-slot='autocomplete-item-icon'],
+    [data-slot='command-item-icon'],
+    [data-slot='menu-item-icon'],
+    [data-slot='trigger-menu-item-icon']
+  ) {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+    flex: none;
+    color: var(--color-muted);
+
+    & > svg { inline-size: 100%; block-size: 100%; }
+  }
+
+  /* Selection indicators may contain an SVG or a text glyph. */
+  :where(
+    [data-slot='listbox-item-indicator'],
+    [data-slot='menu-item-indicator'],
+    [data-slot='select-item-indicator'],
+    [data-slot='combobox-item-indicator']
+  ) {
+    display: inline-grid;
+    color: inherit;
+    margin-inline-start: auto;
+    place-items: center;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+    flex: none;
+
+    /* The tick is drawn inside a 16px hit box, at the same size as a small
+       action glyph: a 14px mark reads as a second icon rather than a state. */
+    & > svg {
+      inline-size: var(--icon-xs);
+      block-size: var(--icon-xs);
+      color: inherit;
+    }
+
+    @media (forced-colors: active) { color: CanvasText; }
+  }
+
+  /* Inset dividers follow the text column instead of cutting through the rim. */
+  :where(
+    [data-slot='listbox-separator'],
+    [data-slot='autocomplete-separator'],
+    [data-slot='menu-separator'],
+    [data-slot='select-separator'],
+    [data-slot='combobox-separator'],
+    [data-slot='command-separator']
+  ) {
+    block-size: 1px;
+    margin: var(--space-1) var(--space-2);
+    background: var(--color-divider);
+    flex: none;
+
+    /* A background line is flattened to Canvas in forced colours; a divider
+       between a group and a destructive action still has to be drawn. */
+    @media (forced-colors: active) { background: CanvasText; }
+  }
+
+  :where(
+    [data-slot='listbox-group-label'],
+    [data-slot='autocomplete-group-label'],
+    [data-slot='menu-group-label'],
+    [data-slot='select-group-label'],
+    [data-slot='combobox-group-label'],
+    [data-slot='command-group-label']
+  ) {
+    /* One heading for all six lists, because the reference has one `.header`:
+       12 at 500 over a 16 line, sitting 6 above the first row. The old 600 with
+       no line height made every group heading 29.4 tall — three points taller
+       than the rows it labels, and a weight heavier than the option text under
+       it. */
+    padding: calc(var(--space-1) + var(--space-1) / 2) calc(var(--space-2) + var(--space-1) / 2) var(--space-1);
+    color: var(--color-faint);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: calc(16 * var(--ui-unit));
+  }
+
+  :where(
+    [data-slot='select-item'], [data-slot='combobox-item'],
+    [data-slot='autocomplete-item'], [data-slot='listbox-item']
+  ) {
+    font-weight: 500;
+
+    @media (hover: hover) {
+      &:hover:where(:not(:active, [data-disabled], [aria-disabled='true'])) { background: var(--color-default); }
+    }
+  }
+
+  /* An option keeps its tick when the pointer leaves. Keyboard highlight
+     can stay on an input (aria-activedescendant) or move into the list. */
+  :where(
+    [data-slot='select-item'], [data-slot='combobox-item'],
+    [data-slot='autocomplete-item'], [data-slot='listbox-item']
+  )[data-highlighted]:where(:not(:active, [data-disabled], [aria-disabled='true'])) {
+    @media (hover: hover) {
+      &:where(:not(:focus-visible, :hover, [data-modality='keyboard'] *)) { background: transparent; }
+    }
+  }
+
+  :where([data-slot='combobox-item-text'], [data-slot='autocomplete-item-text'], [data-slot='command-item-text']) mark {
+    background: transparent;
+    color: inherit;
+    font-weight: inherit;
+  }
+}

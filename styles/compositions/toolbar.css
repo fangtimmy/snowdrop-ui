@@ -53,6 +53,7 @@
   /* Prefer the local width. Keep the viewport fallback for unwrapped toolbars. */
   @container toolbar (inline-size <= 380px) {
     .toolbar-separator { display: none; }
+    .toolbar-group [data-slot='segmented-control-item'] { padding-inline: var(--space-2); }
   }
   @media (width <= 380px) {
     .toolbar-separator:not(.toolbar-region *) { display: none; }

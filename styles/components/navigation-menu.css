@@ -233,6 +233,17 @@
     }
   }
 
+  /* Keep the hit areas distinct when a fourth item joins a narrow menu. */
+  @media (width < 24rem) {
+    [data-slot='navigation-menu-trigger'] {
+      gap: var(--space-1);
+      padding-inline: var(--space-2);
+    }
+    [data-slot='navigation-menu-list'] > [data-slot='navigation-menu-item'] > [data-slot='navigation-menu-link'] {
+      padding-inline: var(--space-2);
+    }
+  }
+
   @media (forced-colors: active) {
     [data-slot='navigation-menu-indicator'] { background: Highlight; }
 

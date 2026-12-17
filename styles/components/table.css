@@ -16,7 +16,7 @@
        reading, and a theme-coloured row competes with the badges and the
        status ink that carry meaning. A theme that wants the accent (a bulk
        selection screen, say) asks for it once, on the table. */
-    --_selection: var(--color-current-neutral);
+    --_selection: var(--color-table-selection);
 
     inline-size: 100%;
     border-collapse: separate;
@@ -42,14 +42,8 @@
       vertical-align: middle;
     }
 
-    /* An inline row inside a cell is a person or a tag cluster: it must stay on
-       one line, so the column claims its content width and the frame scrolls
-       instead of the avatar ending up above its own name. `.row` wraps in
-       layout.css (compositions), which no components-layer declaration can
-       outrank, and a fixed cell width would bake in one avatar size — so this is
-       the one declaration in the file that has to carry `!important`. It is
-       scoped to a cell of this table, so no other `.row` changes behaviour. */
-    & :where(td) :where(.row) { flex-wrap: nowrap !important; }
+    /* Keep a person and their avatar on one line inside the scroll frame. */
+    & :where(td) :where(.row) { --_row-wrap: nowrap; }
 
     & thead th {
       position: relative;

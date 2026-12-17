@@ -4,7 +4,14 @@
    (steppers, toggles, chips, slots). */
 @scope ([data-ui]) {
   .field,
-  :where([data-slot='field']) { display: grid; min-inline-size: 0; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  :where([data-slot='field']) {
+    display: grid;
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr);
+    /* A neighbour's extra description must not stretch the label row. */
+    align-content: start;
+    gap: var(--space-1);
+  }
 
   /* One label for every field, whether it comes from the SDK's own label part
      or from the `.field-label` class in a composed field. */
@@ -29,7 +36,7 @@
     .input, .textarea, [data-slot='input'], [data-slot='textarea'], [data-slot='field-control'],
     .input-group, [data-slot='input-group'], [data-slot='combobox-chips'],
     [data-slot='number-input-group'], [data-slot='password-input'], [data-slot='token-input-editor'],
-    [data-slot='otp-input-slot'],
+    [data-slot='otp-input-slot'], [data-slot='select-input'],
     [data-slot='select-trigger'], [data-slot='trigger-menu-trigger'],
     [data-slot='date-input'], [data-slot='time-input']
   ) {
@@ -51,6 +58,7 @@
     }
 
     transition: border-color var(--motion-fast), background var(--motion-fast);
+    @media (prefers-reduced-motion: reduce) { transition: none; }
 
     @media (hover: hover) {
       &:where(:hover):where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-slot='otp-input-slot'], :has(> input:not([type='hidden']):is(:disabled, [aria-disabled='true'])))) {
@@ -94,7 +102,8 @@
     }
   }
 
-  :where(.input, .textarea, [data-slot='input'], [data-slot='textarea'], [data-slot='field-control']) {    inline-size: 100%;
+  :where(.input, .textarea, [data-slot='input'], [data-slot='textarea'], [data-slot='field-control'], [data-slot='select-input']) {
+    inline-size: 100%;
     min-inline-size: 0;
     block-size: var(--control-md);
     padding: 0 calc(var(--space-3) - var(--field-border));
@@ -123,7 +132,7 @@
 
   :where([data-slot='select-trigger'], [data-slot='trigger-menu-trigger']) {
     block-size: var(--control-md);
-    box-shadow: var(--shadow-small);
+    &[data-open] { background: var(--_field-hover, var(--color-field-fill-hover)); }
 
     &[data-size='sm'] {
       block-size: var(--control-sm);
@@ -183,7 +192,7 @@
   :where([data-slot='date-input'], [data-slot='time-input']) {
     min-inline-size: 0;
     block-size: var(--control-md);
-    padding-inline: 8px;
+    padding-inline: var(--space-2);
     font-variant-numeric: tabular-nums;
   }
 
@@ -232,7 +241,7 @@
       }
     }
 
-    &:where(:focus, :has(> :is(input, textarea):focus)) {
+    &:where(:focus:is(input, textarea), :has(> :is(input, textarea):focus)) {
       border-color: var(--color-accent);
       background: var(--color-field-fill);
     }
@@ -270,14 +279,6 @@
     }
     & > svg { inline-size: var(--_action-icon); block-size: var(--_action-icon); }
   }
-
-  /* `fields.css` already shapes `.field`, `.field-label`, `.field-hint` and the
-     `field-description` slot, so the hand-written markup keeps its look —
-     including the description's `muted`, which is the tone that survives on a
-     tinted panel fill where `faint` does not. What it did not know is the rest
-     of the SDK anatomy: the set, the legend, the group, the native control a
-     Field binds, the error element, and the invalid state that has to reach
-     every line of the field at once. */
 
   [data-slot='field-set'] {
     display: grid;
@@ -345,4 +346,10 @@
     [data-slot='combobox-trigger'],
     [data-slot='autocomplete-trigger']
   )[data-open] > svg { rotate: 180deg; }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-slot='select-trigger'], [data-slot='combobox-trigger'], [data-slot='autocomplete-trigger']) > svg {
+      transition: none;
+    }
+  }
 }

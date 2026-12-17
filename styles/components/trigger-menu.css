@@ -1,7 +1,7 @@
 @scope ([data-ui]) {
   /* The trigger is a field, not a capsule: fields.css owns that box, and nothing
      here restyles it. This file only adds the attached list. */
-  /* Measure, cap and padding are primitives/surface.css's collection panel. */
+  /* Measure, cap and padding are primitives/collection.css's collection panel. */
 
   /* One line per item: the list is anchored to a field, so a wrapped item would
      read as a second result. */

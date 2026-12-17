@@ -6,7 +6,7 @@
 
 - SDK 负责交互、状态、焦点、键盘、表单与定位。发布样式只用原生 CSS，不依赖 Tailwind、Provider 或运行时变体解析。不要模拟 SDK DOM。
 - 样式层级见 styles/index.css：tokens → base → primitives → components → compositions。规则进 `@scope ([data-ui])`，用公开 slot、状态或已发布类，低优先级的共享外观用 :where()。先找相同视觉职责再写新规则；组件私有属性以 --_ 开头。不要靠新增覆盖文件修正组件。
-- **一个视觉决定只有一个 owner。** 表面、字段外壳、行、选择条、菜单栏、选择标记、树行与竖轨由 `styles/primitives/` 拥有（见[视觉原语与家族](architecture.md)）；`styles/components/` 只写 SDK slot 到原语的映射和真正的几何差异。组件里再写一遍圆角、阴影、字段边框或行高，视为复制而不是复用。
+- **一个视觉决定只有一个 owner。** 表面（`surface`）、列表与行（`collection`）、字段外壳、选择条、菜单栏、选择标记、树行与竖轨由 `styles/primitives/` 拥有（见[视觉原语与家族](architecture.md)）；`styles/components/` 只写 SDK slot 到原语的映射和真正的几何差异。组件里再写一遍圆角、阴影、字段边框或行高，视为复制而不是复用。
 - 能用状态表达就不加变体；能组合就不包装。图标关闭是按钮外观 + SDK Close；趋势是标签 + 图标 + 数值，绝不从涨跌猜好坏。搜索是输入组。按钮等待为 SDK pending，不产生第二个进度播报。
 - 同形不同义，共享外观但保留行为：Tabs 关联面板，Segmented 选表单值；Select 选字段值，Menu 执行动作；Progress 是任务，Meter 是度量。加载圈是未知进度的环，条/环是形态，有值/无值是状态。减少导出，不做万能组件。
 - 稳定结构放 compositions；App Shell、侧栏、工具栏等可复制业务块放 templates/blocks。仅换内容的 Pro 场景放 examples，不要为每种卡片/角标建组件。产品几何不可由截图取景决定。
@@ -23,7 +23,7 @@
 | --ui-roundness | 1 / 0–1.8 | 通用表面圆角；不改变勾选、单选、开关等语义形状 |
 | --radius-button | --radius-pill | 普通动作默认胶囊；可改成 --radius-control |
 | --radius-checkbox | 4 个基准单位 | 不跟随通用圆角，最大不超过边长的 5/16。Radio 始终圆形 |
-| --color-current / --color-selection | 中性 / 淡主题色 | 导航位置与数据选择独立；勾选仍可辨 |
+| --color-current / --color-table-selection / --color-selection | 中性 / 中性 / 淡主题色 | 导航位置、常规表格选中行与强调选中行可分别设置 |
 
 在根或显式 [data-ui-theme='light'|'dark'] 边界重算基础调色板与派生量（`light-dark()` 在声明处解析，只改 `color-scheme` 不会换色）；浮层若脱离该边界，应由宿主提供同主题容器。--ui-unit 为一个可缩放的设计单位，--space-* 同时随密度调整；细线宽度不缩放。控件高度 = 内容空间 + 密度留白；--control-xs/sm/md/lg 默认 24/32/36/40，--row-xs/sm/md/lg 默认 34/36/38/44。小标记通过关联 label 或命中区补足点击空间。图标 14/16/20；正文与按钮 14，次要文字 13，辅助 12。不要把 1px 的分隔线也按密度缩放。
 

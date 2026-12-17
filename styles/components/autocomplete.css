@@ -1,12 +1,6 @@
 @scope ([data-ui]) {
   /* The field itself is `.input` (or a `.input-group`); the popup, its list and
-     the empty state are primitives/surface.css's collection panel. */
-
-  @media (hover: hover) {
-    [data-slot='autocomplete-item']:hover:where(:not(:active, [data-disabled], [aria-disabled='true'])) {
-      background: var(--color-default);
-    }
-  }
+     the empty state are primitives/collection.css's collection panel. */
 
   [data-slot='autocomplete-item-text'] {
     min-inline-size: 0;

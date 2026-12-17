@@ -29,21 +29,4 @@
     --_strip-indicator-width: var(--segmented-control-indicator-width);
     --_strip-indicator-height: var(--segmented-control-indicator-height);
   }
-
-  /* Horizontal items share one lane, so they grow to equal widths. Stacked
-     ones are rows: growing along the block axis would collapse each row to
-     its label instead of the row height. */
-  [data-orientation='vertical'] [data-slot='segmented-control-item'] { flex: none; }
-
-  /* Horizontal: the pill is centred in the track instead of trusting the
-     measured vertical offset. The primitive reads item offsets from
-     offsetTop/offsetLeft, which are whole CSS pixels, so under a non-integer
-     page zoom the 2px pad rounds away and the pill is drawn a pixel high; the
-     padding here is symmetric, so the padding-box centre is exact. A vertical
-     control keeps the measured offset. */
-  [data-slot='segmented-control']:not([data-orientation='vertical'])
-    [data-slot='segmented-control-indicator'] {
-    --_strip-indicator-top: 50%;
-    translate: 0 -50%;
-  }
 }

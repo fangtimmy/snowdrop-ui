@@ -14,8 +14,6 @@
         if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
       })();
     </script>
-    <!-- Vite may load a shared chunk's app styles before the theme. -->
-    <style>@layer ui-sdk, tokens, base, components, compositions, app;</style>
   </head>
   <body>
     <div id="root"></div>

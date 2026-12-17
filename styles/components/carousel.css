@@ -1,16 +1,17 @@
 @scope ([data-ui]) {
   [data-slot='carousel'] {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     min-inline-size: 0;
   }
 
   /* The gallery's column: a card of slides, not a full-bleed hero. */
-  .carousel-demo { inline-size: min(100%, 480px); }
+  .carousel-demo { inline-size: min(100%, calc(480 * var(--ui-unit))); }
 
   /* The rail the edge controls float on: the viewport and its two buttons. The
      viewport's overflow and scroll-snap are written by the SDK as inline styles. */
-  .carousel-stage { position: relative; }
+  .carousel-stage { position: relative; min-inline-size: 0; }
 
   [data-slot='carousel-viewport'] {
     border-radius: var(--radius-control);
@@ -24,6 +25,7 @@
   [data-slot='carousel-item'] {
     display: grid;
     flex: 0 0 100%;
+    min-inline-size: 0;
     gap: var(--space-1);
     padding: var(--space-3);
     border: 1px solid var(--color-frame);
@@ -99,6 +101,7 @@
 
   .carousel-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
@@ -107,7 +110,7 @@
   [data-slot='carousel-indicator-group'] {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: 0;
   }
 
   /* The dot is a pseudo-element so the button keeps one 24px target while the
@@ -115,7 +118,7 @@
   [data-slot='carousel-indicator'] {
     display: grid;
     place-items: center;
-    inline-size: var(--space-4);
+    inline-size: var(--control-xs);
     block-size: var(--control-xs);
     padding: 0;
     border: 0;

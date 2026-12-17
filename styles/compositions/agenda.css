@@ -10,7 +10,7 @@
      take whatever is left. So "one hour is 28 pixels" is a consequence of the
      frame, and events may be placed by percentage of the visible day. */
   .agenda {
-    --agenda-gutter: var(--space-12);
+    --agenda-gutter: max(var(--space-12), calc(48 * var(--ui-unit)));
     --agenda-days: 7;
     --agenda-slots: 10;
     --agenda-day-min: 0px;
@@ -24,6 +24,7 @@
     container: agenda / inline-size;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
+    min-block-size: calc(24 * var(--ui-unit) * var(--agenda-slots) + 5 * var(--control-sm));
     box-sizing: border-box;
     inline-size: 100%;
     min-inline-size: 0;
@@ -208,16 +209,14 @@
     line-height: var(--control-sm);
   }
 
-  /* One strip per day: the band keeps the day-head height so the hours on both
-     sides of the gutter still start on the same line. A second event on the
-     same day is the app's problem, not a reason to move 08:00. */
+  /* A second all-day meeting stays reachable in its column. */
   .agenda-band-cell {
     display: grid;
     align-content: start;
     gap: 2px;
     min-inline-size: 0;
     padding: 0 calc(var(--space-1) / 2);
-    overflow: hidden;
+    overflow-y: auto;
     border-inline-start: 1px solid var(--color-divider);
   }
 
@@ -351,13 +350,16 @@
     color: var(--color-text);
     font: inherit;
     text-align: start;
-    cursor: grab;
+    cursor: pointer;
     transition: background-color var(--motion-fast);
 
-    &:active { cursor: grabbing; }
+    &[draggable='true'] { cursor: grab; }
+    &[draggable='true']:active { cursor: grabbing; }
+    &:focus-visible { outline: 1px solid var(--color-focus-line); outline-offset: -1px; }
   }
 
   .agenda-event-title {
+    min-inline-size: 0;
     display: -webkit-box;
     overflow: hidden;
     font-size: var(--text-xs);
@@ -446,7 +448,7 @@
     margin-inline: auto;
     border-radius: var(--radius-pill);
     background: var(--color-accent);
-    cursor: ns-resize;
+    pointer-events: none;
     opacity: 0;
     transition: opacity var(--motion-fast);
   }
@@ -522,6 +524,12 @@
     line-height: 1.5;
   }
 
+  .agenda-times:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+    gap: var(--space-2);
+  }
+
   /* ---- Narrow ---- */
 
   /* Below three columns' worth of frame the days keep a floor and the side
@@ -530,11 +538,16 @@
      so three columns still fit. */
   @container agenda (inline-size < 560px) {
     .agenda-body {
-      --agenda-gutter: var(--space-10);
+      --agenda-gutter: calc(44 * var(--ui-unit));
       --agenda-day-min: calc(88 * var(--ui-unit));
     }
 
-    .agenda-head { padding-inline: var(--space-3); }
+    .agenda-head { padding-inline: var(--space-2); }
+    .agenda-tools { gap: var(--space-1); margin-inline-start: 0; }
+    .agenda-tools [data-slot='segmented-control-item'],
+    .agenda-step [data-slot='button']:not([data-size='icon-sm']) { padding-inline: var(--space-2); }
+    .agenda-step { gap: 0; }
+    .agenda-tools [data-slot='segmented-control'] { min-inline-size: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -579,6 +592,7 @@
     .agenda-now::before { background: Highlight; }
     .agenda-now-label { color: Highlight; }
     .agenda-event-grip { background: CanvasText; }
+    .agenda-event:focus-visible { outline-color: Highlight; }
     .agenda-empty { border-color: CanvasText; }
     .agenda-side:focus-visible { outline-color: CanvasText; }
   }

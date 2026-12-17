@@ -6,7 +6,7 @@
     [data-slot='popover-trigger'], [data-slot='popover-close'],
     [data-slot='dialog-trigger'], [data-slot='dialog-close'],
     [data-slot='alert-dialog-trigger'], [data-slot='alert-dialog-close'],
-    [data-slot='menu-trigger']:not([data-slot='menu-content'] *, [data-slot='menubar'] *), [data-slot='select-trigger'],
+    [data-slot='menu-trigger']:not([data-slot='menu-content'] *, [data-slot='menubar'] *),
     [data-slot='calendar-previous'], [data-slot='calendar-next'],
     [data-slot='toast-action'], [data-slot='toast-close'],
     .input-action, [data-slot='input-clear'], [data-slot='combobox-chip-remove'],
@@ -33,7 +33,7 @@
     &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending], [aria-busy='true'])) {
       @media (prefers-reduced-motion: no-preference) {
         &:where(
-          :not([data-slot='pagination-link'], [data-slot='select-trigger'], [data-open], [data-block])
+          :not([data-slot='pagination-link'], [data-open], [data-block])
         ) { transform: scale(var(--_press-scale)); }
       }
     }
@@ -61,7 +61,6 @@
     [data-slot='alert-dialog-trigger'],
     [data-slot='alert-dialog-close'],
     [data-slot='menu-trigger']:not([data-slot='menu-content'] *, [data-slot='menubar'] *),
-    [data-slot='select-trigger'],
     [data-slot='calendar-previous'],
     [data-slot='calendar-next'],
     [data-slot='toast-action'],
@@ -355,7 +354,6 @@
       [data-slot='popover-trigger'],
       [data-slot='dialog-trigger'],
       [data-slot='menu-trigger']:not([data-slot='menu-content'] *, [data-slot='menubar'] *),
-      [data-slot='select-trigger'],
       [data-slot='toast-action'],
       [data-slot='toast-close']
     ) {

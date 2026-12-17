@@ -4,18 +4,13 @@
     inline-size: max-content;
     min-inline-size: min(calc(220 * var(--ui-unit)), var(--_limit));
     max-inline-size: var(--_limit);
-    max-block-size: min(320px, var(--available-height, 320px));
-    padding: var(--overlay-inset);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    font-size: var(--text-md);
     scroll-padding-block: var(--space-1);
 
     /* Menu triggers inside a menu open submenus, not standalone buttons. A
        submenu's two parts are the same slots as their root counterparts — the
        trigger is a `menu-trigger` with `role=menuitem` and `data-open` while its
        own panel is up, the panel is a `menu-content` with `data-nested` — so the
-       row recipe in overlay.css and the surface above already cover them. Only
+       row recipe in primitives/collection.css and the surface above already cover them. Only
        the indicator, which the SDK leaves to the app, needs rules of its own. */
     & [data-slot='menu-trigger'] {
       box-sizing: border-box;

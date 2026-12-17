@@ -29,6 +29,23 @@
     list-style: none;
   }
 
+  /* A notification history can retain the message in flow after the SDK's
+     floating queue is dismissed. The two share the same rim and type mark. */
+  :is([data-slot='toast'], .toast-copy[data-type]) {
+    box-sizing: border-box;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-overlay-line);
+    font-size: var(--text-md);
+    column-gap: var(--space-2);
+  }
+
+  .toast-copy[data-type] {
+    inline-size: min(100%, calc(460 * var(--ui-unit)));
+    grid-template-columns: auto minmax(0, 1fr);
+
+    & > * { grid-column: 2; }
+  }
+
   [data-slot='toast'] {
     --_y: calc(var(--toast-index) * -1 * var(--_toast-gap));
 
@@ -42,16 +59,9 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: start;
-    column-gap: var(--space-2);
     row-gap: var(--space-2);
-    box-sizing: border-box;
     block-size: var(--toast-height);
-    /* 12 down the card, 16 across it: the message reads as a column of text,
-       and the wider inline inset is what the type marker's slot measures from. */
-    padding: var(--space-3) var(--space-4);
     overflow: hidden;
-    border: 1px solid var(--color-overlay-line);
-    font-size: var(--text-md);
     translate: var(--toast-swipe-x, 0px) calc(var(--_y) + var(--toast-swipe-y, 0px));
     /* The taper is the stack's shape, not its animation: a toast two rows back
        is smaller whether or not the reader asked for motion. Only the
@@ -77,7 +87,7 @@
      fill is clipped to the content box, which keeps the dot a circle of 3 —
      half of 6 — while the box is 24. Padding rather than a transparent border:
      forced colours repaint borders and the slot would become a 24 ring. */
-  [data-slot='toast']::before {
+  :is([data-slot='toast'], .toast-copy[data-type])::before {
     --_dot: var(--color-muted);
 
     content: '';
@@ -91,11 +101,15 @@
     background: var(--_dot) content-box;
   }
 
-  [data-slot='toast'][data-type='success']::before { --_dot: var(--color-success); }
-  [data-slot='toast'][data-type='info']::before { --_dot: var(--color-info); }
-  [data-slot='toast'][data-type='warning']::before { --_dot: var(--color-warning); }
-  [data-slot='toast'][data-type='error']::before { --_dot: var(--color-danger); }
-  [data-slot='toast'][data-type='loading']::before { --_dot: var(--color-accent); }
+  :is([data-slot='toast'], .toast-copy) {
+    &[data-type='success']::before { --_dot: var(--color-success); }
+    &[data-type='info']::before { --_dot: var(--color-info); }
+    &[data-type='warning']::before { --_dot: var(--color-warning); }
+    &[data-type='error']::before { --_dot: var(--color-danger); }
+    &[data-type='loading']::before { --_dot: var(--color-accent); }
+  }
+
+  .toast-copy[data-type]::before { grid-row: 1 / 3; }
 
   /* Everything that is not a control is the message: one track, second from
      the left, however many parts the caller put in it. */
@@ -110,13 +124,13 @@
     min-inline-size: 0;
   }
 
-  [data-slot='toast-title'] {
+  [data-slot='toast-title'], .toast-copy[data-type] > strong {
     font-size: var(--text-md);
     font-weight: 500;
     line-height: 1.45;
   }
 
-  [data-slot='toast-description'] {
+  [data-slot='toast-description'], .toast-copy[data-type] > p {
     margin: 0;
     color: var(--color-muted);
     font-size: var(--text-sm);
@@ -207,13 +221,13 @@
   [data-slot='toast'][data-swiping] { transition: none; }
 
   @media (forced-colors: active) {
-    [data-slot='toast'] { border: 1px solid CanvasText; }
+    :is([data-slot='toast'], .toast-copy[data-type]) { border: 1px solid CanvasText; }
 
     /* The type is a colour and forced colours have none, so the mark becomes a
        plain dot: present, and no longer pretending to say which type it is.
        Without this the slot keeps its 24 of space and paints nothing, because
        the fill was forced to Canvas. */
-    [data-slot='toast']::before { background: CanvasText content-box; }
+    :is([data-slot='toast'], .toast-copy[data-type])::before { background: CanvasText content-box; }
 
     /* A 1px line inside a 1px border is the same colour as the border under
        forced colours, so the keyboard would have no visible place; the focus

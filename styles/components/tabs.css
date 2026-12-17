@@ -30,111 +30,42 @@
   [data-slot='tabs'] {
     display: flex;
     flex-direction: column;
+    min-inline-size: 0;
 
     &[data-orientation='vertical'] { flex-direction: row; }
   }
 
-  [data-slot='tabs-list'] {
-    position: relative;
-    display: flex;
+  [data-slot='tabs'] > [data-slot='tabs-list'] {
     min-inline-size: 0;
-    border-block-end: 1px solid var(--color-line);
-    /* Long label sets scroll instead of pushing the page wider on phones. */
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
 
-    &::-webkit-scrollbar { display: none; }
+    &[data-orientation='vertical'] { flex-direction: column; }
+  }
+
+  /* Only the underline has a baseline. Boxed tabs get their geometry and
+     interaction states from the same strip as Segmented. */
+  [data-slot='tabs']:not([data-variant='primary']) > [data-slot='tabs-list'] {
+    position: relative;
+    display: flex;
+    border-block-end: 1px solid var(--color-line);
 
     &[data-orientation='vertical'] {
-      flex-direction: column;
-      overflow: visible;
       border-block-end: 0;
       border-inline-end: 1px solid var(--color-line);
     }
   }
 
-  /* The label size, padding and press curve are the segmented control's too:
-     two ways to pick one of a few, and they should read as one family rather
-     than as a bar and a box. A tab is as wide as its label and never grows to
-     share the row equally: three labels in a page column must not become a
-     third each (HeroUI's tabs are `w-full`), and a long set scrolls instead of
-     squashing. */
-  [data-slot='tabs-tab'] {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    block-size: var(--control-sm);
-    padding-inline: var(--space-4);
-    border: 0;
-    background: transparent;
-    color: var(--color-muted);
-    font: inherit;
-    font-size: var(--text-md);
-    font-weight: 500;
-    white-space: nowrap;
-    cursor: pointer;
-    transition:
-      background-color var(--motion-fast),
-      color var(--motion-fast),
-      scale var(--motion-fast) var(--motion-ease);
+  [data-slot='tabs'][data-variant='primary'] > [data-slot='tabs-list'] {
+    inline-size: fit-content;
 
-    &[data-selected] { color: var(--color-text); }
-    @media (hover: hover) {
-      &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
-        color: var(--color-text);
-      }
-    }
-    /* Press is a soft wash inside the label's own capsule, not a grey square
-       filling the tab's block: the underline stays the only mark on the list. */
-    &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
-      /* The wash takes a capsule only while pressed: a resting underline tab is
-         a plain label and carries no radius of its own. */
-      border-radius: max(0px, calc(var(--radius-overlay) - var(--space-1)));
-      background: var(--color-hover);
-      color: var(--color-text);
-      /* A tab is a target, not a row: it takes the press scale, like a button. */
-      @media (prefers-reduced-motion: no-preference) { scale: .97; }
-    }
-    /* Level with the tab's own label, and with a button's icon. */
-    & > svg { inline-size: var(--icon-md); block-size: var(--icon-md); flex: none; }
-    &:is(:disabled, [data-disabled], [aria-disabled='true']) { opacity: var(--opacity-disabled); cursor: not-allowed; }
-  }
-
-  /* Two shapes, one primitive. The underline bar is the default: it marks the
-     panel below it and stays quiet on a page that already has surfaces. The pill
-     track borrows the segmented control's geometry for the case where the tabs
-     sit inside a toolbar and need an edge of their own. HeroUI calls these
-     secondary and primary; the words are swapped there, so ours are explicit. */
-  [data-slot='tabs'][data-variant='secondary'] {
-    /* The default. Declared so the attribute has a meaning, and so a future
-       default change is a one-line edit rather than a hunt. */
-    & [data-slot='tabs-list'] { border-block-end: 1px solid var(--color-line); }
-  }
-
-  [data-slot='tabs'][data-variant='primary'] {
-    /* Track, item and pill come from primitives/selection-strip.css. The API
-       names differ (active-tab-* here, segmented-control-indicator-* there);
-       this adapter is the only place that knows. */
-    & [data-slot='tabs-list'] {
-      inline-size: fit-content;
-      overflow: visible;
-    }
-
-    /* The indicator has to exist for the pill; the underline variant owns a
-       separate rule below. The SDK writes its measurement variables on the
-       indicator itself, so the adapter maps them there. */
-    & [data-slot='tabs-indicator'] {
+    & > [data-slot='tabs-indicator'] {
       --_strip-indicator-left: var(--active-tab-left);
       --_strip-indicator-top: var(--active-tab-top);
       --_strip-indicator-width: var(--active-tab-width);
       --_strip-indicator-height: var(--active-tab-height);
-      display: block;
     }
-
-    /* The underline item's hover wash is lighter than the strip's pressed fill;
-       the primary tab is a strip item and takes the strip's press. */
-    & [data-slot='tabs-tab']:active { background: var(--color-pressed); }
   }
 
   /* The travel is a transform, not an inset: a tab switch often lands in the
@@ -142,7 +73,7 @@
      layout property is dropped by the main thread while `translate` is handed
      to the compositor and keeps moving. Width still lays out, but it is a 2px
      rule, not the row. */
-  [data-slot='tabs']:not([data-variant='primary']) [data-slot='tabs-indicator'] {
+  [data-slot='tabs']:not([data-variant='primary']) > [data-slot='tabs-list'] > [data-slot='tabs-indicator'] {
     position: absolute;
     inset-block-end: 0;
     /* The SDK measures --active-tab-left from the physical left in both directions. */
@@ -176,6 +107,7 @@
      copy is this padding rather than a margin. The reference puts 8 of padding
      and 8 of flex gap around the same first line. */
   [data-slot='tabs-panel'] {
+    min-inline-size: 0;
     padding-block-start: var(--space-4);
     font-size: var(--text-md);
 
@@ -183,7 +115,7 @@
   }
 
   @media (forced-colors: active) {
-    [data-slot='tabs']:not([data-variant='primary']) [data-slot='tabs-indicator'] { background: Highlight; }
+    [data-slot='tabs']:not([data-variant='primary']) > [data-slot='tabs-list'] > [data-slot='tabs-indicator'] { background: Highlight; }
   }
 
   @media (prefers-reduced-motion: reduce) {

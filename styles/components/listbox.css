@@ -12,9 +12,6 @@
     font-size: var(--text-md);
     outline: none;
 
-    /* Inside a popover the panel's own inset applies, not this one. */
-    & :where([data-slot='listbox-item']) { font-size: var(--text-md); }
-
     &:focus-visible { outline: 1px solid var(--color-focus-line); outline-offset: -1px; }
     &[data-disabled] {
       opacity: var(--opacity-disabled);
@@ -41,22 +38,10 @@
     line-height: calc(20 * var(--ui-unit));
   }
 
-  /* A choice is a value, not an action: HeroUI sets choice labels a step
-     heavier than menu rows. Keep the distinction instead of flattening both
-     into one weight. */
-  :where(
-    [data-slot='select-item'], [data-slot='combobox-item'],
-    [data-slot='autocomplete-item'], [data-slot='listbox-item']
-  ) { font-weight: 500; }
-
   /* A selected row is marked by its tick, not by a tint: the fill means hover
      and keyboard focus, and a selected row that stays tinted cannot show them. */
   [data-slot='listbox-item'] {
     &:focus-visible { outline: 1px solid var(--color-focus-line); outline-offset: -1px; }
-
-    @media (hover: hover) {
-      &:hover:where(:not(:active, [data-disabled], [aria-disabled='true'])) { background: var(--color-default); }
-    }
 
     @media (forced-colors: active) {
       &[data-selected] { outline: 1px solid Highlight; outline-offset: -1px; }

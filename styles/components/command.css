@@ -22,7 +22,11 @@
      inset so its rows nest the same way as a menu's, and it sits in the flow
      with a hairline instead of a shadow. */
   /* Surface, radius and border come from primitives/surface.css (in-flow panel). */
-  [data-slot='command'] { overflow: clip; }
+  [data-slot='command'] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow: clip;
+  }
 
   /* The search row reads like a field, not like a header: the field ladder's
      height and type, so the row is the same 36 with 14 as every other field on

@@ -1976,8 +1976,11 @@ test('built CSS does not import the SDK default theme', () => {
     expect(css).not.toContain('--ui-color');
     expect(css).not.toContain('--ui-radius');
   }
-  // Skins are extra sheets now, so the theme layer order lives in the largest one.
-  expect(sheets.reduce((longest, css) => (css.length > longest.length ? css : longest))).toContain('@layer ui-sdk');
+  const order = readFileSync(join(root, 'styles/index.css'), 'utf8').split(';')[0]!;
+  const html = readFileSync(join(outDir, 'index.html'), 'utf8');
+  expect(html).toContain('<style>' + order + '; @layer app;</style>');
+  expect(html.indexOf(order)).toBeLessThan(html.indexOf('rel="stylesheet"'));
+  expect(sheets.some((css) => css.includes('@layer ui-sdk'))).toBe(true);
 });
 
 test('touch baseline drops the native tap flash and keeps gestures native', async () => {
@@ -2008,7 +2011,7 @@ test('touch baseline drops the native tap flash and keeps gestures native', asyn
   if (values.textSize) expect(values.textSize).toBe('100%');
   else expect(readFileSync(join(root, 'styles/base.css'), 'utf8')).toContain('text-size-adjust: 100%');
   // Blink does not reflect the WebKit-only callout property, so check the source.
-  for (const file of ['styles/base.css', 'styles/components/button.css', 'styles/primitives/surface.css']) {
+  for (const file of ['styles/base.css', 'styles/components/button.css', 'styles/primitives/collection.css']) {
     expect(readFileSync(join(root, file), 'utf8')).toContain('-webkit-touch-callout: none');
   }
   // Notches and the home indicator must stay outside dialogs, overlays and toasts.
