@@ -2,13 +2,15 @@
 html { block-size: 100%; scroll-padding-block-start: 24px; }
 body { margin: 0; block-size: 100%; }
 #root { block-size: 100%; }
-a { color: inherit; }
+@layer app { :where(a) { color: inherit; } }
 
 .page {
   min-inline-size: 0;
   max-inline-size: 960px;
   padding: 56px 48px 120px;
 }
+
+.page:has(+ .docs-foot) { padding-block-end: 0; }
 
 .masthead h1 {
   margin: 0;

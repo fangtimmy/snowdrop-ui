@@ -93,7 +93,8 @@ for (const skin of ['flat', 'soft']) {
       expect(css).toContain('--radius-button: var(--radius-control);');
       expect(css).toContain('--color-overlay-line: var(--color-line);');
       const light = await previewStyles(page);
-      await page.getByRole('radio', { name: '深色' }).click();
+      await page.getByRole('button', { name: /^配色/ }).click();
+      await page.getByRole('menuitemradio', { name: '深色' }).click();
       expect(await code.innerText()).toBe(css);
       const dark = await previewStyles(page);
       expect(dark.hover).not.toBe(light.hover);
@@ -106,7 +107,8 @@ for (const skin of ['flat', 'soft']) {
       });
       await page.addStyleTag({ content: css });
       expect(await previewStyles(page)).toEqual(dark);
-      await page.getByRole('radio', { name: '浅色' }).click();
+      await page.getByRole('button', { name: /^配色/ }).click();
+      await page.getByRole('menuitemradio', { name: '浅色' }).click();
       expect(await previewStyles(page)).toEqual(light);
     } finally {
       await page.close();

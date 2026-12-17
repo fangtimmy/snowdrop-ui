@@ -2,14 +2,16 @@ import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, use
 import { Link, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { Button } from '@ui-sdk/react/button';
 import { Resizable, ResizableHandle, ResizablePanel } from '@ui-sdk/react/resizable';
-import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
-import { Monitor, Moon, Sun } from 'lucide-react';
-import { Sidebar as SidebarIcon } from 'kubai-icons-react/duotone';
+import { Menu, MenuContent, MenuItemIndicator, MenuRadioGroup, MenuRadioItem, MenuTrigger } from '@ui-sdk/react/menu';
+import { CircleCheck, Monitor, Moon, SidebarIcon, Sun } from 'kubai-icons-react/duotone';
+import { PageContents, type Heading } from './PageContents';
+import { PageFoot } from './PageFoot';
 import { PAGES, siblings } from './nav';
 import { sectionById } from '../sections';
 import { Sidebar } from './Sidebar';
+import { SkinProvider } from './skin';
 import { SearchTrigger, useSearchShortcut } from './Search';
-import { themes, usePreviewSearch, useTheme, type Theme } from './theme';
+import { themes, usePreviewSearch, useTheme } from './theme';
 import { NAV_MAX, NAV_MIN, useNavDock } from './useDock';
 import './docs.css';
 
@@ -184,52 +186,53 @@ function useScrollToAnchor() {
   }, [pathname, hash, search, key, navigation]);
 }
 
-/** The page's own footer: where to go next, in sidebar order. */
-function PageFoot({ id }: { id: string }) {
-  const search = usePreviewSearch();
-  const { previous, next } = siblings(id);
-  if (!previous && !next) return null;
+const themeIcons = { light: Sun, dark: Moon, system: Monitor };
+
+function ThemeMenu({ colors }: { colors: ReturnType<typeof useTheme> }) {
+  const [theme, setTheme] = colors;
+  const Icon = themeIcons[theme];
+  const label = '配色，当前为' + themes.find(({ value }) => value === theme)!.label;
   return (
-    <nav className="docs-foot" aria-label="上一页和下一页">
-      {previous ? (
-        <Link className="docs-foot-link" to={{ pathname: previous.path, search }} data-dir="previous">
-          <span className="docs-foot-label">上一页</span>
-          <span className="docs-foot-title">
-            <previous.icon size={15} />
-            {previous.label}
-          </span>
-        </Link>
-      ) : (
-        <span />
-      )}
-      {next && (
-        <Link className="docs-foot-link" to={{ pathname: next.path, search }} data-dir="next">
-          <span className="docs-foot-label">下一页</span>
-          <span className="docs-foot-title">
-            <next.icon size={15} />
-            {next.label}
-          </span>
-        </Link>
-      )}
-    </nav>
+    <Menu>
+      <MenuTrigger data-variant="ghost" data-size="icon-sm" aria-label={label} title={label}>
+        <Icon trigger="auto" />
+      </MenuTrigger>
+      <MenuContent className="docs-theme-menu" align="end" sideOffset={6}>
+        <MenuRadioGroup value={theme} onValueChange={setTheme} aria-label="配色">
+          {themes.map(({ value, label }) => {
+            const ItemIcon = themeIcons[value];
+            return (
+              <MenuRadioItem key={value} value={value} label={label} closeOnSelect>
+                <ItemIcon trigger="auto" />{label}
+                <MenuItemIndicator><CircleCheck trigger="auto" /></MenuItemIndicator>
+              </MenuRadioItem>
+            );
+          })}
+        </MenuRadioGroup>
+      </MenuContent>
+    </Menu>
   );
 }
 
 function TopBar({
+  headings,
+  colors,
   onOpen,
   search,
   open,
   opener,
   label,
 }: {
+  headings: Heading[];
+  colors: ReturnType<typeof useTheme>;
   onOpen: () => void;
   search: ReactNode;
   open: boolean;
   opener: React.RefObject<HTMLButtonElement | null>;
   label: string;
 }) {
-  const [theme, setTheme] = useTheme();
-  const { pathname, search: query } = useLocation();
+  const { pathname } = useLocation();
+  const query = usePreviewSearch();
   const component = pathname.startsWith('/components/') ? sectionById(pathname.split('/')[2] ?? '') : undefined;
   const current = PAGES.find((item) => item.path === pathname);
   const title = component?.title ?? current?.label ?? '手册';
@@ -237,24 +240,10 @@ function TopBar({
 
   return (
     <header className="docs-bar">
-      {/* The slot is always there, even when the button is not: a title that
-          shifts 28px sideways when the panel opens is the kind of jump that makes
-          a page feel unsteady. */}
-      <span className="docs-bar-slot">
-        {!open && (
-          <Button
-            id="docs-open"
-            ref={opener}
-            data-size="icon-sm"
-            data-variant="ghost"
-            aria-label={label}
-            title={label}
-            onClick={onOpen}
-          >
-            <SidebarIcon size={15} />
-          </Button>
-        )}
-      </span>
+      <Button id="docs-open" ref={opener} data-size="icon-sm" data-variant="ghost"
+        aria-label={label} title={label} aria-expanded={open} aria-controls="docs-nav" onClick={onOpen}>
+        <SidebarIcon trigger="auto" />
+      </Button>
       <nav className="docs-crumbs" aria-label="位置">
         <Button
           className="docs-crumb docs-crumb-root"
@@ -288,20 +277,8 @@ function TopBar({
       </nav>
       <span className="grow" />
       {search}
-      <SegmentedControl
-        data-size="sm"
-        value={theme}
-        onValueChange={(next: string | null) => next && setTheme(next as Theme)}
-        aria-label="配色"
-      >
-        <SegmentedControlIndicator />
-        {themes.map((item) => (
-          <SegmentedControlItem key={item.value} value={item.value} aria-label={item.label} title={item.label}>
-            {item.value === 'light' ? <Sun size={15} aria-hidden /> : item.value === 'dark' ? <Moon size={15} aria-hidden /> : <Monitor size={15} aria-hidden />}
-            <span className="docs-theme-label">{item.label}</span>
-          </SegmentedControlItem>
-        ))}
-      </SegmentedControl>
+      <ThemeMenu colors={colors} />
+      <PageContents headings={headings} />
     </header>
   );
 }
@@ -351,12 +328,16 @@ function MainColumn({
   opener: React.RefObject<HTMLButtonElement | null>;
   label: string;
 }) {
+  const [headings, setHeadings] = useState<Heading[]>([]);
+  const colors = useTheme();
   const { pathname } = useLocation();
   const current = PAGES.find((item) => item.path === pathname);
 
   return (
     <div className="docs-main" inert={inert}>
       <TopBar
+        headings={headings}
+        colors={colors}
         open={open}
         onOpen={onOpen}
         search={search}
@@ -364,16 +345,18 @@ function MainColumn({
         label={label}
       />
       <div className="docs-scroll" id="docs-content" tabIndex={-1}>
-        <Suspense fallback={<p className="docs-loading">载入中…</p>}>
-          <LoadBoundary key={pathname} fallback={
-            <main className="page">
-              <p className="docs-message" role="alert">页面加载失败。<Reload label="重新加载" /></p>
-            </main>
-          }>
-            <Outlet />
-          </LoadBoundary>
-        </Suspense>
-        {current && <PageFoot id={current.id} />}
+        <SkinProvider>
+          <Suspense fallback={<p className="docs-loading">载入中…</p>}>
+            <LoadBoundary key={pathname} fallback={
+              <main className="page">
+                <p className="docs-message" role="alert">页面加载失败。<Reload label="重新加载" /></p>
+              </main>
+            }>
+              <Outlet context={{ theme: colors[0], setHeadings }} />
+            </LoadBoundary>
+          </Suspense>
+        </SkinProvider>
+        {current && <PageFoot {...siblings(current.id)} />}
       </div>
     </div>
   );
@@ -473,8 +456,8 @@ export function DocsShell() {
         collapsible
       >
         {!narrow && (
-          <div className="resizable-sidebar-content">
-            <Sidebar onCollapse={() => dock.setOpen(false)} />
+          <div id="docs-nav" className="resizable-sidebar-content">
+            <Sidebar />
           </div>
         )}
       </ResizablePanel>
@@ -483,10 +466,10 @@ export function DocsShell() {
         <MainColumn
           inert={narrow && drawer}
           open={open}
-          onOpen={narrow ? () => setDrawer(true) : () => dock.setOpen(true)}
+          onOpen={narrow ? () => setDrawer(true) : dock.toggle}
           search={search}
           opener={opener}
-          label={narrow ? '打开导航' : '展开导航'}
+          label={open ? '收起导航' : '展开导航'}
         />
       </ResizablePanel>
     </Resizable>

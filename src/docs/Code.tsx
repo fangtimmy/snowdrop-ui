@@ -1,82 +1,70 @@
 import { useEffect, useRef, useState } from 'react';
-import { Copy as CopyIcon, Check as CheckIcon } from 'lucide-react';
+import { Copy as CopyIcon, Check as CheckIcon } from 'kubai-icons-react/line';
 import { Button } from '@ui-sdk/react/button';
 import './code.css';
 
-type Lang = 'tsx' | 'css';
-
-export function Code({ code, lang = 'tsx', plain = false }: { code: string; lang?: Lang; plain?: boolean }) {
-  const [html, setHtml] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState('');
+export function Code({ code, lang = 'tsx' }: { code: string; lang?: string }) {
+  const [highlighted, setHighlighted] = useState<{ code: string; lang: string; html: string } | null>(null);
+  const html = highlighted?.code === code && highlighted.lang === lang ? highlighted.html : null;
+  const [result, setResult] = useState<{ source: string; message: string } | null>(null);
+  const feedback = result?.source === code ? result.message : '';
   const timer = useRef<number | undefined>(undefined);
   const body = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (plain) return;
+    if (lang === 'text') return;
     let live = true;
     import('./highlight')
       .then(({ highlight }) => highlight(code, lang))
-      .then((result) => live && setHtml(result))
+      .then((result) => live && setHighlighted({ code, lang, html: result }))
       // An unknown language or a chunk that failed to load keeps the plain
       // block: the code is the content, the colours are the decoration.
-      .catch(() => live && setHtml(null));
+      .catch(() => live && setHighlighted(null));
     return () => {
       live = false;
     };
-  }, [code, lang, plain]);
+  }, [code, lang]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(code);
-      setFeedback('已复制');
+      setResult({ source: code, message: '已复制' });
     } catch {
       // Clipboard access can be denied in embedded docs or on plain HTTP.
       const source = body.current?.querySelector('code');
       if (!source) return;
       window.getSelection()?.selectAllChildren(source);
-      setFeedback('已选中代码，请手动复制');
+      setResult({ source: code, message: '已选中代码，请手动复制' });
     }
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setFeedback(''), 2000);
+    timer.current = window.setTimeout(() => setResult(null), 2000);
   }
 
   return (
-    <div className="code" data-plain={plain ? 'true' : undefined}>
-      {/* A block of code is a scroll region by construction: the long line is
-          the common case, and "does it overflow yet" cannot be answered before
-          layout, so the block is a tab stop always rather than a frame after it
-          is painted. A reader who cannot use a pointer can reach the end of a
-          line; nobody else notices one more stop. */}
-      <div
-        className="code-body"
-        ref={body}
-        tabIndex={0}
-        role="group"
-        aria-label="代码"
-      >
+    <div className="code demo-frame">
+      <div className="code-actions">
+        <span className="code-language">{lang === 'sh' ? 'Shell' : lang.toUpperCase()}</span>
+        <Button
+          className="code-copy"
+          data-variant="ghost"
+          data-size="icon-sm"
+          aria-label={feedback || '复制代码'}
+          title={feedback || '复制代码'}
+          onClick={copy}
+        >
+          {feedback === '已复制' ? <CheckIcon trigger="auto" /> : <CopyIcon trigger="auto" />}
+        </Button>
+        <span role="status" className="visually-hidden">{feedback}</span>
+      </div>
+      <div className="code-body demo-canvas" ref={body} tabIndex={0} role="group" aria-label="代码">
         {html ? (
-          // The markup is the highlighter's own output for a string we passed in;
-          // it contains no user HTML.
           <div className="code-highlighted" dangerouslySetInnerHTML={{ __html: html }} />
         ) : (
-          <pre>
-            <code>{code}</code>
-          </pre>
+          <pre><code>{code}</code></pre>
         )}
       </div>
-      <Button
-        className="code-copy"
-        data-variant="ghost"
-        data-size="icon-sm"
-        aria-label={feedback || '复制代码'}
-        title={feedback || '复制代码'}
-        onClick={copy}
-      >
-        {feedback === '已复制' ? <CheckIcon size={14} aria-hidden="true" /> : <CopyIcon size={14} aria-hidden="true" />}
-      </Button>
-      <span role="status" className="visually-hidden">{feedback}</span>
     </div>
   );
 }

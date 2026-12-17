@@ -163,9 +163,11 @@ test('grouped actions keep independent disabled states', async () => {
 });
 
 test('the theme choice reaches the document', async () => {
-  await page.getByRole('radio', { name: '深色' }).click();
+  await page.getByRole('button', { name: /^配色/ }).click();
+  await page.getByRole('menuitemradio', { name: '深色' }).click();
   await assertAttribute(page.locator('html'), 'data-theme', 'dark');
-  await page.getByRole('radio', { name: '浅色' }).click();
+  await page.getByRole('button', { name: /^配色/ }).click();
+  await page.getByRole('menuitemradio', { name: '浅色' }).click();
   await assertAttribute(page.locator('html'), 'data-theme', 'light');
 });
 
@@ -1849,7 +1851,8 @@ heavy('exact search results reveal the SDK part or token and preserve the previe
     // Repeating a search should work even if the URL is already correct.
     const scroller = docs.locator('.docs-scroll');
     await scroller.evaluate((el) => { el.scrollTop = 180; });
-    await docs.getByRole('radio', { name: '浅色' }).click();
+    await docs.getByRole('button', { name: /^配色/ }).click();
+    await docs.getByRole('menuitemradio', { name: '浅色' }).click();
     await docs.waitForURL('**/reference?theme=light&skin=soft#--control-sm');
     expect(await scroller.evaluate((el) => el.scrollTop)).toBeCloseTo(180, 0);
     await docs.keyboard.press('Control+k');

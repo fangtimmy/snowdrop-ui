@@ -6,9 +6,10 @@ import {
   Hash as HashIcon,
   Layers as LayersIcon,
   LayoutGrid as LayoutIcon,
-  Paintbrush as PaletteIcon,
-  Sidebar as SidebarIcon,
+  Pipette,
+  CircleChevronRight,
   Type as TypeIcon,
+  CircleX,
 } from 'kubai-icons-react/duotone';
 import { version } from '../../package.json';
 import { PAGES } from './nav';
@@ -25,7 +26,7 @@ const links = [
     group,
     path: componentsPage.path + '/' + id,
     label: title,
-    icon: group === '模板' ? LayersIcon : id === 'typography' ? TypeIcon : PaletteIcon,
+    icon: group === '模板' ? LayersIcon : id === 'typography' ? TypeIcon : Pipette,
   })),
 ];
 
@@ -37,7 +38,7 @@ const links = [
  * it starts open — hiding twenty entries behind a disclosure makes the site look
  * like it ships four pages.
  */
-export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
+export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
   const { pathname } = useLocation();
   const search = usePreviewSearch();
   const [componentsOpen, setComponentsOpen] = useState(true);
@@ -58,7 +59,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
         <div className="nav-group">{label}</div>
         {items.map((item) => (
           <NavLink key={item.path} to={{ pathname: item.path, search }} end className="nav-item">
-            <item.icon size={16} />
+            <item.icon size={16} trigger="auto" />
             <span>{item.label}</span>
           </NavLink>
         ))}
@@ -73,16 +74,11 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
           <BookIcon className="brand-mark" size={17} />
           <span className="brand-name">Snowdrop UI</span>
         </span>
-        <Button
-          id="docs-toggle"
-          data-size="icon-sm"
-          data-variant="ghost"
-          aria-label="收起导航"
-          title="收起导航"
-          onClick={onCollapse}
-        >
-          <SidebarIcon size={15} />
-        </Button>
+        {onCollapse && (
+          <Button id="docs-toggle" data-size="icon-sm" data-variant="ghost" aria-label="收起导航" onClick={onCollapse}>
+            <CircleX trigger="auto" />
+          </Button>
+        )}
       </div>
 
       <nav className="side-nav" aria-label="文档目录">
@@ -97,7 +93,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
               jobs, and the keyboard can only reach one of them. */}
           <div className="nav-row">
             <NavLink to={{ pathname: componentsPage.path, search }} end className="nav-item nav-item-group">
-              <componentsPage.icon size={16} />
+              <componentsPage.icon size={16} trigger="auto" />
               <span>{componentsPage.label}</span>
             </NavLink>
             <button
@@ -108,7 +104,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
               aria-label={componentsOpen ? '收起组件列表' : '展开组件列表'}
               onClick={() => setComponentsOpen((open) => !open)}
             >
-              <span className="nav-caret-mark" />
+              <CircleChevronRight className="nav-caret-mark" trigger="auto" />
             </button>
           </div>
           {componentsOpen && (
@@ -137,11 +133,11 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
 
       <div className="side-foot">
         <a className="side-link" href="https://github.com/fangtimmy/snowdrop-ui" target="_blank" rel="noreferrer">
-          <HashIcon size={14} />
+          <HashIcon size={14} trigger="auto" />
           <span>GitHub</span>
         </a>
         <a className="side-link" href="https://www.npmjs.com/package/snowdrop-ui" target="_blank" rel="noreferrer">
-          <LayoutIcon size={14} />
+          <LayoutIcon size={14} trigger="auto" />
           <span>npm {version}</span>
         </a>
       </div>

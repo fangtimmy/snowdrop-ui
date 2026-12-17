@@ -1,48 +1,40 @@
 @layer app {
-  /* The bar's affordance: a field that is a button. It reads as the thing you
-     would type in and behaves like the thing you press. */
   .docs-search-trigger {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
+    justify-content: center;
+    flex: none;
+    inline-size: clamp(10rem, 18cqi, 15rem);
     block-size: var(--control-sm);
-    padding-inline: 8px 6px;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-control);
-    background: var(--color-surface);
+    padding-inline: var(--space-3) var(--space-2);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-fill);
     color: var(--color-muted);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     cursor: pointer;
-    transition: background-color var(--motion-button-fill), scale var(--motion-button) ease;
+  }
+
+  .docs-search-trigger:focus-visible {
+    outline: 1px solid var(--color-focus-line);
+    outline-offset: -1px;
   }
 
   @media (hover: hover) {
-    .docs-search-trigger:hover {
-      background: var(--color-field-fill-hover);
-      color: var(--color-text);
-    }
+    .docs-search-trigger:hover { background: var(--color-hover); color: var(--color-text); }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .docs-search-trigger:active { scale: .98; }
+  .docs-search-trigger kbd { margin-inline-start: auto; }
+
+  @container bar (inline-size < 660px) {
+    .docs-search-trigger { inline-size: auto; padding-inline: var(--space-3); }
+    .docs-search-trigger kbd { display: none; }
   }
 
-  .docs-search-trigger kbd {
-    margin-inline-start: 2px;
-  }
-
-  /* When the bar itself gets narrow the label is what goes: the icon and the
-     shortcut still name the action, and the bar has a title to show. Measured
-     on the bar, so collapsing the navigation brings the label back. */
-  @container bar (inline-size <= 800px) {
-    .docs-search-trigger-label,
-    .docs-search-trigger kbd {
-      display: none;
-    }
-
-    .docs-search-trigger {
-      padding-inline: 6px;
-    }
+  @container bar (inline-size < 340px) {
+    .docs-search-trigger { inline-size: var(--control-md); padding: 0; }
+    .docs-search-trigger-label { display: none; }
   }
 
   /* The palette. A dialog that is mostly list: fixed top, the list scrolls. */

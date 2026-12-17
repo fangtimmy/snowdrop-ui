@@ -1,8 +1,8 @@
 import { parsePath } from 'react-router-dom';
 import { PAGES } from './nav';
+import type { Heading } from './PageContents';
 
-type Block = { html: string } | { code: string };
-export type Heading = { id: string; text: string };
+type Block = { html: string } | { code: string; lang: string };
 
 const site = 'https://fangtimmy.github.io/snowdrop-ui/';
 
@@ -62,8 +62,12 @@ export function prepareProse(html: string, search: string) {
   // Let Markdown examples use the same copy control as live demos.
   const blocks: Block[] = [];
   for (const node of root.children) {
-    if (node.tagName === 'PRE') blocks.push({ code: (node.textContent ?? '').replace(/\n$/, '') });
-    else blocks.push({ html: node.outerHTML });
+    if (node.tagName === 'PRE') {
+      const lang = node.querySelector('code')?.className.match(/\blanguage-([\w-]+)/)?.[1] ?? 'text';
+      blocks.push({ code: (node.textContent ?? '').replace(/\n$/, ''), lang });
+    } else {
+      blocks.push({ html: node.outerHTML });
+    }
   }
   return { blocks, headings };
 }
