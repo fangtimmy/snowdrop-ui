@@ -1,4 +1,4 @@
-# Snowdrop UI
+# <img src="./public/favicon.svg" alt="" width="32" height="32" align="absmiddle"> Snowdrop UI
 
 React 19 的 [UI SDK](https://ui-sdk.dev) 主题层。SDK 负责交互、状态和浮层定位。Snowdrop UI 提供组件样式，默认扁平，可换皮肤。
 

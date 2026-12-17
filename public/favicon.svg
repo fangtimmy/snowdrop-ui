@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="1 1 14 14" color="#0785f7">
+  <!-- Snowflake from kubai-icons-react/duotone, using Snowdrop's accent and secondary opacity. -->
+  <defs>
+    <path id="core" d="M9.74 7.55C9.847 7.736 9.923 7.866 9.923 8C9.923 8.134 9.847 8.264 9.74 8.45L9.26 9.282C9.153 9.468 9.077 9.598 8.961 9.665C8.845 9.732 8.695 9.732 8.48 9.732L7.52 9.732C7.305 9.732 7.155 9.732 7.039 9.665C6.923 9.598 6.847 9.468 6.74 9.282L6.26 8.45C6.153 8.264 6.077 8.134 6.077 8C6.077 7.866 6.153 7.736 6.26 7.55L6.74 6.718C6.847 6.532 6.923 6.402 7.039 6.335C7.155 6.268 7.305 6.268 7.52 6.268L8.48 6.268C8.695 6.268 8.845 6.268 8.961 6.335C9.077 6.402 9.153 6.532 9.26 6.718Z" />
+    <mask id="branches">
+      <rect width="16" height="16" fill="white" />
+      <use href="#core" fill="black" stroke="black" stroke-width="2" stroke-linejoin="round" />
+    </mask>
+  </defs>
+  <path mask="url(#branches)" fill="none" stroke="currentColor" stroke-opacity="0.45"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        d="M8 8L8 2M6.545 3.279L8 4.5L9.455 3.279M8 8L13.196 5M11.361 4.379L11.031 6.25L12.816 6.9M8 8L13.196 11M12.816 9.1L11.031 9.75L11.361 11.621M8 8L8 14M9.455 12.721L8 11.5L6.545 12.721M8 8L2.804 11M4.639 11.621L4.969 9.75L3.184 9.1M8 8L2.804 5M3.184 6.9L4.969 6.25L4.639 4.379" />
+  <use href="#core" fill="currentColor" />
+</svg>
+<!--
+MIT License
+
+Copyright (c) 2026 Kubai087 and the Kubai Icons contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

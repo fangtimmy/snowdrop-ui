@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Button } from '@ui-sdk/react/button';
 import {
-  Book as BookIcon,
+  Snowflake,
   Hash as HashIcon,
   Layers as LayersIcon,
   LayoutGrid as LayoutIcon,
@@ -70,8 +70,8 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
   return (
     <aside className="side">
       <div className="side-brand">
-        <span className="brand">
-          <BookIcon className="brand-mark" size={17} />
+        <span className="brand" data-kubai-trigger>
+          <Snowflake className="brand-mark" size={20} trigger="auto" />
           <span className="brand-name">Snowdrop UI</span>
         </span>
         {onCollapse && (
