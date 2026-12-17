@@ -67,6 +67,7 @@
     block-size: var(--control-sm);
     padding-inline: var(--space-4);
     border: 0;
+    border-radius: max(0px, calc(var(--radius-overlay) - var(--space-1)));
     background: transparent;
     color: var(--color-muted);
     font: inherit;
@@ -85,11 +86,12 @@
         color: var(--color-text);
       }
     }
+    /* Press is a soft wash inside the label's own capsule, not a grey square
+       filling the tab's block: the underline stays the only mark on the list. */
     &:active:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
-      background: var(--color-pressed);
+      background: var(--color-hover);
       color: var(--color-text);
-      transition-duration: var(--motion-press);
-      /* A tab is a target, not a row: it takes the md press, like a button. */
+      /* A tab is a target, not a row: it takes the press scale, like a button. */
       @media (prefers-reduced-motion: no-preference) { scale: .97; }
     }
     /* Level with the tab's own label, and with a button's icon. */
@@ -127,16 +129,54 @@
     }
 
     & [data-slot='tabs-tab'] {
+      position: relative;
+      z-index: 1;
       border-radius: max(0px, calc(var(--radius-overlay) - var(--_inset)));
 
-      &[data-selected] {
-        background: var(--color-segmented-selected);
-        box-shadow: var(--shadow-thumb);
-      }
+      /* The pill is drawn by the indicator behind the label; the tab itself owns
+         only its text and press, so the pill can slide from one label to the
+         next the way the segmented control's does. */
+      &:active { background: transparent; }
     }
 
-    /* The pill is the indicator; a sliding rule underneath it would draw twice. */
-    & [data-slot='tabs-indicator'] { display: none; }
+    /* The same sliding pill as the segmented control: its geometry comes from
+       the SDK's measured active-tab variables, and `translate` (a compositor
+       property) is what travels when the panel below mounts a lot of rows in
+       the same frame. */
+    & [data-slot='tabs-indicator'] {
+      display: block;
+      z-index: 0;
+      box-sizing: border-box;
+      inset-block-start: 0;
+      inset-block-end: auto;
+      inline-size: var(--active-tab-width);
+      block-size: var(--active-tab-height);
+      border: 1px solid var(--color-segmented-line);
+      border-radius: max(0px, calc(var(--radius-overlay) - var(--_inset)));
+      background: var(--color-segmented-selected);
+      box-shadow: var(--shadow-thumb);
+      translate: var(--active-tab-left) var(--active-tab-top);
+      pointer-events: none;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          translate var(--motion-base) var(--motion-ease),
+          inline-size var(--motion-base) var(--motion-ease),
+          block-size var(--motion-base) var(--motion-ease),
+          background var(--motion-fast);
+      }
+
+      /* `none` is the first placement: no travelling in from 0 on load. */
+      &[data-activation-direction='none'] { transition: none; }
+    }
+
+    @media (hover: hover) {
+      &:has([data-slot='tabs-tab'][data-selected]:hover:not(:disabled, [data-disabled], [aria-disabled='true']))
+        [data-slot='tabs-indicator'] { background: var(--color-segmented-selected-hover); }
+    }
+
+    &:has([data-slot='tabs-tab'][data-selected]:active:not(:disabled, [data-disabled], [aria-disabled='true']))
+      [data-slot='tabs-indicator'] { background: var(--color-pressed); }
   }
 
   /* The travel is a transform, not an inset: a tab switch often lands in the
@@ -186,6 +226,21 @@
 
   @media (forced-colors: active) {
     [data-slot='tabs-indicator'] { background: Highlight; }
+
+    /* The primary pill is behind the selected tab's text: without the system
+       pair the text and the fill both flatten to Canvas. */
+    [data-slot='tabs'][data-variant='primary'] {
+      & [data-slot='tabs-indicator'] {
+        forced-color-adjust: none;
+        border-color: Highlight;
+        background: Highlight;
+      }
+
+      & [data-slot='tabs-tab'][data-selected] {
+        forced-color-adjust: none;
+        color: HighlightText;
+      }
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
