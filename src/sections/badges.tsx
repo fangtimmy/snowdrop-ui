@@ -3,7 +3,7 @@
 export const meta = {
   id: 'badges',
   group: '动作',
-  order: 1010,
+  order: 1020,
   title: '标签',
   note: '状态、分类和趋势共用胶囊标签；用色调表达含义，用变体区分强弱。',
 };

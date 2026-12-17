@@ -2,7 +2,7 @@
  *  `src/examples/fields/`; the card wall photographs the first one. */
 export const meta = {
   id: 'fields',
-  group: '输入',
+  group: '字段',
   order: 2000,
   title: '表单字段',
   note: '标签、说明和错误各就各位；输入框沿用默认控件高度，和按钮对齐。',

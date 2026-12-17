@@ -1,8 +1,9 @@
-import { Accessibility, Blocks, Droplet, Moon, Pipette, Rocket } from 'kubai-icons-react/duotone';
+import { Accessibility, Blocks, Droplet, Layers, Moon, Pipette, Rocket } from 'kubai-icons-react/duotone';
 
 /** Markdown and the static build use the same catalog without loading page modules. */
 export const PAGES = [
   { id: 'start', path: '/', group: '开始', label: '快速开始', icon: Rocket, source: 'getting-started.md' },
+  { id: 'architecture', path: '/architecture', group: '开始', label: '视觉原语', icon: Layers, source: 'architecture.md' },
   { id: 'accessibility', path: '/accessibility', group: '开始', label: '可访问性', icon: Accessibility, source: 'accessibility.md' },
   { id: 'theming', path: '/theming', group: '主题', label: '主题与皮肤', icon: Moon, source: 'theming.md' },
   { id: 'skins', path: '/skins', group: '主题', label: '皮肤工坊', icon: Pipette },

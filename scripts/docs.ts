@@ -131,7 +131,7 @@ function classes(files: StyleFile[]) {
 
 export function buildReference() {
   const tokens = readTokens(readFileSync(join(root, 'styles/tokens.css'), 'utf8'));
-  const files = [...styleFiles('components'), ...styleFiles('compositions')];
+  const files = [...styleFiles('primitives'), ...styleFiles('components'), ...styleFiles('compositions')];
   const slots = slotUsage(files);
   const attributes = dataAttributes(files);
   const lines: string[] = [];

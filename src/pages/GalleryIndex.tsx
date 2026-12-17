@@ -22,7 +22,7 @@ export default function GalleryIndex() {
       {/* The page's own title already says this is the index; a second heading
           repeating it only added a row of type. */}
       <div className="gallery-index-head">
-        <p id="gallery-index-title">{SECTION_GROUPS.reduce((total, group) => total + group.sections.length, 0)} 个部件，按用途分组。点开是单个组件的页面：示例、源码和属性表。</p>
+        <p id="gallery-index-title">{SECTION_GROUPS.reduce((total, group) => total + group.sections.length, 0)} 个部件，按视觉家族分组。点开是单个组件的页面：示例、源码和属性表。</p>
       </div>
       {SECTION_GROUPS.map((group) => (
         <div className="gallery-group" key={group.label}>

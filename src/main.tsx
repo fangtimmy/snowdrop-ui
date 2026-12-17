@@ -9,13 +9,14 @@ import '../templates/templates.css';
 import './docs/docs.css';
 import { DocsShell } from './docs/DocsShell';
 import { PAGES } from './docs/nav';
-import { AccessibilityPage, ReferencePage, StartPage, ThemingPage } from './pages/prose';
+import { AccessibilityPage, ArchitecturePage, ReferencePage, StartPage, ThemingPage } from './pages/prose';
 import { ComponentRoute } from './pages/ComponentRoute';
 
 const ShotPage = lazy(() => import('./pages/ShotPage'));
 
 const views = {
   start: StartPage,
+  architecture: ArchitecturePage,
   accessibility: AccessibilityPage,
   theming: ThemingPage,
   skins: lazy(() => import('./pages/Skins')),

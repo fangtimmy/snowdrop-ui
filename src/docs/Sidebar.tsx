@@ -33,7 +33,7 @@ const links = [
  * The sidebar.
  *
  * Groups read top to bottom as the order a reader needs them: 开始 → 主题 → 基础
- * → 组件 → 模板 → 参考. The component list is the only one long enough to fold, and
+ * → 视觉家族 → 模板 → 参考. The component list is the only one long enough to fold, and
  * it starts open — hiding twenty entries behind a disclosure makes the site look
  * like it ships four pages.
  */

@@ -1,6 +1,15 @@
 # 组件用法
 
-外观由本包的样式提供，交互、真实状态和浮层定位来自 UI SDK。下面按用途列出标记写法、公开类名、`data-*` 取值和当前尺寸；token、公开类汇总和 `data-slot` 清单见 [样式参考](reference.md)。
+外观由本包的样式提供，交互、真实状态和浮层定位来自 UI SDK。样式按视觉家族组织，共享的配方在 [视觉原语与家族](architecture.md) 里登记；下面按家族列出标记写法、公开类名、`data-*` 取值和当前尺寸，token、公开类汇总和 `data-slot` 清单见 [样式参考](reference.md)。
+
+| 家族 | 在手册里相邻的页面 | 共享的原语 |
+| --- | --- | --- |
+| 动作 | 按钮、开关按钮、标签、工具栏 | button / badge / toggle |
+| 选择与菜单 | 分段控制、标签页、菜单、菜单栏、导航菜单、命令 | selection-strip / menu-bar / surface |
+| 字段 | 表单字段、字段、选择控件、滑块、日期、选择器、组合框、自动补全、列表框、数字/密码/标记/验证码输入、文件上传、取色器、图片裁剪 | field / choice-mark / surface |
+| 浮层与层级 | 浮层、对话框、抽屉、悬停卡片、折叠、树、可拖拽分栏、面板与设置、时间线、轮播、滚动区、分隔线 | surface / menu-bar / tree-row / rail |
+| 反馈与数据 | 通知、提示条、空状态、进度、度量条、评分、头像、表格、分页、瀑布流时间轴、指标卡、小组件面板、图表、列表视图 | progress / surface |
+| 模板 | 应用外壳、顶栏、侧栏、看板、卡片网格、步骤条、发布面板、设置页、日程、批量操作条、文件树、会话 | compositions |
 
 这里的代码展示局部结构。需要完整可运行的示例时，打开[组件总览](https://fangtimmy.github.io/snowdrop-ui/components)。按 ⌘K 或 Ctrl+K 搜索部件名（如 `SwitchThumb`）或变量名（如 `--control-sm`），回车跳到对应定义。
 
@@ -93,7 +102,7 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 
 滑块来自 `@ui-sdk/react/slider`：`Slider` 管值、键盘和表单，`SliderControl` 收按压，`SliderTrack` / `SliderIndicator` 是轨道和填充，`SliderThumb` 里的透明原生范围输入拿焦点，`SliderValue` 是读数。轨道 20、把手 28 × 20、内芯 24 × 14 个设计单位，随缩放变化、不随密度变化；控件区高一档读 `--control-xs`。区间用两个 `SliderThumb` 加 `index`，`SliderValue` 自动用短横线连接，拇指的 `min` / `max` 就是邻居的值。
 
-- 轨道是这一族里唯一粗的一条：进度和度量条只报读数、永远从一端长满，滑块是被拖的控件，把手要坐进轨道里；颜色、胶囊圆角和刻度仍与它们同一套。
+- 轨道是这一族里唯一粗的一条：进度和度量条只报读数、永远从一端长满，滑块是被拖的控件，把手要坐进轨道里；颜色、胶囊圆角和刻度仍与它们同一套。轨道两端各留半个把手的透明边框（14 个设计单位），可见的轨道只画中间那段：SDK 的 `edge` 对齐把把手中心映射到这段行程上，填充按同一条可见轨道算百分比，所以把手中心与蓝条端点始终重合。
 - `thumbAlignment="edge"` 让把手在 0 和 100 时留在轨道内；默认的 `center` 让把手中心对准值，两端会各伸出一半。
 - 刻度不是 SDK 部件：`.slider-marks` 是等分三列的图例，首尾贴轨道两端，所以 0 / 50 / 100 正好落在刻度上。别的刻度数要自己定位；竖向的刻度没有样式，竖轨用读数表达大小。
 - 读数和标签同一档（`--text-md`、500、等宽数字）；键盘焦点是把手内 1px 的一条线，不画外扩光圈。
@@ -143,7 +152,7 @@ import { Button } from '@ui-sdk/react/button';
 - 标签默认是胶囊，独立于通用圆角。趋势可直接组合图标和数字，涨跌的语义由业务决定。
 - `.badge-dot` 直径为 6 个设计单位，标签最小高度为 `--control-xs`，默认中性底，文字表达语义。
 
-分段控制直接用 `SegmentedControl`、`SegmentedControlItem`、`SegmentedControlIndicator`；选项高 `--control-sm`，轨道内边距 `--space-1`，`data-block` 撑满宽度，滑块变量由 SDK 写入。
+分段控制直接用 `SegmentedControl`、`SegmentedControlItem`、`SegmentedControlIndicator`；选项高 `--control-sm`，轨道内边距 `--space-1`，`data-block` 撑满宽度，滑块变量由 SDK 写入。它的轨道、单元格和滑动胶囊与 Tabs 的 `data-variant="primary"` 是同一个选择条原语（`primitives/selection-strip.css`），差别在语义：Segmented 选一个表单值，Tabs 切换面板。
 
 ### 连续操作与快捷键
 
@@ -164,7 +173,7 @@ import { Button } from '@ui-sdk/react/button';
 
 ## 浮层与菜单
 
-Popover、Tooltip、Menu、Select、Combobox、Command、Dialog 和 AlertDialog 来自同名的 `@ui-sdk/react/*` 模块；浮层表面、选项行和分隔线由 `components/overlay.css` 统一。
+Popover、Tooltip、Menu、Select、Combobox、Command、Dialog 和 AlertDialog 来自同名的 `@ui-sdk/react/*` 模块；浮层表面、选项行和分隔线由 `primitives/surface.css` 统一。
 
 ```tsx
 import {
@@ -345,8 +354,8 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 
 **导航类浮层。**
 
-- `NavigationMenu` 是一行触发器加一块共享面板：触发器读 `--control-md`，面板最小 `320px`，当前页或展开项用 2px 底边线标记，面板切换时两个面板叠放在同一个网格里，所以高度变化不推着页面动。
-- `Menubar` 是一条工具栏形状的菜单座，里面的触发器和下拉沿用 `menu.css` 的行。
+- `NavigationMenu` 是一行触发器加一块共享面板：触发器读 `--control-md`，面板最小 `200` 个设计单位、最大 560，当前页或展开项用 2px 底边线标记，面板切换时两个面板叠放在同一个网格里，所以高度变化不推着页面动。面板表面与 Menubar、Menu 共用 `primitives/surface.css`。
+- `Menubar` 是一条工具栏形状的菜单座，里面的触发器和下拉沿用菜单族的面板与行；两条菜单栏的触发器墨色、hover/open 和焦点线在 `primitives/menu-bar.css` 里共用。
 - `HoverCard` 用指针停留打开、键盘聚焦也能开：浮层是标准表面，触发器是一段行内链接，只在悬停、聚焦或展开时加下划线。
 
 ## 数据展示
@@ -358,7 +367,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 - `Meter` 回答「现在是多少」，`Progress` 回答「做到哪一步」。阈值不在组件里：调用方按自己的规则给 `data-tone="warning"` 或 `data-tone="danger"`。
 - 环形进度跟参照同一组直径：`data-size="sm|md|lg"` 是 20 / 28 / 36，不写就是 36；环带是直径的十分之一。块里的仪表盘要在环心放读数，就把 `<span className="progress-ring-text" aria-hidden="true">72%</span>` 放进 `ProgressTrack`（轨道自己画环带，所以不会把字遮掉），并可用 `--progress-size` 把环放大到需要的尺寸。
 - `Rating` 的星用 `--icon-lg`，只读状态写 `data-readonly`，不靠灰色暗示。
-- `Timeline` 是一条 `--color-line` 竖线加压在它上面的圆点；线穿过每个条目的内边距，所以条目之间没有断口。
+- `Timeline` 是一条 `--color-line` 竖线加压在它上面的圆点；线穿过每个条目的内边距，所以条目之间没有断口。竖轨的线宽、列间距和项底距与纵向 Stepper 共用 `primitives/rail.css`；圆点是事件，编号圆是步骤，两种标记各自保留。
 - `Waterfall` 是表格形状的耗时条：整段淡色表示等待，实心尾巴是自己的时间，时间和量都用等宽数字。
 - `ImageCropper` 的视口是页面上唯一的下沉面，裁剪框是一条强调色线加遮罩（遮罩不是阴影）；旋转、翻转和缩放是工具条上的小控件。
 

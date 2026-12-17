@@ -2,8 +2,8 @@
  *  `src/examples/menubar/`; the card wall photographs the first one. */
 export const meta = {
   id: 'menubar',
-  group: '结构',
-  order: 3130,
+  group: '选择与菜单',
+  order: 1130,
   title: '菜单栏',
   note: '桌面应用式的菜单栏：整排只占一个 Tab 停靠点，方向键换菜单；展开的仍然是普通菜单。',
 };

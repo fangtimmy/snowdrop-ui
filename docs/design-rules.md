@@ -5,7 +5,8 @@
 ## 先决定归属
 
 - SDK 负责交互、状态、焦点、键盘、表单与定位。发布样式只用原生 CSS，不依赖 Tailwind、Provider 或运行时变体解析。不要模拟 SDK DOM。
-- 样式层级见 styles/index.css：tokens → base → components → compositions。规则进 `@scope ([data-ui])`，用公开 slot、状态或已发布类，低优先级的共享外观用 :where()。先找相同视觉职责再写新规则；组件私有属性以 --_ 开头。不要靠新增覆盖文件修正组件。
+- 样式层级见 styles/index.css：tokens → base → primitives → components → compositions。规则进 `@scope ([data-ui])`，用公开 slot、状态或已发布类，低优先级的共享外观用 :where()。先找相同视觉职责再写新规则；组件私有属性以 --_ 开头。不要靠新增覆盖文件修正组件。
+- **一个视觉决定只有一个 owner。** 表面、字段外壳、行、选择条、菜单栏、选择标记、树行与竖轨由 `styles/primitives/` 拥有（见[视觉原语与家族](architecture.md)）；`styles/components/` 只写 SDK slot 到原语的映射和真正的几何差异。组件里再写一遍圆角、阴影、字段边框或行高，视为复制而不是复用。
 - 能用状态表达就不加变体；能组合就不包装。图标关闭是按钮外观 + SDK Close；趋势是标签 + 图标 + 数值，绝不从涨跌猜好坏。搜索是输入组。按钮等待为 SDK pending，不产生第二个进度播报。
 - 同形不同义，共享外观但保留行为：Tabs 关联面板，Segmented 选表单值；Select 选字段值，Menu 执行动作；Progress 是任务，Meter 是度量。加载圈是未知进度的环，条/环是形态，有值/无值是状态。减少导出，不做万能组件。
 - 稳定结构放 compositions；App Shell、侧栏、工具栏等可复制业务块放 templates/blocks。仅换内容的 Pro 场景放 examples，不要为每种卡片/角标建组件。产品几何不可由截图取景决定。
