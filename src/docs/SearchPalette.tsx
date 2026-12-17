@@ -94,7 +94,6 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
             aria-label="搜索文档" query={query} onQueryChange={setQuery} filter={false}
             onAction={(value: string) => {
               const [pathname, hash] = value.split('#');
-              // History already has the latest theme even if React is still rendering it.
               navigate({ pathname, search: previewSearch(location.search), hash });
               onOpenChange(false);
             }}

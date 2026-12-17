@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 export type Theme = 'light' | 'dark' | 'system';
 
@@ -24,7 +24,7 @@ function applyTheme(theme: Theme) {
 export function previewSearch(search: string) {
   const params = new URLSearchParams(search);
   for (const name of new Set(params.keys())) {
-    if (name !== 'theme' && name !== 'skin') params.delete(name);
+    if (name !== 'skin') params.delete(name);
   }
   return params.size ? '?' + params.toString() : '';
 }
@@ -34,12 +34,7 @@ export function usePreviewSearch() {
 }
 
 export function useTheme() {
-  const { pathname, search, hash } = useLocation();
-  const navigate = useNavigate();
-  const [fallback] = useState(initialTheme);
-  const params = new URLSearchParams(search);
-  const linked = params.get('theme');
-  const theme = themes.find((item) => item.value === linked)?.value ?? fallback;
+  const [theme, setTheme] = useState(initialTheme);
 
   useLayoutEffect(() => {
     applyTheme(theme);
@@ -49,13 +44,6 @@ export function useTheme() {
       // The preview remains usable without storage.
     }
   }, [theme]);
-
-  function setTheme(next: Theme) {
-    // A router transition can finish several frames after the press.
-    applyTheme(next);
-    params.set('theme', next);
-    navigate({ pathname, search: params.toString(), hash }, { replace: true });
-  }
 
   return [theme, setTheme] as const;
 }

@@ -19,14 +19,15 @@ afterAll(async () => {
   server?.stop(true);
 });
 
-workshopTest('the document uses the requested or saved theme before React mounts', async () => {
+workshopTest('the document uses the saved theme before React mounts', async () => {
   const page = await browser.newPage({ colorScheme: 'light' });
   try {
     await page.addInitScript(() => localStorage.setItem('snowdrop-ui:theme', 'dark'));
     await page.route('**/*.js', (route) => route.abort());
-    for (const [query, expected] of [['', 'dark'], ['?theme=light', 'light'], ['?theme=system', null]] as const) {
+    for (const query of ['', '?theme=light', '?theme=system']) {
       await page.goto(`${server.url.origin}/${query}`);
-      expect(await page.locator('html').getAttribute('data-theme')).toBe(expected);
+      expect(await page.locator('html').getAttribute('data-theme')).toBe('dark');
+      expect(new URL(page.url()).search).toBe('');
       expect(await page.locator('#root').innerHTML()).toBe('');
     }
   } finally {
@@ -37,9 +38,10 @@ workshopTest('the document uses the requested or saved theme before React mounts
 workshopTest('an unsupported or unavailable skin keeps the default workshop usable', async () => {
   const page = await browser.newPage();
   try {
+    await page.addInitScript(() => localStorage.setItem('snowdrop-ui:theme', 'dark'));
     await page.route('**/soft-*.css', (route) => route.abort());
     for (const skin of ['soft', '__proto__']) {
-      await page.goto(`${server.url.origin}/skins?skin=${skin}&theme=dark`);
+      await page.goto(`${server.url.origin}/skins?skin=${skin}`);
       expect(await page.getByRole('combobox', { name: '皮肤预设' }).innerText()).toContain('Snowdrop');
       await page.getByRole('button', { name: '获取代码' }).click();
       expect(await page.locator('.skins-output-note').innerText()).not.toContain('soft.css');
@@ -77,7 +79,7 @@ for (const skin of ['flat', 'soft']) {
   workshopTest(`Skins preview matches the exported :root CSS over ${skin} in both themes`, async () => {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     try {
-      await page.goto(`${server.url.origin}/skins?skin=${skin}&theme=light`);
+      await page.goto(`${server.url.origin}/skins?skin=${skin}`);
       await page.getByRole('button', { name: '获取代码' }).click();
       const note = await page.locator('.skins-output-note').innerText();
       expect(note.includes('snowdrop-ui/skins/soft.css')).toBe(skin === 'soft');
@@ -195,7 +197,7 @@ workshopTest('density changes padding, not type; roundness leaves the choice mar
 workshopTest('Skins sliders keep exact steps, keyboard focus and reset values on mobile', async () => {
   const page = await browser.newPage({ viewport: { width: 320, height: 800 }, reducedMotion: 'reduce' });
   try {
-    await page.goto(`${server.url.origin}/skins?theme=light`);
+    await page.goto(`${server.url.origin}/skins`);
     const code = page.locator('.skins-output .code-highlighted code');
     const readCode = async () => {
       await page.getByRole('button', { name: '获取代码' }).click();

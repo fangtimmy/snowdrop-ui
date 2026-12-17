@@ -9,10 +9,13 @@
     <script>
       // Set the canvas before the first paint, even on a slow module download.
       (() => {
-        let theme = new URLSearchParams(location.search).get('theme');
-        if (!['light', 'dark', 'system'].includes(theme)) {
-          try { theme = localStorage.getItem('snowdrop-ui:theme'); } catch {}
+        const url = new URL(location.href);
+        if (url.searchParams.has('theme')) {
+          url.searchParams.delete('theme');
+          history.replaceState(history.state, '', url);
         }
+        let theme;
+        try { theme = localStorage.getItem('snowdrop-ui:theme'); } catch {}
         if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
       })();
     </script>

@@ -149,6 +149,9 @@ pageTest('the theme choice reaches the document', async (page) => {
   await page.getByRole('button', { name: /^配色/ }).click();
   await page.getByRole('menuitemradio', { name: '深色' }).click();
   await assertAttribute(page.locator('html'), 'data-theme', 'dark');
+  expect(new URL(page.url()).searchParams.has('theme')).toBe(false);
+  await page.reload();
+  await assertAttribute(page.locator('html'), 'data-theme', 'dark');
   await page.getByRole('button', { name: /^配色/ }).click();
   await page.getByRole('menuitemradio', { name: '浅色' }).click();
   await assertAttribute(page.locator('html'), 'data-theme', 'light');
@@ -1552,7 +1555,7 @@ pageTest('a table row menu runs its action', async (page) => {
 heavy('Markdown links open the same section on click and in a new tab', async () => {
   const docs = await browser.newPage();
   try {
-    const search = '?skin=soft&theme=dark';
+    const search = '?skin=soft';
     for (const [source, label, path, id] of [
       ['/', 'Button 属性', '/components/buttons', 'Button'],
       ['/theming', 'Token 参考', '/reference', 'token'],
@@ -1582,7 +1585,7 @@ heavy('skipping navigation keeps the shared anchor and starts Tab in the reading
     expect(await docs.locator('.docs-scroll :focus').count()).toBe(1);
     expect(new URL(docs.url()).hash).toBe('');
 
-    await docs.goto(server.url.origin + '/reference?theme=dark#公开类');
+    await docs.goto(server.url.origin + '/reference#公开类');
     const heading = docs.locator('#公开类[data-anchor]');
     await assertVisible(heading);
     const url = docs.url();
@@ -1602,7 +1605,7 @@ heavy('skipping navigation keeps the shared anchor and starts Tab in the reading
 heavy('both sidebar controls stay in the header and the contents follow the current route', async () => {
   const docs = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   try {
-    await docs.goto(`${server.url.origin}/accessibility?theme=light`);
+    await docs.goto(`${server.url.origin}/accessibility`);
     const bar = docs.locator('.docs-bar');
     const left = bar.locator('#docs-open');
     const right = bar.locator('#docs-contents');
@@ -1635,7 +1638,7 @@ heavy('both sidebar controls stay in the header and the contents follow the curr
     await drawer.getByRole('link', { name: '尺寸', exact: true }).click();
     await assertHidden(drawer);
     await assertVisible(docs.locator('#example-buttons-sizes[data-anchor]'));
-    expect(new URL(docs.url()).search).toBe('?theme=light');
+    expect(new URL(docs.url()).search).toBe('');
     await docs.locator('.docs-foot-link[rel="next"]').click();
     await assertVisible(docs.locator('#toggle-title'));
   } finally {
@@ -1647,7 +1650,7 @@ heavy('a shared reference link opens at its heading and keeps the preview on nav
   const docs = await browser.newPage({ viewport: { width: 1440, height: 800 } });
   try {
     // Static hosts redirect directory indexes to a URL ending in a slash.
-    await docs.goto(`${server.url.origin}/reference/?skin=soft&theme=dark#公开类`);
+    await docs.goto(`${server.url.origin}/reference/?skin=soft#公开类`);
     await assertVisible(docs.locator('.docs-foot'));
     expect(await docs.locator('.docs-crumb-current').textContent()).toBe('Token 参考');
     const current = docs.locator('.docs-toc-link[aria-current]');
@@ -1655,11 +1658,11 @@ heavy('a shared reference link opens at its heading and keeps the preview on nav
     const scroll = docs.locator('.docs-scroll');
     expect(await scroll.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
     await docs.locator('.docs-toc-link', { hasText: 'Token' }).click();
-    await docs.waitForURL('**/reference?skin=soft&theme=dark#token');
+    await docs.waitForURL('**/reference?skin=soft#token');
     await docs.locator('.prose a[data-route="/theming"]').click();
-    await docs.waitForURL('**/theming?skin=soft&theme=dark');
+    await docs.waitForURL('**/theming?skin=soft');
     await docs.locator('.prose a[data-route="/skins"]').click();
-    await docs.waitForURL('**/skins?skin=soft&theme=dark');
+    await docs.waitForURL('**/skins?skin=soft');
     await docs.getByRole('button', { name: '高级设置' }).click();
     await docs.getByText('保留日常浅阴影').click();
     await docs.getByRole('button', { name: '获取代码' }).click();
@@ -1737,7 +1740,8 @@ pageTest('gallery search keeps fast keystrokes and restores the filter on Back',
 heavy('gallery photos follow the selected scheme and the system setting', async () => {
   const gallery = await browser.newPage({ colorScheme: 'dark' });
   try {
-    await gallery.goto(`${server.url.origin}/components?theme=light`);
+    await gallery.addInitScript(() => localStorage.setItem('snowdrop-ui:theme', 'light'));
+    await gallery.goto(`${server.url.origin}/components`);
     const photo = gallery.locator('.gallery-card img').first();
     const source = () => photo.evaluate((img: HTMLImageElement) => img.naturalWidth ? img.currentSrc : '');
     const light = await waitFor(source, (src) => src.includes('/shots/') && !src.includes('/shots/dark/'));
@@ -1911,7 +1915,7 @@ pageTest('the palette opens with the keyboard, filters, and navigates', async (p
 heavy('a missing route or search chunk leaves the current handbook usable', async () => {
   const docs = await browser.newPage({ viewport: { width: 1200, height: 800 }, reducedMotion: 'reduce' });
   try {
-    const url = `${server.url.origin}/components/buttons?theme=dark&skin=soft#Button`;
+    const url = `${server.url.origin}/components/buttons?skin=soft#Button`;
     // Every component page is one chunk now: break that chunk, not a section's.
     await docs.route('**/assets/ComponentPage-*.js', (route) => route.abort());
     await docs.goto(url);
@@ -1941,7 +1945,7 @@ heavy('a missing route or search chunk leaves the current handbook usable', asyn
 heavy('a second search in the same table stays at the focused result after the dialog closes', async () => {
   const docs = await browser.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: 'reduce' });
   try {
-    await docs.goto(`${server.url.origin}/?skin=soft&theme=dark`);
+    await docs.goto(`${server.url.origin}/?skin=soft`);
     await assertVisible(docs.locator('.docs-bar'));
     for (const name of ['AlertDialog', 'AlertDialogBackdrop']) {
       await docs.keyboard.press('Control+k');
@@ -1966,7 +1970,7 @@ heavy('a second search in the same table stays at the focused result after the d
 heavy('exact search results reveal the SDK part or token and preserve the preview', async () => {
   const docs = await browser.newPage({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' });
   try {
-    await docs.goto(`${server.url.origin}/?theme=dark&skin=soft`);
+    await docs.goto(`${server.url.origin}/?skin=soft`);
     const palette = docs.locator('.docs-search');
     const input = palette.locator('input');
     for (const name of ['Button', 'ResizableHandle', 'SwitchThumb', '--color-accent', '--control-sm']) {
@@ -1981,7 +1985,7 @@ heavy('exact search results reveal the SDK part or token and preserve the previe
       // WebKit can apply the scroll a frame or two after focus lands; the offset
       // is the assertion, not the timing, so wait for it instead of sampling once.
       await waitFor(() => target.boundingBox(), (box) => !!box && box.y < 620);
-      expect(new URL(docs.url()).search).toBe('?theme=dark&skin=soft');
+      expect(new URL(docs.url()).search).toBe('?skin=soft');
       expect(new URL(docs.url()).hash).toBe('#' + name);
       if (name === 'SwitchThumb') {
         await target.locator('summary').press('Enter');
@@ -1993,7 +1997,8 @@ heavy('exact search results reveal the SDK part or token and preserve the previe
     await scroller.evaluate((el) => { el.scrollTop = 180; });
     await docs.getByRole('button', { name: /^配色/ }).click();
     await docs.getByRole('menuitemradio', { name: '浅色' }).click();
-    await docs.waitForURL('**/reference?theme=light&skin=soft#--control-sm');
+    await assertAttribute(docs.locator('html'), 'data-theme', 'light');
+    await docs.waitForURL('**/reference?skin=soft#--control-sm');
     expect(await scroller.evaluate((el) => el.scrollTop)).toBeCloseTo(180, 0);
     await docs.keyboard.press('Control+k');
     await input.fill('--control-sm');
@@ -2002,7 +2007,7 @@ heavy('exact search results reveal the SDK part or token and preserve the previe
     await assertHidden(palette);
     await waitFor(() => docs.locator('[id="--control-sm"]').evaluate((el) => el.getBoundingClientRect().top),
       (top) => top >= 44 && top < 100);
-    expect(new URL(docs.url()).search).toBe('?theme=light&skin=soft');
+    expect(new URL(docs.url()).search).toBe('?skin=soft');
     await docs.keyboard.press('Control+k');
     await input.fill('no-such-component');
     await assertVisible(palette.locator('[data-slot="command-empty"]'));
