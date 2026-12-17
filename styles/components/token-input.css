@@ -6,14 +6,21 @@
 
   /* fields.css owns the editing surface. The contenteditable grows with its tokens. */
   [data-slot='token-input-editor'] {
+    /* One line box is 24: it centres the 14px text in the 36 control and leaves
+       4 of air between two rows of 20-high tokens — a 21.7 line box let tokens on
+       consecutive lines touch. The block padding is what centres that line box;
+       the inline padding is 8 from the outer edge, the same as a field's text
+       inset, minus the 2px reserved inner border. */
+    --_line: calc(24 * var(--ui-unit));
+
     box-sizing: border-box;
     display: block;
     inline-size: 100%;
     min-block-size: var(--control-md);
     max-block-size: calc(200 * var(--ui-unit));
-    padding: var(--space-1) calc(var(--space-3) - var(--field-border));
+    padding: calc((var(--control-md) - var(--_line) - var(--field-border) * 2) / 2) calc(var(--space-2) - var(--field-border));
     overflow-y: auto;
-    line-height: 1.55;
+    line-height: var(--_line);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
@@ -45,7 +52,10 @@
     background: var(--color-subtle);
     color: var(--color-text);
     font-size: inherit;
-    line-height: inherit;
+    /* The chip is 20 tall on a 24 line box: inheriting the editor's 24 made
+       consecutive rows of chips touch. A wrapped multi-line label wraps at the
+       same 20 leading. */
+    line-height: calc(20 * var(--ui-unit));
     white-space: normal;
     overflow-wrap: anywhere;
     cursor: default;

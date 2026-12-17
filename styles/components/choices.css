@@ -32,7 +32,7 @@
     block-size: var(--_mark);
     margin: 0;
     padding: 0;
-    border: 1px solid var(--color-field-line);
+    border: 1px solid var(--color-control-line);
     background: var(--color-surface);
     cursor: pointer;
     flex: none;
@@ -168,9 +168,13 @@
      edge and read as clipped rather than as a knob with air around it. */
   :where(.switch, [data-slot='switch']) {
     --_track-inline: calc(40 * var(--ui-unit));
+    --_track-block: calc(20 * var(--ui-unit));
     --_thumb: calc(16 * var(--ui-unit));
     --_thumb-inline: calc(22 * var(--ui-unit));
-    --_thumb-gap: calc(4 * var(--ui-unit));
+    /* The thumb is 16 in a 20 track: 2 on every side is all the room the
+       reference's 0.5-unit inset has, and it is centred vertically — a 4 top
+       inset put its bottom edge on the track's own bottom edge. */
+    --_thumb-gap: calc(2 * var(--ui-unit));
     --_thumb-start: var(--_thumb-gap);
     --_thumb-motion: var(--motion-button);
 
@@ -178,7 +182,7 @@
     appearance: none;
     position: relative;
     inline-size: var(--_track-inline);
-    block-size: calc(20 * var(--ui-unit));
+    block-size: var(--_track-block);
     margin: 0;
     padding: 0;
     border: 0;
@@ -193,7 +197,7 @@
     &.switch::after,
     & > [data-slot='switch-thumb'] {
       position: absolute;
-      inset-block-start: var(--_thumb-gap);
+      inset-block-start: calc((var(--_track-block) - var(--_thumb)) / 2);
       inset-inline-start: var(--_thumb-start);
       inline-size: var(--_thumb-inline);
       block-size: var(--_thumb);
