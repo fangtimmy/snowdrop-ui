@@ -73,8 +73,11 @@
     border-block-end: 1px solid var(--color-divider);
   }
 
+  /* A search field is as wide as the thing it searches, not as wide as the
+     panel: at 1120 the field was a 570px trough with an empty right half, and
+     the filter it belongs with sat a screen away. 280 is a name and an email. */
   .list-view-search {
-    flex: 1 1 180px;
+    flex: 0 1 calc(280 * var(--ui-unit));
     min-inline-size: 0;
     block-size: var(--control-sm);
 
@@ -91,6 +94,9 @@
     display: flex;
     flex: none;
     min-inline-size: 0;
+    /* The filter and the order are the right half of the toolbar; the search
+       keeps the left. When the row wraps, they keep the right edge. */
+    margin-inline-start: auto;
 
     & [data-slot='select-trigger'] {
       min-inline-size: calc(112 * var(--ui-unit));
@@ -144,6 +150,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* The name column starts after the avatar, so its caption does too; a heading
+     over an avatar rather than over the names reads as a fifth column. */
+  .list-view-band-caption[data-column='member'] {
+    padding-inline-start: calc(var(--control-sm) + var(--space-3));
   }
 
   /* A 16px mark gets a 24px hit box, and it is the same box in the band and in

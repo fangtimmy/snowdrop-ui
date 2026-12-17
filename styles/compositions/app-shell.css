@@ -131,8 +131,16 @@
     list-style: none;
   }
 
+  /* Four columns, not four words after a flexible name: a badge that is two
+     characters wide would otherwise pull the date on its row out of line with
+     the three-character badges above and below it. */
   .app-shell-row {
-    display: flex;
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr)
+      calc(48 * var(--ui-unit))
+      calc(88 * var(--ui-unit))
+      calc(48 * var(--ui-unit));
     align-items: center;
     gap: var(--space-2);
     min-block-size: var(--row-xs);
@@ -144,7 +152,6 @@
 
   .app-shell-row-name {
     overflow: hidden;
-    flex: 1;
     min-inline-size: 0;
     font-size: var(--text-sm);
     text-overflow: ellipsis;
@@ -153,13 +160,19 @@
 
   .app-shell-row-owner,
   .app-shell-row-date {
-    flex: none;
     color: var(--color-muted);
     font-size: var(--text-xs);
     white-space: nowrap;
   }
 
-  .app-shell-row-date { font-variant-numeric: tabular-nums; }
+  .app-shell-row-owner { justify-self: end; }
+
+  .app-shell-row .badge { justify-self: start; }
+
+  .app-shell-row-date {
+    justify-self: end;
+    font-variant-numeric: tabular-nums;
+  }
 
   .app-shell-menu,
   .app-shell-close { display: none; }
@@ -181,10 +194,22 @@
   @container app-shell (inline-size < 800px) {
     .app-shell-aside { display: none; }
     .app-shell-row-date { display: none; }
+    /* A hidden cell still holds its track: the template follows the cells, or the
+       name column keeps paying for a date nobody can see. */
+    .app-shell-row {
+      grid-template-columns:
+        minmax(0, 1fr)
+        calc(48 * var(--ui-unit))
+        calc(88 * var(--ui-unit));
+    }
   }
 
   @container app-shell (inline-size < 480px) {
     .app-shell-row-owner { display: none; }
+
+    .app-shell-row {
+      grid-template-columns: minmax(0, 1fr) calc(88 * var(--ui-unit));
+    }
   }
 
   /* Icons only: the rail keeps its column, the content keeps 200px more. */
