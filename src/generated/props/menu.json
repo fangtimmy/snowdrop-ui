@@ -430,6 +430,42 @@
       }
     ]
   },
+  "MenuItemIcon": {
+    "native": "span",
+    "props": [
+      {
+        "name": "mirror",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Flips the icon horizontally in right-to-left text, for icons that point a way, like arrows and chevrons. Icons that picture a thing, like a clock or a check, stay as they are.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: ItemIconState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: ItemIconState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<ItemIconState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: ItemIconState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
   "MenuItemIndicator": {
     "native": "span",
     "props": [
@@ -626,6 +662,192 @@
       {
         "name": "render",
         "type": "RenderProp<{}>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
+  "MenuSub": {
+    "props": [
+      {
+        "name": "loop",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether arrow keys wrap from the last item to the first.",
+        "default": "true"
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the menu is open. Pass it to control the menu."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void)",
+        "optional": true,
+        "summary": "Runs when the menu wants to open or close. `details.reason` says why, and `details.cancel()` stops it."
+      },
+      {
+        "name": "onOpenChangeComplete",
+        "type": "((open: boolean) => void)",
+        "optional": true,
+        "summary": "Runs once the menu has finished opening or closing, after any animation."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the menu starts open, when uncontrolled.",
+        "default": "false"
+      },
+      {
+        "name": "controller",
+        "type": "PopupController<any, MenuOpenChangeReason, MenuOpenOptions, string, MenuPayloadChangeReason>",
+        "optional": true,
+        "summary": "Opens, closes and inspects the menu from anywhere, and connects triggers outside it. Create one with `createMenuController()`."
+      },
+      {
+        "name": "debug",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Logs every state change with its reason to the console, in development builds."
+      },
+      {
+        "name": "delay",
+        "type": "number",
+        "optional": true,
+        "summary": "Milliseconds the pointer rests on a submenu trigger before its submenu opens.",
+        "default": "100"
+      }
+    ]
+  },
+  "MenuSubContent": {
+    "native": "div",
+    "props": [
+      {
+        "name": "side",
+        "type": "Side",
+        "optional": true,
+        "summary": "Which side of the anchor the popup opens on. Flips to the other side when there isn't room. Which side of the trigger the menu opens on. Submenus open to the side, mirrored in right-to-left layouts.",
+        "default": "\"bottom\""
+      },
+      {
+        "name": "align",
+        "type": "Align",
+        "optional": true,
+        "summary": "How the popup lines up with the anchor along that side. `start` and `end` follow the reading direction. How the menu lines up with the trigger along that side.",
+        "default": "\"start\""
+      },
+      {
+        "name": "sideOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Gap between the anchor and the popup, in pixels. Gap between the trigger and the menu, in pixels.",
+        "default": "4"
+      },
+      {
+        "name": "alignOffset",
+        "type": "number",
+        "optional": true,
+        "summary": "Shift along the anchor, in pixels. Shift along the trigger, in pixels. Submenus default to lining up their first item with the trigger."
+      },
+      {
+        "name": "collisionPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep from the viewport edges, in pixels.",
+        "default": "8"
+      },
+      {
+        "name": "arrowPadding",
+        "type": "number",
+        "optional": true,
+        "summary": "Space to keep between the arrow and the popup's corners, in pixels.",
+        "default": "6"
+      },
+      {
+        "name": "anchor",
+        "type": "string | Anchor | null",
+        "optional": true,
+        "summary": "Positions the popup against this instead of its trigger: an element, a CSS selector, a point like `{ x, y }`, or anything with `getBoundingClientRect()`. It's read on every check, so it can move. A controller's `open({ anchor })` wins for that open."
+      },
+      {
+        "name": "container",
+        "type": "Element | DocumentFragment | null",
+        "optional": true,
+        "summary": "Renders the popup into this element instead of in place, like a container inside a shadow root or an iframe. On web components, a CSS selector. Nested popups render into it too, unless they set their own."
+      },
+      {
+        "name": "finalFocus",
+        "type": "PopupFocusTarget",
+        "optional": true,
+        "summary": "Where focus goes when the menu closes while focus is inside it. `\"trigger\"` returns it to the trigger and `\"none\"` leaves it. A CSS selector, an element or a function picks a specific element.",
+        "default": "\"trigger\""
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the menu stays in the page, hidden, while closed. Its content keeps its state between opens.",
+        "default": "false"
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: MenuContentState<Payload>) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: MenuContentState<Payload>) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<MenuContentState<Payload>>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: MenuContentState<Payload>) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      }
+    ]
+  },
+  "MenuSubTrigger": {
+    "native": "div",
+    "props": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Keeps the submenu trigger focusable but stops it from opening its submenu, as the menu pattern asks. Sets `data-disabled` and `aria-disabled`."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: MenuTriggerState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: MenuTriggerState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: MenuTriggerState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<MenuTriggerState>",
         "optional": true,
         "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
       }

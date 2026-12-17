@@ -935,6 +935,41 @@ test('menu checkbox and radio items stay open', async () => {
 // The second level is a menu-content of its own (`data-nested`) opened by a row
 // that is itself a menu-trigger. The example arrives closed — the card photo is
 // the first one — so the whole path here is the one a keyboard reader takes.
+test('a submenu opens from the keyboard and closes before its menu does', async () => {
+  await open('menu', 4);
+  const frame = page.locator('#example-menu-submenu');
+  const trigger = frame.locator('[data-slot="menu-trigger"]').first();
+  const parent = frame.locator('[data-slot="menu-content"]').first();
+  const subTrigger = parent.locator('[data-slot="menu-trigger"]');
+  const sub = frame.locator('[data-slot="menu-content"][data-nested]');
+  expect(await trigger.getAttribute('aria-expanded')).toBe('false');
+
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await assertVisible(parent);
+  // Opening highlights the first row, so one ArrowDown lands on the only row
+  // with a menu of its own.
+  await page.keyboard.press('ArrowDown');
+  await assertAttribute(subTrigger, 'data-highlighted', '');
+  expect(await subTrigger.getAttribute('aria-expanded')).toBe('false');
+  await assertHidden(sub);
+
+  await page.keyboard.press('ArrowRight');
+  await assertVisible(sub);
+  await assertAttribute(subTrigger, 'aria-expanded', 'true');
+  // A disabled row reports itself inside the second level too.
+  const disabled = sub.getByRole('menuitem', { name: '归档到 2026-11-12' });
+  await assertAttribute(disabled, 'aria-disabled', 'true');
+
+  // Escape closes the level it was pressed in and hands focus back to the row
+  // that opened it; the menu around it stays open.
+  await page.keyboard.press('Escape');
+  await assertHidden(sub);
+  await assertVisible(parent);
+  await assertAttribute(subTrigger, 'aria-expanded', 'false');
+  expect(await subTrigger.evaluate((el) => el === document.activeElement)).toBe(true);
+});
+
 test('select changes its value and submits it', async () => {
   await open('select');
   const owner = page.locator('#example-select-owner');

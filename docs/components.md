@@ -208,6 +208,29 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
 
 菜单默认最小宽度为 220 个设计单位，窄屏按可用宽度收缩，高度受锚点可用空间约束。普通项最小高度 `--row-sm`，双行项用 `<span>标题<small>说明</small></span>`；`shortcut="mod+n"` 生成平台对应的按键提示，不注册业务快捷键。键盘高亮用 `data-highlighted`。复选和单选项默认保持菜单打开（`closeOnSelect={false}`），`MenuItemIndicator` 放在文字后面，勾会靠右对齐。`data-destructive` 使用危险色。
 
+二级菜单用 `MenuSub` 包住 `MenuSubTrigger` 和 `MenuSubContent`：触发行还是 `menu-trigger`（`role=menuitem`，展开时带 `data-open`），子面板还是 `menu-content`（带 `data-nested`），所以行高、权重、表面和留白都跟上一层同一套，不需要第二份样式。SDK 不画箭头，行尾那个指标由你放：用 `MenuItemIcon mirror` 包一个 `ChevronRight`，主题会让它靠右、在 16 的图标盒里画 14 的箭头，并在 RTL 下翻转。键盘是右方向键进下一层，`Esc` 只退一层并把焦点还给触发行；`forced-colors` 下展开中的触发行留一条内描边，因为底色在那里会被压成 Canvas。
+
+```tsx
+<Menu>
+  <MenuTrigger data-tone="accent">文件操作</MenuTrigger>
+  <MenuContent side="bottom" align="start" sideOffset={8}>
+    <MenuItem value="open">打开文件</MenuItem>
+    <MenuSub>
+      <MenuSubTrigger>
+        归入项目
+        <MenuItemIcon mirror><ChevronRight aria-hidden="true" /></MenuItemIcon>
+      </MenuSubTrigger>
+      <MenuSubContent>
+        <MenuItem value="design-system">设计系统</MenuItem>
+        <MenuItem value="archive" disabled>归档到 2026-11-12</MenuItem>
+      </MenuSubContent>
+    </MenuSub>
+  </MenuContent>
+</Menu>
+```
+
+什么时候用它：一个动作的目标属于固定的几个（项目、负责人、状态）时，把它折进第二层；目标清单是开放的要搜索时用 `Select` 或命令面板。
+
 ```tsx
 <Select name="owner" value={owner} onValueChange={setOwner}>
   <SelectLabel>负责人</SelectLabel>

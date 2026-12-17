@@ -11,8 +11,12 @@
     font-size: var(--text-md);
     scroll-padding-block: var(--space-1);
 
-    /* Menu triggers inside a menu open submenus, not standalone buttons. The
-       submenu's panel is a menu-content too, so it takes the same inset. */
+    /* Menu triggers inside a menu open submenus, not standalone buttons. A
+       submenu's two parts are the same slots as their root counterparts — the
+       trigger is a `menu-trigger` with `role=menuitem` and `data-open` while its
+       own panel is up, the panel is a `menu-content` with `data-nested` — so the
+       row recipe in overlay.css and the surface above already cover them. Only
+       the indicator, which the SDK leaves to the app, needs rules of its own. */
     & [data-slot='menu-trigger'] {
       box-sizing: border-box;
       justify-content: space-between;
@@ -20,6 +24,32 @@
       border: 0;
       font-family: inherit;
       text-align: start;
+    }
+
+    /* The way into the next level: a row plus one trailing indicator, which the
+       SDK leaves to the app (the reference ships a submenu indicator part). The
+       indicator is the trigger's last icon part, and it takes the row's free
+       space by itself — with the space-between above doing that job instead, a
+       leading icon would push the label into the middle of the row. */
+    & [data-slot='menu-trigger'] > [data-slot='menu-item-icon']:last-child {
+      margin-inline-start: auto;
+
+      /* A chevron is a hint, not a row icon: one step under the 16 an item's
+         icon box takes, which is what the reference draws. */
+      & > svg {
+        inline-size: var(--icon-sm);
+        block-size: var(--icon-sm);
+      }
+    }
+
+    /* An open submenu keeps its trigger marked: the row's `data-open` tint does
+       that, and forced colours flatten every tint to Canvas — so there the mark
+       is the same inset line a highlighted row draws. */
+    @media (forced-colors: active) {
+      & [data-slot='menu-trigger'][data-open] {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
     }
   }
 
@@ -31,13 +61,24 @@
     & > :not([popover]) { flex: none; }
   }
 
-  /* HeroUI sets menu labels at medium: a row is a target to scan, not body copy. */
-  :where([data-slot='menu-item'], [data-slot='menu-checkbox-item'], [data-slot='menu-radio-item']) {
+  /* HeroUI sets menu labels at medium: a row is a target to scan, not body copy.
+     A submenu trigger is a row, so it reads at the same weight. */
+  :where(
+    [data-slot='menu-item'],
+    [data-slot='menu-checkbox-item'],
+    [data-slot='menu-radio-item'],
+    [data-slot='menu-content'] [data-slot='menu-trigger']
+  ) {
     font-weight: 500;
   }
 
   /* A label and its optional second line form one flexible column. */
-  :where([data-slot='menu-item'], [data-slot='menu-checkbox-item'], [data-slot='menu-radio-item']) > span:has(> small) {
+  :where(
+    [data-slot='menu-item'],
+    [data-slot='menu-checkbox-item'],
+    [data-slot='menu-radio-item'],
+    [data-slot='menu-content'] [data-slot='menu-trigger']
+  ) > span:has(> small) {
     min-inline-size: 0;
 
     & > small {
