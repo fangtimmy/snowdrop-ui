@@ -1,0 +1,21 @@
+diff --git a/dist/components/slider/slider-api.js b/dist/components/slider/slider-api.js
+--- a/dist/components/slider/slider-api.js
++++ b/dist/components/slider/slider-api.js
+@@ -191,10 +191,15 @@
+         const rtl = isRTL(control);
+-        const at = (x, y) => valueAt(fractionAlong({ x, y }, rect, { rtl, vertical }), range());
++        const grab = pressedThumb?.getBoundingClientRect();
++        const offsetX = grab ? event.clientX - grab.left - grab.width / 2 : 0;
++        const offsetY = grab ? event.clientY - grab.top - grab.height / 2 : 0;
++        const at = (x, y) => valueAt(
++          fractionAlong({ x: x - offsetX, y: y - offsetY }, rect, { rtl, vertical }), range()
++        );
+         event.preventDefault();
+         const focused = api.internal.begin(
+-          at(event.clientX, event.clientY),
++          thumb === null ? at(event.clientX, event.clientY) : values()[thumb],
+           thumb,
+           event
+         );
+         thumbInput(focused)?.focus(pointerFocus);
+         drags.start(control, event, {

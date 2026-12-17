@@ -59,6 +59,9 @@
     "test:visual": "bunx --bun playwright test tests/visual.ts",
     "test:visual:update": "bunx --bun playwright test tests/visual.ts --update-snapshots"
   },
+  "patchedDependencies": {
+    "@ui-sdk/core@0.1.0-beta.25": "patches/@ui-sdk%2Fcore@0.1.0-beta.25.patch"
+  },
   "peerDependencies": {
     "@ui-sdk/core": ">=0.1.0-beta.16 <0.2.0",
     "@ui-sdk/react": ">=0.1.0-beta.16 <0.2.0",
