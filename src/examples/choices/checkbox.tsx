@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 export const meta = {
-  order: 1,
+  order: 4,
   label: '复选',
   note: '勾选、半选、未选和禁用四个状态；半选表示“选了一部分”。',
 };
