@@ -18,7 +18,7 @@ bun add snowdrop-ui @ui-sdk/react @ui-sdk/core
 @import 'snowdrop-ui/styles.css';
 ```
 
-`styles.css` 已声明层顺序 `ui-sdk, tokens, base, components, compositions`。未分层的普通样式优先于层内的普通样式。不要同时加载 SDK 默认主题 `@ui-sdk/core/web.css`。
+`styles.css` 已声明层顺序 `ui-sdk, tokens, base, primitives, components, compositions`。未分层的普通样式优先于层内的普通样式。不要同时加载 SDK 默认主题 `@ui-sdk/core/web.css`。
 
 在 `index.html` 中给 `<html>` 加上 `data-ui`，让浮层也能用到组件样式。即使没有 `data-ui`，主题也会重置 `html` 和 `body` 的外边距与高度。
 

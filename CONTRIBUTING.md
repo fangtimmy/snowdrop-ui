@@ -47,10 +47,10 @@ CI 的 `browsers` 矩阵跑 firefox 和 webkit；`visual` 只在有 Linux 基线
 
 ## 样式分层与文件约定
 
-`styles/index.css` 声明五层，顺序固定：
+`styles/index.css` 声明六层，顺序固定：
 
 ```css
-@layer ui-sdk, tokens, base, components, compositions;
+@layer ui-sdk, tokens, base, primitives, components, compositions;
 ```
 
 | 层 | 文件 | 内容 |
@@ -58,6 +58,7 @@ CI 的 `browsers` 矩阵跑 firefox 和 webkit；`visual` 只在有 Linux 基线
 | `ui-sdk` | `styles/base.css` | 兼容 SDK 原始层级的兜底规则 |
 | `tokens` | `styles/tokens.css` | 颜色、字号、间距、圆角、控件高度、动效、阴影、层级 |
 | `base` | `styles/base.css` | `[data-ui]` 根范围、基础重置、隐藏规则 |
+| `primitives` | `styles/primitives/*.css` | 表面、列表与行、字段、选择标记、选择条、菜单栏、树行与竖轨 |
 | `components` | `styles/components/*.css` | 每个 SDK 部件一份样式 |
 | `compositions` | `styles/compositions/*.css` | toolbar、panel、notice、empty-state、segmented 等固定结构 |
 
@@ -109,6 +110,7 @@ styles/
   base.css             根范围、隐藏规则、基础重置
   flat.css             兼容别名；不声明规则
   skins/               只含变量覆盖的可选外观
+  primitives/          多个部件共用的视觉规则
   components/          每个 SDK 部件一份样式
   compositions/        toolbar、panel、notice、empty-state、segmented 等结构
 motion/
@@ -152,7 +154,11 @@ git tag vX.Y.Z && git push github vX.Y.Z
 
 每个组件一个 `src/sections/<id>.tsx`，里面**只有** `export const meta = { id, group, order, title, note }`：这一页叫什么、属于哪一组、排第几。示例不写在这里。
 
-示例是文件：`src/examples/<id>/<slug>.tsx`，一个示例一个文件，导出 `meta = { order, label, note }` 和默认组件。文件自包含（只 import `react`、`@ui-sdk/react/*`、`lucide-react`），页面渲染它，并在「代码」里显示**同一个文件**（去掉 `meta` 后），所以预览和代码不可能对不上。`order: 1` 的那个也是卡片墙缩略图的拍摄对象。
+顶栏和侧栏图标用 `kubai-icons-react/duotone`。正文、示例工具栏、示例内容和模板里的图标都用 `kubai-icons-react/line`。给图标加 `trigger="auto"`，让交互由所在的按钮或链接触发，避免 SVG 单独占用键盘焦点。
+
+示例是文件：`src/examples/<id>/<slug>.tsx`，一个示例一个文件，导出 `meta = { order, label, note }` 和默认组件。文件自包含（只 import `react`、`@ui-sdk/react/*`、`kubai-icons-react/line`），页面渲染它，并在「代码」里显示**同一个文件**（去掉 `meta` 后），所以预览和代码不可能对不上。`order: 1` 用来拍摄组件总览的缩略图。「用法」默认使用第一个示例，需要单独演示一个控件时可加 `order: 0` 的用法文件。
+
+需要实时调节时，在默认导出的函数参数里解构可选属性，给出字面量默认值和内联类型，例如 `function Toolbar({ compact = false }: { compact?: boolean })`。支持布尔值、字符串或数字字面量的联合类型。构建时从源码提取选项，读者调节后，页面把选择写回可复制代码里的默认值。
 
 Vite 插件（`scripts/section-metadata.ts`）从这些对象字面量和示例里的 SDK 导入中提取导航、卡片和属性表信息。侧栏、搜索、总览和单页共用这一份记录。写新示例前先读 `AGENTS.md` 的示例规则。
 
@@ -160,7 +166,7 @@ Vite 插件（`scripts/section-metadata.ts`）从这些对象字面量和示例�
 
 用 `PAGES_BASE=/snowdrop-ui/ bun run build:pages` 复现部署构建。每个已知路径都有自己的 `index.html` 和页面标题，直接访问和刷新都能返回 HTTP 200。静态入口、侧栏和搜索共用页面与示例清单。
 
-组件总览的缩略图不是手截图：`bun run shots` 构建后开一条只渲染「该 section 第一个示例」的 `/shot/<id>` 路由，用 Chromium 把它截成 720×480 的 JPEG 放进 `public/shots/`。改示例就要重新跑一次并提交；图来自同一个示例文件，所以不会描述一个已经不存在的组件。
+更新首个示例或组件样式后，先构建手册，再执行 `bun run shots`。Chromium 在 `/shot/<id>` 取景，按 720×480 的画幅以 2× 像素分别拍摄浅色和深色 JPEG。浅色图在 `public/shots/`，深色图在 `public/shots/dark/`。总览按当前配色加载对应的一张。
 
 ## 属性表是生成的
 

@@ -2,16 +2,21 @@
 
 外观由本包的样式提供，交互、真实状态和浮层定位来自 UI SDK。样式按视觉家族组织，共享的配方在 [视觉原语与家族](architecture.md) 里登记；下面按家族列出标记写法、公开类名、`data-*` 取值和当前尺寸，token、公开类汇总和 `data-slot` 清单见 [样式参考](reference.md)。
 
-| 家族 | 在手册里相邻的页面 | 共享的原语 |
+| 家族 | 在手册里相邻的页面 | 相关样式 |
 | --- | --- | --- |
-| 动作 | 按钮、开关按钮、标签、工具栏 | button / badge / toggle |
-| 选择与菜单 | 分段控制、标签页、菜单、菜单栏、导航菜单、命令 | selection-strip / menu-bar / surface |
-| 字段 | 表单字段、字段、选择控件、滑块、日期、选择器、组合框、自动补全、列表框、数字/密码/标记/验证码输入、文件上传、取色器、图片裁剪 | field / choice-mark / surface |
-| 浮层与层级 | 浮层、对话框、抽屉、悬停卡片、折叠、树、可拖拽分栏、面板与设置、时间线、轮播、滚动区、分隔线 | surface / menu-bar / tree-row / rail |
-| 反馈与数据 | 通知、提示条、空状态、进度、度量条、评分、头像、表格、分页、瀑布流时间轴、指标卡、小组件面板、图表、列表视图 | progress / surface |
-| 模板 | 应用外壳、顶栏、侧栏、看板、卡片网格、步骤条、发布面板、设置页、日程、批量操作条、文件树、会话 | compositions |
+| 基础 | 颜色与尺度、排版 | tokens |
+| 动作 | 按钮、开关按钮、工具栏 | button / toggle |
+| 输入 | 文本输入与输入组、表单与校验、数字输入、密码、验证码、行内标记输入、文件上传、图片裁剪 | field |
+| 选择 | 选择控件、分段控制、滑块、选择器、组合框、自动补全、列表框、取色器 | choice-mark / selection-strip / field / collection |
+| 日期与时间 | 日历与日期选择、日程 | field / surface |
+| 导航与菜单 | 标签页、菜单、菜单栏、导航菜单、命令、分页 | selection-strip / menu-bar / surface / collection |
+| 浮层 | 弹出面板与提示、对话框、抽屉、悬停卡片 | surface |
+| 布局与层级 | 面板与设置、折叠、树、可拖拽分栏、轮播、滚动区、分隔线 | surface / tree-row |
+| 反馈 | 通知、提示条、空状态、进度、度量条、评分 | progress / surface |
+| 数据展示 | 标签、头像、表格、时间线、瀑布流时间轴、指标卡、小组件面板、图表、列表视图 | choice-mark / rail |
+| 模板 | 应用外壳、顶栏、侧栏、看板、卡片网格、步骤条、发布面板、设置页、批量操作条、文件树、会话 | compositions |
 
-这里的代码展示局部结构。需要完整可运行的示例时，打开[组件总览](https://fangtimmy.github.io/snowdrop-ui/components)。按 ⌘K 或 Ctrl+K 搜索部件名（如 `SwitchThumb`）或变量名（如 `--control-sm`），回车跳到对应定义。
+在[组件总览](https://fangtimmy.github.io/snowdrop-ui/components)选择组件。先用「用法」右上角的调节按钮试参数，再切到「代码」复制当前配置。长代码可以在原位滚动或展开。带图标的示例使用 `kubai-icons-react/line`。按 ⌘K 或 Ctrl+K 搜索部件名（如 `SwitchThumb`）或变量名（如 `--control-sm`），回车跳到对应定义。
 
 ## 表单与输入
 
@@ -104,7 +109,7 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 
 - 轨道是这一族里唯一粗的一条：进度和度量条只报读数、永远从一端长满，滑块是被拖的控件，把手要坐进轨道里；颜色、胶囊圆角和刻度仍与它们同一套。轨道两端各留半个把手的透明边框（14 个设计单位），可见的轨道只画中间那段：SDK 的 `edge` 对齐把把手中心映射到这段行程上，填充按同一条可见轨道算百分比，所以把手中心与蓝条端点始终重合。
 - `thumbAlignment="edge"` 让把手在 0 和 100 时留在轨道内；默认的 `center` 让把手中心对准值，两端会各伸出一半。
-- 刻度不是 SDK 部件：`.slider-marks` 是等分三列的图例，首尾贴轨道两端，所以 0 / 50 / 100 正好落在刻度上。别的刻度数要自己定位；竖向的刻度没有样式，竖轨用读数表达大小。
+- 横向等距刻度用 `.slider-marks` 包住一组 `.slider-mark`。首尾刻度的中心对准把手行程两端，中间按数量均分。竖向滑块用读数表达大小。
 - 读数和标签同一档（`--text-md`、500、等宽数字）；键盘焦点是把手内 1px 的一条线，不画外扩光圈。
 - `orientation="vertical"` 把同一套部件竖起来：轨道 20 宽、把手 20 × 28、内芯 14 × 24，底部是最小值、`ArrowUp` 加值。列宽由容器给（手册的示例给 96），读数在上、名字在下；容器不给高度时列自己站 160，因为一根没有行程的轨道不是控件。
 
@@ -229,7 +234,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuShort
     <MenuSub>
       <MenuSubTrigger>
         归入项目
-        <MenuItemIcon mirror><ChevronRight aria-hidden="true" /></MenuItemIcon>
+        <MenuItemIcon mirror><ChevronRight trigger="auto" /></MenuItemIcon>
       </MenuSubTrigger>
       <MenuSubContent>
         <MenuItem value="design-system">设计系统</MenuItem>
@@ -421,7 +426,7 @@ import { Progress, ProgressTrack, ProgressIndicator } from '@ui-sdk/react/progre
 ```
 
 - 表头 `--row-sm`，行高默认 `--row-lg`；`data-density="compact"` 收紧到 `--row-xs`。中性外壳内表体共用四角，单元格左右内边距 `--space-4`，勾选列与第一列共用同一条 16 的内边距。
-- 选中行默认是一道中性灰的横带；整屏都在做批量操作时，在 `<table>` 上加 `data-selection="accent"` 换成主题色。`forced-colors` 下选中行改用轮廓，所以用复选框选中的行同样可见。
+- 选中行读取 `--color-table-selection`，默认为中性灰。给单张表加 `data-selection="accent"` 可以使用主题选中色。强制颜色模式通过行内描边标明选择。
 - `data-sticky` 让表头吸附在 `.table-frame` 的滚动区域顶部；需要给容器高度或放在页面滚动位置才会出现滚动。
 - 勾选行内的 `.checkbox` 会自动高亮整行（`:has()`）；没有复选框时也可以用 `data-selected="true"` 标记当前行。
 - `.table-check`、`.table-num`、`.table-actions` 分别处理选择列、数字列和行操作列；数字列右对齐并使用等宽数字。
@@ -497,11 +502,11 @@ import { Progress, ProgressTrack, ProgressIndicator } from '@ui-sdk/react/progre
 路径导航不需要额外的 React 组件。用 `.breadcrumbs` 排列上级链接、装饰性图标和当前位置；放进栏顶时沿用 `.navbar-path-parent` 和 `.navbar-page` 收窄长文本。
 
 ```tsx
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'kubai-icons-react/line';
 
 <nav className="breadcrumbs" aria-label="当前位置">
   <a href="/projects">项目</a>
-  <ChevronRight aria-hidden="true" />
+  <ChevronRight trigger="auto" />
   <span aria-current="page">设计系统</span>
 </nav>
 ```
@@ -545,7 +550,7 @@ toaster.success('设置已保存', {
 });
 ```
 
-- 区域在应用根部放一次；`side` / `align` 决定贴边位置，宽度最多 360px。
+- 区域在应用根部放一次，`side` 和 `align` 决定贴边位置。要把消息保留在通知历史里，用 `<div className="toast-copy" data-type="success"><strong>设置已保存</strong><p>工作区设置已同步。</p></div>`。
 - 类型通过 `data-type` 暴露为左侧 6px 圆点（`success`、`info`、`warning`、`error`、`loading`），标题和说明保持中性文字色。
 - 堆叠、悬停或聚焦暂停、Escape、划动关闭和屏幕阅读器播报都由 SDK 负责；默认最多同时显示 3 条。
 
@@ -676,9 +681,23 @@ function Workspace() {
 | `chat` | 会话：同一个人连发的几条算一段，日期一条线，引用带出处，输入区 ⌘↵ 发送 |
 | `agenda` | 一周或一天的时间网格：按开始时间和时长安放日程，重叠并排、全天事件、当前时间线 |
 
-块页面上的「源码」显示的就是那个文件本身（不是挂载它的五行示例）。块的类名是 `.<块名>` 与 `.<块名>-部位`，尺寸只读 token，变体用 props 和 `data-*`，只改结构或密度，不换颜色。
+在块页面切到「代码」即可复制完整的模板文件。右侧参数用于试用不同的调用方式。块的类名是 `.<块名>` 与 `.<块名>-部位`，尺寸只读 token，变体用 props 和 `data-*`，只改结构或密度，不换颜色。
 
-日程（`templates/blocks/agenda.tsx`）不是新原语，是一张按时间摆放的网格：左侧时间槽、每天一列、顶部全天条，日程由数据里已有的开始时间和时长安放。同一天重叠的两场各占半列（`--agenda-lane` / `--agenda-lanes`）；已拒绝的日程留在原位、虚线并划掉，已结束的压暗；当前时间是一条贯穿当天的线。`view="day"` 只有一列，`view="week"` 显示一周；窄框里列有最小宽度，横向滚动而不是把七天叠起来。它不拖拽——抓手和抓取光标是提示，移动日程交给调用方。
+安排发布窗口、找出会议冲突时，用日程块。复制 [agenda.tsx](../templates/blocks/agenda.tsx) 到项目，用 `view="week"` 看跨天安排，用 `view="day"` 看同一天的重叠会议。
+
+```tsx
+import { useState } from 'react';
+import Agenda, { week } from './agenda';
+
+export default function Schedule() {
+  const [events, setEvents] = useState(week);
+  return <Agenda date="2026-11-12" events={events} onEventsChange={setEvents} />;
+}
+```
+
+传入 `defaultEvents` 可以让块自行保存本次编辑，传入 `events` 和 `onEventsChange` 可以在父组件接收完整日程。单独传 `events` 时只读，`onOpenEvent` 可接管已有日程的打开操作。
+
+新建或打开一条日程可以修改日期、全天状态和时间，删除需要再次确认。工作时间为 08:00 至 18:00。桌面拖动按 15 分钟吸附并保留时长，键盘和触屏可在对话框精确修改。全天事件排在顶部，同时段会议按列并排，窄屏可沿日期横向滚动。
 
 会话（`templates/blocks/chat.tsx`）按工作线程排版，不画气泡：同一个人连发的几条合成一段，只有一个头像和一次名字，后来几句对齐正文列；跨天的第一条前面是一条日期线（`2026-11-12 周四`），未读处的线用品牌色。引用不是卡片，是一条 2px 的边线加「谁：哪一句」的一行摘要，超过一行截断，输入区的待发送引用是同一个形状——所以引用和正文一眼能分开，又不占一张卡的高度。附件是一行：32 的图标块、文件名、`CSV · 48 KB · 33,120 次调用` 和下载按钮。每一段行尾的两个操作（引用、更多菜单）平时收起，指针落在这一段或键盘进来时才出现；面板窄于 480 时引用让位，只留更多。`variant="compact"` 去掉头像、正文降到 12px，给侧栏用。正文列固定 420，面板最宽 600——再宽就只是多出空白，行尾的操作会漂到离字很远的地方。发送是数据变化：草稿变成下一条消息、带上待发送的引用、清空输入区和引用条。
 

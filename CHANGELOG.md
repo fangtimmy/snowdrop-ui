@@ -4,8 +4,11 @@
 
 ### 架构
 
-- **视觉原语层。** 样式链变成 tokens → base → primitives → components → compositions：`styles/primitives/` 里是 surface、field、choice-mark、selection-strip、menu-bar、tree-row、rail 七份配方，各自拥有一类视觉决定。组件表只留 SDK slot 适配与属于自己的几何：`overlay.css` 的表面与行、`fields.css` / `field.css` 的字段外壳、`tree.css` 的树行已移入原语（旧文件保留注释入口）；combobox / autocomplete / select / trigger-menu 的弹出面板尺寸、留白、上限、列表与空态合并到 surface；导航菜单面板、对话框、抽屉、toast 的背景/阴影/圆角由 surface 统一；combobox / autocomplete / select 的下拉箭头旋转与 `Select` 搜索框字段样式合到 field；Tabs `primary` 与 SegmentedControl 共用选择条的轨道、单元格和滑动胶囊；Menubar 与 NavigationMenu 的触发器状态共用 `menu-bar.css`；树的复选框复用表单的选择标记；Timeline 与纵向 Stepper 共用竖轨节奏。
-- **文档按视觉家族重排。** 手册分组改为 动作 / 选择与菜单 / 字段 / 浮层与层级 / 反馈与数据 / 模板，相关部件相邻；新增「视觉原语」页（`docs/architecture.md`）写明四层、每份原语的 owner 与明确不合并的语义边界，`docs/components.md` 开头加家族索引，`docs/design-rules.md` 与 `AGENTS.md` 登记 owner 规则。
+- 手册从发布入口读取层序。八份原语统一视觉规则，其中 `surface` 处理表面和动效，`collection` 处理菜单与列表，`selection-strip` 统一分段控件和标签页的状态。
+- 修正同时指定多个宽度时对照脚本复用第一个视口的问题。卡片墙按实际可见内容取景，浅色、深色和跟随系统三种设置都会加载相应配色的缩略图。
+- 手册按 11 个家族组织，66 个页面都提供可调节的主示例。预览与代码原位切换，代码可展开和复制。重做总览卡片和属性列表，顶栏和侧栏用双色图标，正文用线性图标。手册与组件页共用语法高亮、页内目录和翻页导航。
+- 皮肤工坊增加 6 组真实示例，直接在组件页预览草稿。复选框圆角和表格选中行可分别设置。
+- 日程支持新建、编辑、拖动改期和确认删除。表单演示保存失败与重试，表格支持跨筛选勾选、排序、撤销删除和 CSV 导出。
 
 ### 组件
 
