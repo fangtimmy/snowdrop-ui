@@ -118,6 +118,18 @@
     font-size: var(--text-xs);
   }
 
+  /* The two parents of the page are links, drawn as the bar's ghost buttons:
+     the library name goes home and 组件 goes to the component wall. The page
+     itself is the current one and stays text. */
+  .docs-crumb {
+    flex: none;
+    padding-inline: var(--space-2);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    text-decoration: none;
+  }
+
   .docs-crumb-current {
     min-inline-size: 0;
     overflow: hidden;
@@ -232,7 +244,7 @@
      reader knows which site they are on, not which component they opened. */
   @media (width <= 640px) {
     .docs-crumb-root,
-    .docs-crumb-slash {
+    .docs-crumb-root + .docs-crumb-slash {
       display: none;
     }
   }

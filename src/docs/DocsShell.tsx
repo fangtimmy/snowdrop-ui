@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { Button } from '@ui-sdk/react/button';
 import { Resizable, ResizableHandle, ResizablePanel } from '@ui-sdk/react/resizable';
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
@@ -54,21 +54,107 @@ function revealAnchor(scroller: HTMLElement, target: HTMLElement, focus: boolean
   requestAnimationFrame(() => requestAnimationFrame(check));
 }
 
+/** Scroll positions of visited history entries, so Back returns to the line the
+ *  reader left rather than the top of the page. The session copy survives a
+ *  reload; the map is the same data without paying JSON on every scroll. */
+const scrollMemory = new Map<string, number>();
+function rememberScroll(key: string, top: number) {
+  scrollMemory.set(key, top);
+  try {
+    sessionStorage.setItem(`docs-scroll:${key}`, String(top));
+  } catch {
+    // A private window can refuse storage; the in-memory copy still works.
+  }
+}
+function recallScroll(key: string) {
+  const memory = scrollMemory.get(key);
+  if (memory !== undefined) return memory;
+  try {
+    const stored = sessionStorage.getItem(`docs-scroll:${key}`);
+    if (stored !== null) return Number(stored);
+  } catch {
+    // Same as above.
+  }
+  return undefined;
+}
+
+/** The page body is lazy, so the scrollable height arrives after the route
+ *  does: keep trying for a moment while the content fills in. */
+function restoreScroll(scroller: HTMLElement, top: number) {
+  let done = false;
+  let attempts = 0;
+  const apply = () => {
+    if (done) return;
+    scroller.scrollTop = top;
+    if (Math.abs(scroller.scrollTop - top) < 1 && scroller.scrollHeight >= top + scroller.clientHeight) {
+      done = true;
+      return;
+    }
+    attempts += 1;
+    if (attempts < 120) requestAnimationFrame(apply);
+  };
+  apply();
+}
+
 /** A deep link may arrive before its lazy route or props table does. */
 function useScrollToAnchor() {
-  const { pathname, hash, key, search } = useLocation();
+  const { pathname, hash, search, key } = useLocation();
+  const navigation = useNavigationType();
   const previous = useRef({ pathname, hash, search, key });
+  const activeKey = useRef(key);
+
+  // Record where the reader is in this history entry as they scroll; Back and
+  // Forward later read it under the same key.
+  useEffect(() => {
+    activeKey.current = key;
+    const scroller = document.getElementById('docs-content');
+    if (!scroller) return;
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        // While a lazy route loads, its Suspense fallback makes the scroller
+        // shorter than its frame and the browser clamps scrollTop to 0; that is
+        // not the reader moving to the top, so it must not be remembered.
+        if (scroller.scrollHeight > scroller.clientHeight) {
+          rememberScroll(activeKey.current, scroller.scrollTop);
+        }
+      });
+    };
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      scroller.removeEventListener('scroll', onScroll);
+    };
+  }, [key]);
+
   useLayoutEffect(() => {
     const last = previous.current;
     previous.current = { pathname, hash, search, key };
     const previewOnly = last.pathname === pathname && last.hash === hash && last.search !== search;
     const scroller = document.getElementById('docs-content');
     if (!scroller) return;
+    // The scroll we are leaving was the last one of the previous entry. Capture
+    // it before anything below resets the scroller; a passive-effect cleanup
+    // would run after the reset and record 0 instead.
+    if (last.key !== key && !previewOnly && scroller.scrollHeight > scroller.clientHeight) {
+      rememberScroll(last.key, scroller.scrollTop);
+    }
     if (!hash) {
-      if (!previewOnly) {
-        scroller.scrollTop = 0;
-        if (last.key !== key) focusReadingTarget(scroller);
+      if (previewOnly) return;
+      // Back / Forward: a history entry the reader has already been to comes
+      // back at the offset they left it, not at the top.
+      if (navigation === 'POP' && last.key !== key) {
+        const saved = recallScroll(key);
+        if (saved !== undefined) {
+          restoreScroll(scroller, saved);
+          if (last.key !== key) focusReadingTarget(scroller);
+          return;
+        }
       }
+      scroller.scrollTop = 0;
+      if (last.key !== key) focusReadingTarget(scroller);
       return;
     }
     let id: string;
@@ -95,7 +181,7 @@ function useScrollToAnchor() {
       observer.disconnect();
       if (active) delete active.dataset.anchor;
     };
-  }, [pathname, hash, search, key]);
+  }, [pathname, hash, search, key, navigation]);
 }
 
 /** The page's own footer: where to go next, in sidebar order. */
@@ -143,7 +229,7 @@ function TopBar({
   label: string;
 }) {
   const [theme, setTheme] = useTheme();
-  const { pathname } = useLocation();
+  const { pathname, search: query } = useLocation();
   const component = pathname.startsWith('/components/') ? sectionById(pathname.split('/')[2] ?? '') : undefined;
   const current = PAGES.find((item) => item.path === pathname);
   const title = component?.title ?? current?.label ?? '手册';
@@ -170,13 +256,35 @@ function TopBar({
         )}
       </span>
       <nav className="docs-crumbs" aria-label="位置">
-        <span className="docs-crumb-root">Snowdrop UI</span>
+        <Button
+          className="docs-crumb docs-crumb-root"
+          data-size="sm"
+          data-variant="ghost"
+          render={<Link to={{ pathname: '/', search: query }} />}
+        >
+          Snowdrop UI
+        </Button>
         <span className="docs-crumb-slash" aria-hidden="true">
           /
         </span>
-        <span className="docs-crumb-current">
-          {component ? `组件 / ${component.title}` : (current?.label ?? '手册')}
-        </span>
+        {component ? (
+          <>
+            <Button
+              className="docs-crumb docs-crumb-group"
+              data-size="sm"
+              data-variant="ghost"
+              render={<Link to={{ pathname: '/components', search: query }} />}
+            >
+              组件
+            </Button>
+            <span className="docs-crumb-slash" aria-hidden="true">
+              /
+            </span>
+            <span className="docs-crumb-current">{component.title}</span>
+          </>
+        ) : (
+          <span className="docs-crumb-current">{current?.label ?? '手册'}</span>
+        )}
       </nav>
       <span className="grow" />
       {search}
