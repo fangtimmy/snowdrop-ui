@@ -1,17 +1,29 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Avatar, AvatarFallback } from '@ui-sdk/react/avatar';
 import { Button } from '@ui-sdk/react/button';
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu';
 import { Textarea } from '@ui-sdk/react/textarea';
-import { FileText, MessageSquare, Paperclip } from 'lucide-react';
+import {
+  Copy,
+  Download,
+  FileText,
+  MessageSquare,
+  MoreHorizontal,
+  Paperclip,
+  Pin,
+  Quote,
+  Trash2,
+  X,
+} from 'lucide-react';
 
 /**
  * A conversation around a release: the log, who is typing, and the composer.
  *
  * The messages are state, not markup, because sending is real — the typed text
- * becomes the next message and clears the field. Everything else here is layout:
- * the log hugs its bottom edge and starts at the newest message, the composer
- * keeps the control ladder, and the typing line disappears while the
- * conversation is empty.
+ * becomes the next message, quoting carries the line it answers, and both clear
+ * the field. The log reads like a work thread rather than a chat app: one avatar
+ * per run of messages from the same person, days divided by a rule, and quiet
+ * about who wrote what until you hover a line.
  */
 
 interface Message {
@@ -19,11 +31,34 @@ interface Message {
   author: string;
   initials: string;
   time: string;
+  day: string;
   body: string;
   /** Written by the person looking at the page. */
   mine?: boolean;
+  quote?: { author: string; body: string };
   attachment?: { name: string; meta: string };
 }
+
+interface Run {
+  author: string;
+  initials: string;
+  mine?: boolean;
+  /** A run always has a first message; that is what makes it a run. */
+  messages: [Message, ...Message[]];
+}
+
+type Row = { kind: 'day'; day: string } | { kind: 'run'; run: Run };
+
+const yesterday: Message[] = [
+  {
+    id: 'h1',
+    author: '吴桐',
+    initials: '吴',
+    time: '17:40',
+    day: '2026-11-11',
+    body: '灰度名单我按工作区排好了，设置页那边等图标定稿再动。',
+  },
+];
 
 const thread: Message[] = [
   {
@@ -31,49 +66,101 @@ const thread: Message[] = [
     author: '林知',
     initials: '林',
     time: '10:02',
+    day: '2026-11-12',
     body: '发布面板今晚 22:00 冻结，明天 09:30 上线。冻结前只剩两件事：token 用量报表的空态，和图标尺寸的复核。',
   },
   {
     id: 'm2',
-    author: '陈默',
-    initials: '陈',
-    time: '10:04',
-    body: '图标尺寸我下午补。--icon-sm 从 14 换到 16 的话所有列表都要重排，我倾向只在侧栏用 16。',
+    author: '林知',
+    initials: '林',
+    time: '10:03',
+    day: '2026-11-12',
+    body: '冻结窗口内只合 bugfix，别顺手把报表的样式动到列表里。',
   },
   {
     id: 'm3',
+    author: '陈默',
+    initials: '陈',
+    time: '10:04',
+    day: '2026-11-12',
+    body: '图标尺寸我下午补。--icon-sm 从 14 换到 16 的话所有列表都要重排，我倾向只在侧栏用 16。',
+    quote: { author: '林知', body: '冻结前只剩两件事：token 用量报表的空态，和图标尺寸的复核。' },
+  },
+  {
+    id: 'm4',
     author: '周野',
     initials: '周',
     time: '10:11',
+    day: '2026-11-12',
     body: '用量报表加好了：配额过 80% 走 warning，过 100% 直接拦住发送。附件是昨天导出的数据。',
     attachment: { name: '发布面板-用量导出-2026-11-12.csv', meta: 'CSV · 48 KB · 33,120 次调用' },
   },
   {
-    id: 'm4',
+    id: 'm5',
     author: '林知',
     initials: '林',
     time: '10:26',
-    body: '好。冻结窗口内只合 bugfix，设计评审挪到 21:00 之前，吴桐今天在发布面板那边。',
+    day: '2026-11-12',
+    body: '好。设计评审挪到 21:00 之前，吴桐今天在发布面板那边。',
   },
 ];
 
+const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+/** 2026-11-12 周四 — a day rule names the day once, above its first message. */
+function dayLabel(day: string) {
+  const [year = 2026, month = 1, date = 1] = day.split('-').map(Number);
+  return `${day} ${weekdays[new Date(Date.UTC(year, month - 1, date)).getUTCDay()]}`;
+}
+
+/**
+ * One pass over the log: a rule where the day changes, and a new run only when
+ * the author changes — two lines from the same person share one avatar, except
+ * across midnight, where the rule already says who is speaking again.
+ */
+function rows(messages: Message[]): Row[] {
+  const list: Row[] = [];
+  let day = '';
+  for (const message of messages) {
+    if (message.day !== day) {
+      list.push({ kind: 'day', day: message.day });
+      day = message.day;
+    }
+    const tail = list.at(-1);
+    if (tail?.kind === 'run' && tail.run.author === message.author) tail.run.messages.push(message);
+    else
+      list.push({
+        kind: 'run',
+        run: { author: message.author, initials: message.initials, mine: message.mine, messages: [message] },
+      });
+  }
+  return list;
+}
+
 export interface ChatBlockProps {
-  /** `thread` keeps an avatar and a name per message; `compact` is the same thread in a side panel. */
+  /** `thread` keeps the panel at its column width; `compact` is the same thread in a side panel. */
   variant?: 'thread' | 'compact';
   /** A conversation with nothing in it yet. */
   empty?: boolean;
   /** Who is typing. `null` hides the line. */
   typing?: string | null;
+  /** The first message the reader has not seen; a rule is drawn above it. */
+  unread?: string;
+  /** A day of history above the thread, so the day rule has something to divide. */
+  history?: boolean;
 }
 
 export default function ChatBlock({
   variant = 'thread',
   empty = false,
   typing = '陈默',
+  unread,
+  history = false,
 }: ChatBlockProps) {
   const [messages, setMessages] = useState(thread);
   const [draft, setDraft] = useState('');
-  const composer = useRef<HTMLFormElement>(null);
+  const [replyTo, setReplyTo] = useState<{ author: string; body: string } | null>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLOListElement>(null);
 
   // A conversation is read from its newest line: it opens scrolled all the way
@@ -83,16 +170,41 @@ export default function ChatBlock({
     if (element) element.scrollTop = element.scrollHeight;
   }, [messages.length]);
 
-  function send(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function send() {
     const body = draft.trim();
     if (!body) return;
     setMessages((current) => [
       ...current,
-      { id: `sent-${current.length}`, author: '你', initials: '你', time: '现在', body, mine: true },
+      {
+        id: `sent-${current.length}`,
+        author: '你',
+        initials: '你',
+        time: '现在',
+        day: current.at(-1)?.day ?? '2026-11-12',
+        body,
+        mine: true,
+        quote: replyTo ?? undefined,
+      },
     ]);
     setDraft('');
+    setReplyTo(null);
   }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    send();
+  }
+
+  // The composer sends on ⌘↵ and leaves plain ↵ to the textarea, so a long
+  // answer can still have paragraphs.
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      send();
+    }
+  }
+
+  const all = history ? [...yesterday, ...messages] : messages;
 
   return (
     <div className="chat" data-variant={variant}>
@@ -105,7 +217,7 @@ export default function ChatBlock({
             <Button
               data-size="sm"
               data-variant="primary"
-              onClick={() => composer.current?.querySelector('textarea')?.focus()}
+              onClick={() => composer.current?.focus()}
             >
               写第一条消息
             </Button>
@@ -113,29 +225,107 @@ export default function ChatBlock({
         </div>
       ) : (
         <ol className="chat-log" aria-label="会话消息" ref={log}>
-          {messages.map((message) => (
-            <li className="chat-message" key={message.id} data-mine={message.mine || undefined}>
-              <Avatar data-size="xs" className="chat-avatar">
-                <AvatarFallback>{message.initials}</AvatarFallback>
-              </Avatar>
-              <div className="chat-body">
-                <p className="chat-meta">
-                  <span className="chat-author">{message.author}</span>
-                  <span className="chat-time">{message.time}</span>
-                </p>
-                <p className="chat-text">{message.body}</p>
-                {message.attachment && (
-                  <figure className="chat-attachment">
-                    <span className="chat-attachment-icon"><FileText aria-hidden="true" /></span>
-                    <figcaption className="chat-attachment-copy">
-                      <span className="chat-attachment-name">{message.attachment.name}</span>
-                      <span className="chat-attachment-meta">{message.attachment.meta}</span>
-                    </figcaption>
-                  </figure>
+          {rows(all).map((row) =>
+            row.kind === 'day' ? (
+              <li className="chat-day" key={`day-${row.day}`}>
+                <span>{dayLabel(row.day)}</span>
+              </li>
+            ) : (
+              <li className="chat-run" key={row.run.messages[0].id} data-mine={row.run.mine || undefined}>
+                {unread === row.run.messages[0].id && (
+                  <p className="chat-unread"><span aria-hidden="true" />新消息</p>
                 )}
-              </div>
-            </li>
-          ))}
+                <div className="chat-row">
+                  <Avatar data-size="xs" className="chat-avatar">
+                    <AvatarFallback>{row.run.initials}</AvatarFallback>
+                  </Avatar>
+
+                  <div className="chat-body">
+                    <div className="chat-meta">
+                      <span className="chat-author">{row.run.author}</span>
+                      <time className="chat-time">{row.run.messages[0].time}</time>
+                      <span className="chat-actions">
+                        <Button
+                          type="button"
+                          data-variant="ghost"
+                          data-size="icon-sm"
+                          className="chat-reply"
+                          aria-label={`引用 ${row.run.author} 的消息`}
+                          onClick={() =>
+                            setReplyTo({ author: row.run.author, body: row.run.messages[0].body })
+                          }
+                        >
+                          <Quote aria-hidden="true" />
+                        </Button>
+                        <Menu>
+                          <MenuTrigger
+                            data-variant="ghost"
+                            data-size="icon-sm"
+                            aria-label={`${row.run.author} 的消息操作`}
+                          >
+                            <MoreHorizontal aria-hidden="true" />
+                          </MenuTrigger>
+                          <MenuContent side="bottom" align="end" sideOffset={4}>
+                            <MenuItem
+                              value="link"
+                              onSelect={() =>
+                                navigator.clipboard?.writeText(
+                                  `${location.origin}${location.pathname}#${row.run.messages[0].id}`,
+                                )
+                              }
+                            >
+                              <Copy aria-hidden="true" />
+                              复制消息链接
+                            </MenuItem>
+                            <MenuItem value="pin">
+                              <Pin aria-hidden="true" />
+                              固定到发布面板
+                            </MenuItem>
+                            <MenuSeparator />
+                            <MenuItem value="delete" destructive>
+                              <Trash2 aria-hidden="true" />
+                              删除消息
+                            </MenuItem>
+                          </MenuContent>
+                        </Menu>
+                      </span>
+                    </div>
+
+                    <div className="chat-lines">
+                      {row.run.messages.map((message) => (
+                        <div className="chat-line" key={message.id} id={message.id}>
+                          {message.quote && (
+                            <blockquote className="chat-quote">
+                              <span className="chat-quote-author">{message.quote.author}：</span>
+                              <span className="chat-quote-body">{message.quote.body}</span>
+                            </blockquote>
+                          )}
+                          <p className="chat-text">{message.body}</p>
+                          {message.attachment && (
+                            <figure className="chat-attachment">
+                              <span className="chat-attachment-icon"><FileText aria-hidden="true" /></span>
+                              <figcaption className="chat-attachment-copy">
+                                <span className="chat-attachment-name">{message.attachment.name}</span>
+                                <span className="chat-attachment-meta">{message.attachment.meta}</span>
+                              </figcaption>
+                              <Button
+                                type="button"
+                                data-variant="ghost"
+                                data-size="icon-sm"
+                                aria-label={`下载 ${message.attachment.name}`}
+                              >
+                                <Download aria-hidden="true" />
+                              </Button>
+                            </figure>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </li>
+            ),
+          )}
         </ol>
       )}
 
@@ -146,21 +336,40 @@ export default function ChatBlock({
         </p>
       )}
 
-      <form className="chat-composer" ref={composer} onSubmit={send}>
-        <Button type="button" data-variant="ghost" data-size="icon-sm" aria-label="添加附件">
-          <Paperclip aria-hidden="true" />
-        </Button>
-        <Textarea
-          className="chat-input"
-          aria-label="发送消息"
-          placeholder="回复陈默…"
-          autoResize
-          value={draft}
-          onValueChange={setDraft}
-        />
-        <Button type="submit" data-size="sm" data-variant="primary" disabled={!draft.trim()}>
-          发送
-        </Button>
+      <form className="chat-composer" onSubmit={submit}>
+        {replyTo && (
+          <p className="chat-reply-chip">
+            <span className="chat-reply-author">回复 {replyTo.author}</span>
+            <span className="chat-reply-body">{replyTo.body}</span>
+            <Button
+              type="button"
+              data-variant="ghost"
+              data-size="icon-sm"
+              aria-label="取消引用"
+              onClick={() => setReplyTo(null)}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </p>
+        )}
+        <div className="chat-composer-row">
+          <Button type="button" data-variant="ghost" data-size="icon-sm" aria-label="添加附件">
+            <Paperclip aria-hidden="true" />
+          </Button>
+          <Textarea
+            ref={composer}
+            className="chat-input"
+            aria-label="发送消息"
+            placeholder={replyTo ? `回复 ${replyTo.author}…` : '写点什么，⌘↵ 发送'}
+            autoResize
+            value={draft}
+            onValueChange={setDraft}
+            onKeyDown={onKeyDown}
+          />
+          <Button type="submit" data-size="sm" data-variant="primary" disabled={!draft.trim()}>
+            发送
+          </Button>
+        </div>
       </form>
     </div>
   );

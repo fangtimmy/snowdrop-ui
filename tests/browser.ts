@@ -932,6 +932,9 @@ test('menu checkbox and radio items stay open', async () => {
   await assertHidden(content);
 });
 
+// The second level is a menu-content of its own (`data-nested`) opened by a row
+// that is itself a menu-trigger. The example arrives closed — the card photo is
+// the first one — so the whole path here is the one a keyboard reader takes.
 test('select changes its value and submits it', async () => {
   await open('select');
   const owner = page.locator('#example-select-owner');
@@ -1392,6 +1395,36 @@ test('the release panel reads its blockers as data', async () => {
   const departed = blockers.filter({ hasText: '吴桐' });
   await assertVisible(departed);
   expect(await departed.getByRole('button').isDisabled()).toBe(true);
+});
+
+test('a conversation groups its runs and answers the line you quote', async () => {
+  await open('chat');
+  const frame = page.locator('#example-chat-release');
+  const runs = frame.locator('.chat-run');
+
+  // 林知 writes twice and gets one avatar: five messages, four runs.
+  expect(await runs.count()).toBe(4);
+  expect(await frame.locator('.chat-day').count()).toBe(1);
+  expect(await runs.first().locator('.chat-text').count()).toBe(2);
+
+  await runs.nth(2).getByRole('button', { name: '引用 周野 的消息' }).click();
+  const chip = frame.locator('.chat-reply-chip');
+  await assertVisible(chip);
+  expect(await chip.textContent()).toContain('回复 周野');
+
+  const field = frame.getByLabel('发送消息');
+  await field.fill('附件收了，我核一下 80% 那条。');
+  await field.press('Meta+Enter');
+
+  // Sending adds the person to the log, carries the quote, and clears both the
+  // field and the chip: one state change, not three.
+  await waitFor(() => runs.count(), (count) => count === 5);
+  const sent = runs.last();
+  expect(await sent.locator('.chat-author').textContent()).toBe('你');
+  expect(await sent.locator('.chat-quote-author').textContent()).toBe('周野：');
+  expect(await sent.locator('.chat-text').textContent()).toBe('附件收了，我核一下 80% 那条。');
+  expect(await field.inputValue()).toBe('');
+  await assertHidden(chip);
 });
 
 test('a table row menu runs its action', async () => {
