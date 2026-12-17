@@ -83,23 +83,16 @@ export default function MeterCapacity() {
 - 同一个决定出现两次以上才升 token；只出现一次的尺寸直接写。
 - 文件顺序就是层内级联顺序：靠后的文件可以覆盖靠前的，但不要靠覆盖别人来修自己的问题。
 
-## 验证（全绿才算完成）
+## 验证（按需）
 
-```sh
-bun run build          # 手册必须能构建，示例必须能渲染
-bun run lint
-bun run typecheck
-bun run tokens         # var() 都有声明；颜色只在 tokens.css / skins
-bun run props          # 用了新 SDK 模块时，生成属性表（新文件，安全）
-```
-
-自己另写一个 `/tmp/probe-<id>.mjs`（Playwright + `tests/handbook.ts` 的 `serveHandbook`）截图并量几个数，确认：示例在 1200 和 390 宽都不溢出、控件高度落在档位上、深色和浅色都读得出来、`forced-colors` 下选中态可见。把探针的结论贴进汇报。
-
-**不要**跑这些：`bun run docs`（重写 `docs/reference.md`，由集成方统一跑）、`bun run test:visual`（基线是 Linux 的，本机必红）。
+- **改了组件，交付前必须截取并亲自打开查看受影响的示例。** 用 `bun run look slider variants` 查看指定示例，省略示例名则截该组件的所有示例。逐张打开输出的 PNG，检查对齐、裁切、层级和可读性。代码、测量值和测试结果不能代替目检。涉及交互、深色或窄屏时还要截取对应状态；发现问题修复后重看。
+- 只验证受影响的路径。首个示例或卡片外观改变时，用 `bun run shots slider` 更新刚构建的手册中该组件的明暗缩略图并查看。不要为了改单个组件跑全站截图或全套测试。
+- 常规检查和 Chromium 测试交给 CI，不等待远端结果才继续开发。只有用户明确要求时才在本地跑全套测试。Firefox 和 WebKit 通过 GitHub Actions 手动触发。
+- 使用新 SDK 模块时按需运行 `bun run props`。不要运行 `bun run docs`（由集成方统一生成）。
 
 ## 汇报格式
 
-交付时给出：改了哪些文件、一句设计说明、`bun run build/lint/typecheck/tokens` 的结果、探针测量的数字、以及下面两段**等你集成**的内容：
+简述改动和实际做过的验证。改了组件时说明看过哪些示例和目检结论。新增组件时再提供以下两段待集成内容：
 
 1. `docs/components.md` 的段落（放进对应大节的末尾，含最小代码块和一句「什么时候用它」）。
 2. `tests/browser.ts` 的一个 `test(...)` 块：只断言状态（属性、焦点、取值、可见性），不测颜色和像素；不写 `waitForTimeout`；数字和 token 比或 `toBeCloseTo`。

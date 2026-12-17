@@ -33,10 +33,5 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 # Finder (MacOS) folder config
 .DS_Store
 
-# Visual regression baselines are only valid from the machine that compares them.
-# tests/visual.ts-snapshots/*-linux.png is committed (generated on ubuntu-latest,
-# workflow_dispatch + --update-snapshots); a darwin or win32 baseline would be red
-# on every CI run because Chromium rasterises text with the platform font backend.
-tests/visual.ts-snapshots/*-darwin.png
-tests/visual.ts-snapshots/*-win32.png
+tests/*-snapshots/
 test-results/

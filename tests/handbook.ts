@@ -11,8 +11,11 @@ export function serveHandbook() {
     async fetch(request) {
       const { pathname } = new URL(request.url);
       const file = Bun.file(join(outDir, pathname));
+      if (pathname.startsWith('/assets/')) {
+        if (!(await file.exists())) return new Response(null, { status: 404 });
+        return new Response(file, { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } });
+      }
       if (await file.exists()) return new Response(file);
-      if (pathname.startsWith('/assets/')) return new Response(null, { status: 404 });
       return new Response(Bun.file(join(outDir, 'index.html')));
     },
   });

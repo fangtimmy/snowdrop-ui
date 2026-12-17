@@ -12,7 +12,6 @@
   "ignorePatterns": [
     "dist",
     "node_modules",
-    "src/generated",
-    "tests/visual.ts-snapshots"
+    "src/generated"
   ]
 }

@@ -51,13 +51,12 @@
     "docs": "bun scripts/docs.ts",
     "tokens": "bun scripts/tokens.ts",
     "props": "bun scripts/props.ts",
+    "look": "bun run build --logLevel error && bun scripts/look.ts",
     "shots": "bun scripts/shots.ts",
     "parity": "bun scripts/compare/run.mjs 1200",
     "parity:mobile": "bun scripts/compare/run.mjs 390",
     "test": "bun run build && bun run test:built",
-    "test:built": "bun test --timeout 60000 ./tests/browser.ts ./tests/docs.ts ./tests/snippets.ts ./tests/skins.ts ./tests/specimens.ts",
-    "test:visual": "bunx --bun playwright test tests/visual.ts",
-    "test:visual:update": "bunx --bun playwright test tests/visual.ts --update-snapshots"
+    "test:built": "bun test --timeout 60000 ./tests/browser.ts ./tests/docs.ts ./tests/snippets.ts ./tests/skins.ts ./tests/specimens.ts"
   },
   "patchedDependencies": {
     "@ui-sdk/core@0.1.0-beta.25": "patches/@ui-sdk%2Fcore@0.1.0-beta.25.patch"

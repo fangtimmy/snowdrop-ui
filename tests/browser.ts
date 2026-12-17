@@ -7,14 +7,6 @@ import { outDir, serveHandbook } from './handbook';
 
 const root = new URL('..', import.meta.url).pathname;
 
-// What this file tests: state. Attributes, focus, values, visibility, and the
-// text a component reports — the parts that are meant to read the same in every
-// engine. What a box *looks like* (height, radius, colour, transition frames) is
-// covered by the screenshot baselines in `tests/visual.ts`, which exist because
-// no assertion can be as exact as a picture and because pixel comparison across
-// three engines is not meaningful. Keeping the two apart is what makes this file
-// portable: every flake this suite ever had came from an appearance assertion
-// sampling a frame, and none of those frames are sampled any more.
 const engines = { chromium, firefox, webkit } as const;
 type BrowserName = keyof typeof engines;
 
@@ -26,9 +18,6 @@ function selectedBrowser(): BrowserName {
 
 const browserName = selectedBrowser();
 const engine = engines[browserName];
-// Playwright's own Chromium unless CHROMIUM_PATH says otherwise. A locally installed
-// Chrome is a different build from the one the baselines were taken on, so the path
-// is opt-in rather than the default.
 const chromiumPath = browserName === 'chromium' ? process.env.CHROMIUM_PATH : undefined;
 
 let server: ReturnType<typeof serveHandbook>;
@@ -817,55 +806,29 @@ const overlays: Overlay[] = [
   { name: 'alert dialog', section: 'dialog', scope: '#example-dialog-alert [data-slot="alert-dialog-content"]', open: (target) => ensureOpen(target.getByRole('button', { name: '删除工作区' }).first()) },
 ];
 
-// Chromium only, deliberately. axe's findings are about the markup and the ARIA
-// this library renders, not about how an engine paints it: Firefox and WebKit run
-// the same panels and report the same tree. On CI's WebKit the same eight audits
-// have taken 24s and 8 minutes on different days, and a job whose runtime is a
-// lottery teaches nobody anything. The engine jobs spend their budget on what only
-// an engine can answer — focus lines, dismissal, layout at 320.
-//
-// One page and one colour scheme per test: the audit is scoped to the panel that
-// just opened, which is both the thing that can regress and the cheap half of the
-// tree. Each overlay is opened on its own page. Two at a time, not eight: eight
-// took 41s of CI's WebKit budget, and a test that times out says nothing about
-
-// accessibility. Pairing also stops a slow date picker from spending the budget
-// of the dialog queued behind it.
-const GROUPS: Overlay[][] = [];
-for (const overlay of overlays) {
-  const last = GROUPS[GROUPS.length - 1];
-  if (last && last.length < 2) last.push(overlay);
-  else GROUPS.push([overlay]);
-}
-for (const colorScheme of ['light', 'dark'] as const) {
-  for (const [index, group] of (browserName === 'chromium' ? GROUPS : []).entries()) {
-    heavy(`every overlay is accessible when open (${colorScheme}, ${index + 1}/${GROUPS.length})`, async () => {
-      const context = await browser.newContext({ colorScheme, reducedMotion: 'reduce' });
+if (browserName === 'chromium') {
+  for (const overlay of overlays) {
+    heavy(`every overlay is accessible when open: ${overlay.name}`, async () => {
+      const context = await browser.newContext({ colorScheme: 'light', reducedMotion: 'reduce' });
       try {
         const auditPage = await context.newPage();
-        const failures: unknown[] = [];
-        for (const overlay of group) {
-          await auditPage.goto(`${server.url.origin}/components/${overlay.section}`);
-          await auditPage.locator(`#${overlay.section} .example-preview`).first().waitFor();
+        await auditPage.goto(`${server.url.origin}/components/${overlay.section}`);
+        await auditPage.locator(`#${overlay.section} .example-preview`).first().waitFor();
+        const panel = auditPage.locator(overlay.scope).last();
+        for (const colorScheme of ['light', 'dark'] as const) {
+          if (colorScheme === 'dark') await auditPage.emulateMedia({ colorScheme });
           await overlay.open(auditPage);
-          const panel = auditPage.locator(overlay.scope).last();
           await panel.waitFor({ state: 'visible' });
           const results = await new AxeBuilder({ page: auditPage })
             .include(overlay.scope)
             .withTags(['wcag2a', 'wcag2aa'])
             .analyze();
           const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
-          if (serious.length > 0) {
-            failures.push({
-              overlay: overlay.name,
-              serious: serious.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })),
-            });
-          }
+          expect(serious.map(({ id, nodes }) => ({ colorScheme, id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
           if (overlay.close) await overlay.close(auditPage);
           else await auditPage.keyboard.press('Escape');
           await panel.waitFor({ state: 'hidden' });
         }
-        expect(failures).toEqual([]);
       } finally {
         await context.close();
       }

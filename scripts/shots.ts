@@ -23,8 +23,10 @@ mkdirSync(join(shotsDir, 'dark'), { recursive: true });
 
 // Read the sections the same way the static-entry build does: off the source, so
 // this script does not need the Vite module graph.
+const requested = new Set(process.argv.slice(2));
 const sections = readdirSync(join(root, 'src/sections'))
   .filter((name) => name.endsWith('.tsx'))
+  .filter((name) => !requested.size || requested.has(name.slice(0, -4)))
   .flatMap((name) => {
     const path = join(root, 'src/sections', name);
     const { meta } = inspectSection(path, readFileSync(path, 'utf8'));
@@ -34,6 +36,10 @@ const sections = readdirSync(join(root, 'src/sections'))
     if (!meta || !existsSync(join(root, 'src/examples', id))) return [];
     return [{ id, title: String(meta.title) }];
   });
+
+for (const id of requested) {
+  if (!sections.some((section) => section.id === id)) throw new Error(`No component examples found for: ${id}`);
+}
 
 const server = serveHandbook();
 const browser = await chromium.launch();

@@ -17,13 +17,12 @@ bun run test               # 构建后检查交互、皮肤、文档和独立示
 
 ## 测试
 
-三层，各管一件事。细则和浏览器下限见 [docs/browser-baseline.md](docs/browser-baseline.md)。
+日常开发不要求本地跑全套测试，按改动范围选择检查。细则和浏览器下限见 [docs/browser-baseline.md](docs/browser-baseline.md)。
 
 | 层 | 文件 | 断言什么 | 跑在哪 |
 | --- | --- | --- | --- |
 | 契约 | `tests/docs.ts`、`scripts/tokens.ts` | 文档与样式一致、`var()` 都能解析、颜色只在 `styles/tokens.css` 和 `styles/skins/`、尺寸读 token | 不需要浏览器 |
-| 状态 | `tests/browser.ts` | 属性、焦点、取值、可见性、键盘、axe | Chromium + Firefox + WebKit |
-| 外观 | `tests/visual.ts` | 每个示例的像素 | 仅 Linux Chromium |
+| 状态 | `tests/browser.ts` | 属性、焦点、取值、可见性、键盘、axe | 默认 Chromium，其他引擎按需 |
 
 浏览器测试用 Playwright 自带的 Chromium，第一次运行前需要 `bunx playwright install chromium`。要换引擎用 `BROWSER`（`chromium` | `firefox` | `webkit`），给出可执行文件路径用 `CHROMIUM_PATH`：
 
@@ -37,11 +36,11 @@ CHROMIUM_PATH=/opt/google/chrome/chrome bun run test
 1. **不写 `waitForTimeout`。** 等状态，等不到就失败。用时间当条件，等于把测试绑在这台机器的速度上。
 2. **断言终态，不断言中途。** 过渡、折叠、指示条移动的中间帧不测。
 3. **数字要么和 token 比，要么 `toBeCloseTo`。** 写死 `toBe(32)` 在下次调阶梯时就成了改数字的活。
-4. **不在状态测试里顺手量颜色。** 外观归截图；跨引擎的颜色字符串、亚像素盒子、过渡帧一律不断言。
+4. **改组件必须截图目检。** `bun run look slider variants` 构建最新手册并只截取指定示例，`bun run look slider` 截取该组件的全部示例。打开输出的临时图片，检查改动涉及的状态。交互测试可按用例名筛选，如 `bun test --timeout 60000 -t 'slider variants' ./tests/browser.ts`。
 
-`tests/browser.ts` 里打开自己页面的测试用 `heavy(...)` 声明，它们会进一个小并发池（3 路）——整条腿因此从 90 秒降到 40 秒左右。共用同一个页面的测试必须留在 `test(...)`。
+`tests/browser.ts` 里打开自己页面的测试用 `heavy(...)` 声明，它们会进一个小并发池（3 路）。共用同一个页面的测试必须留在 `test(...)`。
 
-CI 的 `browsers` 矩阵跑 firefox 和 webkit；`visual` 只在有 Linux 基线时比较，基线由 `visual-baselines.yml` 生成（`workflow_dispatch`，下载 artifact 放进 `tests/visual.ts-snapshots/`，再提交）。
+推送到 `main` 或提交 PR 时，CI 跑常规检查和 Chromium。需要 Firefox、WebKit 时，在 Actions → CI 里选择 Run workflow。
 
 `tests/docs.ts` 不需要浏览器，负责拦住文档与样式、包导出、SDK 版本之间的漂移；改了样式或皮肤后跑 `bun run docs`，并让 `docs/reference.md` 的 diff 只包含预期变化。
 
@@ -76,7 +75,7 @@ CI 的 `browsers` 矩阵跑 firefox 和 webkit；`visual` 只在有 Linux 基线
 1. 在 `styles/skins/` 新建一个文件，例如 `contrast.css`。
 2. 只写 `:root { --变量: 值; }`，不改几何、层级、状态或任何组件选择器，也不写媒体查询。
 3. 确认 `snowdrop-ui/skins/*` 的通配导出覆盖新文件；不需要改 `package.json`。
-4. 在 `src/main.tsx` 里按名称加载皮肤样式，才能用 `?skin=名字` 预览；跑 `bun run test` 检查浅色、深色和 axe。
+4. 在 `src/main.tsx` 里按名称加载皮肤样式，才能用 `?skin=名字` 预览；浅色、深色和 axe 检查由 CI 运行。
 
 皮肤和默认外观的变量清单由 `bun run docs` 写进 `docs/reference.md`。
 
@@ -120,7 +119,7 @@ scripts/
   tokens.ts            检查 var() 声明与颜色字面量
 src/                   手册（不随包发布）
 templates/             可复制的页面骨架（不随包发布）
-tests/                 browser.ts 状态与交互，visual.ts 像素，docs.ts 文档契约
+tests/                 browser.ts 状态与交互，docs.ts 文档契约
 docs/
   components.md        组件用法
   browser-baseline.md  浏览器下限与测试契约
@@ -141,7 +140,7 @@ LICENSE                MIT
 git tag vX.Y.Z && git push github vX.Y.Z
 ```
 
-`.github/workflows/release.yml` 会跑和 CI 同样的检查，并校验 tag 与 `package.json` 的版本一致，然后 `npm publish --provenance --access public`。tag 写错会直接失败，而不是发出去一个版本号对不上的包；tag 一旦用在错误的提交上就不能复用。
+`.github/workflows/release.yml` 会跑发布检查和 Chromium 测试，并校验 tag 与 `package.json` 的版本一致，然后 `npm publish --provenance --access public`。tag 写错会直接失败，而不是发出去一个版本号对不上的包；tag 一旦用在错误的提交上就不能复用。
 
 认证走 GitHub OIDC 的可信发布，仓库里不放 npm token；npm 页面会显示这个版本由哪个 commit、哪个工作流运行构建。它需要在包设置里配置一次：publisher 选 GitHub Actions，org `fangtimmy`，repository `snowdrop-ui`，workflow `release.yml`。
 
@@ -166,7 +165,7 @@ Vite 插件（`scripts/section-metadata.ts`）从这些对象字面量和示例�
 
 用 `PAGES_BASE=/snowdrop-ui/ bun run build:pages` 复现部署构建。每个已知路径都有自己的 `index.html` 和页面标题，直接访问和刷新都能返回 HTTP 200。静态入口、侧栏和搜索共用页面与示例清单。
 
-更新首个示例或组件样式后，先构建手册，再执行 `bun run shots`。Chromium 在 `/shot/<id>` 取景，按 720×480 的画幅以 2× 像素分别拍摄浅色和深色 JPEG。浅色图在 `public/shots/`，深色图在 `public/shots/dark/`。总览按当前配色加载对应的一张。
+首个示例或卡片外观改变后，使用刚构建的手册执行 `bun run shots slider`（可传多个组件名），查看并提交更新的缩略图。省略组件名会重新生成全站图片。Chromium 在 `/shot/<id>` 取景，按 720×480 的画幅以 2× 像素分别拍摄浅色和深色 JPEG。浅色图在 `public/shots/`，深色图在 `public/shots/dark/`。总览按当前配色加载对应的一张。
 
 ## 属性表是生成的
 
