@@ -3,7 +3,7 @@ import {
   Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription,
   DrawerTitle, DrawerTrigger,
 } from '@ui-sdk/react/drawer';
-import { X } from 'lucide-react';
+import { X } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -32,7 +32,7 @@ export default function DrawerMembers() {
                 <DrawerDescription>4 位成员 · 2 位可以发布</DrawerDescription>
               </div>
               <DrawerClose render={<Button data-size="icon-sm" aria-label="关闭抽屉" />}>
-                <X aria-hidden="true" />
+                <X trigger="auto" />
               </DrawerClose>
             </div>
             <div className="drawer-body">

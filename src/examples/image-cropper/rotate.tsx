@@ -8,7 +8,7 @@ import {
   ImageCropperViewport,
   ImageCropperZoom,
 } from '@ui-sdk/react/image-cropper';
-import { FlipHorizontal, FlipVertical, RotateCw } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpDown, RotateCw } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
@@ -60,15 +60,15 @@ export default function ImageCropperTurn() {
           </div>
           <div className="toolbar-group">
             <ImageCropperRotate>
-              <RotateCw aria-hidden="true" />
+              <RotateCw trigger="auto" />
               旋转
             </ImageCropperRotate>
             <ImageCropperFlip>
-              <FlipHorizontal aria-hidden="true" />
+              <ArrowLeftRight trigger="auto" />
               水平翻转
             </ImageCropperFlip>
             <ImageCropperFlip direction="vertical">
-              <FlipVertical aria-hidden="true" />
+              <ArrowUpDown trigger="auto" />
               垂直翻转
             </ImageCropperFlip>
           </div>

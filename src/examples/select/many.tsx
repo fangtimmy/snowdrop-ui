@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@ui-sdk/react/select';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown } from 'kubai-icons-react/line';
 import type { CSSProperties } from 'react';
 
 export const meta = {
@@ -41,7 +41,7 @@ export default function SelectManyMembers() {
           <SelectLabel>指派给</SelectLabel>
           <SelectTrigger>
             <SelectValue />
-            <ChevronDown aria-hidden="true" />
+            <ChevronDown trigger="auto" />
           </SelectTrigger>
           <SelectContent sideOffset={8}>
             {members.map((member) => (
@@ -53,7 +53,7 @@ export default function SelectManyMembers() {
               >
                 {member.label}
                 <SelectItemIndicator>
-                  <Check aria-hidden="true" />
+                  <Check trigger="auto" />
                 </SelectItemIndicator>
               </SelectItem>
             ))}

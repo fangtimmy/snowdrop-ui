@@ -1,5 +1,5 @@
 import { Button } from '@ui-sdk/react/button';
-import { Check } from 'lucide-react';
+import { Check } from 'kubai-icons-react/line';
 
 export type StepperStatus = 'done' | 'current' | 'upcoming' | 'error';
 
@@ -37,7 +37,7 @@ const stateLabel: Record<StepperStatus, string> = {
 function Mark({ status, index }: { status: StepperStatus; index: number }) {
   return (
     <span className="stepper-mark" aria-hidden="true">
-      {status === 'done' ? <Check size={12} aria-hidden="true" /> : index + 1}
+      {status === 'done' ? <Check size={12} trigger="auto" /> : index + 1}
     </span>
   );
 }

@@ -15,12 +15,12 @@ import {
   DatePickerTrigger,
 } from '@ui-sdk/react/date-picker';
 import { Field, FieldDescription, FieldLabel } from '@ui-sdk/react/field';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
   label: '范围',
-  note: '起止是实心圆，中间连成一条浅色带；今天在带里保留自己的圆，底部「今天」是一键跳到当天。',
+  note: '打开日历可查看整个发布窗口，起止日期之间用色带连接。点击「今天」选中当天。',
 };
 
 export default function DatesRange() {
@@ -35,7 +35,6 @@ export default function DatesRange() {
             mode="range"
             name="release"
             defaultValue={['2026-11-12', '2026-11-24']}
-            defaultOpen
             locale="zh-CN"
             weekStartsOn={1}
             today="2026-11-18"
@@ -44,14 +43,14 @@ export default function DatesRange() {
               <DatePickerInput className="input" aria-label="开始日期" />
               <DatePickerInput className="input" end aria-label="结束日期" />
               <DatePickerTrigger className="input-action" aria-label="打开日历">
-                <CalendarDays aria-hidden="true" />
+                <CalendarDays trigger="auto" />
               </DatePickerTrigger>
             </span>
             <DatePickerContent anchor={field} side="bottom" align="start" aria-label="选择发布窗口">
               <div className="calendar-head">
-                <CalendarPrevious aria-label="上个月"><ChevronLeft aria-hidden="true" /></CalendarPrevious>
+                <CalendarPrevious aria-label="上个月"><ChevronLeft trigger="auto" /></CalendarPrevious>
                 <CalendarHeading />
-                <CalendarNext aria-label="下个月"><ChevronRight aria-hidden="true" /></CalendarNext>
+                <CalendarNext aria-label="下个月"><ChevronRight trigger="auto" /></CalendarNext>
               </div>
               <CalendarGrid>
                 <CalendarWeekdays>{(index) => <CalendarWeekday index={index} />}</CalendarWeekdays>

@@ -1,5 +1,5 @@
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu';
-import { Copy, FilePlus, FolderOpen, Trash2 } from 'lucide-react';
+import { Copy, FilePlus, FolderOpen, Trash } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -11,7 +11,7 @@ const actions = [
   { id: 'new', title: '新建文件', hint: '从空白画布开始', shortcut: 'mod+n', Icon: FilePlus },
   { id: 'open', title: '打开文件', hint: '浏览设计系统中的文件', shortcut: 'mod+o', Icon: FolderOpen },
   { id: 'copy', title: '创建副本', hint: '复制到个人草稿', shortcut: 'mod+d', Icon: Copy },
-  { id: 'delete', title: '删除文件', hint: '此文件为只读', shortcut: 'mod+shift+d', Icon: Trash2 },
+  { id: 'delete', title: '删除文件', hint: '此文件为只读', shortcut: 'mod+shift+d', Icon: Trash },
 ];
 
 export default function MenuDescriptions() {
@@ -23,7 +23,7 @@ export default function MenuDescriptions() {
           {actions.map(({ id, title, hint, shortcut, Icon }) => (
             <MenuItem key={id} value={id} label={title} shortcut={shortcut}
               destructive={id === 'delete'} disabled={id === 'delete'}>
-              <Icon aria-hidden="true" />
+              <Icon trigger="auto" />
               <span>{title}<small>{hint}</small></span>
             </MenuItem>
           ))}

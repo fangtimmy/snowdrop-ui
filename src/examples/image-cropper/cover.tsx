@@ -43,16 +43,23 @@ const cover = shot(640, 360, '发布面板 · 概览');
 const corners = ['nw', 'ne', 'se', 'sw'] as const;
 const cornerNames = { nw: '左上角', ne: '右上角', se: '右下角', sw: '左下角' } as const;
 
-export default function ImageCropperCover() {
+export default function ImageCropperCover({
+  shape = 'rectangle', grid = true, disabled = false,
+}: {
+  shape?: 'rectangle' | 'circle';
+  grid?: boolean;
+  disabled?: boolean;
+}) {
   // The demo owns its width: a cropper fills the frame it is given, and a 440px
   // stage keeps the 16:9 plate the size of a cover picker rather than a page.
   return (
     <div className="stack" style={{ inlineSize: 'min(100%, 440px)' }}>
-      <ImageCropper aria-label="封面图裁剪" src={cover} aspectRatio={16 / 9} minWidth={160} minHeight={90}>
+      <ImageCropper key={shape} shape={shape} disabled={disabled} aria-label="封面图裁剪" src={cover}
+        aspectRatio={shape === 'circle' ? 1 : 16 / 9} minWidth={160} minHeight={90}>
         <ImageCropperViewport>
           <ImageCropperImage alt="发布面板概览的占位截图" />
           <ImageCropperSelection aria-label="裁剪区域">
-            <ImageCropperGrid />
+            {grid && <ImageCropperGrid />}
           </ImageCropperSelection>
           {corners.map((position) => (
             <ImageCropperHandle key={position} position={position} aria-label={cornerNames[position]} />

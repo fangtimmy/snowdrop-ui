@@ -1,6 +1,6 @@
 import { Button } from '@ui-sdk/react/button';
 import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from '@ui-sdk/react/meter';
-import { Check, Clock, X } from 'lucide-react';
+import { Check, Clock, X } from 'kubai-icons-react/line';
 
 /**
  * Release panel: the page a version is signed off on.
@@ -191,7 +191,7 @@ export default function ReleasePanel({ release: page = release, state = 'ready' 
                 const Mark = MARK[check.state];
                 return (
                   <li className="release-panel-check" data-state={check.state} key={check.id}>
-                    <span className="release-panel-mark" aria-hidden="true"><Mark /></span>
+                    <span className="release-panel-mark" aria-hidden="true"><Mark trigger="auto" /></span>
                     <span className="release-panel-check-copy">
                       <span className="release-panel-check-label">{check.label}</span>
                       <span className="release-panel-check-detail" title={check.detail}>{check.detail}</span>

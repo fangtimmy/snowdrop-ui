@@ -6,7 +6,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@ui-sdk/react/popover';
-import { FileText } from 'lucide-react';
+import { FileText } from 'kubai-icons-react/line';
 import type { CSSProperties } from 'react';
 
 export const meta = {
@@ -29,7 +29,7 @@ export default function OverlayLongCopy() {
       <span className="popover-anchor" id="export-log-anchor">
         <Popover>
           <PopoverTrigger data-variant="outline">
-            <FileText aria-hidden="true" />
+            <FileText trigger="auto" />
             导出审计日志
           </PopoverTrigger>
           <PopoverContent anchor="#export-log-anchor" side="bottom" align="start">

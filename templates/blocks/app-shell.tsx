@@ -9,15 +9,15 @@ import {
   CreditCard,
   Layers,
   LayoutGrid,
-  PanelLeft,
+  SidebarIcon,
   Plus,
   Rocket,
   Search,
   Smartphone,
   Users,
   X,
-  type LucideIcon,
-} from 'lucide-react';
+  type KubaiIconComponent,
+} from 'kubai-icons-react/line';
 
 /**
  * Four slots around one scrolling area: a bar, a rail, the content, and an
@@ -34,7 +34,7 @@ import {
 type Project = {
   id: string;
   label: string;
-  icon: LucideIcon;
+  icon: KubaiIconComponent;
   owner: string;
   status: string;
   tone?: 'success' | 'warning';
@@ -73,10 +73,10 @@ function DefaultSidebar({ onClose }: { onClose: () => void }) {
   return (
     <aside className="sidebar" aria-label="工作区">
       <div className="sidebar-header">
-        <span className="sidebar-mark"><LayoutGrid aria-hidden="true" /></span>
+        <span className="sidebar-mark"><LayoutGrid trigger="auto" /></span>
         <span className="sidebar-workspace">设计系统</span>
         <Button className="app-shell-close" data-size="icon-sm" data-variant="ghost" aria-label="关闭导航" onClick={onClose}>
-          <X aria-hidden="true" />
+          <X trigger="auto" />
         </Button>
       </div>
       <nav className="sidebar-body" aria-label="工作区" tabIndex={0}>
@@ -84,7 +84,7 @@ function DefaultSidebar({ onClose }: { onClose: () => void }) {
           <p className="sidebar-group-label">工作</p>
           {PROJECTS.map(({ id, label, icon: Icon }) => (
             <span key={id} className="sidebar-item" aria-current={id === 'release-board' ? 'page' : undefined} title={label}>
-              <Icon aria-hidden="true" />
+              <Icon trigger="auto" />
               <span className="sidebar-item-label">{label}</span>
             </span>
           ))}
@@ -93,7 +93,7 @@ function DefaultSidebar({ onClose }: { onClose: () => void }) {
           <p className="sidebar-group-label">团队</p>
           {TEAM.map(({ id, label, icon: Icon, badge }) => (
             <span key={id} className="sidebar-item" title={label}>
-              <Icon aria-hidden="true" />
+              <Icon trigger="auto" />
               <span className="sidebar-item-label">{label}</span>
               {badge && <span className="badge" data-variant="ghost">{badge}</span>}
             </span>
@@ -120,7 +120,7 @@ function DefaultContent() {
           <p className="app-shell-note">设计系统 · 2026-11-12 更新</p>
         </div>
         <Button data-size="sm" data-variant="primary">
-          <Plus aria-hidden="true" />
+          <Plus trigger="auto" />
           新建项目
         </Button>
       </header>
@@ -174,21 +174,21 @@ export default function AppShell({
           <header className="navbar" data-bordered>
             <div className="navbar-brand">
               <Button className="app-shell-menu" data-size="icon-sm" data-variant="ghost" aria-label="打开导航" aria-expanded={open} onClick={() => setOpen(true)}>
-                <PanelLeft aria-hidden="true" />
+                <SidebarIcon trigger="auto" />
               </Button>
-              <span className="navbar-brand-mark"><Layers aria-hidden="true" /></span>
+              <span className="navbar-brand-mark"><Layers trigger="auto" /></span>
               Atlas
             </div>
             <div className="navbar-start">
               <nav className="breadcrumbs" aria-label="当前位置">
                 <span className="navbar-path-parent">设计系统</span>
-                <ChevronRight aria-hidden="true" />
+                <ChevronRight trigger="auto" />
                 <span className="navbar-page" aria-current="page">发布面板</span>
               </nav>
             </div>
             <div className="navbar-center">
               <div className="navbar-search input-group">
-                <Search aria-hidden="true" />
+                <Search trigger="auto" />
                 <Input aria-label="搜索项目" placeholder="搜索项目、成员或日期" />
               </div>
             </div>

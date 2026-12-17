@@ -1,4 +1,4 @@
-import { Clock } from 'lucide-react';
+import { Clock } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
@@ -18,7 +18,7 @@ export default function BadgeOverflow() {
       </div>
       <div className="row">
         <span className="badge" data-tone="warning" data-variant="outline">
-          <Clock aria-hidden="true" />
+          <Clock trigger="auto" />
           等待设计系统评审通过
         </span>
         <span className="badge" data-tone="success">已通过评审</span>

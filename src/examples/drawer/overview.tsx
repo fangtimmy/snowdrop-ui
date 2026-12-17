@@ -3,7 +3,7 @@ import {
   Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription,
   DrawerTitle, DrawerTrigger,
 } from '@ui-sdk/react/drawer';
-import { X } from 'lucide-react';
+import { X } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -18,7 +18,13 @@ const facts = [
   ['发布通道', '移动端工作台 · 计费后台'],
 ];
 
-export default function DrawerOverview() {
+export default function DrawerOverview({
+  side = 'end', closeOnOutsidePress = true, readOnly = false,
+}: {
+  side?: 'end' | 'start' | 'bottom';
+  closeOnOutsidePress?: boolean;
+  readOnly?: boolean;
+}) {
   return (
     <div className="panel">
       <div className="panel-head">
@@ -27,7 +33,7 @@ export default function DrawerOverview() {
           <p className="panel-description">设计系统团队 · 下一次发布 2026-11-12</p>
         </div>
         <div className="panel-actions">
-          <Drawer side="end">
+          <Drawer side={side} closeOnOutsidePress={closeOnOutsidePress}>
             <DrawerTrigger render={<Button data-size="sm" />}>编辑项目</DrawerTrigger>
             <DrawerBackdrop />
             <DrawerContent>
@@ -37,7 +43,7 @@ export default function DrawerOverview() {
                   <DrawerDescription>四个字段，改完保存，这一页跟着变。</DrawerDescription>
                 </div>
                 <DrawerClose render={<Button data-size="icon-sm" aria-label="关闭抽屉" />}>
-                  <X aria-hidden="true" />
+                  <X trigger="auto" />
                 </DrawerClose>
               </div>
               <div className="drawer-body">
@@ -45,14 +51,14 @@ export default function DrawerOverview() {
                   {facts.map(([label, value]) => (
                     <label className="field" key={label}>
                       <span className="field-label">{label}</span>
-                      <input className="input" defaultValue={value} />
+                      <input className="input" readOnly={readOnly} defaultValue={value} />
                     </label>
                   ))}
                 </div>
               </div>
               <div className="drawer-actions">
                 <DrawerClose render={<Button />}>取消</DrawerClose>
-                <DrawerClose render={<Button data-variant="primary" />}>保存修改</DrawerClose>
+                {!readOnly && <DrawerClose render={<Button data-variant="primary" />}>保存修改</DrawerClose>}
               </div>
             </DrawerContent>
           </Drawer>

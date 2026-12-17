@@ -8,7 +8,7 @@ import {
   NavigationMenuTrigger,
   NavigationMenuViewport,
 } from '@ui-sdk/react/navigation-menu';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
@@ -35,7 +35,7 @@ export default function NavigationMenuWide() {
         <NavigationMenuItem value="docs">
           <NavigationMenuTrigger>
             文档
-            <ChevronDown aria-hidden="true" />
+            <ChevronDown trigger="auto" />
           </NavigationMenuTrigger>
           <NavigationMenuContent>
             <div className="grid">
@@ -65,7 +65,7 @@ export default function NavigationMenuWide() {
         <NavigationMenuItem value="guides">
           <NavigationMenuTrigger>
             指南
-            <ChevronDown aria-hidden="true" />
+            <ChevronDown trigger="auto" />
           </NavigationMenuTrigger>
           <NavigationMenuContent>
             <ul>

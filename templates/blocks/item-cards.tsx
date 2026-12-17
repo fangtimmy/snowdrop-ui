@@ -1,13 +1,13 @@
 import { Button } from '@ui-sdk/react/button';
-import { CreditCard, FolderOpen, LayoutGrid, Rocket, Users } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { CreditCard, FolderOpen, LayoutGrid, Rocket, Users } from 'kubai-icons-react/line';
+import type { KubaiIconComponent } from 'kubai-icons-react/line';
 
 export type ItemCard = {
   id: string;
   title: string;
   description: string;
   project: string;
-  icon: LucideIcon;
+  icon: KubaiIconComponent;
   /** The colour of the card's media strip: one tone per project. */
   tone: 'accent' | 'info' | 'success' | 'warning';
   updated: string;
@@ -57,7 +57,7 @@ export default function ItemCards({ items = cards }: { items?: ItemCard[] }) {
     <div className="item-cards">
       {items.length === 0 ? (
         <div className="item-cards-empty">
-          <FolderOpen size={20} aria-hidden="true" />
+          <FolderOpen size={20} trigger="auto" />
           <p className="item-cards-empty-title">没有符合条件的卡片</p>
           <p className="item-cards-empty-note">换个关键词，或清除筛选后重试。</p>
           <Button data-size="sm">清除筛选</Button>
@@ -69,7 +69,7 @@ export default function ItemCards({ items = cards }: { items?: ItemCard[] }) {
             return (
               <li className="item-card" key={item.id}>
                 <p className="item-card-media" data-tone={item.tone}>
-                  <Icon size={16} aria-hidden="true" />
+                  <Icon size={16} trigger="auto" />
                 </p>
                 <div className="item-card-body">
                   <h3 className="item-card-title">{item.title}</h3>

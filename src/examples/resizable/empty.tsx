@@ -1,6 +1,6 @@
 import { Button } from '@ui-sdk/react/button';
 import { Resizable, ResizableHandle, ResizablePanel } from '@ui-sdk/react/resizable';
-import { FilePlus2, FolderOpen } from 'lucide-react';
+import { FilePlus, FolderOpen } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -24,12 +24,12 @@ export default function ResizableEmptyWorkspace() {
       <ResizableHandle aria-label="调整项目列表宽度" />
       <ResizablePanel minSize={40}>
         <div className="empty-state">
-          <span className="empty-state-icon"><FolderOpen aria-hidden="true" /></span>
+          <span className="empty-state-icon"><FolderOpen trigger="auto" /></span>
           <p className="empty-state-title">还没有打开的文件</p>
           <p className="empty-state-description">从左侧项目里选一个文件，或新建一份空白页。</p>
           <div className="empty-state-actions">
             <Button data-size="sm" data-variant="primary">
-              <FilePlus2 aria-hidden="true" />
+              <FilePlus trigger="auto" />
               新建文件
             </Button>
           </div>

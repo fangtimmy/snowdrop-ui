@@ -17,10 +17,13 @@ const projects = [
 
 const money = (value: number | null) => value === null ? '—' : value.toLocaleString('en-US');
 
-export default function TableProjects() {
+export default function TableProjects({ compact = false, accent = false }: { compact?: boolean; accent?: boolean }) {
   return (
     <div className="table-frame">
-      <table className="table" data-sticky>
+      <table className="table" data-sticky
+        data-density={compact ? 'compact' : undefined}
+        data-selection={accent ? 'accent' : undefined}
+      >
         <caption className="visually-hidden">项目列表</caption>
         <thead>
           <tr>

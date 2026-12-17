@@ -4,7 +4,7 @@ import {
   ComboboxInput, ComboboxItem, ComboboxItemIndicator, ComboboxItemText, ComboboxLabel, ComboboxList,
   ComboboxValue,
 } from '@ui-sdk/react/combobox';
-import { Check, X } from 'lucide-react';
+import { Check, X } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
@@ -41,7 +41,7 @@ export default function ComboboxChipOverflow() {
                 <ComboboxChip key={value} value={value}>
                   {labelOf(value)}
                   <ComboboxChipRemove aria-label={`移除 ${labelOf(value)}`}>
-                    <X aria-hidden="true" />
+                    <X trigger="auto" />
                   </ComboboxChipRemove>
                 </ComboboxChip>
               ))}
@@ -61,7 +61,7 @@ export default function ComboboxChipOverflow() {
                 disabled={label.disabled}
               >
                 <ComboboxItemText />
-                <ComboboxItemIndicator><Check aria-hidden="true" /></ComboboxItemIndicator>
+                <ComboboxItemIndicator><Check trigger="auto" /></ComboboxItemIndicator>
               </ComboboxItem>
             ))}
           </ComboboxList>

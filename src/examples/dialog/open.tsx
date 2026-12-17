@@ -6,7 +6,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@ui-sdk/react/dialog';
-import { X } from 'lucide-react';
+import { X } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -22,21 +22,29 @@ export const meta = {
  * picture, and it refuses the initial focus, so a picture does not take the
  * keyboard away from the page on load.
  */
-export default function DialogOpen() {
+export default function DialogOpen({
+  showClose = true, backdrop = true, danger = true,
+}: {
+  showClose?: boolean;
+  backdrop?: boolean;
+  danger?: boolean;
+}) {
   return (
     <div className="dialog-stage">
       <Dialog defaultOpen modal={false}>
-        <DialogBackdrop />
+        {backdrop && <DialogBackdrop />}
         <DialogContent inline initialFocus="none">
           <DialogTitle>删除「设计系统」？</DialogTitle>
           <DialogDescription>项目会移入回收站，30 天后永久删除。此操作无法撤销。</DialogDescription>
           <div className="dialog-actions">
             <DialogClose>取消</DialogClose>
-            <DialogClose data-variant="danger">确认删除</DialogClose>
+            <DialogClose data-variant={danger ? 'danger' : 'primary'}>确认删除</DialogClose>
           </div>
-          <DialogClose data-size="icon-sm" aria-label="关闭对话框">
-            <X aria-hidden="true" />
-          </DialogClose>
+          {showClose && (
+            <DialogClose data-size="icon-sm" aria-label="关闭对话框">
+              <X trigger="auto" />
+            </DialogClose>
+          )}
         </DialogContent>
       </Dialog>
     </div>

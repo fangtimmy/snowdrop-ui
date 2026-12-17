@@ -18,7 +18,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@ui-sdk/react/select';
-import { ArrowUpDown, Check, ChevronLeft, ChevronRight, Search, UserPlus, Users } from 'lucide-react';
+import {
+  ArrowUpDown,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  UserPlus,
+  Users,
+} from 'kubai-icons-react/line';
 
 /**
  * List view: the member directory of one workspace. Heading, toolbar, column
@@ -148,14 +156,14 @@ export default function ListView({
           <p className="list-view-note">{note}</p>
         </div>
         <Button data-size="sm" data-variant="primary">
-          <UserPlus aria-hidden="true" />
+          <UserPlus trigger="auto" />
           邀请成员
         </Button>
       </div>
 
       <div className="list-view-toolbar">
         <div className="input-group list-view-search">
-          <Search aria-hidden="true" />
+          <Search trigger="auto" />
           <input
             className="input"
             type="search"
@@ -186,7 +194,7 @@ export default function ListView({
               {[EVERY_ROLE, '所有者', '管理员', '编辑者', '只读'].map((option) => (
                 <SelectItem key={option} value={option}>
                   {option}
-                  <SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator>
+                  <SelectItemIndicator><Check trigger="auto" /></SelectItemIndicator>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -194,7 +202,7 @@ export default function ListView({
         </span>
 
         <Button data-size="sm" data-variant="ghost" onClick={() => setByName((value) => !value)}>
-          <ArrowUpDown aria-hidden="true" />
+          <ArrowUpDown trigger="auto" />
           {byName ? '按姓名' : '按活跃'}
         </Button>
       </div>
@@ -269,7 +277,7 @@ export default function ListView({
       ) : (
         <div className="list-view-empty">
           <span className="list-view-empty-icon" aria-hidden="true">
-            {people.length === 0 ? <Users /> : <Search />}
+            {people.length === 0 ? <Users trigger="auto" /> : <Search trigger="auto" />}
           </span>
           <p className="list-view-empty-title">
             {people.length === 0
@@ -304,7 +312,7 @@ export default function ListView({
               {({ items }) => (
                 <>
                   <PaginationItem>
-                    <PaginationPrevious aria-label="上一页"><ChevronLeft aria-hidden="true" /></PaginationPrevious>
+                    <PaginationPrevious aria-label="上一页"><ChevronLeft trigger="auto" /></PaginationPrevious>
                   </PaginationItem>
                   {items.map((item, index) => (
                     <PaginationItem key={typeof item === 'number' ? item : `gap-${index}`}>
@@ -314,7 +322,7 @@ export default function ListView({
                     </PaginationItem>
                   ))}
                   <PaginationItem>
-                    <PaginationNext aria-label="下一页"><ChevronRight aria-hidden="true" /></PaginationNext>
+                    <PaginationNext aria-label="下一页"><ChevronRight trigger="auto" /></PaginationNext>
                   </PaginationItem>
                 </>
               )}

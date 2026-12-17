@@ -3,14 +3,22 @@ import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, Slide
 export const meta = {
   order: 1,
   label: '灰度',
-  note: '发布面板的灰度比例：0、50、100 三个刻度写在轨道下，数值读在标签右侧，拖动和方向键都改同一个值。',
+  note: '拖动手柄或用方向键调整灰度比例，读数随之更新。',
 };
 
-const marks = [0, 50, 100];
+const ticks = [0, 50, 100];
 
-export default function SliderCanary() {
+export default function SliderCanary({
+  step = 1, marks = true, readOnly = false, disabled = false,
+}: {
+  step?: 1 | 5 | 10;
+  marks?: boolean;
+  readOnly?: boolean;
+  disabled?: boolean;
+}) {
   return (
-    <Slider defaultValue={42} min={0} max={100} aria-label="发布面板灰度" thumbAlignment="edge">
+    <Slider step={step} readOnly={readOnly} disabled={disabled} defaultValue={42} min={0} max={100}
+      aria-label="发布面板灰度" thumbAlignment="edge">
       <div className="spread">
         <span className="field-label">发布面板灰度（%）</span>
         <SliderValue />
@@ -19,9 +27,11 @@ export default function SliderCanary() {
         <SliderTrack><SliderIndicator /></SliderTrack>
         <SliderThumb index={0} aria-label="发布面板灰度" />
       </SliderControl>
-      <div className="slider-marks">
-        {marks.map((value) => <span key={value} className="slider-mark">{value}</span>)}
-      </div>
+      {marks && (
+        <div className="slider-marks">
+          {ticks.map((value) => <span key={value} className="slider-mark">{value}</span>)}
+        </div>
+      )}
     </Slider>
   );
 }

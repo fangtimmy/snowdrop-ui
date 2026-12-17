@@ -41,7 +41,8 @@ export default defineConfig({
           groups: [
             { name: 'shell', tags: ['$initial'], priority: 1 },
             // Avoid a request per shared glyph without bundling unrelated demos.
-            { name: 'icons', test: /node_modules\/lucide-react\//, minShareCount: 2 },
+            { name: 'ui-overlays', test: /node_modules\/@ui-sdk\/(?:core|react)\/.*(?:dialog|menu|drawer|overlay|popup|floating|popover|sheet)/, priority: 3 },
+            { name: 'icons', test: /node_modules\/kubai-icons(?:-react)?\//, minShareCount: 2, priority: 2 },
           ],
         },
       },

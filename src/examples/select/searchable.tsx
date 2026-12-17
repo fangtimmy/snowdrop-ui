@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@ui-sdk/react/select';
-import { Check, ChevronDown, Search } from 'lucide-react';
+import { Check, ChevronDown, Search } from 'kubai-icons-react/line';
 import type { CSSProperties } from 'react';
 
 export const meta = {
@@ -28,19 +28,19 @@ const members = [
 
 const frame: CSSProperties = { maxInlineSize: '320px' };
 
-export default function SelectSearchable() {
+export default function SelectSearchable({ disabled = false }: { disabled?: boolean }) {
   return (
     <div className="stack" style={frame}>
       <div className="field">
-        <Select name="owner" defaultValue="lin" items={members}>
+        <Select disabled={disabled} name="owner" defaultValue="lin" items={members}>
           <SelectLabel>负责人</SelectLabel>
           <SelectTrigger>
             <SelectValue />
-            <ChevronDown aria-hidden="true" />
+            <ChevronDown trigger="auto" />
           </SelectTrigger>
           <SelectContent sideOffset={8}>
             <div className="input-group" data-variant="secondary">
-              <Search aria-hidden="true" />
+              <Search trigger="auto" />
               <SelectInput className="input" aria-label="查找成员" placeholder="查找成员" />
             </div>
             <SelectEmpty>没有匹配的成员。</SelectEmpty>
@@ -49,7 +49,7 @@ export default function SelectSearchable() {
                 <SelectItem key={member.value} value={member.value} label={member.label} disabled={member.disabled}>
                   {member.label}
                   <span className="field-hint">{member.role}</span>
-                  <SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator>
+                  <SelectItemIndicator><Check trigger="auto" /></SelectItemIndicator>
                 </SelectItem>
               ))}
             </SelectList>

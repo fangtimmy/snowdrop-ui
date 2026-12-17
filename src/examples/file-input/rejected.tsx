@@ -1,5 +1,5 @@
 import { FileInput, FileInputDropzone, formatFileSize } from '@ui-sdk/react/file-input';
-import { CloudUpload } from 'lucide-react';
+import { CloudUpload } from 'kubai-icons-react/line';
 import { useState } from 'react';
 
 export const meta = {
@@ -23,7 +23,7 @@ export default function FileInputRejected() {
         }}
       >
         <FileInputDropzone>
-          <CloudUpload aria-hidden="true" />
+          <CloudUpload trigger="auto" />
           <p className="file-dropzone-title">只收 PDF</p>
           <p className="file-dropzone-hint">超过 10 MB 的文件会在这里被拦下。</p>
         </FileInputDropzone>

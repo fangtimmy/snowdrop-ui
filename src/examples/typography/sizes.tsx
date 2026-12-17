@@ -13,13 +13,18 @@ const sizes = [
   ['2xl', '--text-2xl', '设计系统'],
 ] as const;
 
-export default function TypeSizes() {
+export default function TypeSizes({
+  weight = 400, showTokens = true,
+}: {
+  weight?: 400 | 500 | 600;
+  showTokens?: boolean;
+}) {
   return (
-    <div className="stack" style={{ gap: 12 }}>
+    <div className="stack" style={{ gap: 'var(--space-3)' }}>
       {sizes.map(([name, token, sample]) => (
-        <div key={token} className="row" style={{ gap: 16, alignItems: 'baseline' }}>
-          <code style={{ inlineSize: 40, flex: 'none', color: 'var(--color-muted)', fontSize: 'var(--text-xs)' }}>{name}</code>
-          <span style={{ fontSize: `var(${token})` }}>{sample}</span>
+        <div key={token} className="row" style={{ gap: 'var(--space-4)', alignItems: 'baseline' }}>
+          {showTokens && <code style={{ inlineSize: 'var(--control-lg)', flex: 'none', color: 'var(--color-muted)', fontSize: 'var(--text-xs)' }}>{name}</code>}
+          <span style={{ fontWeight: weight, fontSize: `var(${token})` }}>{sample}</span>
         </div>
       ))}
     </div>

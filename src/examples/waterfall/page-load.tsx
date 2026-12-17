@@ -15,7 +15,7 @@ import {
   type WaterfallData,
   type WaterfallDataItem,
 } from '@ui-sdk/react/waterfall';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -69,7 +69,12 @@ const barStyle = (own: string | undefined) =>
 const sayTimes = (item: WaterfallDataItem, times: WaterfallBarLabelDetails) =>
   `${item.label}：${times.start} 开始，持续 ${times.duration}`;
 
-export default function WaterfallPageLoad() {
+export default function WaterfallPageLoad({
+  maxTicks = 5, showMark = true,
+}: {
+  maxTicks?: 3 | 5 | 7;
+  showMark?: boolean;
+}) {
   const [expanded, setExpanded] = useState(['script']);
   const rows = visibleWaterfallRows(pageLoad, expanded);
   return (
@@ -86,8 +91,8 @@ export default function WaterfallPageLoad() {
           <WaterfallColumnHeader>请求</WaterfallColumnHeader>
           <WaterfallColumnHeader>大小</WaterfallColumnHeader>
           <WaterfallColumnHeader aria-label="时间轴">
-            <WaterfallAxis maxTicks={5} />
-            <WaterfallMark time={300}>DOMContentLoaded 300 ms</WaterfallMark>
+            <WaterfallAxis maxTicks={maxTicks} />
+            {showMark && <WaterfallMark time={300}>DOMContentLoaded 300 ms</WaterfallMark>}
           </WaterfallColumnHeader>
         </WaterfallHeaderRow>
         {rows.map(({ item }) => (
@@ -95,7 +100,7 @@ export default function WaterfallPageLoad() {
             <WaterfallRowHeader>
               {item.children && (
                 <WaterfallIndicator>
-                  <ChevronRight aria-hidden="true" />
+                  <ChevronRight trigger="auto" />
                 </WaterfallIndicator>
               )}
               {item.label}

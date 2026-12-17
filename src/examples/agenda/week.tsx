@@ -1,11 +1,18 @@
-import Agenda from '../../../templates/blocks/agenda';
+import { useState } from 'react';
+import Agenda, { week } from '../../../templates/blocks/agenda';
 
 export const meta = {
   order: 1,
   label: '一周',
-  note: '2026-11-12 所在的一周：时间槽按开始和时长安放日程，全天的进顶部条，10:24 的当前时间线落在周四；周二 15:00 的 1:1 已拒绝，压暗并划掉。',
+  note: '拖动会议可按 15 分钟调整时间，也可以点开日程编辑日期和时段。',
 };
 
-export default function AgendaWeek() {
-  return <Agenda blockSize={400} />;
+export default function AgendaWeek({
+  view = 'week', blockSize = 400,
+}: {
+  view?: 'week' | 'day';
+  blockSize?: 400 | 520 | 640;
+}) {
+  const [events, setEvents] = useState(week);
+  return <Agenda key={view} view={view} blockSize={blockSize} events={events} onEventsChange={setEvents} />;
 }

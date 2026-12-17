@@ -2,7 +2,7 @@ import {
   Carousel, CarouselContent, CarouselIndicator, CarouselIndicatorGroup, CarouselItem,
   CarouselNext, CarouselPrevious, CarouselViewport,
 } from '@ui-sdk/react/carousel';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -16,10 +16,17 @@ const slides = [
   { id: '03', title: '计费后台', meta: '周野 · 5 稿' },
 ];
 
-export default function CarouselCards() {
+export default function CarouselCards({
+  loop = false, drag = true, indicators = true, disabled = false,
+}: {
+  loop?: boolean;
+  drag?: boolean;
+  indicators?: boolean;
+  disabled?: boolean;
+}) {
   return (
     <div className="carousel-demo">
-      <Carousel aria-label="最近的设计案例" align="start">
+      <Carousel loop={loop} drag={drag} disabled={disabled} aria-label="最近的设计案例" align="start">
         <div className="carousel-stage">
           <CarouselViewport>
             <CarouselContent>
@@ -32,16 +39,18 @@ export default function CarouselCards() {
               ))}
             </CarouselContent>
           </CarouselViewport>
-          <CarouselPrevious aria-label="上一张"><ChevronLeft aria-hidden="true" /></CarouselPrevious>
-          <CarouselNext aria-label="下一张"><ChevronRight aria-hidden="true" /></CarouselNext>
+          <CarouselPrevious aria-label="上一张"><ChevronLeft trigger="auto" /></CarouselPrevious>
+          <CarouselNext aria-label="下一张"><ChevronRight trigger="auto" /></CarouselNext>
         </div>
-        <div className="carousel-bar">
-          <CarouselIndicatorGroup aria-label="选择卡片">
-            {slides.map((slide) => (
-              <CarouselIndicator key={slide.id} aria-label={`第 ${slide.id} 张`} />
-            ))}
-          </CarouselIndicatorGroup>
-        </div>
+        {indicators && (
+          <div className="carousel-bar">
+            <CarouselIndicatorGroup aria-label="选择卡片">
+              {slides.map((slide) => (
+                <CarouselIndicator key={slide.id} aria-label={`第 ${slide.id} 张`} />
+              ))}
+            </CarouselIndicatorGroup>
+          </div>
+        )}
       </Carousel>
     </div>
   );

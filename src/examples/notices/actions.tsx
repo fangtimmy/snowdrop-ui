@@ -1,5 +1,5 @@
 import { Button } from '@ui-sdk/react/button';
-import { TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -10,7 +10,7 @@ export const meta = {
 export default function NoticeAction() {
   return (
     <div className="notice" data-tone="warning">
-      <TriangleAlert className="notice-icon" aria-hidden="true" />
+      <TriangleAlert className="notice-icon" trigger="auto" />
       <div className="notice-body">
         <p className="notice-title">上传被暂停</p>
         <p className="notice-description">一次最多上传 20 个文件。</p>

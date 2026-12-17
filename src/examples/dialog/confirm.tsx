@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@ui-sdk/react/dialog';
-import { Trash2, X } from 'lucide-react';
+import { Trash, X } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -21,7 +21,7 @@ export default function DialogConfirm() {
       <div className="row">
         <Dialog>
           <DialogTrigger data-variant="danger" data-size="sm">
-            <Trash2 aria-hidden="true" />
+            <Trash trigger="auto" />
             删除项目
           </DialogTrigger>
           <DialogBackdrop />
@@ -33,7 +33,7 @@ export default function DialogConfirm() {
               <DialogClose data-variant="danger">确认删除</DialogClose>
             </div>
             <DialogClose data-size="icon-sm" aria-label="关闭对话框">
-              <X aria-hidden="true" />
+              <X trigger="auto" />
             </DialogClose>
           </DialogContent>
         </Dialog>

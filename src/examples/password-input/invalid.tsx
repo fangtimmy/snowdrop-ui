@@ -4,7 +4,7 @@ import {
   PasswordInputControl,
   PasswordInputToggle,
 } from '@ui-sdk/react/password-input';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
@@ -16,7 +16,7 @@ export const meta = {
 const column = { inlineSize: '100%', maxInlineSize: '20rem' };
 
 const eye = (visible: boolean) =>
-  visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />;
+  visible ? <EyeOff trigger="auto" /> : <Eye trigger="auto" />;
 
 export default function PasswordInputInvalid() {
   return (

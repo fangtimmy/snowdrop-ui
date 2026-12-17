@@ -11,7 +11,7 @@ import ts from 'typescript';
 const examples = join(import.meta.dir, '../src/examples');
 // A block's example renders `templates/blocks/<id>.tsx` itself, because the block
 // — not the example — is the file the reader copies.
-const allowed = /^(react$|react\/|@ui-sdk\/react\/|lucide-react$|\.\.\/\.\.\/\.\.\/templates\/blocks\/)/;
+const allowed = /^(react$|react\/|@ui-sdk\/react\/|kubai-icons-react\/line$|\.\.\/\.\.\/\.\.\/templates\/blocks\/)/;
 
 function exampleFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {

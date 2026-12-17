@@ -2,7 +2,7 @@ import {
   FileInput, FileInputDropzone, FileInputItem, FileInputItemRemove, FileInputList,
   formatFileSize,
 } from '@ui-sdk/react/file-input';
-import { CloudUpload, FileText, X } from 'lucide-react';
+import { CloudUpload, FileText, X } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -18,7 +18,7 @@ export default function FileInputFiles() {
     <div className="file-input-demo">
       <FileInput multiple defaultValue={[delivered, cover]}>
         <FileInputDropzone>
-          <CloudUpload aria-hidden="true" />
+          <CloudUpload trigger="auto" />
           <p className="file-dropzone-title">继续拖入文件</p>
           <p className="file-dropzone-hint">单个文件不超过 25 MB。</p>
         </FileInputDropzone>
@@ -26,11 +26,11 @@ export default function FileInputFiles() {
           <FileInputItem>
             {({ file }) => (
               <>
-                <FileText aria-hidden="true" />
+                <FileText trigger="auto" />
                 <span className="file-name">{file.name}</span>
                 <span className="file-size">{formatFileSize(file.size)}</span>
                 <FileInputItemRemove>
-                  <X aria-hidden="true" />
+                  <X trigger="auto" />
                 </FileInputItemRemove>
               </>
             )}

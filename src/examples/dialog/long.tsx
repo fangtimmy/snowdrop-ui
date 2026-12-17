@@ -6,7 +6,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@ui-sdk/react/dialog';
-import { Archive, X } from 'lucide-react';
+import { Archive, X } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 4,
@@ -47,7 +47,7 @@ export default function DialogLong() {
       <div className="row">
         <Dialog pendingAnnouncement="正在归档">
           <DialogTrigger data-size="sm" data-variant="ghost">
-            <Archive aria-hidden="true" />
+            <Archive trigger="auto" />
             归档项目
           </DialogTrigger>
           <DialogBackdrop />
@@ -95,7 +95,7 @@ export default function DialogLong() {
               </DialogClose>
             </div>
             <DialogClose data-size="icon-sm" aria-label="关闭对话框">
-              <X aria-hidden="true" />
+              <X trigger="auto" />
             </DialogClose>
           </DialogContent>
         </Dialog>

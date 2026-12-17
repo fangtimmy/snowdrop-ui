@@ -3,19 +3,25 @@ import { OTPInput, OTPInputGroup, OTPInputSlot } from '@ui-sdk/react/otp-input';
 
 export const meta = {
   order: 1,
-  label: '6 位验证码，已填 4 位',
-  note: '六个格子是同一个值，光标停在第五格；粘贴和自动填充会把剩下的位数一次填满。',
+  label: '验证码',
+  note: '每个格子对应同一个输入值中的一位，粘贴或自动填充时可一次填入。',
 };
 
 const digits = [0, 1, 2, 3, 4, 5];
 
-export default function OTPInputFilled() {
+export default function OTPInputFilled({
+  maxLength = 6, readOnly = false, disabled = false,
+}: {
+  maxLength?: 6 | 4 | 5;
+  readOnly?: boolean;
+  disabled?: boolean;
+}) {
   return (
-    <Field name="code">
+    <Field name="code" disabled={disabled}>
       <FieldLabel>验证码</FieldLabel>
-      <OTPInput maxLength={6} defaultValue="2481">
+      <OTPInput key={maxLength} maxLength={maxLength} readOnly={readOnly} defaultValue="2481">
         <OTPInputGroup>
-          {digits.map((index) => <OTPInputSlot key={index} index={index} />)}
+          {digits.slice(0, maxLength).map((index) => <OTPInputSlot key={index} index={index} />)}
         </OTPInputGroup>
       </OTPInput>
       <FieldDescription>已发送到 138 0000 0000，10 分钟内有效。</FieldDescription>

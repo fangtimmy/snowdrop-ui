@@ -1,7 +1,7 @@
 import {
   Tree, TreeGroup, TreeItem, TreeItemCheckbox, TreeItemIndicator, TreeItemLabel,
 } from '@ui-sdk/react/tree';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -15,7 +15,7 @@ export default function TreeRoles() {
       <Tree aria-label="编辑者权限" checkable mode="none" defaultChecked={['view', 'comment']} defaultExpanded={['projects']}>
         <TreeItem value="projects">
           <TreeItemLabel>
-            <TreeItemIndicator><ChevronRight aria-hidden="true" /></TreeItemIndicator>
+            <TreeItemIndicator><ChevronRight trigger="auto" /></TreeItemIndicator>
             <TreeItemCheckbox />
             项目
           </TreeItemLabel>
@@ -42,7 +42,7 @@ export default function TreeRoles() {
         </TreeItem>
         <TreeItem value="discussions">
           <TreeItemLabel>
-            <TreeItemIndicator><ChevronRight aria-hidden="true" /></TreeItemIndicator>
+            <TreeItemIndicator><ChevronRight trigger="auto" /></TreeItemIndicator>
             <TreeItemCheckbox />
             讨论
           </TreeItemLabel>

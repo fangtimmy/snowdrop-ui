@@ -14,7 +14,7 @@ import {
   AutocompleteSeparator,
   AutocompleteTrigger,
 } from '@ui-sdk/react/autocomplete';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, X } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -36,20 +36,28 @@ const recentValues = ['lin', 'chen', 'zhou'];
 const recent = members.filter((member) => recentValues.includes(member.value));
 const others = members.filter((member) => !recentValues.includes(member.value));
 
-export default function AutocompleteGroups() {
+export default function AutocompleteGroups({
+  inlineComplete = false, autoHighlight = false, readOnly = false, disabled = false,
+}: {
+  inlineComplete?: boolean;
+  autoHighlight?: boolean;
+  readOnly?: boolean;
+  disabled?: boolean;
+}) {
   const [field, setField] = useState<HTMLDivElement | null>(null);
 
   return (
-    <Autocomplete name="assignee" defaultOpen>
+    <Autocomplete name="assignee" defaultOpen inlineComplete={inlineComplete} autoHighlight={autoHighlight}
+      readOnly={readOnly} disabled={disabled}>
       <div className="field" style={{ maxInlineSize: '20rem', alignSelf: 'start' }}>
         <AutocompleteLabel>指派给</AutocompleteLabel>
         <div className="input-group" ref={setField}>
           <AutocompleteInput className="input" placeholder="搜索成员…" />
           <AutocompleteClear className="input-action" aria-label="清除负责人">
-            <X aria-hidden="true" />
+            <X trigger="auto" />
           </AutocompleteClear>
           <AutocompleteTrigger className="input-action" aria-label="显示成员">
-            <ChevronDown aria-hidden="true" />
+            <ChevronDown trigger="auto" />
           </AutocompleteTrigger>
         </div>
         <AutocompleteContent anchor={field} sideOffset={8}>

@@ -15,8 +15,8 @@ import {
   Search,
   Settings,
   Users,
-  type LucideIcon,
-} from 'lucide-react';
+  type KubaiIconComponent,
+} from 'kubai-icons-react/line';
 
 type Filter = 'all' | 'active' | 'done';
 type Project = {
@@ -41,10 +41,10 @@ const initialProjects: Project[] = [
   { id: 7, name: '站内搜索', detail: '索引与结果', owner: '陈默', status: '待处理', progress: 0, updated: '11月13日' },
 ];
 
-function NavItem({ children, current, icon: Icon }: { children: string; current?: boolean; icon: LucideIcon }) {
+function NavItem({ children, current, icon: Icon }: { children: string; current?: boolean; icon: KubaiIconComponent }) {
   return (
     <span className="tpl-nav-item" aria-current={current ? 'page' : undefined} data-placeholder={!current || undefined} title={current ? undefined : '预览中未接入'}>
-      <Icon aria-hidden="true" />
+      <Icon trigger="auto" />
       {children}
     </span>
   );
@@ -112,7 +112,7 @@ export function WorkbenchTemplate() {
       <div className="tpl-shell">
         <aside className="tpl-rail">
           <div className="tpl-brand">
-            <span className="tpl-brand-mark"><LayoutGrid aria-hidden="true" /></span>
+            <span className="tpl-brand-mark"><LayoutGrid trigger="auto" /></span>
             Atlas
           </div>
 
@@ -146,10 +146,10 @@ export function WorkbenchTemplate() {
             <span className="tpl-crumb">Atlas / 工作区 / <strong>项目</strong></span>
             <div className="tpl-topbar-actions">
               <Button data-size="icon-sm" data-variant="ghost" aria-label="搜索项目" onClick={() => search.current?.focus()}>
-                <Search aria-hidden="true" />
+                <Search trigger="auto" />
               </Button>
               <Button data-size="icon-sm" data-variant="ghost" aria-label="通知（预览中未接入）" title="预览中未接入" disabled>
-                <Bell aria-hidden="true" />
+                <Bell trigger="auto" />
               </Button>
             </div>
           </header>
@@ -168,7 +168,7 @@ export function WorkbenchTemplate() {
                   setCreateOpen(open);
                 }}>
                   <DialogTrigger data-size="sm" data-variant="primary">
-                    <Plus aria-hidden="true" />
+                    <Plus trigger="auto" />
                     新建项目
                   </DialogTrigger>
                   <DialogBackdrop />
@@ -227,7 +227,7 @@ export function WorkbenchTemplate() {
               </SegmentedControl>
 
               <div className="input-group tpl-search">
-                <Search aria-hidden="true" />
+                <Search trigger="auto" />
                 <input
                   ref={search}
                   className="input"
@@ -290,7 +290,7 @@ export function WorkbenchTemplate() {
               </div>
             ) : (
               <div className="empty-state">
-                <span className="empty-state-icon"><LayoutGrid aria-hidden="true" /></span>
+                <span className="empty-state-icon"><LayoutGrid trigger="auto" /></span>
                 <p className="empty-state-title">没有匹配的项目</p>
                 <p className="empty-state-description">换一个关键词，或清除当前筛选。</p>
                 <div className="empty-state-actions">
@@ -310,7 +310,7 @@ export function WorkbenchTemplate() {
                       {({ items }) => (
                         <>
                           <PaginationItem>
-                            <PaginationPrevious aria-label="上一页"><ChevronLeft aria-hidden="true" /></PaginationPrevious>
+                            <PaginationPrevious aria-label="上一页"><ChevronLeft trigger="auto" /></PaginationPrevious>
                           </PaginationItem>
                           {items.map((item, index) => (
                             <PaginationItem key={typeof item === 'number' ? item : `gap-${index}`}>
@@ -318,7 +318,7 @@ export function WorkbenchTemplate() {
                             </PaginationItem>
                           ))}
                           <PaginationItem>
-                            <PaginationNext aria-label="下一页"><ChevronRight aria-hidden="true" /></PaginationNext>
+                            <PaginationNext aria-label="下一页"><ChevronRight trigger="auto" /></PaginationNext>
                           </PaginationItem>
                         </>
                       )}

@@ -14,7 +14,7 @@ import {
   DatePickerTrigger,
 } from '@ui-sdk/react/date-picker';
 import { Field, FieldDescription, FieldLabel } from '@ui-sdk/react/field';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -50,15 +50,15 @@ export default function DatesPicker() {
             showOutsideDays={false}
           >
             <span className="input-group">
-              <CalendarDays aria-hidden="true" />
+              <CalendarDays trigger="auto" />
               <DatePickerInput className="input" />
               <DatePickerTrigger className="input-action" aria-label="打开日历" />
             </span>
             <DatePickerContent side="bottom" align="start" aria-label="选择日期">
               <div className="calendar-head">
-                <CalendarPrevious aria-label="上个月"><ChevronLeft aria-hidden="true" /></CalendarPrevious>
+                <CalendarPrevious aria-label="上个月"><ChevronLeft trigger="auto" /></CalendarPrevious>
                 <CalendarHeading />
-                <CalendarNext aria-label="下个月"><ChevronRight aria-hidden="true" /></CalendarNext>
+                <CalendarNext aria-label="下个月"><ChevronRight trigger="auto" /></CalendarNext>
               </div>
               <NumberedGrid />
             </DatePickerContent>

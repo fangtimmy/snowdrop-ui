@@ -9,13 +9,20 @@ export const meta = {
 // A field is as wide as a form column, not as wide as the page.
 const column = { inlineSize: '100%', maxInlineSize: '20rem' };
 
-export default function FieldDescribed() {
+export default function FieldDescribed({
+  description = true, required = false, readOnly = false, disabled = false,
+}: {
+  description?: boolean;
+  required?: boolean;
+  readOnly?: boolean;
+  disabled?: boolean;
+}) {
   return (
     <div style={column}>
-      <Field name="projectName">
-        <FieldLabel>项目名称</FieldLabel>
-        <FieldControl defaultValue="设计系统" />
-        <FieldDescription>显示在侧栏和页面标题上。</FieldDescription>
+      <Field name="projectName" disabled={disabled}>
+        <FieldLabel>项目名称{required && ' *'}</FieldLabel>
+        <FieldControl required={required} readOnly={readOnly} defaultValue="设计系统" />
+        {description && <FieldDescription>显示在侧栏和页面标题上。</FieldDescription>}
       </Field>
     </div>
   );

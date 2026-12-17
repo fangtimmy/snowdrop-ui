@@ -10,7 +10,13 @@ export const meta = {
 
 const projects = ['设计系统', '手册改版', '计费后台', '通知中心'];
 
-export default function ResizableSidebar() {
+export default function ResizableSidebar({
+  step = 1, collapsible = true, disabled = false,
+}: {
+  step?: 1 | 5 | 10;
+  collapsible?: boolean;
+  disabled?: boolean;
+}) {
   const [controller] = useState(createResizableController);
   const [open, setOpen] = useState(true);
 
@@ -18,6 +24,8 @@ export default function ResizableSidebar() {
     <Resizable
       className="panel"
       controller={controller}
+      step={step}
+      disabled={disabled}
       onLayoutChange={(layout) => setOpen(layout[0] !== 0)}
     >
       <ResizablePanel
@@ -26,7 +34,7 @@ export default function ResizableSidebar() {
         defaultSize={35}
         minSize={27}
         maxSize={65}
-        collapsible
+        collapsible={collapsible}
       >
         <div className="resizable-sidebar-content panel-body">
           <div className="stack">
@@ -43,6 +51,7 @@ export default function ResizableSidebar() {
             <Button
               data-variant="ghost"
               data-size="sm"
+              disabled={disabled || !collapsible}
               aria-controls="demo-navigation"
               aria-expanded={open}
               onClick={() => open ? controller.collapse('demo-navigation') : controller.expand('demo-navigation')}

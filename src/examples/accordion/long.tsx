@@ -1,7 +1,7 @@
 import {
   Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger,
 } from '@ui-sdk/react/accordion';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
@@ -16,7 +16,7 @@ export default function AccordionLong() {
         <AccordionHeader>
           <AccordionTrigger>
             第三季度路标：11-12 的灰度范围与回滚步骤
-            <ChevronDown aria-hidden="true" />
+            <ChevronDown trigger="auto" />
           </AccordionTrigger>
         </AccordionHeader>
         <AccordionPanel>
@@ -30,7 +30,7 @@ export default function AccordionLong() {
         <AccordionHeader>
           <AccordionTrigger>
             里程碑：冻结发布面板
-            <ChevronDown aria-hidden="true" />
+            <ChevronDown trigger="auto" />
           </AccordionTrigger>
         </AccordionHeader>
         <AccordionPanel>
@@ -41,7 +41,7 @@ export default function AccordionLong() {
         <AccordionHeader>
           <AccordionTrigger>
             风险：回滚脚本只剩一个维护者（11-12 下线）
-            <ChevronDown aria-hidden="true" />
+            <ChevronDown trigger="auto" />
           </AccordionTrigger>
         </AccordionHeader>
         <AccordionPanel>

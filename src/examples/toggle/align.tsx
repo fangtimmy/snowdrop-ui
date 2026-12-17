@@ -1,5 +1,5 @@
 import { Toggle, ToggleGroup, ToggleIcon } from '@ui-sdk/react/toggle';
-import { AlignCenter, AlignLeft, AlignRight } from 'lucide-react';
+import { AlignCenter, AlignLeft, AlignRight } from 'kubai-icons-react/line';
 import type { CSSProperties } from 'react';
 
 export const meta = {
@@ -15,13 +15,13 @@ export default function ToggleAlign() {
     <div className="row">
       <ToggleGroup defaultValue={['center']} deselectable={false} aria-label="对齐方式">
         <Toggle value="start" aria-label="左对齐">
-          <ToggleIcon mirror><AlignLeft /></ToggleIcon>
+          <ToggleIcon mirror><AlignLeft trigger="auto" /></ToggleIcon>
         </Toggle>
         <Toggle value="center" aria-label="居中">
-          <ToggleIcon><AlignCenter /></ToggleIcon>
+          <ToggleIcon><AlignCenter trigger="auto" /></ToggleIcon>
         </Toggle>
         <Toggle value="end" aria-label="右对齐">
-          <ToggleIcon mirror><AlignRight /></ToggleIcon>
+          <ToggleIcon mirror><AlignRight trigger="auto" /></ToggleIcon>
         </Toggle>
       </ToggleGroup>
       <span style={caption}>总有一个对齐方式开着。</span>

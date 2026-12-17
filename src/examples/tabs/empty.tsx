@@ -1,4 +1,4 @@
-import { History } from 'lucide-react';
+import { History } from 'kubai-icons-react/line';
 import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
 
 export const meta = {
@@ -33,7 +33,7 @@ export default function TabsEmpty() {
       </TabsPanel>
       <TabsPanel value="activity">
         <div className="empty-state">
-          <span className="empty-state-icon"><History aria-hidden="true" /></span>
+          <span className="empty-state-icon"><History trigger="auto" /></span>
           <p className="empty-state-title">2026-11-12 之后没有新的活动</p>
           <p className="empty-state-description">改动会按时间倒序出现在这里，第一个人提交后这条提示就消失。</p>
         </div>

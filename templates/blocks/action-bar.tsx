@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@ui-sdk/react/button';
-import { Archive, X } from 'lucide-react';
+import { Archive, X } from 'kubai-icons-react/line';
 
 export type BulkTask = {
   id: string;
@@ -75,11 +75,11 @@ export default function ActionBar({ initialSelected = [], blockSize = 320 }: {
           <div className="action-bar-actions">
             <Button data-size="sm" data-variant="ghost">导出</Button>
             <Button data-size="sm" data-variant="primary">
-              <Archive size={14} aria-hidden="true" />
+              <Archive size={14} trigger="auto" />
               归档
             </Button>
             <Button data-size="icon-sm" data-variant="ghost" aria-label="取消选择" onClick={() => setSelected([])}>
-              <X size={14} aria-hidden="true" />
+              <X size={14} trigger="auto" />
             </Button>
           </div>
         </div>

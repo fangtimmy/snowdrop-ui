@@ -9,7 +9,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from '@ui-sdk/react/command';
-import { FileText, FolderOpen, Search, User } from 'lucide-react';
+import { FileText, FolderOpen, Search, User } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -22,14 +22,14 @@ export default function CommandGrouped() {
     <div className="row">
       <Command>
         <div className="command-search">
-          <Search aria-hidden="true" />
+          <Search trigger="auto" />
           <CommandInput aria-label="搜索命令" placeholder="搜索项目、成员或文件…" />
         </div>
         <CommandList>
           <CommandGroup>
             <CommandGroupLabel>项目</CommandGroupLabel>
             <CommandItem value="open-release" shortcut="mod+2">
-              <CommandItemIcon><FolderOpen aria-hidden="true" /></CommandItemIcon>
+              <CommandItemIcon><FolderOpen trigger="auto" /></CommandItemIcon>
               <span>发布面板</span>
               <CommandShortcut />
             </CommandItem>
@@ -38,7 +38,7 @@ export default function CommandGrouped() {
           <CommandGroup>
             <CommandGroupLabel>成员</CommandGroupLabel>
             <CommandItem value="assign-lin" shortcut="mod+shift+1">
-              <CommandItemIcon><User aria-hidden="true" /></CommandItemIcon>
+              <CommandItemIcon><User trigger="auto" /></CommandItemIcon>
               <span>指派给林知</span>
               <CommandShortcut />
             </CommandItem>
@@ -47,7 +47,7 @@ export default function CommandGrouped() {
           <CommandGroup>
             <CommandGroupLabel>文件</CommandGroupLabel>
             <CommandItem value="open-checklist" shortcut="mod+shift+f">
-              <CommandItemIcon><FileText aria-hidden="true" /></CommandItemIcon>
+              <CommandItemIcon><FileText trigger="auto" /></CommandItemIcon>
               <span>发布检查清单.md</span>
               <CommandShortcut />
             </CommandItem>

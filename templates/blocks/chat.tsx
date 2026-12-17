@@ -12,9 +12,9 @@ import {
   Paperclip,
   Pin,
   Quote,
-  Trash2,
+  Trash,
   X,
-} from 'lucide-react';
+} from 'kubai-icons-react/line';
 
 /**
  * A conversation around a release: the log, who is typing, and the composer.
@@ -226,7 +226,7 @@ export default function ChatBlock({
     <div className="chat" data-variant={variant}>
       {empty ? (
         <div className="empty-state">
-          <span className="empty-state-icon"><MessageSquare aria-hidden="true" /></span>
+          <span className="empty-state-icon"><MessageSquare trigger="auto" /></span>
           <p className="empty-state-title">还没有消息</p>
           <p className="empty-state-description">这是发布面板的会话。发布冻结、用量和图标变更都在这里对齐。</p>
           <div className="empty-state-actions">
@@ -271,7 +271,7 @@ export default function ChatBlock({
                             setReplyTo({ author: row.run.author, body: row.run.messages[0].body })
                           }
                         >
-                          <Quote aria-hidden="true" />
+                          <Quote trigger="auto" />
                         </Button>
                         <Menu>
                           <MenuTrigger
@@ -279,7 +279,7 @@ export default function ChatBlock({
                             data-size="icon-sm"
                             aria-label={`${row.run.author} 的消息操作`}
                           >
-                            <MoreHorizontal aria-hidden="true" />
+                            <MoreHorizontal trigger="auto" />
                           </MenuTrigger>
                           <MenuContent side="bottom" align="end" sideOffset={4}>
                             <MenuItem
@@ -290,16 +290,16 @@ export default function ChatBlock({
                                 )
                               }
                             >
-                              <Copy aria-hidden="true" />
+                              <Copy trigger="auto" />
                               复制消息链接
                             </MenuItem>
                             <MenuItem value="pin">
-                              <Pin aria-hidden="true" />
+                              <Pin trigger="auto" />
                               固定到发布面板
                             </MenuItem>
                             <MenuSeparator />
                             <MenuItem value="delete" destructive>
-                              <Trash2 aria-hidden="true" />
+                              <Trash trigger="auto" />
                               删除消息
                             </MenuItem>
                           </MenuContent>
@@ -319,7 +319,7 @@ export default function ChatBlock({
                           <p className="chat-text">{message.body}</p>
                           {message.attachment && (
                             <figure className="chat-attachment">
-                              <span className="chat-attachment-icon"><FileText aria-hidden="true" /></span>
+                              <span className="chat-attachment-icon"><FileText trigger="auto" /></span>
                               <figcaption className="chat-attachment-copy">
                                 <span className="chat-attachment-name">{message.attachment.name}</span>
                                 <span className="chat-attachment-meta">{message.attachment.meta}</span>
@@ -330,7 +330,7 @@ export default function ChatBlock({
                                 data-size="icon-sm"
                                 aria-label={`下载 ${message.attachment.name}`}
                               >
-                                <Download aria-hidden="true" />
+                                <Download trigger="auto" />
                               </Button>
                             </figure>
                           )}
@@ -364,13 +364,13 @@ export default function ChatBlock({
               aria-label="取消引用"
               onClick={() => setReplyTo(null)}
             >
-              <X aria-hidden="true" />
+              <X trigger="auto" />
             </Button>
           </p>
         )}
         <div className="chat-composer-row">
           <Button type="button" data-variant="ghost" data-size="icon-sm" aria-label="添加附件">
-            <Paperclip aria-hidden="true" />
+            <Paperclip trigger="auto" />
           </Button>
           <Textarea
             ref={composer}

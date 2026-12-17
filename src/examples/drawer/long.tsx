@@ -3,7 +3,7 @@ import {
   Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription,
   DrawerTitle, DrawerTrigger,
 } from '@ui-sdk/react/drawer';
-import { X } from 'lucide-react';
+import { X } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 4,
@@ -40,7 +40,7 @@ export default function DrawerLong() {
                 <DrawerDescription>12 个字段，改完一起提交。</DrawerDescription>
               </div>
               <DrawerClose render={<Button data-size="icon-sm" aria-label="关闭抽屉" />}>
-                <X aria-hidden="true" />
+                <X trigger="auto" />
               </DrawerClose>
             </div>
             <div className="drawer-body" tabIndex={0}>

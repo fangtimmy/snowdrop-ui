@@ -9,12 +9,18 @@ export const meta = {
 /** A stand-in portrait so this file runs on its own; any image URL goes here. */
 const portrait = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#4b5bd6"/><circle cx="20" cy="15" r="7" fill="#dfe3ff"/><path d="M6 40c1-9 7-13 14-13s13 4 14 13" fill="#dfe3ff"/></svg>');
 
-export default function AvatarGroup() {
+export default function AvatarGroup({
+  size = 'lg', showImage = true, grouped = true,
+}: {
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+  showImage?: boolean;
+  grouped?: boolean;
+}) {
   return (
     <div className="row">
-      <span className="avatar-group">
-        <Avatar data-size="lg">
-          <AvatarImage src={portrait} alt="林知" />
+      <span className={grouped ? 'avatar-group' : 'row'}>
+        <Avatar data-size={size}>
+          {showImage && <AvatarImage src={portrait} alt="林知" />}
           <AvatarFallback>林</AvatarFallback>
         </Avatar>
         <Avatar><AvatarFallback>陈</AvatarFallback></Avatar>

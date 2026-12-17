@@ -4,7 +4,7 @@ import {
   PasswordInputControl,
   PasswordInputToggle,
 } from '@ui-sdk/react/password-input';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -16,18 +16,26 @@ export const meta = {
 const column = { inlineSize: '100%', maxInlineSize: '20rem' };
 
 const eye = (visible: boolean) =>
-  visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />;
+  visible ? <EyeOff trigger="auto" /> : <Eye trigger="auto" />;
 
-export default function PasswordInputEmpty() {
+export default function PasswordInputEmpty({
+  showToggle = true, readOnly = false, disabled = false,
+}: {
+  showToggle?: boolean;
+  readOnly?: boolean;
+  disabled?: boolean;
+}) {
   return (
     <div style={column}>
-      <Field name="password">
+      <Field name="password" disabled={disabled}>
         <FieldLabel>密码</FieldLabel>
-        <PasswordInput>
+        <PasswordInput readOnly={readOnly}>
           <PasswordInputControl placeholder="至少 8 位，含数字" />
-          <PasswordInputToggle aria-label="显示密码">
-            {(state) => eye(state.visible)}
-          </PasswordInputToggle>
+          {showToggle && (
+            <PasswordInputToggle aria-label="显示密码">
+              {(state) => eye(state.visible)}
+            </PasswordInputToggle>
+          )}
         </PasswordInput>
         <FieldDescription>不能用姓名或邮箱里的词。</FieldDescription>
       </Field>

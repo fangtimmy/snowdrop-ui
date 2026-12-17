@@ -9,7 +9,7 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from '@ui-sdk/react/menu';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 4,
@@ -30,7 +30,7 @@ export default function MenuSubmenu() {
             <MenuSubTrigger>
               归入项目
               <MenuItemIcon mirror>
-                <ChevronRight aria-hidden="true" />
+                <ChevronRight trigger="auto" />
               </MenuItemIcon>
             </MenuSubTrigger>
             <MenuSubContent>

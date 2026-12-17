@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@ui-sdk/react/button';
-import { X } from 'lucide-react';
+import { X } from 'kubai-icons-react/line';
 import { createToaster, Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTitle } from '@ui-sdk/react/toast';
 
 export const meta = {
-  order: 2,
+  order: 3,
   label: '带操作',
   note: '成功通知里放一个“撤销”：执行后原通知关闭，并再发一条确认；动作是次要按钮，关闭是图标按钮。',
 };
@@ -42,7 +42,7 @@ export default function ToastUndo() {
             </div>
             <ToastAction data-variant="ghost" data-size="sm" />
             <ToastClose data-variant="ghost" data-size="icon-sm" aria-label="关闭通知">
-              <X aria-hidden="true" />
+              <X trigger="auto" />
             </ToastClose>
           </Toast>
         )}

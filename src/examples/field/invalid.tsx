@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Field,
   FieldControl,
@@ -16,13 +17,18 @@ export const meta = {
 const column = { inlineSize: '100%', maxInlineSize: '20rem' };
 
 export default function FieldInvalid() {
+  const [invalid, setInvalid] = useState(true);
+
   return (
     <div style={column}>
-      <Field name="email" invalid>
+      <Field name="email" invalid={invalid}>
         <FieldLabel>通知邮箱</FieldLabel>
-        <FieldControl type="email" defaultValue="hello@" />
+        <FieldControl
+          type="email" required defaultValue="hello@"
+          onInput={(event) => setInvalid(!event.currentTarget.validity.valid)}
+        />
         <FieldDescription>发布通知和每周摘要都发到这里。</FieldDescription>
-        <FieldError match>请输入完整的邮箱地址，例如 lin@example.com。</FieldError>
+        <FieldError>请输入完整的邮箱地址，例如 lin@example.com。</FieldError>
       </Field>
     </div>
   );

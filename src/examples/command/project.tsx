@@ -11,7 +11,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from '@ui-sdk/react/command';
-import { Link2, Plus, Search, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Link, Plus, Search, Sliders, Trash } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -26,15 +26,21 @@ const labels: Record<string, string> = {
   delete: '删除项目',
 };
 
-export default function CommandProject() {
+export default function CommandProject({
+  autoHighlight = true, loop = true, shortcuts = true,
+}: {
+  autoHighlight?: boolean;
+  loop?: boolean;
+  shortcuts?: boolean;
+}) {
   const [action, setAction] = useState('还没有执行过');
 
   return (
     <div className="stack">
       <div className="row">
-        <Command onAction={(value) => setAction(labels[value] ?? value)}>
+        <Command autoHighlight={autoHighlight} loop={loop} onAction={(value) => setAction(labels[value] ?? value)}>
           <div className="command-search">
-            <Search aria-hidden="true" />
+            <Search trigger="auto" />
             <CommandInput aria-label="搜索命令" placeholder="搜索命令…" />
           </div>
           <CommandEmpty>没有匹配的命令。</CommandEmpty>
@@ -42,26 +48,26 @@ export default function CommandProject() {
             <CommandGroup>
               <CommandGroupLabel>项目</CommandGroupLabel>
               <CommandItem value="new-project" shortcut="mod+n">
-                <CommandItemIcon><Plus aria-hidden="true" /></CommandItemIcon>
+                <CommandItemIcon><Plus trigger="auto" /></CommandItemIcon>
                 <span>新建项目</span>
-                <CommandShortcut />
+                {shortcuts && <CommandShortcut />}
               </CommandItem>
               <CommandItem value="settings" shortcut="mod+,">
-                <CommandItemIcon><SlidersHorizontal aria-hidden="true" /></CommandItemIcon>
+                <CommandItemIcon><Sliders trigger="auto" /></CommandItemIcon>
                 <span>打开设置</span>
-                <CommandShortcut />
+                {shortcuts && <CommandShortcut />}
               </CommandItem>
             </CommandGroup>
             <CommandSeparator />
             <CommandGroup>
               <CommandGroupLabel>操作</CommandGroupLabel>
               <CommandItem value="copy-link" shortcut="mod+shift+c">
-                <CommandItemIcon><Link2 aria-hidden="true" /></CommandItemIcon>
+                <CommandItemIcon><Link trigger="auto" /></CommandItemIcon>
                 <span>复制链接</span>
-                <CommandShortcut />
+                {shortcuts && <CommandShortcut />}
               </CommandItem>
               <CommandItem value="delete">
-                <CommandItemIcon><Trash2 aria-hidden="true" /></CommandItemIcon>
+                <CommandItemIcon><Trash trigger="auto" /></CommandItemIcon>
                 <span>删除项目</span>
               </CommandItem>
             </CommandGroup>

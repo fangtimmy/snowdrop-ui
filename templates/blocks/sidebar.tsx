@@ -9,8 +9,8 @@ import {
   Plus,
   Rocket,
   Users,
-  type LucideIcon,
-} from 'lucide-react';
+  type KubaiIconComponent,
+} from 'kubai-icons-react/line';
 
 /**
  * A navigation rail: a header, a scrolling body of groups, and a footer that
@@ -24,7 +24,7 @@ import {
 export type NavItem = {
   id: string;
   label: string;
-  icon: LucideIcon;
+  icon: KubaiIconComponent;
   /** A count or a short status, shown at the end of the row. */
   badge?: string;
   tone?: 'warning';
@@ -79,7 +79,7 @@ export default function Sidebar({
       <div className="sidebar-header">
         {header ?? (
           <>
-            <span className="sidebar-mark"><LayoutGrid aria-hidden="true" /></span>
+            <span className="sidebar-mark"><LayoutGrid trigger="auto" /></span>
             <span className="sidebar-workspace">设计系统</span>
           </>
         )}
@@ -93,7 +93,7 @@ export default function Sidebar({
             <p className="sidebar-empty-title">还没有项目</p>
             <p className="sidebar-empty-note">新建项目后，它会出现在这里。</p>
             <Button data-size="sm" data-variant="ghost">
-              <Plus aria-hidden="true" />
+              <Plus trigger="auto" />
               新建项目
             </Button>
           </div>
@@ -108,7 +108,7 @@ export default function Sidebar({
                 data-placeholder={id === current ? undefined : ''}
                 title={collapsed ? name : undefined}
               >
-                <Icon aria-hidden="true" />
+                <Icon trigger="auto" />
                 <span className="sidebar-item-label">{name}</span>
                 {badge && <span className="badge" data-variant="ghost" data-tone={tone}>{badge}</span>}
               </span>

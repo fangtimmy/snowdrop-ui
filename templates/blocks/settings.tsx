@@ -19,8 +19,8 @@ import {
   SelectValue,
 } from '@ui-sdk/react/select';
 import { Switch, SwitchThumb } from '@ui-sdk/react/switch';
-import { Bell, Check, Info, Plug, SlidersHorizontal, TriangleAlert, UserPlus, Users } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { Bell, Check, Info, Plug, Sliders, TriangleAlert, UserPlus, Users } from 'kubai-icons-react/line';
+import type { KubaiIconComponent } from 'kubai-icons-react/line';
 
 /**
  * Settings: a section rail, one column of rows, and a bar that appears when the
@@ -65,7 +65,7 @@ type Field = { key: string; label: string; note: string } & (
 type Panel = {
   id: SettingsSection;
   label: string;
-  icon: LucideIcon;
+  icon: KubaiIconComponent;
   title: string;
   note: string;
   rows: Field[];
@@ -97,7 +97,7 @@ const panels: Panel[] = [
   {
     id: 'general',
     label: '常规',
-    icon: SlidersHorizontal,
+    icon: Sliders,
     title: '常规',
     note: '工作区的名字、地址和默认视图；改完对所有成员生效。',
     rows: [
@@ -203,7 +203,7 @@ function Control({ field, value, onChange, readOnly, onConfirm }: {
           {field.options.map((option) => (
             <SelectItem key={option} value={option}>
               {option}
-              <SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator>
+              <SelectItemIndicator><Check trigger="auto" /></SelectItemIndicator>
             </SelectItem>
           ))}
         </SelectContent>
@@ -300,7 +300,7 @@ export default function SettingsBlock({
                 aria-current={item.id === open ? 'page' : undefined}
                 onClick={() => setOpen(item.id)}
               >
-                <item.icon aria-hidden="true" />
+                <item.icon trigger="auto" />
                 {item.label}
               </button>
             ))}
@@ -313,7 +313,7 @@ export default function SettingsBlock({
             <p className="settings-note">{panel.note}</p>
             {readOnly && (
               <div className="notice" data-tone="info">
-                <Info className="notice-icon" aria-hidden="true" />
+                <Info className="notice-icon" trigger="auto" />
                 <div className="notice-body">
                   <p className="notice-title">只读</p>
                   <p className="notice-description">你在这次评审里是观察者，可以看设置但不能改；需要改动请联系所有者林知。</p>
@@ -325,7 +325,7 @@ export default function SettingsBlock({
           <div className="settings-scroll">
             {archived && (
               <div className="notice" data-tone="warning" role="status">
-                <TriangleAlert className="notice-icon" aria-hidden="true" />
+                <TriangleAlert className="notice-icon" trigger="auto" />
                 <div className="notice-body">
                   <p className="notice-title">设计系统已归档</p>
                   <p className="notice-description">成员现在是只读，回收站保留到 2026-12-12。</p>
@@ -335,7 +335,7 @@ export default function SettingsBlock({
 
             {panel.empty ? (
               <div className="empty-state settings-empty">
-                <span className="empty-state-icon"><Plug aria-hidden="true" /></span>
+                <span className="empty-state-icon"><Plug trigger="auto" /></span>
                 <p className="empty-state-title">{panel.empty.title}</p>
                 <p className="empty-state-description">{panel.empty.note}</p>
                 <div className="empty-state-actions">
@@ -408,7 +408,7 @@ export default function SettingsBlock({
                   </ul>
                 ) : (
                   <div className="empty-state settings-empty">
-                    <span className="empty-state-icon"><UserPlus aria-hidden="true" /></span>
+                    <span className="empty-state-icon"><UserPlus trigger="auto" /></span>
                     <p className="empty-state-title">没有待处理的邀请</p>
                     <p className="empty-state-description">邀请一位成员后，这里会显示邮箱、角色和发出人，直到对方接受或过期。</p>
                     <div className="empty-state-actions">

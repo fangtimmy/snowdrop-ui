@@ -12,7 +12,7 @@ import {
   MenuShortcut,
   MenuTrigger,
 } from '@ui-sdk/react/menu';
-import { Check, Copy, Link2, Pencil, Trash2 } from 'lucide-react';
+import { Check, Copy, Link, Pencil, Trash } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
@@ -27,16 +27,16 @@ export default function MenuRowActions() {
         <MenuTrigger data-tone="accent">视图操作</MenuTrigger>
         <MenuContent side="bottom" align="start" sideOffset={8}>
           <MenuItem value="edit">
-            <Pencil aria-hidden="true" />
+            <Pencil trigger="auto" />
             编辑
             <MenuShortcut>⌘E</MenuShortcut>
           </MenuItem>
           <MenuItem value="duplicate">
-            <Copy aria-hidden="true" />
+            <Copy trigger="auto" />
             创建副本
           </MenuItem>
           <MenuItem value="link">
-            <Link2 aria-hidden="true" />
+            <Link trigger="auto" />
             复制链接
           </MenuItem>
           <MenuSeparator />
@@ -44,22 +44,22 @@ export default function MenuRowActions() {
             <MenuGroupLabel>显示</MenuGroupLabel>
             <MenuCheckboxItem value="done" defaultChecked closeOnSelect={false}>
               显示已完成
-              <MenuItemIndicator><Check aria-hidden="true" /></MenuItemIndicator>
+              <MenuItemIndicator><Check trigger="auto" /></MenuItemIndicator>
             </MenuCheckboxItem>
             <MenuRadioGroup defaultValue="comfortable">
               <MenuRadioItem value="comfortable" closeOnSelect={false}>
                 舒适行高
-                <MenuItemIndicator><Check aria-hidden="true" /></MenuItemIndicator>
+                <MenuItemIndicator><Check trigger="auto" /></MenuItemIndicator>
               </MenuRadioItem>
               <MenuRadioItem value="compact" closeOnSelect={false}>
                 紧凑行高
-                <MenuItemIndicator><Check aria-hidden="true" /></MenuItemIndicator>
+                <MenuItemIndicator><Check trigger="auto" /></MenuItemIndicator>
               </MenuRadioItem>
             </MenuRadioGroup>
           </MenuGroup>
           <MenuSeparator />
           <MenuItem value="delete" destructive>
-            <Trash2 aria-hidden="true" />
+            <Trash trigger="auto" />
             删除
           </MenuItem>
         </MenuContent>

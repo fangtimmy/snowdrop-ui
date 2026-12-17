@@ -7,5 +7,5 @@ export const meta = {
 };
 
 export default function AgendaEmpty() {
-  return <Agenda view="day" date="2026-11-15" events={[]} blockSize={400} />;
+  return <Agenda view="day" date="2026-11-15" defaultEvents={[]} blockSize={400} />;
 }

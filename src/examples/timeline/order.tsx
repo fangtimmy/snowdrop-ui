@@ -52,16 +52,21 @@ const steps = [
 
 const frame: CSSProperties = { maxInlineSize: '420px' };
 
-export default function TimelineOrder() {
+export default function TimelineOrder({
+  showTime = true, description = true,
+}: {
+  showTime?: boolean;
+  description?: boolean;
+}) {
   return (
     <Timeline aria-label="订单 #8402 的状态" style={frame}>
       {steps.map((step) => (
         <TimelineItem key={step.value} status={step.status}>
           <TimelineMarker />
           <TimelineConnector />
-          <TimelineTime dateTime={step.dateTime}>{step.time}</TimelineTime>
+          {showTime && <TimelineTime dateTime={step.dateTime}>{step.time}</TimelineTime>}
           <TimelineTitle>{step.title}</TimelineTitle>
-          <TimelineDescription>{step.description}</TimelineDescription>
+          {description && <TimelineDescription>{step.description}</TimelineDescription>}
         </TimelineItem>
       ))}
     </Timeline>

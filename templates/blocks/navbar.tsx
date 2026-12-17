@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback } from '@ui-sdk/react/avatar';
 import { Button } from '@ui-sdk/react/button';
 import { Input } from '@ui-sdk/react/input';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu';
-import { ChevronRight, Layers, Plus, Search } from 'lucide-react';
+import { ChevronRight, Layers, Plus, Search } from 'kubai-icons-react/line';
 
 /**
  * The bar above the content: brand, page path, a search field and the account.
@@ -44,7 +44,7 @@ export default function Navbar({
 }) {
   const searchEntry = center ?? (search ? (
     <div className="navbar-search input-group">
-      <Search aria-hidden="true" />
+      <Search trigger="auto" />
       <Input aria-label="搜索项目" placeholder="搜索项目、成员或日期" />
     </div>
   ) : null);
@@ -54,7 +54,7 @@ export default function Navbar({
       <div className="navbar-brand">
         {brand ?? (
           <>
-            <span className="navbar-brand-mark"><Layers aria-hidden="true" /></span>
+            <span className="navbar-brand-mark"><Layers trigger="auto" /></span>
             Atlas
           </>
         )}
@@ -68,7 +68,7 @@ export default function Navbar({
                 {parentHref
                   ? <a className="navbar-path-parent" href={parentHref}>{parent}</a>
                   : <span className="navbar-path-parent">{parent}</span>}
-                <ChevronRight aria-hidden="true" />
+                <ChevronRight trigger="auto" />
               </>
             )}
             <span className="navbar-page" aria-current="page">{page}</span>
@@ -84,7 +84,7 @@ export default function Navbar({
             {/* The label folds into the icon when the bar narrows; the name
                 stays on the button so the icon-only state is still announced. */}
             <Button data-size="sm" data-variant="primary" aria-label="新建项目">
-              <Plus aria-hidden="true" />
+              <Plus trigger="auto" />
               <span className="navbar-action-label">新建项目</span>
             </Button>
             <Menu>

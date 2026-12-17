@@ -2,7 +2,7 @@ import {
   Carousel, CarouselContent, CarouselIndicator, CarouselIndicatorGroup, CarouselItem,
   CarouselNext, CarouselPrevious, CarouselViewport,
 } from '@ui-sdk/react/carousel';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
@@ -29,20 +29,15 @@ export default function CarouselOverflow() {
             <CarouselContent>
               {slides.map((slide) => (
                 <CarouselItem key={slide.id}>
-                  <span className="carousel-cover" aria-hidden="true">
-                    {/* A slide's min-content is its cover's tallest line, and the row asks
-                        for the sum: at --text-3xl four ids want ~440px and this 320 column
-                        would overflow, so the id keeps hint size. */}
-                    <span className="field-hint">{slide.id}</span>
-                  </span>
+                  <span className="carousel-cover" aria-hidden="true">{slide.id}</span>
                   <p className="carousel-caption">{slide.title}</p>
                   <p className="field-hint">{slide.meta}</p>
                 </CarouselItem>
               ))}
             </CarouselContent>
           </CarouselViewport>
-          <CarouselPrevious aria-label="上一张"><ChevronLeft aria-hidden="true" /></CarouselPrevious>
-          <CarouselNext aria-label="下一张"><ChevronRight aria-hidden="true" /></CarouselNext>
+          <CarouselPrevious aria-label="上一张"><ChevronLeft trigger="auto" /></CarouselPrevious>
+          <CarouselNext aria-label="下一张"><ChevronRight trigger="auto" /></CarouselNext>
         </div>
         <div className="carousel-bar">
           <CarouselIndicatorGroup aria-label="选择卡片">

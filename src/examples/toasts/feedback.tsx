@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@ui-sdk/react/button';
-import { X } from 'lucide-react';
+import { X } from 'kubai-icons-react/line';
 import { createToaster, Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTitle } from '@ui-sdk/react/toast';
 
 export const meta = {
-  order: 1,
+  order: 2,
   label: '反馈类型',
   note: '通知贴在视口右下角、不占示例框：四个按钮对应四类语气，最多同时显示 3 条，悬停时暂停计时。',
 };
@@ -45,7 +45,7 @@ export default function ToastKinds() {
             </div>
             <ToastAction data-variant="ghost" data-size="sm" />
             <ToastClose data-variant="ghost" data-size="icon-sm" aria-label="关闭通知">
-              <X aria-hidden="true" />
+              <X trigger="auto" />
             </ToastClose>
           </Toast>
         )}

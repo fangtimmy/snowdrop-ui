@@ -1,5 +1,5 @@
 import { Button } from '@ui-sdk/react/button';
-import { Plus, SlidersHorizontal } from 'lucide-react';
+import { Plus, Sliders } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -14,10 +14,10 @@ export default function ButtonSizes() {
       <Button>默认</Button>
       <Button data-size="lg">大号</Button>
       <Button data-size="icon" data-variant="ghost" aria-label="新建项目">
-        <Plus size={16} aria-hidden="true" />
+        <Plus size={16} trigger="auto" />
       </Button>
       <Button data-size="icon-sm" data-variant="ghost" aria-label="筛选">
-        <SlidersHorizontal size={14} aria-hidden="true" />
+        <Sliders size={14} trigger="auto" />
       </Button>
     </div>
   );

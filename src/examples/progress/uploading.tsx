@@ -6,12 +6,18 @@ export const meta = {
   note: '任务名和百分比同一行：数字靠右、等宽，跳数时标签不会左右晃。',
 };
 
-export default function ProgressUploading() {
+export default function ProgressUploading({
+  progress = 64, indeterminate = false, showValue = true,
+}: {
+  progress?: 0 | 25 | 64 | 100;
+  indeterminate?: boolean;
+  showValue?: boolean;
+}) {
   return (
-    <Progress value={64} max={100}>
+    <Progress value={indeterminate ? null : progress} max={100}>
       <div className="spread">
         <ProgressLabel>上传设计资源</ProgressLabel>
-        <ProgressValue />
+        {showValue && !indeterminate && <ProgressValue />}
       </div>
       <ProgressTrack><ProgressIndicator /></ProgressTrack>
     </Progress>

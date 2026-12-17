@@ -6,7 +6,7 @@ import {
   NumberInputGroup,
   NumberInputIncrement,
 } from '@ui-sdk/react/number-input';
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -17,19 +17,26 @@ export const meta = {
 // A field is as wide as a form column, not as wide as the page.
 const column = { inlineSize: '100%', maxInlineSize: '18rem' };
 
-export default function NumberInputQuantity() {
+export default function NumberInputQuantity({
+  step = 1, wheel = false, readOnly = false, disabled = false,
+}: {
+  step?: 1 | 5 | 10;
+  wheel?: boolean;
+  readOnly?: boolean;
+  disabled?: boolean;
+}) {
   return (
     <div style={column}>
-      <Field name="quantity">
+      <Field name="quantity" disabled={disabled}>
         <FieldLabel>数量</FieldLabel>
-        <NumberInput defaultValue={3} min={1} max={99} step={1}>
+        <NumberInput defaultValue={3} min={1} max={99} step={step} wheel={wheel} readOnly={readOnly}>
           <NumberInputGroup>
             <NumberInputControl />
-            <NumberInputDecrement aria-label="减少一件">
-              <Minus aria-hidden="true" />
+            <NumberInputDecrement aria-label="减少数量">
+              <Minus trigger="auto" />
             </NumberInputDecrement>
-            <NumberInputIncrement aria-label="增加一件">
-              <Plus aria-hidden="true" />
+            <NumberInputIncrement aria-label="增加数量">
+              <Plus trigger="auto" />
             </NumberInputIncrement>
           </NumberInputGroup>
         </NumberInput>

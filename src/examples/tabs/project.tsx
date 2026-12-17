@@ -12,9 +12,15 @@ const members = [
   { name: '周野', role: '工程' },
 ];
 
-export default function TabsProject() {
+export default function TabsProject({
+  shape = 'underline', activation = 'automatic', loop = true,
+}: {
+  shape?: 'underline' | 'pill';
+  activation?: 'automatic' | 'manual';
+  loop?: boolean;
+}) {
   return (
-    <Tabs defaultValue="overview" aria-label="项目信息">
+    <Tabs activation={activation} loop={loop} data-variant={shape === 'pill' ? 'primary' : 'secondary'} defaultValue="overview" aria-label="项目信息">
       <TabsList>
         <TabsIndicator />
         <TabsTab value="overview">概览</TabsTab>

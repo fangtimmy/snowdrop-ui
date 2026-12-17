@@ -6,7 +6,7 @@ import {
   NumberInputGroup,
   NumberInputIncrement,
 } from '@ui-sdk/react/number-input';
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
@@ -26,10 +26,10 @@ export default function NumberInputDisabled() {
           <NumberInputGroup>
             <NumberInputControl />
             <NumberInputDecrement aria-label="减少上限">
-              <Minus aria-hidden="true" />
+              <Minus trigger="auto" />
             </NumberInputDecrement>
             <NumberInputIncrement aria-label="提高上限">
-              <Plus aria-hidden="true" />
+              <Plus trigger="auto" />
             </NumberInputIncrement>
           </NumberInputGroup>
         </NumberInput>

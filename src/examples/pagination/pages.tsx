@@ -8,19 +8,26 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@ui-sdk/react/pagination';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
   label: '页码',
-  note: '12 页来自 236 项除以每页 20 项：页数、省略号和两端的步骤都由 SDK 算。',
+  note: '改变每页项目数和当前页两侧的页码数，查看省略号和总页数的变化。',
 };
 
 const total = 236;
-const pageSize = 20;
 
-export default function PaginationPages() {
-  const [page, setPage] = useState(3);
+export default function PaginationPages({
+  pageSize = 20, siblings = 1, disabled = false,
+}: {
+  pageSize?: 20 | 30 | 50;
+  siblings?: 1 | 0 | 2;
+  disabled?: boolean;
+}) {
+  const [current, setPage] = useState(3);
+  const pages = Math.ceil(total / pageSize);
+  const page = Math.min(current, pages);
 
   return (
     <div className="stack">
@@ -28,6 +35,8 @@ export default function PaginationPages() {
         aria-label="项目分页"
         total={total}
         pageSize={pageSize}
+        siblings={siblings}
+        disabled={disabled}
         page={page}
         onPageChange={setPage}
       >
@@ -35,7 +44,7 @@ export default function PaginationPages() {
           {({ items }) => (
             <>
               <PaginationItem>
-                <PaginationPrevious aria-label="上一页"><ChevronLeft aria-hidden="true" /></PaginationPrevious>
+                <PaginationPrevious aria-label="上一页"><ChevronLeft trigger="auto" /></PaginationPrevious>
               </PaginationItem>
               {items.map((item, index) => (
                 <PaginationItem key={typeof item === 'number' ? item : `gap-${index}`}>
@@ -43,14 +52,14 @@ export default function PaginationPages() {
                 </PaginationItem>
               ))}
               <PaginationItem>
-                <PaginationNext aria-label="下一页"><ChevronRight aria-hidden="true" /></PaginationNext>
+                <PaginationNext aria-label="下一页"><ChevronRight trigger="auto" /></PaginationNext>
               </PaginationItem>
             </>
           )}
         </PaginationList>
       </Pagination>
       <span className="field-hint">
-        第 {page} / {Math.ceil(total / pageSize)} 页 · 共 {total} 项
+        第 {page} / {pages} 页 · 共 {total} 项
       </span>
     </div>
   );

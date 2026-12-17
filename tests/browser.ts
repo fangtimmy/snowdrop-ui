@@ -353,6 +353,23 @@ test('the toolbar keeps its groups and drops separators in a narrow container', 
   }
 });
 
+test('a failed contact save preserves the draft and retry updates the reset value', async () => {
+  await open('field');
+  const form = page.locator('#example-field-billing');
+  const name = form.locator('[name="billingName"]');
+  await name.fill('陈默');
+  await form.getByRole('checkbox', { name: /模拟下次保存/ }).check();
+  await form.getByRole('button', { name: '保存联系人' }).click();
+  await assertVisible(form.getByRole('alert'));
+  expect(await name.inputValue()).toBe('陈默');
+  await form.getByRole('button', { name: '重试' }).click();
+  await assertVisible(form.locator('output').filter({ hasText: '已保存 陈默' }));
+  await assertHidden(form.getByRole('alert'));
+  await name.fill('周野');
+  await form.getByRole('button', { name: '恢复已保存值' }).click();
+  expect(await name.inputValue()).toBe('陈默');
+});
+
 test('a field reports its invalid state and keeps focus on the field', async () => {
   await open('fields');
   const invalid = page.locator('#fields .input[aria-invalid="true"]');
@@ -553,6 +570,37 @@ test('the agenda places events by time, switches windows, and says when a day is
   expect(await empty.locator('.agenda-event').count()).toBe(0);
 });
 
+test('agenda edits validate, cancel without changing the event and confirm removal', async () => {
+  await open('agenda');
+  const agenda = page.locator('#example-agenda-empty .agenda');
+  const create = agenda.getByRole('button', { name: '新建日程' });
+  const dialog = page.getByRole('dialog');
+  const title = dialog.getByRole('textbox', { name: '标题' });
+  const save = dialog.getByRole('button', { name: '保存' });
+  await create.click();
+  await save.click();
+  await assertVisible(dialog.getByRole('alert'));
+  await title.fill('发布复盘');
+  await save.click();
+  await assertHidden(dialog);
+  const event = agenda.getByRole('button', { name: /09:00 到 10:00，\s*发布复盘/ });
+  await event.click();
+  await title.fill('草稿');
+  await page.keyboard.press('Escape');
+  await assertHidden(dialog);
+  await waitFor(() => event.evaluate((el) => document.activeElement === el), Boolean);
+  await event.press('Enter');
+  expect(await title.inputValue()).toBe('发布复盘');
+  await dialog.getByRole('checkbox', { name: '全天' }).check();
+  await save.click();
+  await agenda.locator('[data-allday]').filter({ hasText: '发布复盘' }).click();
+  await dialog.getByRole('button', { name: '删除' }).click();
+  await assertVisible(dialog.getByRole('alert'));
+  await dialog.getByRole('button', { name: '确认删除' }).click();
+  await assertVisible(create);
+  expect(await agenda.locator('[data-allday]').count()).toBe(0);
+});
+
 test('tabs select panels and follow arrow keys', async () => {
   await open('tabs');
   const tabs = page.locator('#tabs [data-slot="tabs-tab"]');
@@ -629,7 +677,7 @@ heavy('reduced motion drops the transitions and keeps the feedback', async () =>
 
     await reduced.goto(`${server.url.origin}/components/toasts`);
     await reduced.getByRole('button', { name: '保存成功' }).click();
-    const toast = reduced.locator('[data-slot="toast"]');
+    const toast = reduced.locator('#example-toasts-feedback [data-slot="toast"]');
     await assertVisible(toast);
     await noTransition(toast);
     await toast.getByRole('button', { name: '关闭通知' }).click();
@@ -740,9 +788,9 @@ const overlays: Overlay[] = [
   {
     name: 'toast',
     section: 'toasts',
-    scope: '[data-slot="toast"]',
+    scope: '#example-toasts-feedback [data-slot="toast"]',
     open: (target) => ensureOpen(target.getByRole('button', { name: '保存成功' })),
-    close: (target) => target.locator('[data-slot="toast"]').getByRole('button', { name: '关闭通知' }).first().click(),
+    close: (target) => target.locator('#example-toasts-feedback [data-slot="toast"]').getByRole('button', { name: '关闭通知' }).first().click(),
   },
   { name: 'alert dialog', section: 'dialog', scope: '#example-dialog-alert [data-slot="alert-dialog-content"]', open: (target) => ensureOpen(target.getByRole('button', { name: '删除工作区' }).first()) },
 ];
@@ -1172,7 +1220,7 @@ test('collapsible uses the SDK state for keyboard disclosure', async () => {
 
 test('resizable sidebar follows the pointer, collapses, and restores from the keyboard', async () => {
   await open('resizable');
-  const demo = page.locator('#resizable');
+  const demo = page.locator('#example-resizable-sidebar');
   const panel = demo.locator('#demo-navigation');
   const content = panel.locator('.resizable-sidebar-content');
   const handle = demo.getByRole('separator', { name: '调整示例导航宽度' });
@@ -1347,7 +1395,7 @@ test('progress exposes its value', async () => {
 
 test('toasts show their type, keep a short stack, and dismiss', async () => {
   await open('toasts');
-  // Two examples, one region each: every stack is read from its own figure.
+  // Each example owns a separate queue.
   const feedback = page.locator('#example-toasts-feedback');
   const undo = page.locator('#example-toasts-undo');
 
@@ -1423,6 +1471,27 @@ test('the table keeps its selection and density state', async () => {
 
   const numeric = table.locator('.table-num').first();
   expect(await numeric.evaluate((el) => getComputedStyle(el).textAlign)).toBe('end');
+});
+
+test('table selection spans filters and undo restores the deleted selection', async () => {
+  await open('table');
+  const example = page.locator('#example-table-density');
+  const query = example.getByRole('textbox', { name: '筛选项目' });
+  const checked = example.locator('tbody .checkbox:checked');
+  await query.fill('周野');
+  await example.getByRole('checkbox', { name: '选择所有匹配项目' }).click();
+  expect(await checked.count()).toBe(2);
+  await assertVisible(example.getByRole('button', { name: '导出已选（4）' }));
+  await query.clear();
+  expect(await checked.count()).toBe(4);
+  await example.getByRole('button', { name: '预算（元）' }).click();
+  await assertAttribute(example.locator('[aria-sort]'), 'aria-sort', 'ascending');
+  await example.getByRole('button', { name: '设计系统的操作' }).click();
+  await example.getByRole('menuitem', { name: '删除' }).click();
+  await assertVisible(example.getByRole('button', { name: '导出已选（3）' }));
+  await example.getByRole('button', { name: '撤销' }).click();
+  expect(await checked.count()).toBe(4);
+  await assertVisible(example.getByRole('button', { name: '设计系统的操作' }));
 });
 
 test('the release panel reads its blockers as data', async () => {

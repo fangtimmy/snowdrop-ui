@@ -8,7 +8,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@ui-sdk/react/alert-dialog';
-import { CircleAlert, Trash2, X } from 'lucide-react';
+import { CircleAlert, Trash, X } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
@@ -24,13 +24,13 @@ export default function DialogAlert() {
       <div className="row">
         <AlertDialog>
           <AlertDialogTrigger data-variant="danger" data-size="sm">
-            <Trash2 aria-hidden="true" />
+            <Trash trigger="auto" />
             删除工作区
           </AlertDialogTrigger>
           <AlertDialogBackdrop />
           <AlertDialogContent>
             <span className="dialog-icon">
-              <CircleAlert aria-hidden="true" />
+              <CircleAlert trigger="auto" />
             </span>
             <AlertDialogTitle>删除「设计系统」工作区？</AlertDialogTitle>
             <AlertDialogDescription>所有项目、成员和集成会永久删除。此操作无法撤销。</AlertDialogDescription>
@@ -45,7 +45,7 @@ export default function DialogAlert() {
               </AlertDialogClose>
             </div>
             <AlertDialogClose data-size="icon-sm" aria-label="关闭对话框">
-              <X aria-hidden="true" />
+              <X trigger="auto" />
             </AlertDialogClose>
           </AlertDialogContent>
         </AlertDialog>

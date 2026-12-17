@@ -6,9 +6,16 @@ export const meta = {
   note: '三个读数一行：数字最大，趋势跟着数字，存储多一条配额条。',
 };
 
-export default function KpiUsage() {
+export default function KpiUsage({
+  layout = 'grid', loading = false,
+}: {
+  layout?: 'grid' | 'list';
+  loading?: boolean;
+}) {
   return (
     <Kpi
+      layout={layout}
+      loading={loading}
       title="本月用量"
       note="2026-11-01 至今"
       stats={[

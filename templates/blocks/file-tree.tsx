@@ -1,7 +1,7 @@
 import { Button } from '@ui-sdk/react/button';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu';
 import { Tree, TreeGroup, TreeItem, TreeItemIndicator, TreeItemLabel } from '@ui-sdk/react/tree';
-import { ChevronRight, Ellipsis, FileCode2, Folder, FolderOpen, Lock } from 'lucide-react';
+import { ChevronRight, MoreHorizontal, FileCode, Folder, FolderOpen, Lock } from 'kubai-icons-react/line';
 import type { ReactNode } from 'react';
 
 /**
@@ -47,7 +47,7 @@ function FileRow({ value, name, size, date }: TreeRowData) {
   return (
     <TreeItem value={value}>
       <TreeItemLabel>
-        <FileCode2 aria-hidden="true" />
+        <FileCode trigger="auto" />
         <span className="file-tree-name">{name}</span>
         <span className="file-tree-meta">
           <span className="file-tree-size">{size}</span>
@@ -62,8 +62,8 @@ function FolderRow({ value, name, size, date, children }: TreeRowData & { childr
   return (
     <TreeItem value={value}>
       <TreeItemLabel>
-        <TreeItemIndicator><ChevronRight aria-hidden="true" /></TreeItemIndicator>
-        <Folder aria-hidden="true" />
+        <TreeItemIndicator><ChevronRight trigger="auto" /></TreeItemIndicator>
+        <Folder trigger="auto" />
         <span className="file-tree-name">{name}</span>
         <span className="file-tree-meta">
           <span className="file-tree-size">{size}</span>
@@ -89,12 +89,12 @@ export default function FileTreeBlock({
     >
       <div className="file-tree-head">
         <p className="file-tree-title">
-          <FolderOpen aria-hidden="true" />
+          <FolderOpen trigger="auto" />
           <span className="file-tree-name">设计系统</span>
         </p>
         <Menu>
           <MenuTrigger data-variant="ghost" data-size="icon-sm" aria-label="当前文件的操作">
-            <Ellipsis aria-hidden="true" />
+            <MoreHorizontal trigger="auto" />
           </MenuTrigger>
           <MenuContent side="bottom" align="end">
             <MenuItem value="open">打开</MenuItem>
@@ -108,7 +108,7 @@ export default function FileTreeBlock({
 
       {empty ? (
         <div className="empty-state">
-          <span className="empty-state-icon"><Folder aria-hidden="true" /></span>
+          <span className="empty-state-icon"><Folder trigger="auto" /></span>
           <p className="empty-state-title">仓库还是空的</p>
           <p className="empty-state-description">新建项目时一起创建的仓库，还没有提交过文件。</p>
           <div className="empty-state-actions">
@@ -150,7 +150,7 @@ export default function FileTreeBlock({
                   is here and shut, and the chip says why it cannot open. */}
               <TreeItem value="handover" disabled>
                 <TreeItemLabel title="吴桐 已离职，交接归档只读">
-                  <Lock aria-hidden="true" />
+                  <Lock trigger="auto" />
                   <span className="file-tree-name">吴桐-交接归档</span>
                   <span className="file-tree-meta">
                     <span className="badge" data-variant="ghost">只读</span>

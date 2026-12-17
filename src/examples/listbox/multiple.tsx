@@ -4,7 +4,7 @@ import {
   ListboxItemIcon,
   ListboxItemIndicator,
 } from '@ui-sdk/react/listbox';
-import { AtSign, Check, MessageSquare, Receipt, ShieldCheck } from 'lucide-react';
+import { AtSign, Check, MessageSquare, Receipt, ShieldCheck } from 'kubai-icons-react/line';
 import type { CSSProperties } from 'react';
 
 export const meta = {
@@ -27,24 +27,24 @@ export default function ListboxMultiple() {
         defaultValue={['comments', 'mentions']}
       >
         <ListboxItem value="comments">
-          <ListboxItemIcon><MessageSquare /></ListboxItemIcon>
+          <ListboxItemIcon><MessageSquare trigger="auto" /></ListboxItemIcon>
           评论与回复
-          <ListboxItemIndicator><Check /></ListboxItemIndicator>
+          <ListboxItemIndicator><Check trigger="auto" /></ListboxItemIndicator>
         </ListboxItem>
         <ListboxItem value="mentions">
-          <ListboxItemIcon><AtSign /></ListboxItemIcon>
+          <ListboxItemIcon><AtSign trigger="auto" /></ListboxItemIcon>
           被 @ 提及
-          <ListboxItemIndicator><Check /></ListboxItemIndicator>
+          <ListboxItemIndicator><Check trigger="auto" /></ListboxItemIndicator>
         </ListboxItem>
         <ListboxItem value="signins">
-          <ListboxItemIcon><ShieldCheck /></ListboxItemIcon>
+          <ListboxItemIcon><ShieldCheck trigger="auto" /></ListboxItemIcon>
           新设备登录
-          <ListboxItemIndicator><Check /></ListboxItemIndicator>
+          <ListboxItemIndicator><Check trigger="auto" /></ListboxItemIndicator>
         </ListboxItem>
         <ListboxItem value="billing">
-          <ListboxItemIcon><Receipt /></ListboxItemIcon>
+          <ListboxItemIcon><Receipt trigger="auto" /></ListboxItemIcon>
           账单与发票
-          <ListboxItemIndicator><Check /></ListboxItemIndicator>
+          <ListboxItemIndicator><Check trigger="auto" /></ListboxItemIndicator>
         </ListboxItem>
       </Listbox>
       <span style={caption}>按住 Shift 选一段，按住 Ctrl 或 ⌘ 加一个。</span>

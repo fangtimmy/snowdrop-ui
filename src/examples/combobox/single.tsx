@@ -3,7 +3,7 @@ import {
   Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxItemIndicator,
   ComboboxItemText, ComboboxLabel, ComboboxList, ComboboxTrigger,
 } from '@ui-sdk/react/combobox';
-import { Check, ChevronDown, Search } from 'lucide-react';
+import { Check, ChevronDown, Search } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -19,20 +19,28 @@ const members = [
 
 const labelOf = (value: string) => members.find((member) => member.value === value)?.label ?? value;
 
-export default function ComboboxSingle() {
+export default function ComboboxSingle({
+  autoHighlight = false, allowCustomValue = false, readOnly = false, disabled = false,
+}: {
+  autoHighlight?: boolean;
+  allowCustomValue?: boolean;
+  readOnly?: boolean;
+  disabled?: boolean;
+}) {
   const [field, setField] = useState<HTMLDivElement | null>(null);
 
   return (
     <div className="row">
       {/* The card wall photographs this example, so the list starts open. */}
-      <Combobox name="assignee" defaultValue="lin" defaultOpen itemToLabel={labelOf}>
+      <Combobox name="assignee" defaultValue="lin" defaultOpen itemToLabel={labelOf}
+        autoHighlight={autoHighlight} allowCustomValue={allowCustomValue} readOnly={readOnly} disabled={disabled}>
         <div className="field">
           <ComboboxLabel className="field-label">负责人</ComboboxLabel>
           <div className="input-group" ref={setField}>
-            <Search aria-hidden="true" />
+            <Search trigger="auto" />
             <ComboboxInput className="input" placeholder="搜索成员…" />
             <ComboboxTrigger className="input-action" aria-label="显示成员">
-              <ChevronDown aria-hidden="true" />
+              <ChevronDown trigger="auto" />
             </ComboboxTrigger>
           </div>
         </div>
@@ -42,7 +50,7 @@ export default function ComboboxSingle() {
             {members.map((member) => (
               <ComboboxItem key={member.value} value={member.value} label={member.label}>
                 <ComboboxItemText />
-                <ComboboxItemIndicator><Check aria-hidden="true" /></ComboboxItemIndicator>
+                <ComboboxItemIndicator><Check trigger="auto" /></ComboboxItemIndicator>
               </ComboboxItem>
             ))}
           </ComboboxList>

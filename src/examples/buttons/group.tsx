@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@ui-sdk/react/button';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 4,
@@ -16,11 +16,11 @@ export default function ButtonGroup() {
     <div className="row">
       <div className="button-group" role="group" aria-label="发布排期">
         <Button data-size="icon" aria-label="上周" disabled={week === 0} onClick={() => setWeek(week - 1)}>
-          <ChevronLeft aria-hidden="true" />
+          <ChevronLeft trigger="auto" />
         </Button>
         <Button onClick={() => setWeek(1)}>今天</Button>
         <Button data-size="icon" aria-label="下周" disabled={week === weeks.length - 1} onClick={() => setWeek(week + 1)}>
-          <ChevronRight aria-hidden="true" />
+          <ChevronRight trigger="auto" />
         </Button>
       </div>
       <output className="field-hint">{weeks[week]}</output>

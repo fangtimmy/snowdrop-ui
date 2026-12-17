@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@ui-sdk/react/select';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -23,12 +23,20 @@ const members = [
   { value: 'zhou', label: '周野' },
 ] as const;
 
-export default function SelectOwner() {
+export default function SelectOwner({
+  size = 'md', loop = true, readOnly = false, disabled = false,
+}: {
+  size?: 'md' | 'sm';
+  loop?: boolean;
+  readOnly?: boolean;
+  disabled?: boolean;
+}) {
   const [owner, setOwner] = useState('lin');
 
   return (
     <div className="field">
-      <Select name="owner" value={owner} onValueChange={(next) => setOwner(next ?? '')} defaultOpen modal={false}>
+      <Select name="owner" value={owner} onValueChange={(next) => setOwner(next ?? '')}
+        defaultOpen modal={false} loop={loop} readOnly={readOnly} disabled={disabled}>
         <div className="row">
           <SelectLabel>负责人</SelectLabel>
           <span className="field-hint">
@@ -36,16 +44,16 @@ export default function SelectOwner() {
           </span>
         </div>
         <div className="row">
-          <SelectTrigger>
+          <SelectTrigger data-size={size}>
             <SelectValue placeholder="选择成员" />
-            <ChevronDown aria-hidden="true" />
+            <ChevronDown trigger="auto" />
           </SelectTrigger>
         </div>
         <SelectContent side="bottom" align="start" sideOffset={8}>
           {members.map((member) => (
             <SelectItem key={member.value} value={member.value}>
               {member.label}
-              <SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator>
+              <SelectItemIndicator><Check trigger="auto" /></SelectItemIndicator>
             </SelectItem>
           ))}
           <SelectSeparator />

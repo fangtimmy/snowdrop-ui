@@ -4,7 +4,7 @@ import { TimeInput } from '@ui-sdk/react/time-input';
 
 export const meta = {
   order: 3,
-  label: 'SDK 分段日期和时间',
+  label: '日期与时间',
   note: '年月日和时分各是一段，方向键上下加减，早于下限的时间当场标错。',
 };
 

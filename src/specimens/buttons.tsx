@@ -1,5 +1,5 @@
 import { Button } from '@ui-sdk/react/button';
-import { Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Plus, Sliders, Trash } from 'kubai-icons-react/line';
 
 /**
  * Every button the system can draw, in one grid.
@@ -38,16 +38,16 @@ export default {
         { label: 'sm', node: <Button data-size="sm">筛选</Button> },
         { label: 'md', node: <Button>保存</Button> },
         { label: 'lg', node: <Button data-size="lg">开始使用</Button> },
-        { label: 'icon', node: <Button data-size="icon" data-variant="ghost" aria-label="新建项目"><Plus aria-hidden="true" /></Button> },
-        { label: 'icon-sm', node: <Button data-size="icon-sm" data-variant="ghost" aria-label="筛选"><SlidersHorizontal aria-hidden="true" /></Button> },
+        { label: 'icon', node: <Button data-size="icon" data-variant="ghost" aria-label="新建项目"><Plus trigger="auto" /></Button> },
+        { label: 'icon-sm', node: <Button data-size="icon-sm" data-variant="ghost" aria-label="筛选"><Sliders trigger="auto" /></Button> },
       ],
     },
     {
       label: '内容',
       note: '一个动作最多一个图标；图标在左，危险动作在右。',
       items: [
-        { label: '带图标', node: <Button data-variant="primary"><Plus aria-hidden="true" />新建项目</Button> },
-        { label: '带图标 · 危险', node: <Button data-variant="ghost" data-tone="danger"><Trash2 aria-hidden="true" />删除</Button> },
+        { label: '带图标', node: <Button data-variant="primary"><Plus trigger="auto" />新建项目</Button> },
+        { label: '带图标 · 危险', node: <Button data-variant="ghost" data-tone="danger"><Trash trigger="auto" />删除</Button> },
         { label: '长标签不换行', node: <Button data-variant="primary">同步到所有工作区成员</Button> },
       ],
     },

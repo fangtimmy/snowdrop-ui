@@ -9,7 +9,7 @@ import {
   CalendarWeekdays,
   CalendarWeeks,
 } from '@ui-sdk/react/date-picker';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -28,13 +28,21 @@ function NumberedGrid() {
   );
 }
 
-export default function DatesInline() {
+export default function DatesInline({
+  weekStartsOn = 1, showOutsideDays = false, fixedWeeks = false, disabled = false,
+}: {
+  weekStartsOn?: 1 | 0;
+  showOutsideDays?: boolean;
+  fixedWeeks?: boolean;
+  disabled?: boolean;
+}) {
   return (
-    <Calendar defaultValue="2026-11-12" locale="zh-CN" weekStartsOn={1} min="2026-11-10" max="2027-01-31" showOutsideDays={false}>
+    <Calendar defaultValue="2026-11-12" locale="zh-CN" weekStartsOn={weekStartsOn} min="2026-11-10" max="2027-01-31"
+      showOutsideDays={showOutsideDays} fixedWeeks={fixedWeeks} disabled={disabled}>
       <div className="calendar-head">
-        <CalendarPrevious aria-label="上个月"><ChevronLeft aria-hidden="true" /></CalendarPrevious>
+        <CalendarPrevious aria-label="上个月"><ChevronLeft trigger="auto" /></CalendarPrevious>
         <CalendarHeading />
-        <CalendarNext aria-label="下个月"><ChevronRight aria-hidden="true" /></CalendarNext>
+        <CalendarNext aria-label="下个月"><ChevronRight trigger="auto" /></CalendarNext>
       </div>
       <NumberedGrid />
     </Calendar>

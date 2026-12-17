@@ -9,7 +9,7 @@ import {
   NavigationMenuTrigger,
   NavigationMenuViewport,
 } from '@ui-sdk/react/navigation-menu';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ChevronRight, ChevronDown } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -24,15 +24,21 @@ const resources = [
   { href: '#examples', title: '示例仓库', description: '陈默整理的 40 个可运行示例。' },
 ];
 
-export default function NavigationMenuProducts() {
+export default function NavigationMenuProducts({
+  delay = 50, sideOffset = 8, closeOnSelect = true,
+}: {
+  delay?: 50 | 150 | 300;
+  sideOffset?: 8 | 4 | 12;
+  closeOnSelect?: boolean;
+}) {
   return (
     <div className="stack" style={{ alignSelf: 'start' }}>
-      <NavigationMenu aria-label="产品导航" defaultValue="products">
+      <NavigationMenu delay={delay} closeOnSelect={closeOnSelect} aria-label="产品导航" defaultValue="products">
         <NavigationMenuList>
           <NavigationMenuItem value="products">
             <NavigationMenuTrigger>
               产品
-              <ChevronDown aria-hidden="true" />
+              <ChevronDown trigger="auto" />
             </NavigationMenuTrigger>
             <NavigationMenuContent>
               <ul>
@@ -57,7 +63,7 @@ export default function NavigationMenuProducts() {
                 <li>
                   <NavigationMenuLink href="#components">
                     <NavigationMenuLinkIcon mirror>
-                      <ArrowRight aria-hidden="true" />
+                      <ChevronRight trigger="auto" />
                     </NavigationMenuLinkIcon>
                     <span>全部 24 个组件</span>
                   </NavigationMenuLink>
@@ -68,7 +74,7 @@ export default function NavigationMenuProducts() {
           <NavigationMenuItem value="resources">
             <NavigationMenuTrigger>
               资源
-              <ChevronDown aria-hidden="true" />
+              <ChevronDown trigger="auto" />
             </NavigationMenuTrigger>
             <NavigationMenuContent>
               <ul>
@@ -88,7 +94,7 @@ export default function NavigationMenuProducts() {
           </NavigationMenuItem>
         </NavigationMenuList>
         <NavigationMenuIndicator />
-        <NavigationMenuViewport sideOffset={8} />
+        <NavigationMenuViewport sideOffset={sideOffset} />
       </NavigationMenu>
     </div>
   );

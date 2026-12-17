@@ -35,9 +35,14 @@ const item: CSSProperties = {
 };
 const caption: CSSProperties = { color: 'var(--color-muted)', fontSize: 'var(--text-xs)', fontVariantNumeric: 'tabular-nums' };
 
-export default function ScrollAreaVertical() {
+export default function ScrollAreaVertical({
+  type = 'auto', height = 240,
+}: {
+  type?: 'auto' | 'always' | 'hover' | 'scroll';
+  height?: 240 | 160 | 320;
+}) {
   return (
-    <ScrollArea type="auto" style={{ blockSize: '240px' }}>
+    <ScrollArea type={type} style={{ blockSize: height }}>
       <ScrollAreaViewport role="region" aria-label="发布记录">
         <ScrollAreaContent>
           {releases.map((release) => (

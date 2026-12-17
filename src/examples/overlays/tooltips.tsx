@@ -1,5 +1,5 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
-import { PanelLeft, Plus, Search } from 'lucide-react';
+import { SidebarIcon, Plus, Search } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -12,19 +12,19 @@ export default function OverlayTooltips() {
     <div className="row">
       <Tooltip>
         <TooltipTrigger data-variant="ghost" data-size="icon" aria-label="新建项目">
-          <Plus aria-hidden="true" />
+          <Plus trigger="auto" />
         </TooltipTrigger>
         <TooltipContent>新建项目</TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger data-variant="ghost" data-size="icon" aria-label="切换侧栏">
-          <PanelLeft aria-hidden="true" />
+          <SidebarIcon trigger="auto" />
         </TooltipTrigger>
         <TooltipContent side="bottom">切换侧栏</TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger data-size="sm">
-          <Search aria-hidden="true" />
+          <Search trigger="auto" />
           搜索
           <kbd className="kbd">⌘K</kbd>
         </TooltipTrigger>

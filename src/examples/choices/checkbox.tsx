@@ -6,25 +6,30 @@ export const meta = {
   note: '勾选、半选、未选和禁用四个状态；半选表示“选了一部分”。',
 };
 
-export default function ChoicesCheckbox() {
-  const indeterminate = useRef<HTMLInputElement>(null);
+export default function ChoicesCheckbox({
+  indeterminate = true, disabled = false,
+}: {
+  indeterminate?: boolean;
+  disabled?: boolean;
+}) {
+  const mixed = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (indeterminate.current) indeterminate.current.indeterminate = true;
-  }, []);
+    if (mixed.current) mixed.current.indeterminate = indeterminate;
+  }, [indeterminate]);
 
   return (
     <div className="choice-stack">
       <label className="choice">
-        <input className="checkbox" type="checkbox" defaultChecked />
+        <input className="checkbox" type="checkbox" disabled={disabled} defaultChecked />
         <span>在列表中显示图标</span>
       </label>
       <label className="choice">
-        <input className="checkbox" type="checkbox" ref={indeterminate} />
+        <input className="checkbox" type="checkbox" disabled={disabled} ref={mixed} />
         <span>选择全部成员</span>
       </label>
       <label className="choice">
-        <input className="checkbox" type="checkbox" />
+        <input className="checkbox" type="checkbox" disabled={disabled} />
         <span>在卡片中显示摘要</span>
       </label>
       <label className="choice">

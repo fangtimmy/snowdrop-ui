@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback } from '@ui-sdk/react/avatar';
 import { Button } from '@ui-sdk/react/button';
-import { CalendarDays, Plus } from 'lucide-react';
+import { CalendarDays, Plus } from 'kubai-icons-react/line';
 
 export type KanbanProject = '设计系统' | '发布面板' | '计费后台';
 
@@ -202,7 +202,7 @@ export default function Kanban({
                   data-variant="ghost"
                   aria-label={`在「${column.title}」新建卡片`}
                 >
-                  <Plus size={14} aria-hidden="true" />
+                  <Plus size={14} trigger="auto" />
                 </Button>
               </header>
 
@@ -233,7 +233,7 @@ export default function Kanban({
                       <Avatar data-size="xs"><AvatarFallback>{card.owner.slice(0, 1)}</AvatarFallback></Avatar>
                       <span className="kanban-owner">{card.owner}</span>
                       <span className="kanban-due" data-late={card.late || undefined}>
-                        <CalendarDays size={12} aria-hidden="true" />
+                        <CalendarDays size={12} trigger="auto" />
                         {card.due}
                       </span>
                     </footer>

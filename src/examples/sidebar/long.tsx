@@ -1,4 +1,4 @@
-import { CreditCard, Layers, Rocket, Users } from 'lucide-react';
+import { CreditCard, Layers, Rocket, Users } from 'kubai-icons-react/line';
 import Sidebar, { type NavGroup } from '../../../templates/blocks/sidebar';
 
 export const meta = {

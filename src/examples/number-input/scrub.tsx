@@ -7,7 +7,7 @@ import {
   NumberInputIncrement,
   NumberInputScrubArea,
 } from '@ui-sdk/react/number-input';
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -29,10 +29,10 @@ export default function NumberInputScrub() {
           <NumberInputGroup>
             <NumberInputControl />
             <NumberInputDecrement aria-label="调矮一像素">
-              <Minus aria-hidden="true" />
+              <Minus trigger="auto" />
             </NumberInputDecrement>
             <NumberInputIncrement aria-label="调高一像素">
-              <Plus aria-hidden="true" />
+              <Plus trigger="auto" />
             </NumberInputIncrement>
           </NumberInputGroup>
         </NumberInput>

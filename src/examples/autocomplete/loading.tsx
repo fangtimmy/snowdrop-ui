@@ -12,7 +12,7 @@ import {
   AutocompleteStatus,
   AutocompleteTrigger,
 } from '@ui-sdk/react/autocomplete';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, X } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 4,
@@ -38,10 +38,10 @@ export default function AutocompleteLoading() {
         <div className="input-group" ref={setField}>
           <AutocompleteInput className="input" />
           <AutocompleteClear className="input-action" aria-label="清除负责人">
-            <X aria-hidden="true" />
+            <X trigger="auto" />
           </AutocompleteClear>
           <AutocompleteTrigger className="input-action" aria-label="显示成员">
-            <ChevronDown aria-hidden="true" />
+            <ChevronDown trigger="auto" />
           </AutocompleteTrigger>
         </div>
         <AutocompleteContent anchor={field} sideOffset={8}>

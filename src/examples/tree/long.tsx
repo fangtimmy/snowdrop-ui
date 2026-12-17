@@ -1,7 +1,7 @@
 import {
   Tree, TreeGroup, TreeItem, TreeItemIndicator, TreeItemLabel,
 } from '@ui-sdk/react/tree';
-import { ChevronRight, FileCode2, FileText, Folder } from 'lucide-react';
+import { ChevronRight, FileCode, FileText, Folder } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
@@ -15,45 +15,45 @@ export default function TreeLong() {
       <Tree aria-label="设计系统 发布冻结分支" defaultExpanded={['styles', 'screenshots']} defaultValue="tokens">
         <TreeItem value="styles">
           <TreeItemLabel>
-            <TreeItemIndicator><ChevronRight aria-hidden="true" /></TreeItemIndicator>
-            <Folder aria-hidden="true" />
+            <TreeItemIndicator><ChevronRight trigger="auto" /></TreeItemIndicator>
+            <Folder trigger="auto" />
             styles
           </TreeItemLabel>
           <TreeGroup>
             <TreeItem value="tokens">
               <TreeItemLabel>
-                <FileCode2 aria-hidden="true" />
+                <FileCode trigger="auto" />
                 tokens.css
               </TreeItemLabel>
             </TreeItem>
             <TreeItem value="backup">
               <TreeItemLabel>
-                <FileCode2 aria-hidden="true" />
+                <FileCode trigger="auto" />
                 tokens-2026-11-12-发布冻结前备份-移动端工作台与计费后台.css
               </TreeItemLabel>
             </TreeItem>
             <TreeItem value="legacy" disabled>
               <TreeItemLabel>
-                <FileCode2 aria-hidden="true" />
+                <FileCode trigger="auto" />
                 tokens-2025-11-30-旧版.css
               </TreeItemLabel>
             </TreeItem>
             <TreeItem value="components">
               <TreeItemLabel>
-                <TreeItemIndicator><ChevronRight aria-hidden="true" /></TreeItemIndicator>
-                <Folder aria-hidden="true" />
+                <TreeItemIndicator><ChevronRight trigger="auto" /></TreeItemIndicator>
+                <Folder trigger="auto" />
                 components
               </TreeItemLabel>
               <TreeGroup>
                 <TreeItem value="button">
                   <TreeItemLabel>
-                    <FileCode2 aria-hidden="true" />
+                    <FileCode trigger="auto" />
                     button.css
                   </TreeItemLabel>
                 </TreeItem>
                 <TreeItem value="tree">
                   <TreeItemLabel>
-                    <FileCode2 aria-hidden="true" />
+                    <FileCode trigger="auto" />
                     tree.css
                   </TreeItemLabel>
                 </TreeItem>
@@ -61,8 +61,8 @@ export default function TreeLong() {
             </TreeItem>
             <TreeItem value="screenshots">
               <TreeItemLabel>
-                <TreeItemIndicator><ChevronRight aria-hidden="true" /></TreeItemIndicator>
-                <Folder aria-hidden="true" />
+                <TreeItemIndicator><ChevronRight trigger="auto" /></TreeItemIndicator>
+                <Folder trigger="auto" />
                 冻结截图
               </TreeItemLabel>
               <TreeGroup>
@@ -76,14 +76,14 @@ export default function TreeLong() {
         </TreeItem>
         <TreeItem value="docs">
           <TreeItemLabel>
-            <TreeItemIndicator><ChevronRight aria-hidden="true" /></TreeItemIndicator>
-            <Folder aria-hidden="true" />
+            <TreeItemIndicator><ChevronRight trigger="auto" /></TreeItemIndicator>
+            <Folder trigger="auto" />
             docs
           </TreeItemLabel>
           <TreeGroup>
             <TreeItem value="audit">
               <TreeItemLabel>
-                <FileText aria-hidden="true" />
+                <FileText trigger="auto" />
                 审计日志.md
               </TreeItemLabel>
             </TreeItem>

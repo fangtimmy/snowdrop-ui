@@ -1,5 +1,5 @@
 import { TokenInput, TokenInputEditor, TokenInputToken, TokenInputTokenRemove } from '@ui-sdk/react/token-input';
-import { X } from 'lucide-react';
+import { X } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -30,7 +30,7 @@ export default function TokenInputOverflow() {
       renderToken={(token) => (
         <TokenInputToken>
           {token.label}
-          <TokenInputTokenRemove><X aria-hidden="true" /></TokenInputTokenRemove>
+          <TokenInputTokenRemove><X trigger="auto" /></TokenInputTokenRemove>
         </TokenInputToken>
       )}
     >

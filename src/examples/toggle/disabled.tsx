@@ -1,5 +1,5 @@
 import { Toggle, ToggleGroup, ToggleIcon } from '@ui-sdk/react/toggle';
-import { Bell, Star } from 'lucide-react';
+import { Bell, Star } from 'kubai-icons-react/line';
 import type { CSSProperties } from 'react';
 
 export const meta = {
@@ -15,10 +15,10 @@ export default function ToggleDisabled() {
     <div className="row">
       <ToggleGroup defaultValue={['star']} disabled aria-label="置顶方式">
         <Toggle value="star" aria-label="星标置顶">
-          <ToggleIcon><Star /></ToggleIcon>
+          <ToggleIcon><Star trigger="auto" /></ToggleIcon>
         </Toggle>
         <Toggle value="bell" aria-label="提醒置顶">
-          <ToggleIcon><Bell /></ToggleIcon>
+          <ToggleIcon><Bell trigger="auto" /></ToggleIcon>
         </Toggle>
       </ToggleGroup>
       <span style={caption}>整组禁用后不再响应按下，按下的那个还留着底色。</span>

@@ -8,11 +8,13 @@ export const meta = {
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 1400));
 
-export default function ButtonStates() {
+export default function ButtonStates({
+  variant = 'primary', fullWidth = false,
+}: { variant?: 'primary' | 'outline' | 'ghost'; fullWidth?: boolean }) {
   return (
     <div className="row">
       <Button disabled>不可用</Button>
-      <Button data-variant="primary" onClick={settle}>保存更改</Button>
+      <Button data-variant={variant} data-block={fullWidth || undefined} onClick={settle}>保存更改</Button>
       <Button data-variant="danger" onClick={settle}>删除项目</Button>
     </div>
   );

@@ -1,5 +1,5 @@
 import { Button } from '@ui-sdk/react/button';
-import { CircleX, X } from 'lucide-react';
+import { CircleX, X } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
@@ -10,7 +10,7 @@ export const meta = {
 export default function NoticeError() {
   return (
     <div className="notice" data-tone="danger" role="alert">
-      <CircleX className="notice-icon" aria-hidden="true" />
+      <CircleX className="notice-icon" trigger="auto" />
       <div className="notice-body">
         <p className="notice-title">「发布面板」的构建被拒绝</p>
         <p className="notice-description">
@@ -19,7 +19,7 @@ export default function NoticeError() {
       </div>
       <Button data-size="sm" data-variant="primary">查看日志</Button>
       <Button data-size="icon-sm" data-variant="ghost" aria-label="关闭提示">
-        <X aria-hidden="true" />
+        <X trigger="auto" />
       </Button>
     </div>
   );

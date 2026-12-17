@@ -22,15 +22,22 @@ const name: CSSProperties = { color: 'var(--color-text)', fontSize: 'var(--text-
 const role: CSSProperties = { color: 'var(--color-muted)', fontSize: 'var(--text-xs)' };
 const caption: CSSProperties = { color: 'var(--color-muted)', fontSize: 'var(--text-xs)' };
 
-export default function HoverCardMention() {
+export default function HoverCardMention({
+  delay = 600, align = 'center', arrow = true, disabled = false,
+}: {
+  delay?: 600 | 0 | 300;
+  align?: 'center' | 'start' | 'end';
+  arrow?: boolean;
+  disabled?: boolean;
+}) {
   return (
     <div className="stack">
       <p style={line}>
         支付链路的表单改动由{' '}
-        <HoverCard defaultOpen>
+        <HoverCard defaultOpen delay={delay} disabled={disabled}>
           <HoverCardTrigger href="#hover-card-lin">@林知</HoverCardTrigger>
-          <HoverCardContent>
-            <HoverCardArrow />
+          <HoverCardContent align={align} collisionPadding={36} style={{ maxInlineSize: 'min(20rem, 100vw - 4.5rem)' }}>
+            {arrow && <HoverCardArrow />}
             <div className="row" style={body}>
               <Avatar data-size="lg">
                 <AvatarImage src={portrait} alt="林知" />

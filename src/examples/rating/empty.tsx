@@ -1,5 +1,5 @@
 import { Rating, RatingItem } from '@ui-sdk/react/rating';
-import { Star } from 'lucide-react';
+import { Star } from 'kubai-icons-react/line';
 import type { CSSProperties } from 'react';
 
 export const meta = {
@@ -15,13 +15,13 @@ export default function RatingEmpty() {
     <div className="stack">
       <div className="row">
         <Rating aria-label="给发布评审打分">
-          <RatingItem><Star aria-hidden="true" /></RatingItem>
+          <RatingItem><Star trigger="auto" /></RatingItem>
         </Rating>
         <span style={caption}>还没打分。</span>
       </div>
       <div className="row">
         <Rating aria-label="发布评审得分" step={0.5} defaultValue={3.5} disabled>
-          <RatingItem><Star aria-hidden="true" /></RatingItem>
+          <RatingItem><Star trigger="auto" /></RatingItem>
         </Rating>
         <span style={caption}>3.5 / 5 · 评审已归档，分数锁定。</span>
       </div>

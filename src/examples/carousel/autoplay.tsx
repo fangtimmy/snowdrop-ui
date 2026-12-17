@@ -2,7 +2,7 @@ import {
   Carousel, CarouselContent, CarouselIndicator, CarouselIndicatorGroup, CarouselItem,
   CarouselNext, CarouselPlayToggle, CarouselPrevious, CarouselViewport,
 } from '@ui-sdk/react/carousel';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -32,8 +32,8 @@ export default function CarouselAutoplay() {
               ))}
             </CarouselContent>
           </CarouselViewport>
-          <CarouselPrevious aria-label="上一张"><ChevronLeft aria-hidden="true" /></CarouselPrevious>
-          <CarouselNext aria-label="下一张"><ChevronRight aria-hidden="true" /></CarouselNext>
+          <CarouselPrevious aria-label="上一张"><ChevronLeft trigger="auto" /></CarouselPrevious>
+          <CarouselNext aria-label="下一张"><ChevronRight trigger="auto" /></CarouselNext>
         </div>
         <div className="carousel-bar">
           <CarouselIndicatorGroup aria-label="选择卡片">

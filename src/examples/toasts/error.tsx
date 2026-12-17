@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@ui-sdk/react/button';
-import { X } from 'lucide-react';
+import { X } from 'kubai-icons-react/line';
 import {
   createToaster,
   Toast,
@@ -12,7 +12,7 @@ import {
 } from '@ui-sdk/react/toast';
 
 export const meta = {
-  order: 3,
+  order: 4,
   label: '失败',
   note: '失败通知写明原因、带一个「重试」，而且不自动收起；说明折成两行时，关闭按钮留在行尾。',
 };
@@ -51,7 +51,7 @@ export default function ToastError() {
             </div>
             <ToastAction data-variant="ghost" data-size="sm" />
             <ToastClose data-variant="ghost" data-size="icon-sm" aria-label="关闭通知">
-              <X aria-hidden="true" />
+              <X trigger="auto" />
             </ToastClose>
           </Toast>
         )}

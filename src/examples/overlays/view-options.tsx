@@ -8,7 +8,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@ui-sdk/react/popover';
-import { Check, SlidersHorizontal } from 'lucide-react';
+import { Check, Sliders } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -16,7 +16,13 @@ export const meta = {
   note: '面板一开始就打开；按下「紧凑行高」时勾随之出现，面板不会因此移动。',
 };
 
-export default function OverlayViewOptions() {
+export default function OverlayViewOptions({
+  align = 'start', sideOffset = 4, showIcon = true,
+}: {
+  align?: 'start' | 'center' | 'end';
+  sideOffset?: 4 | 8 | 12;
+  showIcon?: boolean;
+}) {
   const [dense, setDense] = useState(true);
 
   return (
@@ -31,10 +37,10 @@ export default function OverlayViewOptions() {
               if (event.button === 0 && event.currentTarget.ariaExpanded === 'true') event.preventDefault();
             }}
           >
-            <SlidersHorizontal aria-hidden="true" />
+            {showIcon && <Sliders trigger="auto" />}
             视图选项
           </PopoverTrigger>
-          <PopoverContent anchor="#view-options-anchor" side="bottom" align="start">
+          <PopoverContent anchor="#view-options-anchor" side="bottom" align={align} sideOffset={sideOffset}>
             <div>
               <PopoverTitle>视图选项</PopoverTitle>
               <PopoverDescription>调整列表密度，立即生效。</PopoverDescription>
@@ -46,7 +52,7 @@ export default function OverlayViewOptions() {
                 aria-pressed={dense}
                 onClick={() => setDense(!dense)}
               >
-                {dense && <Check aria-hidden="true" />}
+                {dense && <Check trigger="auto" />}
                 紧凑行高
               </Button>
               <PopoverClose data-variant="primary">完成</PopoverClose>

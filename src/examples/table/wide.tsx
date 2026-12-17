@@ -1,4 +1,5 @@
 import { Avatar, AvatarFallback } from '@ui-sdk/react/avatar';
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogDescription, DialogTrigger, DialogBackdrop } from '@ui-sdk/react/dialog';
 import { Button } from '@ui-sdk/react/button';
 
 export const meta = {
@@ -18,12 +19,22 @@ const projects = [
 const money = (value: number) => value.toLocaleString('en-US');
 const toneOf = (status: string) => status === '风险' ? 'danger' : status === '已完成' ? 'success' : undefined;
 
+function downloadBudget() {
+  const rows = projects.map(({ name, stage, status, owner, budget, spent, cost, updated }) =>
+    [name, stage, status, owner, budget, spent, budget - spent, cost, updated].join(','));
+  const csv = ['项目,阶段,状态,负责人,预算,已用,剩余,成本中心,更新', ...rows].join('\r\n');
+  const link = document.createElement('a');
+  link.download = '项目预算与支出.csv';
+  link.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csv);
+  link.click();
+}
+
 export default function TableWide() {
   return (
     <div className="stack">
       <div className="spread">
         <span className="field-hint">十列放不进一屏：滚动发生在表框里，页面本身不动。</span>
-        <Button data-variant="outline" data-size="sm">导出 CSV</Button>
+        <Button data-variant="outline" data-size="sm" onClick={downloadBudget}>导出 CSV</Button>
       </div>
       <div className="table-frame">
         <table className="table" data-sticky>
@@ -60,7 +71,16 @@ export default function TableWide() {
                 <td>{cost}</td>
                 <td>{updated}</td>
                 <td className="table-actions">
-                  <Button data-variant="ghost" data-size="sm">明细</Button>
+                  <Dialog>
+                    <DialogTrigger data-variant="ghost" data-size="sm">明细</DialogTrigger>
+                    <DialogBackdrop />
+                    <DialogContent>
+                      <DialogTitle>{name}</DialogTitle>
+                      <DialogDescription>{owner} · {cost} · {updated}</DialogDescription>
+                      <p>已用 {money(spent)} 元，剩余 {money(budget - spent)} 元。</p>
+                      <div className="dialog-actions"><DialogClose>关闭</DialogClose></div>
+                    </DialogContent>
+                  </Dialog>
                 </td>
               </tr>
             ))}

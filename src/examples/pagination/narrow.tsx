@@ -8,7 +8,7 @@ import {
   PaginationPrevious,
   type PaginationRangeItem,
 } from '@ui-sdk/react/pagination';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -40,11 +40,11 @@ export default function PaginationNarrow() {
           {({ items }) => (
             <>
               <PaginationItem>
-                <PaginationPrevious aria-label="上一页"><ChevronLeft aria-hidden="true" /></PaginationPrevious>
+                <PaginationPrevious aria-label="上一页"><ChevronLeft trigger="auto" /></PaginationPrevious>
               </PaginationItem>
               <PageItems items={items} />
               <PaginationItem>
-                <PaginationNext aria-label="下一页"><ChevronRight aria-hidden="true" /></PaginationNext>
+                <PaginationNext aria-label="下一页"><ChevronRight trigger="auto" /></PaginationNext>
               </PaginationItem>
             </>
           )}

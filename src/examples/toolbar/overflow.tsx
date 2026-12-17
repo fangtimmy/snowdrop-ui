@@ -1,7 +1,7 @@
 import { Button } from '@ui-sdk/react/button';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu';
 import { Select, SelectContent, SelectItem, SelectItemIndicator, SelectTrigger, SelectValue } from '@ui-sdk/react/select';
-import { Check, Ellipsis, Filter, Search } from 'lucide-react';
+import { Check, MoreHorizontal, Filter, Search } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
@@ -30,7 +30,7 @@ export default function ToolbarOverflow() {
               {projects.map((project) => (
                 <SelectItem key={project.value} value={project.value} label={project.label}>
                   {project.label}
-                  <SelectItemIndicator><Check aria-hidden="true" /></SelectItemIndicator>
+                  <SelectItemIndicator><Check trigger="auto" /></SelectItemIndicator>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -39,17 +39,17 @@ export default function ToolbarOverflow() {
         </div>
         <div className="toolbar-group">
           <Button data-variant="ghost" data-size="icon-sm" aria-label="搜索">
-            <Search aria-hidden="true" />
+            <Search trigger="auto" />
           </Button>
           <Button data-variant="ghost" data-size="icon-sm" aria-label="筛选">
-            <Filter aria-hidden="true" />
+            <Filter trigger="auto" />
           </Button>
         </div>
         <span className="toolbar-spacer" />
         <div className="toolbar-group">
-          <Menu defaultOpen modal={false}>
+          <Menu modal={false}>
             <MenuTrigger data-variant="ghost" data-size="icon-sm" aria-label="更多">
-              <Ellipsis aria-hidden="true" />
+              <MoreHorizontal trigger="auto" />
             </MenuTrigger>
             <MenuContent side="bottom" align="end">
               <MenuItem value="export">导出</MenuItem>

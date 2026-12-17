@@ -1,7 +1,16 @@
 import { useState, type FormEvent, type SyntheticEvent } from 'react';
 import { Avatar, AvatarFallback } from '@ui-sdk/react/avatar';
 import { Button } from '@ui-sdk/react/button';
-import { ArrowLeft, Bell, CreditCard, Info, LayoutGrid, Shield, UserRound, Users } from 'lucide-react';
+import {
+  ChevronLeft,
+  Bell,
+  CreditCard,
+  Info,
+  LayoutGrid,
+  Shield,
+  UserRound,
+  Users,
+} from 'kubai-icons-react/line';
 
 const nav = [
   { label: '账户', items: [{ label: '个人资料', icon: UserRound }, { label: '安全', icon: Shield }] },
@@ -40,7 +49,7 @@ export function SettingsTemplate() {
       <div className="tpl-shell">
         <aside className="tpl-rail">
           <div className="tpl-brand">
-            <span className="tpl-brand-mark"><LayoutGrid aria-hidden="true" /></span>
+            <span className="tpl-brand-mark"><LayoutGrid trigger="auto" /></span>
             Atlas
           </div>
 
@@ -52,7 +61,7 @@ export function SettingsTemplate() {
                   const current = 'current' in item && item.current;
                   return (
                     <span key={item.label} className="tpl-nav-item" aria-current={current ? 'page' : undefined} data-placeholder={!current || undefined} title={current ? undefined : '预览中未接入'}>
-                      <item.icon aria-hidden="true" />
+                      <item.icon trigger="auto" />
                       {item.label}
                     </span>
                   );
@@ -63,7 +72,7 @@ export function SettingsTemplate() {
 
           <div className="tpl-rail-foot">
             <span className="tpl-back" data-placeholder title="预览中未接入">
-              <ArrowLeft aria-hidden="true" />
+              <ChevronLeft trigger="auto" />
               返回工作台
             </span>
             <div className="tpl-user">
@@ -105,7 +114,7 @@ export function SettingsTemplate() {
                 </div>
                 <div className="panel-body">
                   <div className="notice" data-tone="info">
-                    <Info className="notice-icon" aria-hidden="true" />
+                    <Info className="notice-icon" trigger="auto" />
                     <div className="notice-body">
                       <p className="notice-title">邮件发送到 lin@atlas.studio</p>
                       <p className="notice-description">可以在个人资料里修改接收地址。</p>

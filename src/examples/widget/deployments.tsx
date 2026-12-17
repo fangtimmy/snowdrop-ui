@@ -7,9 +7,16 @@ export const meta = {
   note: '部署记录按行排：版本和环境在两行里，结果和相对时间收到右侧。',
 };
 
-export default function WidgetDeployments() {
+export default function WidgetDeployments({
+  state = 'ready', skeletonRows = 3,
+}: {
+  state?: 'ready' | 'loading' | 'empty';
+  skeletonRows?: 3 | 4 | 5;
+}) {
   return (
     <Widget
+      state={state}
+      skeletonRows={skeletonRows}
       title="最近部署"
       note="发布面板 · 生产环境"
       actions={<Button data-size="sm" data-variant="ghost">全部环境</Button>}

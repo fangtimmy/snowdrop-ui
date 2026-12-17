@@ -13,12 +13,20 @@ const views = [
   ['month', '月'],
 ] as const;
 
-export default function SegmentedViews() {
+export default function SegmentedViews({
+  orientation = 'horizontal', loop = true, readOnly = false, disabled = false,
+}: {
+  orientation?: 'horizontal' | 'vertical';
+  loop?: boolean;
+  readOnly?: boolean;
+  disabled?: boolean;
+}) {
   const [view, setView] = useState<'day' | 'week' | 'month'>('week');
 
   return (
     <div className="row">
-      <SegmentedControl value={view} onValueChange={(next) => next && setView(next)} aria-label="时间范围">
+      <SegmentedControl orientation={orientation} loop={loop} readOnly={readOnly} disabled={disabled}
+        value={view} onValueChange={(next) => next && setView(next)} aria-label="时间范围">
         <SegmentedControlIndicator />
         {views.map(([value, label]) => (
           <SegmentedControlItem key={value} value={value}>{label}</SegmentedControlItem>

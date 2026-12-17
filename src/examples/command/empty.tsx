@@ -10,7 +10,7 @@ import {
   CommandList,
   CommandShortcut,
 } from '@ui-sdk/react/command';
-import { FolderOpen, Link2, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { FolderOpen, Link, Plus, Search, Sliders } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 3,
@@ -23,7 +23,7 @@ export default function CommandNoResults() {
     <div className="row">
       <Command defaultQuery="归档">
         <div className="command-search">
-          <Search aria-hidden="true" />
+          <Search trigger="auto" />
           <CommandInput aria-label="搜索命令" placeholder="搜索项目、成员或文件…" />
         </div>
         <CommandEmpty>
@@ -38,22 +38,22 @@ export default function CommandNoResults() {
           <CommandGroup>
             <CommandGroupLabel>项目</CommandGroupLabel>
             <CommandItem value="new-project" shortcut="mod+n">
-              <CommandItemIcon><Plus aria-hidden="true" /></CommandItemIcon>
+              <CommandItemIcon><Plus trigger="auto" /></CommandItemIcon>
               <span>新建项目</span>
               <CommandShortcut />
             </CommandItem>
             <CommandItem value="open-billing" shortcut="mod+3">
-              <CommandItemIcon><FolderOpen aria-hidden="true" /></CommandItemIcon>
+              <CommandItemIcon><FolderOpen trigger="auto" /></CommandItemIcon>
               <span>打开「计费后台」</span>
               <CommandShortcut />
             </CommandItem>
             <CommandItem value="settings" shortcut="mod+,">
-              <CommandItemIcon><SlidersHorizontal aria-hidden="true" /></CommandItemIcon>
+              <CommandItemIcon><Sliders trigger="auto" /></CommandItemIcon>
               <span>打开设置</span>
               <CommandShortcut />
             </CommandItem>
             <CommandItem value="copy-link" shortcut="mod+shift+c">
-              <CommandItemIcon><Link2 aria-hidden="true" /></CommandItemIcon>
+              <CommandItemIcon><Link trigger="auto" /></CommandItemIcon>
               <span>复制链接</span>
               <CommandShortcut />
             </CommandItem>

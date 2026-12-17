@@ -6,10 +6,10 @@ export const meta = {
   note: '两根柱子对比本月与上月，摘要数字在标题行，刻度贴着柱底。',
 };
 
-export default function ChartsCalls() {
+export default function ChartsCalls({ kind = 'bar' }: { kind?: 'bar' | 'line'; }) {
   return (
     <Charts
-      kind="bar"
+      kind={kind}
       title="API 调用"
       note="设计系统 · 每两天一次统计"
       summary={{ value: '33.1K', label: '2026-11-01 至今', change: '较上月 +12.4%' }}

@@ -80,7 +80,7 @@ HeroUI：`primary`（下划线）与 `secondary`（胶囊轨道）两种形态�
 | --- | --- |
 | 变体词汇 | **已加** `data-variant`：默认 `secondary`（下划线），`primary` 用胶囊轨道。行为各留各的：tabs 关联面板，segmented 是表单值。 |
 
-注意：`tabs primary` 目前自己声明了一遍轨道几何，数值和 `segmented` 并不相同（`--radius-panel` 对 `--radius-overlay`，内边距也不同）。这不是共享，是复制；要么抽一个选择条原语，要么明确分开并改注释，列在收口里。
+盒装标签页与分段控件共享 `selection-strip` 的轨道、单元格和滑块。下划线与纵向布局由标签页负责。
 
 ### 卡片、表面
 
@@ -116,7 +116,7 @@ HeroUI：`default secondary tertiary transparent`。
 **已加**：`button outline`、`tabs data-variant`。两者都必须有真实用例才算完成：
 
 - `tabs primary` 用在工具栏里的标签页（`src/examples/tabs/toolbar.tsx`）。
-- `button outline` 目前只活在 specimen 里。要么在表格/工具栏里给它一个真实位置（例如「导出」），要么删掉——不留在库里做摆设。
+- `button outline` 用在表格的「导出已选」操作（`src/examples/table/density.tsx`）。
 
 **暂缓**：头像 `soft`、头像色调、badge 角标、卡片 `secondary`。原因都是同一个：没有真实页面需要它。
 

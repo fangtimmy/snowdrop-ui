@@ -1,6 +1,7 @@
+import { useId, useState } from 'react';
 import { Field, FieldDescription, FieldLabel } from '@ui-sdk/react/field';
 import { Input, InputClear, InputGroup } from '@ui-sdk/react/input';
-import { Search, X } from 'lucide-react';
+import { Search, X } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -8,30 +9,38 @@ export const meta = {
   note: '标签在上、说明在下；输入组把图标和清除按钮放进同一个框；错误写在字段里并指向输入框。',
 };
 
-export default function FieldsText() {
+export default function FieldsText({
+  readOnly = false, disabled = false, clearable = true,
+}: {
+  readOnly?: boolean;
+  disabled?: boolean;
+  clearable?: boolean;
+}) {
+  const emailError = useId();
+  const [invalid, setInvalid] = useState(true);
+
   return (
-    <div className="row">
+    <div className="grid">
       <label className="field">
         <span className="field-label">项目名称</span>
-        <input className="input" name="projectName" defaultValue="设计系统" />
+        <input className="input" readOnly={readOnly} disabled={disabled} name="projectName" defaultValue="设计系统" />
         <span className="field-hint">显示在侧栏和页面标题上。</span>
       </label>
-      <Field>
+      <Field disabled={disabled}>
         <FieldLabel>查找项目</FieldLabel>
         <InputGroup>
-          <Search aria-hidden="true" />
-          <Input placeholder="名称、标识或链接" />
-          <InputClear aria-label="清除"><X aria-hidden="true" /></InputClear>
+          <Search trigger="auto" />
+          <Input readOnly={readOnly} placeholder="名称、标识或链接" />
+          {clearable && !readOnly && <InputClear aria-label="清除"><X trigger="auto" /></InputClear>}
         </InputGroup>
-        <FieldDescription>输入后可直接清除。</FieldDescription>
+        {clearable && !readOnly && <FieldDescription>输入后可直接清除。</FieldDescription>}
       </Field>
       <label className="field">
-        <span className="field-row">
-          <span className="field-label">通知邮箱</span>
-          <span className="badge" data-variant="outline" data-tone="warning">未验证</span>
-        </span>
-        <input className="input" defaultValue="hello@" aria-invalid="true" aria-describedby="email-error" />
-        <span className="field-error" id="email-error">请输入有效的邮箱地址。</span>
+        <span className="field-label">通知邮箱</span>
+        <input className="input" readOnly={readOnly} disabled={disabled} type="email" required defaultValue="hello@"
+          aria-invalid={invalid} aria-describedby={invalid ? emailError : undefined}
+          onInput={(event) => setInvalid(!event.currentTarget.validity.valid)} />
+        {invalid && <span className="field-error" id={emailError}>请输入有效的邮箱地址。</span>}
       </label>
     </div>
   );
