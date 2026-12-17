@@ -243,6 +243,8 @@ for (const [label, options, name] of SCENES) {
   test(`controls and table, ${label}`, async () => {
     await withHandbook({ ...options, route: '/components/buttons' }, async (page) => {
       const target = page.locator('#buttons .examples');
+      const height = await target.evaluate((element) => Math.ceil(element.getBoundingClientRect().bottom));
+      if (height > WIDE.height) await page.setViewportSize({ ...WIDE, height });
       await target.scrollIntoViewIfNeeded();
       await parkPointer(page);
       await waitForStableLayout(page);
