@@ -1,6 +1,6 @@
 {
   "name": "snowdrop-ui",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "A flat-by-default theme layer for UI SDK on React 19, with swappable skins.",
   "license": "MIT",
   "author": "Timmy Fang (https://github.com/fangtimmy)",
