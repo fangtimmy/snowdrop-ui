@@ -105,6 +105,12 @@
   /* A row is a place, not a piece of text: every label keeps the body colour
      and only the icon steps back, so an unselected rail is still readable. */
   .sidebar-item {
+    inline-size: 100%;
+    text-align: start;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
     display: flex;
     align-items: center;
     justify-content: var(--_item-justify);

@@ -1,8 +1,9 @@
+import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle } from '@ui-sdk/react/dialog';
 import { Button } from '@ui-sdk/react/button';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu';
 import { Tree, TreeGroup, TreeItem, TreeItemIndicator, TreeItemLabel } from '@ui-sdk/react/tree';
 import { ChevronRight, MoreHorizontal, FileCode, Folder, FolderOpen, Lock } from 'kubai-icons-react/line';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 /**
  * A file tree in a panel: the repository's name, the tree, and one ⋯ menu for
@@ -81,6 +82,18 @@ export default function FileTreeBlock({
   empty = false,
   blockSize,
 }: FileTreeBlockProps) {
+  const [files, setFiles] = useState(() => empty ? [] : [
+    { value: 'button-css', folder: '表单', name: 'button.css', size: '4.2 kB', date: '11月12日' },
+    { value: 'form-snapshot', folder: '表单', name: 'form-2026-11-12-发布冻结前的最后一版快照-含移动端覆盖.css', size: '12.3 kB', date: '11月09日' },
+    { value: 'mobile-sheet', folder: '移动端工作台', name: 'sheet.css', size: '3.1 kB', date: '11月08日' },
+  ]);
+  const [selected, select] = useState(current);
+  const [action, show] = useState('');
+  const [error, warn] = useState('');
+  const file = files.find(item => item.value === selected);
+  const path = file && ['设计系统', 'components', file.folder, file.name].join('/');
+  const rows = (folder: string) => files.filter(item => item.folder === folder).map(item => <FileRow key={item.value} {...item} />);
+  function close() { show(''); warn(''); }
   return (
     <div
       className="file-tree"
@@ -97,22 +110,55 @@ export default function FileTreeBlock({
             <MoreHorizontal trigger="auto" />
           </MenuTrigger>
           <MenuContent side="bottom" align="end">
-            <MenuItem value="open">打开</MenuItem>
-            <MenuItem value="rename">重命名</MenuItem>
-            <MenuItem value="copy">复制路径</MenuItem>
+            <MenuItem value="create" onSelect={() => show('新建文件')}>新建文件</MenuItem>
+            <MenuItem value="open" disabled={!file} onSelect={() => show('文件详情')}>打开</MenuItem>
+            <MenuItem value="rename" disabled={!file} onSelect={() => show('重命名')}>重命名</MenuItem>
+            <MenuItem value="copy" disabled={!file} onSelect={async () => {
+              if (!path) return;
+              try { await navigator.clipboard.writeText(path); show('路径已复制'); }
+              catch { show('请手动复制路径'); }
+            }}>复制路径</MenuItem>
             <MenuSeparator />
-            <MenuItem value="delete" destructive>删除文件</MenuItem>
+            <MenuItem value="delete" disabled={!file} destructive onSelect={() => show('删除文件')}>删除文件</MenuItem>
           </MenuContent>
         </Menu>
       </div>
 
-      {empty ? (
+      {action && <Dialog open onOpenChange={open => { if (!open) close(); }}>
+        <DialogBackdrop />
+        <DialogContent>
+          <DialogTitle>{action}</DialogTitle>
+          <div className="dialog-body stack">
+            {file && action !== '新建文件' && <p>{path} · {file.size} · {file.date}</p>}
+            {(action === '新建文件' || action === '重命名') && <form className="stack" onSubmit={event => {
+              event.preventDefault();
+              const name = String(new FormData(event.currentTarget).get('name')).trim();
+              const original = action === '重命名' ? file : undefined;
+              const folder = original?.folder ?? '表单';
+              if (!name || name.includes('/') || files.some(item => item !== original && item.name === name && item.folder === folder)) return warn('请使用有效且不重复的文件名');
+              const next = original ? { ...original, name } : { value: crypto.randomUUID(), folder, name, date: '今天', size: '0 kB' };
+              setFiles(original ? files.map(item => item === original ? next : item) : [...files, next]);
+              select(next.value); close();
+            }}>
+              <label className="field">文件名<input className="input" name="name" required defaultValue={action === '重命名' ? file?.name : ''} /></label>
+              {error && <span role="alert">{error}</span>}
+              <Button type="submit" data-variant="primary">保存</Button>
+            </form>}
+            {action === '删除文件' && <Button data-variant="danger" onClick={() => {
+              const rest = files.filter(item => item !== file);
+              setFiles(rest); select(rest[0]?.value ?? ''); close();
+            }}>确认删除</Button>}
+            <DialogClose>关闭</DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>}
+      {!files.length ? (
         <div className="empty-state">
           <span className="empty-state-icon"><Folder trigger="auto" /></span>
           <p className="empty-state-title">仓库还是空的</p>
           <p className="empty-state-description">新建项目时一起创建的仓库，还没有提交过文件。</p>
           <div className="empty-state-actions">
-            <Button data-size="sm" data-variant="primary">新建文件</Button>
+            <Button data-size="sm" data-variant="primary" onClick={() => show('新建文件')}>新建文件</Button>
           </div>
         </div>
       ) : (
@@ -120,21 +166,15 @@ export default function FileTreeBlock({
           <Tree
             aria-label="设计系统仓库的文件"
             defaultExpanded={['design', 'components', 'form', 'assets']}
-            defaultValue={current}
+            value={selected} onValueChange={value => select(value ?? '')}
           >
             <FolderRow value="design" name="设计系统" size="23 项" date="11月12日">
               <FolderRow value="components" name="components" size="6 项" date="11月12日">
-                <FolderRow value="form" name="表单" size="3 项" date="11月12日">
-                  <FileRow value="button-css" name="button.css" size="4.2 kB" date="11月12日" />
-                  <FileRow
-                    value="form-snapshot"
-                    name="form-2026-11-12-发布冻结前的最后一版快照-含移动端覆盖.css"
-                    size="12.3 kB"
-                    date="11月09日"
-                  />
+                <FolderRow value="form" name="表单" size={rows('表单').length + ' 项'} date="11月12日">
+                  {rows('表单')}
                 </FolderRow>
-                <FolderRow value="mobile" name="移动端工作台" size="14 项" date="11月08日">
-                  <FileRow value="mobile-sheet" name="sheet.css" size="3.1 kB" date="11月08日" />
+                <FolderRow value="mobile" name="移动端工作台" size={rows('移动端工作台').length + ' 项'} date="11月08日">
+                  {rows('移动端工作台')}
                 </FolderRow>
               </FolderRow>
 

@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle } from '@ui-sdk/react/dialog';
+import { useState, type ReactNode } from 'react';
 import { Avatar, AvatarFallback } from '@ui-sdk/react/avatar';
 import { Button } from '@ui-sdk/react/button';
 import { Input } from '@ui-sdk/react/input';
@@ -42,11 +43,20 @@ export default function Navbar({
   center?: ReactNode;
   end?: ReactNode;
 }) {
+  const [modal, show] = useState('');
+  const [title, select] = useState(page);
+  const [projects, update] = useState([page, '设计系统', '计费后台', '移动端工作台']);
+  const [query, searchFor] = useState('');
+  const matches = [...new Set(projects)].filter(name => name.includes(query.trim()));
+  function create(name: string) { update([...projects, name]); select(name); searchFor(''); }
   const searchEntry = center ?? (search ? (
-    <div className="navbar-search input-group">
+    <form className="navbar-search input-group" onSubmit={event => {
+      event.preventDefault();
+      if (matches[0]) { select(matches[0]); searchFor(''); }
+    }}>
       <Search trigger="auto" />
-      <Input aria-label="搜索项目" placeholder="搜索项目、成员或日期" />
-    </div>
+      <Input aria-label="搜索项目" placeholder="搜索项目，回车切换" value={query} onValueChange={searchFor} />
+    </form>
   ) : null);
 
   return (
@@ -71,7 +81,7 @@ export default function Navbar({
                 <ChevronRight trigger="auto" />
               </>
             )}
-            <span className="navbar-page" aria-current="page">{page}</span>
+            <span className="navbar-page" aria-current="page" aria-live="polite">{query ? matches[0] || '未找到项目' : title}</span>
           </nav>
         )}
       </div>
@@ -83,7 +93,7 @@ export default function Navbar({
           <>
             {/* The label folds into the icon when the bar narrows; the name
                 stays on the button so the icon-only state is still announced. */}
-            <Button data-size="sm" data-variant="primary" aria-label="新建项目">
+            <Button data-size="sm" data-variant="primary" aria-label="新建项目" onClick={() => show('新建项目')}>
               <Plus trigger="auto" />
               <span className="navbar-action-label">新建项目</span>
             </Button>
@@ -92,16 +102,34 @@ export default function Navbar({
                 <Avatar data-size="xs"><AvatarFallback>林</AvatarFallback></Avatar>
               </MenuTrigger>
               <MenuContent align="end">
-                <MenuItem value="profile">个人资料</MenuItem>
-                <MenuItem value="workspace">工作区设置</MenuItem>
-                <MenuItem value="shortcuts">快捷键</MenuItem>
+                <MenuItem value="profile" onSelect={() => show('个人资料')}>个人资料</MenuItem>
+                <MenuItem value="workspace" onSelect={() => show('工作区设置')}>工作区设置</MenuItem>
+                <MenuItem value="shortcuts" onSelect={() => show('快捷键')}>快捷键</MenuItem>
                 <MenuSeparator />
-                <MenuItem value="signout">退出登录</MenuItem>
+                <MenuItem value="signout" onSelect={() => show('退出登录')}>退出登录</MenuItem>
               </MenuContent>
             </Menu>
           </>
         )}
       </div>
+      {modal && <Dialog open onOpenChange={open => { if (!open) show(''); }}>
+        <DialogBackdrop />
+        <DialogContent>
+          <DialogTitle>{modal}</DialogTitle>
+          <div className="dialog-body stack">
+            {modal === '新建项目' ? <form className="stack" onSubmit={event => {
+              event.preventDefault();
+              const name = String(new FormData(event.currentTarget).get('project')).trim();
+              if (!name) return;
+              create(name); show('');
+            }}>
+              <label className="field">项目名称<input className="input" required name="project" /></label>
+              <Button type="submit" data-variant="primary">创建</Button>
+            </form> : <p>{modal === '个人资料' ? '林知 · 管理员' : modal === '工作区设置' ? '设计系统 · 团队空间 · 25 席' : modal === '快捷键' ? '在搜索框输入关键词，按回车查看匹配的项目。' : '当前为本地预览，没有已登录的账号。'}</p>}
+            <DialogClose>关闭</DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>}
     </header>
   );
 }

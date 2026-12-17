@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Avatar, AvatarFallback } from '@ui-sdk/react/avatar';
 import { Button } from '@ui-sdk/react/button';
 import {
@@ -58,6 +58,7 @@ const GROUPS: NavGroup[] = [
 
 export default function Sidebar({
   groups = GROUPS,
+  onNavigate,
   current = 'release-board',
   collapsed = false,
   state = 'ready',
@@ -67,6 +68,7 @@ export default function Sidebar({
 }: {
   groups?: NavGroup[];
   current?: string;
+  onNavigate?: (id: string) => void;
   /** Icon-only rail; the label stays in `title` for the pointer. */
   collapsed?: boolean;
   state?: 'ready' | 'empty';
@@ -74,6 +76,10 @@ export default function Sidebar({
   header?: ReactNode;
   footer?: ReactNode;
 }) {
+  const [active, setActive] = useState(current);
+  const [added, create] = useState('');
+  const [editing, edit] = useState(false);
+  const sections = added ? [{ id: 'projects', label: '项目', items: [{ id: 'new', label: added, icon: Layers }] as NavItem[] }] : groups;
   return (
     <aside className="sidebar" data-collapsed={collapsed || undefined} aria-label={label}>
       <div className="sidebar-header">
@@ -85,33 +91,37 @@ export default function Sidebar({
         )}
       </div>
 
-      {/* The body scrolls, so it takes focus: the rows become links after a copy,
-          but a rail without links still has to be scrollable from the keyboard. */}
       <nav className="sidebar-body" aria-label={label} tabIndex={0}>
-        {state === 'empty' ? (
+        {state === 'empty' && !added ? (
           <div className="sidebar-empty">
             <p className="sidebar-empty-title">还没有项目</p>
             <p className="sidebar-empty-note">新建项目后，它会出现在这里。</p>
-            <Button data-size="sm" data-variant="ghost">
+            {editing ? <form className="stack" onSubmit={event => {
+              event.preventDefault();
+              const name = String(new FormData(event.currentTarget).get('name')).trim();
+              if (name) { create(name); setActive('new'); }
+            }}>
+              <input className="input" name="name" aria-label="项目名称" required />
+              <Button type="submit" data-size="sm">创建</Button>
+            </form> : <Button data-size="sm" data-variant="ghost" onClick={() => edit(true)}>
               <Plus trigger="auto" />
               新建项目
-            </Button>
+            </Button>}
           </div>
-        ) : groups.map((group) => (
+        ) : sections.map((group) => (
           <div className="sidebar-group" key={group.id}>
             <p className="sidebar-group-label">{group.label}</p>
             {group.items.map(({ id, label: name, icon: Icon, badge, tone }) => (
-              <span
+              <button type="button" onClick={() => { setActive(id); onNavigate?.(id); }}
                 key={id}
                 className="sidebar-item"
-                aria-current={id === current ? 'page' : undefined}
-                data-placeholder={id === current ? undefined : ''}
+                aria-current={id === active ? 'page' : undefined}
                 title={collapsed ? name : undefined}
               >
                 <Icon trigger="auto" />
                 <span className="sidebar-item-label">{name}</span>
                 {badge && <span className="badge" data-variant="ghost" data-tone={tone}>{badge}</span>}
-              </span>
+              </button>
             ))}
           </div>
         ))}

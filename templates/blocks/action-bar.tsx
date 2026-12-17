@@ -55,6 +55,16 @@ export default function ActionBar({ initialSelected = [], blockSize = 320 }: {
 }) {
   const [selected, setSelected] = useState<string[]>(initialSelected);
 
+  const [archived, archive] = useState<string[]>([]);
+  function exportSelection() {
+    const selectedTasks = tasks.filter(task => selected.includes(task.id));
+    const link = document.createElement('a');
+    link.download = '项目任务.json';
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(selectedTasks, null, 2)], { type: 'application/json' }));
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
   function toggle(id: string, checked: boolean) {
     setSelected((current) => (checked ? [...current, id] : current.filter((item) => item !== id)));
   }
@@ -62,8 +72,10 @@ export default function ActionBar({ initialSelected = [], blockSize = 320 }: {
   return (
     <div className="action-bar" style={{ blockSize }}>
       <div className="action-bar-scroll">
+        {!!archived.length && <div className="spread" role="status">已归档 {archived.length} 项
+          <Button data-size="sm" onClick={() => archive([])}>全部恢复</Button></div>}
         <ul className="action-bar-list">
-          {tasks.map((task) => (
+          {tasks.filter(task => !archived.includes(task.id)).map((task) => (
             <Row key={task.id} task={task} checked={selected.includes(task.id)} onToggle={toggle} />
           ))}
         </ul>
@@ -73,8 +85,8 @@ export default function ActionBar({ initialSelected = [], blockSize = 320 }: {
         <div className="action-bar-dock" role="region" aria-label="批量操作">
           <p className="action-bar-count" aria-live="polite">已选 {selected.length} 项</p>
           <div className="action-bar-actions">
-            <Button data-size="sm" data-variant="ghost">导出</Button>
-            <Button data-size="sm" data-variant="primary">
+            <Button data-size="sm" data-variant="ghost" onClick={exportSelection}>导出</Button>
+            <Button data-size="sm" data-variant="primary" onClick={() => { archive([...archived, ...selected]); setSelected([]); }}>
               <Archive size={14} trigger="auto" />
               归档
             </Button>

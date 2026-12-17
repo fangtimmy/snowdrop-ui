@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@ui-sdk/react/dialog';
 import { Button } from '@ui-sdk/react/button';
 import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from '@ui-sdk/react/meter';
 import { Check, Clock, X } from 'kubai-icons-react/line';
@@ -136,12 +138,16 @@ export interface ReleasePanelProps {
 }
 
 export default function ReleasePanel({ release: page = release, state = 'ready' }: ReleasePanelProps) {
+  const [result, setResult] = useState('');
+  const [schedule, setSchedule] = useState('');
+  const [confirm, setConfirm] = useState(false);
+  const released = result === '已发布';
   const loading = state === 'loading';
   const passed = page.checks.filter((check) => check.state === 'pass').length;
   const failed = page.checks.filter((check) => check.state === 'fail').length;
   const open = page.blockers.length;
 
-  const status = loading ? '读取中' : open > 0 ? '被阻塞' : '可发布';
+  const status = loading ? '读取中' : open > 0 ? '被阻塞' : result || '可发布';
   const tone = loading ? undefined : open > 0 ? 'danger' : 'success';
   const summary = loading
     ? '正在读取发布检查'
@@ -165,7 +171,7 @@ export default function ReleasePanel({ release: page = release, state = 'ready' 
         </div>
         <div className="release-panel-status">
           <span className="badge" data-tone={tone} data-variant="outline">{status}</span>
-          <span className="release-panel-status-note">{summary}</span>
+          <span className="release-panel-status-note">{released ? '本地演示已完成' : schedule || summary}</span>
         </div>
       </header>
 
@@ -270,7 +276,7 @@ export default function ReleasePanel({ release: page = release, state = 'ready' 
           ) : (
             <ul className="release-panel-list">
               {page.blockers.map((blocker) => (
-                <li className="release-panel-blocker" key={blocker.id}>
+                <li id={blocker.issue.slice(1)} className="release-panel-blocker" key={blocker.id}>
                   <div className="release-panel-blocker-copy">
                     <p className="release-panel-blocker-title">{blocker.title}</p>
                     <p className="release-panel-blocker-meta">
@@ -286,6 +292,7 @@ export default function ReleasePanel({ release: page = release, state = 'ready' 
                       data-size="sm"
                       data-variant="ghost"
                       disabled={blocker.action.disabled}
+                      onClick={() => document.getElementById(blocker.issue.slice(1))?.scrollIntoView({ block: 'center' })}
                       title={blocker.action.reason}
                     >
                       {blocker.action.label}
@@ -299,11 +306,27 @@ export default function ReleasePanel({ release: page = release, state = 'ready' 
       </div>
 
       <footer className="release-panel-foot">
-        <p className="release-panel-foot-note">{footnote}</p>
+        <p className="release-panel-foot-note" role="status">{result ? result + (schedule ? ' · ' + schedule : '') : footnote}</p>
         <div className="release-panel-actions">
-          <Button data-size="sm" disabled={loading}>取消发布</Button>
-          <Button data-size="sm" disabled={loading}>安排发布</Button>
-          <Button data-size="sm" data-variant="primary" disabled={loading || open > 0}>立即发布</Button>
+          <Button data-size="sm" disabled={loading || released || result === '已取消'} onClick={() => { setResult('已取消'); setSchedule(''); }}>取消发布</Button>
+          <Dialog open={confirm} onOpenChange={setConfirm}>
+            <DialogTrigger render={<Button data-size="sm" disabled={loading || released} />}>安排发布</DialogTrigger>
+            <DialogBackdrop />
+            <DialogContent>
+              <DialogTitle>安排发布 · 本地演示</DialogTitle>
+              <form className="dialog-body stack" onSubmit={event => {
+                event.preventDefault();
+                setSchedule(String(new FormData(event.currentTarget).get('time')).replace('T', ' '));
+                setResult('已安排'); setConfirm(false);
+              }}>
+                <label className="field">发布时间<input className="input" type="datetime-local" name="time" defaultValue={schedule.replace(' ', 'T')} required /></label>
+                {open > 0 && <span>当前仍有阻塞项，排期不会解除阻塞。</span>}
+                <Button type="submit" data-variant="primary">保存排期</Button>
+                <DialogClose type="button">返回</DialogClose>
+              </form>
+            </DialogContent>
+          </Dialog>
+          <Button data-size="sm" data-variant="primary" disabled={loading || open > 0 || released} onClick={() => { setResult('已发布'); setSchedule(''); }}>立即发布</Button>
         </div>
       </footer>
     </div>

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@ui-sdk/react/dialog';
 import { Button } from '@ui-sdk/react/button';
 import { CreditCard, FolderOpen, LayoutGrid, Rocket, Users } from 'kubai-icons-react/line';
 import type { KubaiIconComponent } from 'kubai-icons-react/line';
@@ -53,18 +55,20 @@ export const cards: ItemCard[] = [
 ];
 
 export default function ItemCards({ items = cards }: { items?: ItemCard[] }) {
+  const [reset, clear] = useState(false);
+  const visible = reset && !items.length ? cards : items;
   return (
     <div className="item-cards">
-      {items.length === 0 ? (
+      {visible.length === 0 ? (
         <div className="item-cards-empty">
           <FolderOpen size={20} trigger="auto" />
           <p className="item-cards-empty-title">没有符合条件的卡片</p>
           <p className="item-cards-empty-note">换个关键词，或清除筛选后重试。</p>
-          <Button data-size="sm">清除筛选</Button>
+          <Button data-size="sm" onClick={() => clear(true)}>清除筛选</Button>
         </div>
       ) : (
         <ul className="item-cards-grid">
-          {items.map((item) => {
+          {visible.map((item) => {
             const Icon = item.icon;
             return (
               <li className="item-card" key={item.id}>
@@ -77,7 +81,15 @@ export default function ItemCards({ items = cards }: { items?: ItemCard[] }) {
                 </div>
                 <footer className="item-card-foot">
                   <span className="item-card-meta">{item.project} · {item.updated}</span>
-                  <Button data-size="sm" data-variant="ghost">打开</Button>
+                  <Dialog>
+                    <DialogTrigger render={<Button data-size="sm" data-variant="ghost" />}>打开</DialogTrigger>
+                    <DialogBackdrop />
+                    <DialogContent>
+                      <DialogTitle>{item.title}</DialogTitle>
+                      <div className="dialog-body stack"><span>{item.project} · {item.updated}</span><p>{item.description}</p></div>
+                      <DialogClose>关闭</DialogClose>
+                    </DialogContent>
+                  </Dialog>
                 </footer>
               </li>
             );

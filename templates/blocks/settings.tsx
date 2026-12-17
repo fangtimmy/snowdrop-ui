@@ -272,6 +272,8 @@ export default function SettingsBlock({
   const [open, setOpen] = useState<SettingsSection>(section);
   const [saved, setSaved] = useState(initial);
   const [draft, setDraft] = useState({ ...initial, ...unsaved });
+  const [email, setEmail] = useState('');
+  const [connected, connect] = useState('');
   const [pending, setPending] = useState(invites);
   const [archived, setArchived] = useState(false);
   const panel = panels.find((item) => item.id === open) ?? panels[0]!;
@@ -336,10 +338,17 @@ export default function SettingsBlock({
             {panel.empty ? (
               <div className="empty-state settings-empty">
                 <span className="empty-state-icon"><Plug trigger="auto" /></span>
-                <p className="empty-state-title">{panel.empty.title}</p>
-                <p className="empty-state-description">{panel.empty.note}</p>
+                <p className="empty-state-title">{connected ? connected + ' 已连接' : panel.empty.title}</p>
+                <p className="empty-state-description">{connected ? '仅模拟授权，不会访问外部服务。' : panel.empty.note}</p>
                 <div className="empty-state-actions">
-                  <Button data-size="sm" data-variant="primary" disabled={readOnly}>{panel.empty.action}</Button>
+                  {connected ? <Button data-size="sm" disabled={readOnly} onClick={() => connect('')}>断开 {connected}</Button> : <Dialog>
+                    <DialogTrigger render={<Button data-size="sm" data-variant="primary" disabled={readOnly} />}>{panel.empty.action}</DialogTrigger>
+                    <DialogBackdrop />
+                    <DialogContent><DialogTitle>集成目录 · 本地演示</DialogTitle>
+                      <div className="dialog-body stack">{['GitHub', 'Figma'].map(name => <DialogClose key={name} onClick={() => connect(name)}>连接 {name}</DialogClose>)}</div>
+                      <DialogClose>返回</DialogClose>
+                    </DialogContent>
+                  </Dialog>}
                 </div>
               </div>
             ) : (
@@ -383,6 +392,16 @@ export default function SettingsBlock({
                   <h4 className="settings-subtitle">待处理的邀请</h4>
                   <p className="settings-subnote">接受后才会占席位；发出 72 小时后失效。</p>
                 </div>
+                <form className="row" onSubmit={event => {
+                  event.preventDefault();
+                  if (!email.trim() || readOnly || pending.some(item => item.email === email.trim().toLowerCase())) return;
+                  setPending([...pending, { email: email.trim().toLowerCase(), role: '编辑者', note: '林知 · 本地邀请 · 等待接受' }]);
+                  setEmail('');
+                }}>
+                  <input type="email" required value={email} disabled={readOnly} aria-label="邀请邮箱" placeholder="成员邮箱" className="input" onChange={event => setEmail(event.target.value)} />
+                  <Button type="submit" data-size="sm" data-variant="primary" disabled={readOnly || !email.trim()}>邀请成员</Button>
+                  {pending.some(item => item.email === email.trim().toLowerCase()) && <span role="status">邀请已存在</span>}
+                </form>
                 {pending.length > 0 ? (
                   <ul className="settings-invites">
                     {pending.map((invite) => (
@@ -412,7 +431,7 @@ export default function SettingsBlock({
                     <p className="empty-state-title">没有待处理的邀请</p>
                     <p className="empty-state-description">邀请一位成员后，这里会显示邮箱、角色和发出人，直到对方接受或过期。</p>
                     <div className="empty-state-actions">
-                      <Button data-size="sm" data-variant="primary" disabled={readOnly}>邀请成员</Button>
+
                     </div>
                   </div>
                 )}

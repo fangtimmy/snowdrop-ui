@@ -36,7 +36,7 @@ interface Message {
   /** Written by the person looking at the page. */
   mine?: boolean;
   quote?: { author: string; body: string };
-  attachment?: { name: string; meta: string };
+  attachment?: { name: string; meta: string; file?: File };
 }
 
 interface Run {
@@ -149,7 +149,10 @@ export default function ChatBlock({
   unread,
   history = false,
 }: ChatBlockProps) {
-  const [messages, setMessages] = useState(thread);
+  const [messages, setMessages] = useState(empty ? [] : history ? [...yesterday, ...thread] : thread);
+  const [attachment, attach] = useState<File>();
+  const [pinned, pinMessage] = useState('');
+  const picker = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState('');
   const [replyTo, setReplyTo] = useState<{ author: string; body: string } | null>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
@@ -188,20 +191,22 @@ export default function ChatBlock({
 
   function send() {
     const body = draft.trim();
-    if (!body) return;
+    if (!body && !attachment) return;
     setMessages((current) => [
       ...current,
       {
-        id: `sent-${current.length}`,
+        id: crypto.randomUUID(),
         author: '你',
         initials: '你',
         time: '现在',
         day: current.at(-1)?.day ?? '2026-11-12',
         body,
+        attachment: attachment && { name: attachment.name, meta: Math.ceil(attachment.size / 1024) + ' KB', file: attachment },
         mine: true,
         quote: replyTo ?? undefined,
       },
     ]);
+    attach(undefined);
     setDraft('');
     setReplyTo(null);
   }
@@ -220,11 +225,13 @@ export default function ChatBlock({
     }
   }
 
-  const all = history ? [...yesterday, ...messages] : messages;
+  const all = messages;
+  const fixed = messages.find(item => item.id === pinned);
 
   return (
     <div className="chat" data-variant={variant}>
-      {empty ? (
+      {fixed && <button className="chat-reply-chip" type="button" onClick={() => document.getElementById(fixed.id)?.scrollIntoView({ block: 'nearest' })}>已固定 · {fixed.body || fixed.attachment?.name}</button>}
+      {!messages.length ? (
         <div className="empty-state">
           <span className="empty-state-icon"><MessageSquare trigger="auto" /></span>
           <p className="empty-state-title">还没有消息</p>
@@ -293,12 +300,12 @@ export default function ChatBlock({
                               <Copy trigger="auto" />
                               复制消息链接
                             </MenuItem>
-                            <MenuItem value="pin">
+                            <MenuItem value="pin" onSelect={() => pinMessage(row.run.messages[0].id === pinned ? '' : row.run.messages[0].id)}>
                               <Pin trigger="auto" />
-                              固定到发布面板
+                              {row.run.messages[0].id === pinned ? '取消固定' : '固定消息'}
                             </MenuItem>
                             <MenuSeparator />
-                            <MenuItem value="delete" destructive>
+                            <MenuItem value="delete" destructive onSelect={() => setMessages(current => current.filter(item => item.id !== row.run.messages[0].id))}>
                               <Trash trigger="auto" />
                               删除消息
                             </MenuItem>
@@ -328,6 +335,13 @@ export default function ChatBlock({
                                 type="button"
                                 data-variant="ghost"
                                 data-size="icon-sm"
+                                onClick={() => {
+                                  const link = document.createElement('a');
+                                  link.download = message.attachment!.name;
+                                  link.href = URL.createObjectURL(message.attachment!.file ?? new Blob(['日期,调用次数\n2026-11-12,33120'], { type: 'text/csv' }));
+                                  link.click();
+                                  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+                                }}
                                 aria-label={`下载 ${message.attachment.name}`}
                               >
                                 <Download trigger="auto" />
@@ -345,7 +359,7 @@ export default function ChatBlock({
         </ol>
       )}
 
-      {!empty && typing && (
+      {!!messages.length && typing && (
         <p className="chat-typing" aria-live="polite">
           <span className="chat-dots" aria-hidden="true"><span /><span /><span /></span>
           {typing}正在输入
@@ -368,8 +382,10 @@ export default function ChatBlock({
             </Button>
           </p>
         )}
+        <input type="file" ref={picker} hidden onChange={event => { attach(event.target.files?.[0]); event.target.value = ''; }} />
+        {attachment && <Button type="button" data-size="sm" onClick={() => attach(undefined)}>{attachment.name} ×</Button>}
         <div className="chat-composer-row">
-          <Button type="button" data-variant="ghost" data-size="icon-sm" aria-label="添加附件">
+          <Button type="button" data-variant="ghost" data-size="icon-sm" aria-label="添加附件" onClick={() => picker.current?.click()}>
             <Paperclip trigger="auto" />
           </Button>
           <Textarea
@@ -382,7 +398,7 @@ export default function ChatBlock({
             onValueChange={setDraft}
             onKeyDown={onKeyDown}
           />
-          <Button type="submit" data-size="sm" data-variant="primary" disabled={!draft.trim()}>
+          <Button type="submit" data-size="sm" data-variant="primary" disabled={!draft.trim() && !attachment}>
             发送
           </Button>
         </div>

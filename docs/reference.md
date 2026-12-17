@@ -361,12 +361,13 @@
 | `.kanban-over` | `compositions/kanban.css` |
 | `.kanban-add` | `compositions/kanban.css` |
 | `.kanban-cards` | `compositions/kanban.css` |
+| `.kanban-fields` | `compositions/kanban.css` |
+| `.kanban-card-title` | `compositions/kanban.css` |
 | `.kanban-card` | `compositions/kanban.css` |
 | `.kanban-project` | `compositions/kanban.css` |
 | `.kanban-mark` | `compositions/kanban.css` |
 | `.kanban-project-name` | `compositions/kanban.css` |
 | `.kanban-priority` | `compositions/kanban.css` |
-| `.kanban-card-title` | `compositions/kanban.css` |
 | `.kanban-tags` | `compositions/kanban.css` |
 | `.kanban-meta` | `compositions/kanban.css` |
 | `.kanban-owner` | `compositions/kanban.css` |
@@ -649,6 +650,7 @@
 | `data-series` | `1`、`2`、`3` | `compositions/charts.css` |
 | `data-slice` | `1`、`2`、`3` | `compositions/charts.css` |
 | `data-over` | （存在即可） | `compositions/kanban.css` |
+| `data-drop` | （存在即可） | `compositions/kanban.css` |
 | `data-project` | `设计系统`、`发布面板`、`计费后台` | `compositions/kanban.css` |
 | `data-late` | （存在即可） | `compositions/kanban.css` |
 | `data-layout` | `list` | `compositions/kpi.css` |

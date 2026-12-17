@@ -1,3 +1,4 @@
+import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle } from '@ui-sdk/react/dialog';
 import { useState, type ReactNode } from 'react';
 import { Avatar, AvatarFallback } from '@ui-sdk/react/avatar';
 import { Button } from '@ui-sdk/react/button';
@@ -53,23 +54,25 @@ const TEAM = [
   { id: 'guide', label: '使用指南', icon: BookOpen },
 ];
 
-function AccountMenu() {
+function AccountMenu({ show }: { show: (name: string) => void }) {
   return (
     <Menu>
       <MenuTrigger data-size="icon" data-variant="ghost" aria-label="林知的账户">
         <Avatar data-size="xs"><AvatarFallback>林</AvatarFallback></Avatar>
       </MenuTrigger>
       <MenuContent align="end">
-        <MenuItem value="profile">个人资料</MenuItem>
-        <MenuItem value="workspace">工作区设置</MenuItem>
+        <MenuItem value="profile" onSelect={() => show('个人资料')}>个人资料</MenuItem>
+        <MenuItem value="workspace" onSelect={() => show('工作区设置')}>工作区设置</MenuItem>
         <MenuSeparator />
-        <MenuItem value="signout">退出登录</MenuItem>
+        <MenuItem value="signout" onSelect={() => show('退出登录')}>退出登录</MenuItem>
       </MenuContent>
     </Menu>
   );
 }
 
-function DefaultSidebar({ onClose }: { onClose: () => void }) {
+function DefaultSidebar({ onClose, projects, active, navigate }: {
+  onClose: () => void; projects: Project[]; active: string; navigate: (id: string) => void;
+}) {
   return (
     <aside className="sidebar" aria-label="工作区">
       <div className="sidebar-header">
@@ -82,21 +85,21 @@ function DefaultSidebar({ onClose }: { onClose: () => void }) {
       <nav className="sidebar-body" aria-label="工作区" tabIndex={0}>
         <div className="sidebar-group">
           <p className="sidebar-group-label">工作</p>
-          {PROJECTS.map(({ id, label, icon: Icon }) => (
-            <span key={id} className="sidebar-item" aria-current={id === 'release-board' ? 'page' : undefined} title={label}>
+          {projects.map(({ id, label, icon: Icon }) => (
+            <button type="button" key={id} className="sidebar-item" onClick={() => navigate(id)} aria-current={id === active ? 'page' : undefined} title={label}>
               <Icon trigger="auto" />
               <span className="sidebar-item-label">{label}</span>
-            </span>
+            </button>
           ))}
         </div>
         <div className="sidebar-group">
           <p className="sidebar-group-label">团队</p>
           {TEAM.map(({ id, label, icon: Icon, badge }) => (
-            <span key={id} className="sidebar-item" title={label}>
+            <button type="button" key={id} className="sidebar-item" onClick={() => navigate(id)} aria-current={id === active ? 'page' : undefined} title={label}>
               <Icon trigger="auto" />
               <span className="sidebar-item-label">{label}</span>
               {badge && <span className="badge" data-variant="ghost">{badge}</span>}
-            </span>
+            </button>
           ))}
         </div>
       </nav>
@@ -111,22 +114,23 @@ function DefaultSidebar({ onClose }: { onClose: () => void }) {
   );
 }
 
-function DefaultContent() {
+function DefaultContent({ projects, title, add }: { projects: Project[]; title: string; add: () => void }) {
   return (
     <>
       <header className="app-shell-head">
         <div className="app-shell-heading">
-          <h3 className="app-shell-title">发布面板</h3>
+          <h3 className="app-shell-title">{title}</h3>
           <p className="app-shell-note">设计系统 · 2026-11-12 更新</p>
         </div>
-        <Button data-size="sm" data-variant="primary">
+        <Button data-size="sm" data-variant="primary" onClick={add}>
           <Plus trigger="auto" />
           新建项目
         </Button>
       </header>
       <div className="panel">
         <ul className="app-shell-rows">
-          {PROJECTS.map(({ id, label, owner, status, tone, date }) => (
+          {!projects.length && <li className="app-shell-row">没有符合条件的项目</li>}
+          {projects.map(({ id, label, owner, status, tone, date }) => (
             <li className="app-shell-row" key={id}>
               <span className="app-shell-row-name">{label}</span>
               <span className="app-shell-row-owner">{owner}</span>
@@ -157,6 +161,18 @@ export default function AppShell({
 }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const [projects, setProjects] = useState(PROJECTS);
+  const [modal, show] = useState('');
+  const [active, select] = useState('release-board');
+  const [query, search] = useState('');
+  const title = [...projects, ...TEAM].find(item => item.id === active)?.label ?? '项目';
+  const visible = projects.filter(item => [item.label, item.date, item.owner].join(' ').includes(query.trim()));
+  function navigate(id: string) { select(id); search(''); close(); }
+  function create(label: string) {
+    const id = crypto.randomUUID();
+    setProjects([{ id, label, icon: Layers, owner: '林知', date: '今天', status: '待处理' }, ...projects]);
+    navigate(id);
+  }
 
   return (
     <div
@@ -183,27 +199,47 @@ export default function AppShell({
               <nav className="breadcrumbs" aria-label="当前位置">
                 <span className="navbar-path-parent">设计系统</span>
                 <ChevronRight trigger="auto" />
-                <span className="navbar-page" aria-current="page">发布面板</span>
+                <span className="navbar-page" aria-current="page">{title}</span>
               </nav>
             </div>
             <div className="navbar-center">
               <div className="navbar-search input-group">
                 <Search trigger="auto" />
-                <Input aria-label="搜索项目" placeholder="搜索项目、成员或日期" />
+                <Input value={query} onValueChange={search} aria-label="搜索项目" placeholder="搜索项目、成员或日期" />
               </div>
             </div>
-            <div className="navbar-end"><AccountMenu /></div>
+            <div className="navbar-end"><AccountMenu show={show} /></div>
           </header>
         )}
       </div>
 
-      <div className="app-shell-sidebar">{sidebar ?? <DefaultSidebar onClose={close} />}</div>
+      <div className="app-shell-sidebar">{sidebar ?? <DefaultSidebar projects={projects} navigate={navigate} active={active} onClose={close} />}</div>
 
       {/* Both scrolling regions take focus: a reader who cannot use a pointer
           still has to be able to scroll them from the keyboard. */}      <div className="app-shell-content" tabIndex={scrollMode === 'content' ? 0 : undefined}>
-        {children ?? <DefaultContent />}
+        {children ?? (active === 'guide' ? <p>用顶栏搜索项目、负责人或日期，选择侧栏中的项目查看进度。</p> :
+          active === 'members' ? <div className="panel stack">{[...new Set(visible.map(item => item.owner))].map(owner => <span key={owner}>{owner} · {visible.filter(item => item.owner === owner).length} 个项目</span>)}</div> :
+          <DefaultContent projects={visible} title={title} add={() => show('新建项目')} />)}
       </div>
 
+      {modal && <Dialog open onOpenChange={open => { if (!open) show(''); }}>
+        <DialogBackdrop />
+        <DialogContent>
+          <DialogTitle>{modal}</DialogTitle>
+          <div className="dialog-body stack">
+            {modal === '新建项目' ? <form className="stack" onSubmit={event => {
+              event.preventDefault();
+              const name = String(new FormData(event.currentTarget).get('project')).trim();
+              if (!name) return;
+              create(name); show('');
+            }}>
+              <label className="field">项目名称<input className="input" required name="project" /></label>
+              <Button type="submit" data-variant="primary">创建</Button>
+            </form> : <p>{modal === '个人资料' ? '林知 · 管理员' : modal === '工作区设置' ? '设计系统 · 团队空间 · 25 席' : modal === '快捷键' ? '在搜索框输入关键词，按回车查看匹配的项目。' : '当前为本地预览，没有已登录的账号。'}</p>}
+            <DialogClose>关闭</DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>}
       {aside && <div className="app-shell-aside" tabIndex={0}>{aside}</div>}
 
       <button type="button" className="app-shell-scrim" aria-label="关闭导航" tabIndex={-1} onClick={close} />
