@@ -23,11 +23,11 @@ export default function NumberInputDisabled() {
       <Field name="seatLimit" disabled>
         <FieldLabel>库存上限</FieldLabel>
         <NumberInput defaultValue={60} min={1} max={120}>
-          <NumberInputGroup>
-            <NumberInputControl />
+          <NumberInputGroup data-variant="split">
             <NumberInputDecrement aria-label="减少上限">
               <Minus trigger="auto" />
             </NumberInputDecrement>
+            <NumberInputControl />
             <NumberInputIncrement aria-label="提高上限">
               <Plus trigger="auto" />
             </NumberInputIncrement>

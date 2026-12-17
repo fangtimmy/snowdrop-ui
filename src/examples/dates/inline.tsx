@@ -3,13 +3,15 @@ import {
   CalendarDay,
   CalendarGrid,
   CalendarHeading,
+  CalendarMonthSelect,
+  CalendarYearSelect,
   CalendarNext,
   CalendarPrevious,
   CalendarWeekday,
   CalendarWeekdays,
   CalendarWeeks,
 } from '@ui-sdk/react/date-picker';
-import { ChevronLeft, ChevronRight } from 'kubai-icons-react/line';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 1,
@@ -37,14 +39,21 @@ export default function DatesInline({
   disabled?: boolean;
 }) {
   return (
-    <Calendar defaultValue="2026-11-12" locale="zh-CN" weekStartsOn={weekStartsOn} min="2026-11-10" max="2027-01-31"
-      showOutsideDays={showOutsideDays} fixedWeeks={fixedWeeks} disabled={disabled}>
-      <div className="calendar-head">
-        <CalendarPrevious aria-label="上个月"><ChevronLeft trigger="auto" /></CalendarPrevious>
-        <CalendarHeading />
-        <CalendarNext aria-label="下个月"><ChevronRight trigger="auto" /></CalendarNext>
-      </div>
-      <NumberedGrid />
-    </Calendar>
+    <div className="row">
+      <Calendar defaultValue="2026-11-12" locale="zh-CN" monthFormat="short" weekStartsOn={weekStartsOn} min="2026-11-10" max="2027-01-31"
+        showOutsideDays={showOutsideDays} fixedWeeks={fixedWeeks} disabled={disabled}>
+        <div className="calendar-head">
+          <CalendarPrevious aria-label="上个月"><ChevronLeft trigger="auto" /></CalendarPrevious>
+          <div className="row">
+            <CalendarHeading />
+            <CalendarYearSelect aria-label="选择年份" />
+            <CalendarMonthSelect aria-label="选择月份" />
+            <ChevronDown trigger="auto" />
+          </div>
+          <CalendarNext aria-label="下个月"><ChevronRight trigger="auto" /></CalendarNext>
+        </div>
+        <NumberedGrid />
+      </Calendar>
+    </div>
   );
 }

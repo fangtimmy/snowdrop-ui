@@ -4,11 +4,11 @@
      the inline case and the picker only contributes its own padding. */
   [data-slot='calendar'] {
     display: block;
-    inline-size: 100%;
+    max-inline-size: 100%;
     /* Seven day tracks, the air between them, the panel's own padding, and the
        1px rim on each side. Leaving the rim out made every track 0.3 short of
        --row-xs, which is a ladder value going missing, not a rounding detail. */
-    max-inline-size: calc(7 * var(--row-xs) + 6 * 2px + 2 * var(--space-3) + 2px);
+    inline-size: calc(7 * var(--row-xs) + 6 * 2px + 2 * var(--space-3) + 2px);
     padding: var(--space-3);
     font-size: var(--text-sm);
   }
@@ -64,6 +64,64 @@
     @media (hover: hover) {
       &:hover:where(:not([data-disabled], [aria-disabled='true'])) { color: var(--color-text); }
     }
+  }
+
+  .calendar-head:has(> .calendar-jump) {
+    grid-template-columns: 1fr auto auto;
+    padding-block-end: 0;
+    & > :is([data-slot='calendar-previous'], [data-slot='calendar-next']) { --_fg: var(--color-accent-text); }
+  }
+
+  .calendar-jump {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: var(--space-1);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 500;
+    font-size: var(--text-md);
+    cursor: pointer;
+    & > svg { inline-size: var(--icon-sm); block-size: var(--icon-sm); color: var(--color-accent-text); }
+    &[aria-expanded='true'] { color: var(--color-accent-text); }
+    &:focus-visible { outline: 1px solid var(--color-focus-line); outline-offset: -1px; }
+  }
+
+  .calendar-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
+    & > [aria-pressed='true'] {
+      background: var(--color-accent-solid);
+      color: var(--color-on-accent);
+      @media (forced-colors: active) { outline: 1px solid Highlight; outline-offset: -1px; }
+    }
+  }
+
+  :is([data-slot='calendar-month-select'], [data-slot='calendar-year-select']) {
+    appearance: none;
+    border: 0;
+    border-radius: var(--radius-xs);
+    padding-inline: var(--space-1);
+    block-size: var(--control-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-md);
+    font-weight: 500;
+    cursor: pointer;
+    @media (hover: hover) { &:hover:where(:not(:disabled)) { background: var(--color-hover); } }
+    &:focus-visible { outline: 1px solid var(--color-focus-line); outline-offset: -1px; }
+  }
+
+  .calendar-head > .row {
+    justify-content: center;
+    gap: 0;
+    & > [data-slot='calendar-heading'] { position: absolute; inline-size: 1px; block-size: 1px; clip-path: inset(50%); }
+    & > svg { inline-size: var(--icon-sm); block-size: var(--icon-sm); color: var(--color-accent-text); }
   }
 
   /* One 7-column grid for the whole month: weekday headers and dates share the

@@ -200,18 +200,26 @@
     &[data-type='literal'] { color: var(--color-faint); }
 
     &:where(input) {
-      box-sizing: content-box;
-      inline-size: 2.2ch;
+      box-sizing: border-box;
+      inline-size: calc(2.2ch + 2 * var(--space-1));
+      border-radius: var(--radius-xs);
       min-inline-size: 0;
-      padding: 0;
+      padding: calc(var(--space-1) / 2) var(--space-1);
       border: 0;
       background: transparent;
       color: inherit;
       font: inherit;
       text-align: center;
 
-      &[data-type='year'] { inline-size: 4.4ch; }
-      &[data-type='dayPeriod'] { inline-size: 3em; }
+      &:focus {
+        background: var(--color-accent-soft);
+        color: var(--color-accent-text);
+        &::selection { background: transparent; color: inherit; }
+        @media (forced-colors: active) { outline: 1px solid Highlight; outline-offset: -1px; }
+      }
+
+      &[data-type='year'] { inline-size: calc(4.4ch + 2 * var(--space-1)); }
+      &[data-type='dayPeriod'] { inline-size: calc(3em + 2 * var(--space-1)); }
       &::placeholder { color: var(--color-faint); }
     }
   }
@@ -247,9 +255,13 @@
     }
   }
 
-  :where(.input-action, [data-slot='input-clear'], [data-slot='combobox-chip-remove']) {
+  :where(
+    .input-action, [data-slot='input-clear'], [data-slot='combobox-chip-remove'],
+    [data-slot='number-input-increment'], [data-slot='number-input-decrement'], [data-slot='date-picker-trigger']
+  ) {
     --_action-size: var(--control-xs);
     --_action-icon: var(--icon-sm);
+    box-sizing: border-box;
     display: inline-grid;
     place-items: center;
     inline-size: var(--_action-size);
@@ -262,6 +274,7 @@
     cursor: pointer;
     flex: none;
 
+    &:focus-visible { outline: 1px solid var(--color-focus-line); outline-offset: -2px; }
     &[data-open] { background: transparent; color: var(--color-text); }
     @media (hover: hover) {
       &:hover:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
@@ -278,6 +291,37 @@
       cursor: not-allowed;
     }
     & > svg { inline-size: var(--_action-icon); block-size: var(--_action-icon); }
+  }
+
+  :where(.input-group, [data-slot='input-group'], [data-slot='number-input-group']) {
+    &:has(> [data-slot='date-picker-trigger']:last-child) { padding-inline-end: 0; }
+    & > [data-slot='date-picker-input']:has(+ .input-addon) { flex: 0 1 8.75ch; }
+    & > [data-slot='date-picker-trigger'] {
+      --_action-size: var(--control-sm);
+      --_action-icon: var(--icon-lg);
+      border-radius: calc(var(--radius-control) - var(--field-border));
+    }
+
+    &[data-variant='split'] {
+      gap: 0;
+      padding-inline: 0;
+      overflow: hidden;
+      --_field-rest: var(--color-surface);
+      --_field-hover: var(--color-surface);
+
+      & > input { padding-inline: var(--space-3); }
+      & > :where(.input-action, [data-slot='number-input-decrement'], [data-slot='number-input-increment']) {
+        --_action-size: var(--control-md);
+        --_action-icon: var(--icon-md);
+        align-self: stretch;
+        block-size: auto;
+        border-radius: 0;
+        color: var(--color-text);
+
+        &:first-child { border-inline-end: 1px solid var(--color-line); }
+        &:last-child { border-inline-start: 1px solid var(--color-line); }
+      }
+    }
   }
 
   [data-slot='field-set'] {

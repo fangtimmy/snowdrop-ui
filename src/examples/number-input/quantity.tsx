@@ -30,11 +30,11 @@ export default function NumberInputQuantity({
       <Field name="quantity" disabled={disabled}>
         <FieldLabel>数量</FieldLabel>
         <NumberInput defaultValue={3} min={1} max={99} step={step} wheel={wheel} readOnly={readOnly}>
-          <NumberInputGroup>
-            <NumberInputControl />
+          <NumberInputGroup data-variant="split">
             <NumberInputDecrement aria-label="减少数量">
               <Minus trigger="auto" />
             </NumberInputDecrement>
+            <NumberInputControl />
             <NumberInputIncrement aria-label="增加数量">
               <Plus trigger="auto" />
             </NumberInputIncrement>

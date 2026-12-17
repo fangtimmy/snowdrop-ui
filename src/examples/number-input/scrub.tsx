@@ -6,8 +6,9 @@ import {
   NumberInputGroup,
   NumberInputIncrement,
   NumberInputScrubArea,
+  NumberInputScrubAreaCursor,
 } from '@ui-sdk/react/number-input';
-import { Minus, Plus } from 'kubai-icons-react/line';
+import { ArrowLeftRight, Minus, Plus } from 'kubai-icons-react/line';
 
 export const meta = {
   order: 2,
@@ -25,12 +26,13 @@ export default function NumberInputScrub() {
         <NumberInput defaultValue={24} min={16} max={48}>
           <NumberInputScrubArea pixelsPerStep={2}>
             <FieldLabel>行高（拖拽调整）</FieldLabel>
+            <NumberInputScrubAreaCursor><ArrowLeftRight trigger="auto" /></NumberInputScrubAreaCursor>
           </NumberInputScrubArea>
-          <NumberInputGroup>
-            <NumberInputControl />
+          <NumberInputGroup data-variant="split">
             <NumberInputDecrement aria-label="调矮一像素">
               <Minus trigger="auto" />
             </NumberInputDecrement>
+            <NumberInputControl />
             <NumberInputIncrement aria-label="调高一像素">
               <Plus trigger="auto" />
             </NumberInputIncrement>

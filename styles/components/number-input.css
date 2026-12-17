@@ -15,7 +15,7 @@
     flex: 1;
     min-inline-size: 0;
     align-self: stretch;
-    padding: 0;
+    &:where(:not([data-variant='split'] > *)) { padding: 0; }
     border: 0;
     background: transparent;
     color: var(--color-text);
@@ -30,65 +30,55 @@
     &::placeholder { color: var(--color-faint); }
   }
 
-  /* Icon buttons that belong to the field: one square 24 box each, the glyph at
-     the small icon size, quiet until the pointer is on them. Both sides read
-     `--control-xs` rather than a spacing step, so the hit area stays square when
-     a skin changes the density. */
-  [data-slot='number-input-increment'],
-  [data-slot='number-input-decrement'] {
-    box-sizing: border-box;
-    display: inline-grid;
-    place-items: center;
-    inline-size: var(--control-xs);
-    block-size: var(--control-xs);
-    flex: none;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-xs);
-    background: transparent;
-    color: var(--color-faint);
-    font: inherit;
-    line-height: 0;
-    cursor: pointer;
-    transition:
-      background var(--motion-fast),
-      color var(--motion-fast),
-      scale var(--motion-fast) var(--motion-ease);
-
-    & > svg {
-      inline-size: var(--icon-sm);
-      block-size: var(--icon-sm);
-      flex: none;
+  [data-slot='number-input-group'] {
+    &:is([data-disabled], :has(input:disabled)) > :is([data-slot='number-input-increment'], [data-slot='number-input-decrement']) {
+      opacity: 1;
     }
 
-    @media (hover: hover) {
-      &:where(:hover):where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
-        background: var(--color-hover);
+    &[data-variant='chevrons'] {
+      --_field-rest: var(--color-surface);
+      --_field-hover: var(--color-surface);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--control-xs);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 0;
+      overflow: hidden;
+      padding-inline-end: 0;
+
+      & > [data-slot='number-input-control'] { grid-row: 1 / -1; }
+      & > :is([data-slot='number-input-increment'], [data-slot='number-input-decrement']) {
+        block-size: 100%;
+        border-inline-start: 1px solid var(--color-line);
+        border-radius: 0;
         color: var(--color-text);
       }
     }
 
-    &:where(:active):where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
-      background: var(--color-pressed);
-      color: var(--color-text);
-      transition-duration: var(--motion-press);
+    &[data-variant='counter'] {
+      inline-size: fit-content;
+      block-size: calc(var(--control-md) + 2 * var(--field-border));
+      padding: 0;
+      border-radius: var(--radius-pill);
+      box-shadow: none;
 
-      @media (prefers-reduced-motion: no-preference) { scale: .97; }
+      & > [data-slot='number-input-control'] {
+        flex: none;
+        inline-size: 3ch;
+        font-weight: 500;
+        text-align: center;
+      }
+      & > :is([data-slot='number-input-increment'], [data-slot='number-input-decrement']) {
+        --_action-size: var(--control-md);
+        --_action-icon: var(--icon-md);
+        background: var(--color-surface);
+        border-radius: var(--radius-pill);
+        box-shadow: var(--shadow-thumb);
+        @media (hover: hover) {
+          &:hover:where(:not(:disabled, [data-disabled])) { color: var(--color-accent-text); }
+        }
+        &:active:where(:not(:disabled, [data-disabled])) { background: var(--color-pressed); }
+      }
     }
-
-    &:is(:disabled, [data-disabled], [aria-disabled='true']) { cursor: not-allowed; }
-
-    @media (forced-colors: active) {
-      & > svg { color: CanvasText; }
-      &:where(:active):where(:not(:disabled, [data-disabled])) { outline: 1px solid Highlight; outline-offset: -1px; }
-    }
-  }
-
-  /* A stepper at the value's bound is inert but still drawn: it dims on its own,
-     and only while the whole field is not already faded. */
-  [data-slot='number-input-group']:not([data-disabled])
-    :is([data-slot='number-input-increment'], [data-slot='number-input-decrement']):is(:disabled, [data-disabled]) {
-    opacity: var(--opacity-disabled);
   }
 
   /* Drag to change the value. It is a label, not a control, so it keeps the
@@ -101,14 +91,20 @@
     color: var(--color-muted);
     cursor: ew-resize;
 
+    user-select: none;
     &[data-orientation='vertical'] { cursor: ns-resize; }
+    &[data-disabled], &[data-readonly] { cursor: not-allowed; }
+    & > label { cursor: inherit; }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    :is(
-      [data-slot='number-input-group'],
-      [data-slot='number-input-increment'],
-      [data-slot='number-input-decrement']
-    ) { transition: none; }
+  [data-slot='number-input-scrub-area-cursor'] {
+    z-index: 1;
+    color: var(--color-text);
+    & > svg {
+      display: block;
+      inline-size: var(--icon-lg);
+      block-size: var(--icon-lg);
+      translate: -50% -50%;
+    }
   }
 }

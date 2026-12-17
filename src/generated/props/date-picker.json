@@ -92,6 +92,35 @@
       }
     ]
   },
+  "CalendarMonthSelect": {
+    "native": "select",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CalendarSelectState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CalendarSelectState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CalendarSelectState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CalendarSelectState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
+  },
   "CalendarNext": {
     "native": "button",
     "props": [
@@ -192,6 +221,35 @@
   "CalendarWeeks": {
     "native": "tbody",
     "props": []
+  },
+  "CalendarYearSelect": {
+    "native": "select",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: CalendarSelectState) => string | undefined)",
+        "optional": true,
+        "summary": "Class names, or a function of the part's state that returns them."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties | ((state: CalendarSelectState) => React.CSSProperties | undefined)",
+        "optional": true,
+        "summary": "Styles, or a function of the part's state that returns them."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode | ((state: CalendarSelectState) => React.ReactNode)",
+        "optional": true,
+        "summary": "Content, or a function of the part's state that returns it."
+      },
+      {
+        "name": "render",
+        "type": "RenderProp<CalendarSelectState>",
+        "optional": true,
+        "summary": "Renders your own element: one that receives the part's props, or a function of the props and the state."
+      }
+    ]
   },
   "DatePicker": {
     "native": "div",
