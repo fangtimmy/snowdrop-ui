@@ -1668,7 +1668,9 @@ heavy('a shared reference link opens at its heading and keeps the preview on nav
     await docs.waitForURL('**/theming?skin=soft&theme=dark');
     await docs.locator('.prose a[data-route="/skins"]').click();
     await docs.waitForURL('**/skins?skin=soft&theme=dark');
+    await docs.locator('.skin-more summary').click();
     await docs.getByText('保留日常浅阴影').click();
+    await docs.getByRole('button', { name: '获取代码' }).click();
     await assertVisible(docs.locator('.skins-output .code-highlighted'));
     expect(await docs.locator('.skins-output code').last().textContent()).not.toContain('--shadow-small-raised');
   } finally {

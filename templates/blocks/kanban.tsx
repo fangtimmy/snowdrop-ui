@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Avatar, AvatarFallback } from '@ui-sdk/react/avatar';
 import { Button } from '@ui-sdk/react/button';
 import { CalendarDays, Plus } from 'kubai-icons-react/line';
@@ -160,11 +161,17 @@ export default function Kanban({
   columns = board,
   density = 'comfortable',
   blockSize,
+  onAdd,
+  onMove,
+  actions,
 }: {
   columns?: KanbanColumn[];
   density?: 'comfortable' | 'compact';
   /** Height of the pane the board sits in; each lane scrolls its own cards. */
   blockSize?: number;
+  onAdd?: (columnId: string) => void;
+  onMove?: (cardId: string, columnId: string) => void;
+  actions?: (card: KanbanCard, columnId: string) => ReactNode;
 }) {
   return (
     <div
@@ -183,7 +190,14 @@ export default function Kanban({
           const over = column.wip === undefined ? 0 : column.cards.length - column.wip;
 
           return (
-            <section className="kanban-column" key={column.id} aria-label={column.title}>
+            <section className="kanban-column" key={column.id} aria-label={column.title}
+              onDragOver={(event) => {
+                if (onMove && event.dataTransfer.types.includes('application/x-snowdrop-card')) event.preventDefault();
+              }}
+              onDrop={(event) => {
+                const id = event.dataTransfer.getData('application/x-snowdrop-card');
+                if (onMove && id) { event.preventDefault(); onMove(id, column.id); }
+              }}>
               <header className="kanban-head">
                 <h3 className="kanban-title">{column.title}</h3>
                 {/* The count and its limit read as one number, "3/2": the limit
@@ -198,6 +212,7 @@ export default function Kanban({
                 {over > 0 && <span className="kanban-over">超 {over} 张</span>}
                 <Button
                   className="kanban-add"
+                  onClick={onAdd && (() => onAdd(column.id))}
                   data-size="icon-sm"
                   data-variant="ghost"
                   aria-label={`在「${column.title}」新建卡片`}
@@ -208,7 +223,10 @@ export default function Kanban({
 
               <div className="kanban-cards">
                 {column.cards.map((card) => (
-                  <article className="kanban-card" key={card.id}>
+                  <article className="kanban-card" key={card.id} draggable={!!onMove}
+                    onDragStart={(event) => {
+                      if (onMove) event.dataTransfer.setData('application/x-snowdrop-card', card.id);
+                    }}>
                     <p className="kanban-project">
                       <span className="kanban-mark" data-project={card.project} aria-hidden="true">
                         {card.project.slice(0, 1)}
@@ -236,6 +254,7 @@ export default function Kanban({
                         <CalendarDays size={12} trigger="auto" />
                         {card.due}
                       </span>
+                      {actions?.(card, column.id)}
                     </footer>
                   </article>
                 ))}

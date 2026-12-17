@@ -26,8 +26,7 @@
      block that wants a dashboard gauge sets `--progress-size` on its own. */
   [data-slot='progress'][data-shape='circle'][data-size='sm'] { --_ring: calc(20 * var(--ui-unit)); }
   [data-slot='progress'][data-shape='circle'][data-size='md'] { --_ring: calc(28 * var(--ui-unit)); }
-  [data-slot='progress'][data-shape='circle'][data-size='lg'],
-  [data-slot='progress'][data-shape='circle']:not([data-size]) { --_ring: calc(36 * var(--ui-unit)); }
+  [data-slot='progress'][data-shape='circle'][data-size='lg'] { --_ring: calc(36 * var(--ui-unit)); }
 
   /* Complete is a state of the task, so it recolours either shape through one
      variable instead of one rule per shape. */

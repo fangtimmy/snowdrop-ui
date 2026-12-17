@@ -39,7 +39,8 @@ test('an unsupported or unavailable skin keeps the default workshop usable', asy
     await page.route('**/soft-*.css', (route) => route.abort());
     for (const skin of ['soft', '__proto__']) {
       await page.goto(`${server.url.origin}/skins?skin=${skin}&theme=dark`);
-      expect(await page.locator('.skins-preview-head .skin-hint').textContent()).toBe('基于默认皮肤');
+      expect(await page.getByRole('combobox', { name: '皮肤预设' }).innerText()).toContain('Snowdrop');
+      await page.getByRole('button', { name: '获取代码' }).click();
       expect(await page.locator('.skins-output-note').innerText()).not.toContain('soft.css');
       expect(await page.locator('html').getAttribute('data-theme')).toBe('dark');
     }
@@ -50,9 +51,9 @@ test('an unsupported or unavailable skin keeps the default workshop usable', asy
 
 async function previewStyles(page: Page) {
   const preview = page.locator('[data-skin-preview]');
-  const save = preview.getByRole('button', { name: '保存' });
+  const save = preview.locator('[data-widget="project"]').getByRole('button', { name: '保存', exact: true }).first();
   await page.mouse.move(0, 0);
-  const controls = await preview.locator('.skin-card, [data-slot=input], button').evaluateAll((elements) => elements.map((el) => {
+  const controls = await preview.locator('[data-widget="project"], [data-widget="project"] [data-slot=input], [data-widget="project"] button').evaluateAll((elements) => elements.map((el) => {
     const { backgroundColor, color, borderColor, borderRadius, height, boxShadow } = getComputedStyle(el);
     return { backgroundColor, color, borderColor, borderRadius, height, boxShadow };
   }));
@@ -76,11 +77,14 @@ for (const skin of ['flat', 'soft']) {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     try {
       await page.goto(`${server.url.origin}/skins?skin=${skin}&theme=light`);
+      await page.getByRole('button', { name: '获取代码' }).click();
       const note = await page.locator('.skins-output-note').innerText();
       expect(note.includes('snowdrop-ui/skins/soft.css')).toBe(skin === 'soft');
+      await page.getByRole('button', { name: '关闭导出' }).click();
       await page.getByRole('button', { name: '青瓷' }).click();
       await page.getByRole('slider', { name: '通用圆角' }).fill('1.6');
       await page.getByRole('slider', { name: '间距密度' }).fill('0.75');
+      await page.locator('.skin-more summary').click();
       await page.getByRole('slider', { name: '整体缩放' }).fill('1.1');
       await page.getByRole('radio', { name: '跟随圆角' }).click();
       const frame = page.getByRole('checkbox', { name: '面板描边' });
@@ -92,6 +96,8 @@ for (const skin of ['flat', 'soft']) {
         await shadow.press('Space');
       }
       await page.getByRole('checkbox', { name: '浮层描边' }).press('Space');
+      await page.getByRole('button', { name: '获取代码' }).click();
+      await page.getByRole('checkbox', { name: '包含默认值' }).check();
       const code = page.locator('.skins-output .code-highlighted code');
       const css = await code.filter({ hasText: '--color-overlay-line: var(--color-line)' }).innerText();
       expect(css).toContain('--color-frame: var(--color-line);');
@@ -101,10 +107,13 @@ for (const skin of ['flat', 'soft']) {
       expect(css).toContain('--ui-scale: 1.1;');
       expect(css).toContain('--radius-button: var(--radius-control);');
       expect(css).toContain('--color-overlay-line: var(--color-line);');
+      await page.getByRole('button', { name: '关闭导出' }).click();
       const light = await previewStyles(page);
       await page.getByRole('button', { name: /^配色/ }).click();
       await page.getByRole('menuitemradio', { name: '深色' }).click();
+      await page.getByRole('button', { name: '获取代码' }).click();
       expect(await code.innerText()).toBe(css);
+      await page.getByRole('button', { name: '关闭导出' }).click();
       const dark = await previewStyles(page);
       expect(dark.hover).not.toBe(light.hover);
 
@@ -112,7 +121,6 @@ for (const skin of ['flat', 'soft']) {
       await page.locator('[data-skin-preview]').evaluate((el) => {
         el.removeAttribute('style');
         el.removeAttribute('data-ui-theme');
-        el.classList.remove('skins-preview');
       });
       await page.addStyleTag({ content: css });
       expect(await previewStyles(page)).toEqual(dark);
@@ -129,16 +137,20 @@ test('the selection preference travels from the workshop to the linked example a
   const page = await browser.newPage();
   try {
     await page.goto(`${server.url.origin}/skins?compare=feedback`);
+    await page.locator('.skin-more summary').click();
     const selection = page.locator('[aria-label="选中行"]');
     await selection.getByRole('radio', { name: '主题色' }).click();
+    await page.getByRole('button', { name: '获取代码' }).click();
     const code = page.locator('.skins-output code').filter({ hasText: '--color-table-selection' });
     expect(await code.innerText()).toContain('--color-table-selection: var(--color-selection);');
+    await page.getByRole('button', { name: '关闭导出' }).click();
     await page.locator('.skin-comparisons').getByRole('link', { name: '表格' }).click();
     const preview = page.locator('#example-table-projects .example-preview:not(.example-pending)');
     expect(await preview.getAttribute('style')).toContain('--color-table-selection: var(--color-selection)');
     await page.getByRole('button', { name: '恢复默认皮肤' }).click();
     expect(await preview.getAttribute('data-ui-theme')).toBeNull();
     await page.locator('.compare-link').click();
+    await page.getByRole('button', { name: '获取代码' }).click();
     expect(await code.innerText()).toContain('--color-table-selection: var(--color-current-neutral);');
   } finally {
     await page.close();
@@ -151,8 +163,8 @@ test('density changes padding, not type; roundness leaves the choice mark alone'
     await page.goto(`${server.url.origin}/skins`);
     const panel = page.locator('[data-skin-preview]');
     const measure = () => panel.evaluate((root) => {
-      const input = root.querySelector('[data-slot="input"]')!;
-      const check = root.querySelector('[data-slot="checkbox"]')!;
+      const input = root.querySelector('[data-widget="project"] [data-slot="input"]')!;
+      const check = root.querySelector('[data-widget="tasks"] [data-slot="checkbox"]')!;
       return {
         height: input.getBoundingClientRect().height,
         font: parseFloat(getComputedStyle(input).fontSize),
@@ -167,6 +179,7 @@ test('density changes padding, not type; roundness leaves the choice mark alone'
     expect(dense.height).toBeLessThan(normal.height);
     expect(dense.font).toBeCloseTo(normal.font);
     expect(dense.radius).toBeCloseTo(normal.radius);
+    await page.locator('.skin-more summary').click();
     await page.getByRole('slider', { name: '整体缩放' }).fill('1.25');
     const larger = await measure();
     expect(larger.height).toBeCloseTo(dense.height * 1.25);
@@ -183,11 +196,18 @@ test('Skins sliders keep exact steps, keyboard focus and reset values on mobile'
   try {
     await page.goto(`${server.url.origin}/skins?theme=light`);
     const code = page.locator('.skins-output .code-highlighted code');
-    const initial = await code.innerText();
-    const project = page.getByRole('textbox', { name: /项目名称/ });
+    const readCode = async () => {
+      await page.getByRole('button', { name: '获取代码' }).click();
+      const value = await code.innerText();
+      await page.getByRole('button', { name: '关闭导出' }).click();
+      return value;
+    };
+    const initial = await readCode();
+    const project = page.locator('[data-widget="cover"]').getByRole('button', { name: '参加活动' }).first();
     const height = () => project.evaluate((el) => el.getBoundingClientRect().height);
     const initialHeight = await height();
     expect(initial).toContain('oklch(0.6204 0.195 254)');
+    await page.getByRole('button', { name: '打开皮肤参数' }).click();
     const hue = page.getByRole('slider', { name: '强调色色相' });
     const chroma = page.getByRole('slider', { name: '强调色色度' });
     expect(await chroma.inputValue()).toBe('0.195');
@@ -198,7 +218,7 @@ test('Skins sliders keep exact steps, keyboard focus and reset values on mobile'
     expect(await page.getByRole('button', { name: '雪蓝' }).getAttribute('aria-pressed')).toBe('true');
     await page.getByRole('button', { name: '青瓷' }).press('Enter');
     await chroma.press('End');
-    const save = page.getByRole('button', { name: '保存', exact: true });
+    const save = project;
     const contrast = await save.evaluate((el) => {
       const ctx = document.createElement('canvas').getContext('2d')!;
       function luminance(color: string) {
@@ -218,13 +238,53 @@ test('Skins sliders keep exact steps, keyboard focus and reset values on mobile'
     expect(await hue.inputValue()).toBe('0');
     await hue.press('End');
     await page.getByRole('slider', { name: '间距密度' }).press('ArrowLeft');
-    expect(await code.filter({ hasText: '--ui-density: 0.99' }).innerText()).toContain('0.26 360)');
-    expect(await page.locator('.docs-scroll').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    const changes = await readCode();
+    expect(changes).toContain('--ui-density: 0.99');
+    expect(changes).toContain('0.26 360)');
+    expect(await page.locator('.workshop').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     await page.getByRole('button', { name: '恢复默认' }).press('Enter');
-    expect(await code.filter({ hasText: '0.195 254' }).innerText()).toBe(initial);
+    expect(await readCode()).toBe(initial);
     expect(await height()).toBeCloseTo(initialHeight);
     expect(await chroma.inputValue()).toBe('0.195');
     expect(await hue.inputValue()).toBe('254');
+  } finally {
+    await page.close();
+  }
+});
+
+test('changing the skin preserves the wall and its inputs, including across a saved draft', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 850 }, reducedMotion: 'reduce' });
+  try {
+    await page.goto(server.url.origin + '/skins');
+    const task = page.locator('[data-widget="tasks"] .choice').filter({ hasText: '检查键盘交互' }).first();
+    await task.click();
+    const field = page.locator('[data-widget="project"] input').first();
+    await field.fill('无障碍检查');
+    const controls = page.locator('#skin-panel');
+    const color = controls.getByRole('textbox', { name: '主题色 HEX 或 OKLCH' });
+    for (const hex of ['#FFFFFF', '#FF0000']) {
+      await color.fill(hex);
+      await color.press('Enter');
+      expect(await color.getAttribute('aria-invalid')).toBeNull();
+      expect(await color.inputValue()).toBe(hex);
+    }
+    await controls.getByRole('button', { name: '丁香' }).click();
+    const purple = controls.getByRole('button', { name: '丁香' });
+    await page.getByRole('button', { name: '撤销', exact: true }).click();
+    expect(await purple.getAttribute('aria-pressed')).toBe('false');
+    await page.getByRole('button', { name: '重做', exact: true }).click();
+    expect(await purple.getAttribute('aria-pressed')).toBe('true');
+    await controls.getByRole('button', { name: '锁定主题色' }).click();
+    await controls.getByRole('button', { name: '随机皮肤' }).click();
+    expect(await purple.getAttribute('aria-pressed')).toBe('true');
+    expect(await field.inputValue()).toBe('无障碍检查');
+    expect(await task.getByRole('checkbox').isChecked()).toBe(true);
+    await page.getByRole('button', { name: '换一批' }).click();
+    await page.waitForURL((url) => url.searchParams.has('wall'));
+    await page.reload();
+    expect(await purple.getAttribute('aria-pressed')).toBe('true');
+    await page.getByRole('button', { name: '恢复默认' }).click();
+    expect(await purple.getAttribute('aria-pressed')).toBe('false');
   } finally {
     await page.close();
   }

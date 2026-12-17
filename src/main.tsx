@@ -7,7 +7,8 @@ import '../styles/index.css';
 import './handbook.css';
 import '../templates/templates.css';
 import './docs/docs.css';
-import { DocsShell } from './docs/DocsShell';
+import { DocsShell, LoadBoundary } from './docs/DocsShell';
+import { SkinProvider } from './docs/skin';
 import { PAGES } from './docs/nav';
 import { AccessibilityPage, ArchitecturePage, ReferencePage, StartPage, ThemingPage } from './pages/prose';
 import { ComponentRoute } from './pages/ComponentRoute';
@@ -49,15 +50,27 @@ createRoot(document.getElementById('root')!).render(
     {/* `BASE_URL` is `/` in development and the Pages subpath in the deployed build,
         so a link keeps working in both without a second routing scheme. */}
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <Routes>
-        {/* The thumbnail generator's own address: one example, no page. */}
-        <Route path="shot/:id" element={<Suspense fallback={null}><ShotPage /></Suspense>} />
-        <Route element={<DocsShell />}>
-          {PAGES.map(({ id, path }) => <Route key={path} path={path} Component={views[id]} />)}
-          <Route path="components/:id" element={<ComponentRoute />} />
-          <Route path="*" element={<StartPage />} />
-        </Route>
-      </Routes>
+      <SkinProvider>
+        <Handbook />
+      </SkinProvider>
     </BrowserRouter>
   </StrictMode>,
 );
+
+function Handbook() {
+  return (
+    <Routes>
+      <Route path="shot/:id" element={<Suspense fallback={null}><ShotPage /></Suspense>} />
+      <Route path="skins" element={
+        <LoadBoundary fallback={<a href="">重新加载皮肤工坊</a>}>
+          <Suspense fallback={<p className="docs-loading">载入皮肤工坊…</p>}><views.skins /></Suspense>
+        </LoadBoundary>
+      } />
+      <Route element={<DocsShell />}>
+        {PAGES.filter(({ id }) => id !== 'skins').map(({ id, path }) => <Route key={path} path={path} Component={views[id]} />)}
+        <Route path="components/:id" element={<ComponentRoute />} />
+        <Route path="*" element={<StartPage />} />
+      </Route>
+    </Routes>
+  );
+}

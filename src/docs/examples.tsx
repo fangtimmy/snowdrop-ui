@@ -90,8 +90,9 @@ function reservePopupSpace(frame: HTMLDivElement) {
   };
 }
 
-export function ExamplePreview({ entry, options = {} }: { entry: ExampleEntry; options?: Options }) {
-  const { preview } = useSkin();
+export function ExamplePreview({ entry, options = {}, inheritSkin }: { entry: ExampleEntry; options?: Options; inheritSkin?: boolean }) {
+  const skin = useSkin();
+  const preview = inheritSkin ? undefined : skin.preview;
   const { Preview } = entry;
   return (
     <Suspense fallback={<div className="example-preview example-pending" aria-hidden="true" />}>

@@ -9,7 +9,6 @@ import { PageFoot } from './PageFoot';
 import { PAGES, siblings } from './nav';
 import { sectionById } from '../sections';
 import { Sidebar } from './Sidebar';
-import { SkinProvider } from './skin';
 import { SearchTrigger, useSearchShortcut } from './Search';
 import { themes, usePreviewSearch, useTheme } from './theme';
 import { NAV_MAX, NAV_MIN, useNavDock } from './useDock';
@@ -19,7 +18,7 @@ const SearchPalette = lazy(() => import('./SearchPalette'));
 
 // A tab may still reference chunks from a previous deployment. Keep navigation
 // and the current URL available when a lazy import fails.
-class LoadBoundary extends Component<{ children: ReactNode; fallback: ReactNode }> {
+export class LoadBoundary extends Component<{ children: ReactNode; fallback: ReactNode }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
@@ -188,7 +187,7 @@ function useScrollToAnchor() {
 
 const themeIcons = { light: Sun, dark: Moon, system: Monitor };
 
-function ThemeMenu({ colors }: { colors: ReturnType<typeof useTheme> }) {
+export function ThemeMenu({ colors }: { colors: ReturnType<typeof useTheme> }) {
   const [theme, setTheme] = colors;
   const Icon = themeIcons[theme];
   const label = '配色，当前为' + themes.find(({ value }) => value === theme)!.label;
@@ -345,17 +344,15 @@ function MainColumn({
         label={label}
       />
       <div className="docs-scroll" id="docs-content" tabIndex={-1}>
-        <SkinProvider>
-          <Suspense fallback={<p className="docs-loading">载入中…</p>}>
-            <LoadBoundary key={pathname} fallback={
-              <main className="page">
-                <p className="docs-message" role="alert">页面加载失败。<Reload label="重新加载" /></p>
-              </main>
-            }>
-              <Outlet context={{ theme: colors[0], setHeadings }} />
-            </LoadBoundary>
-          </Suspense>
-        </SkinProvider>
+        <Suspense fallback={<p className="docs-loading">载入中…</p>}>
+          <LoadBoundary key={pathname} fallback={
+            <main className="page">
+              <p className="docs-message" role="alert">页面加载失败。<Reload label="重新加载" /></p>
+            </main>
+          }>
+            <Outlet context={{ theme: colors[0], setHeadings }} />
+          </LoadBoundary>
+        </Suspense>
         {current && <PageFoot {...siblings(current.id)} />}
       </div>
     </div>
