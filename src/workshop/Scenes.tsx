@@ -91,11 +91,12 @@ export function Comparisons({ group, choose }: { group: string; choose: (name: s
       {(family?.examples ?? [group]).map((key) => {
         const [id, slug] = key.split('/');
         const entry = examplesOf(id!).find((item) => !slug || item.slug === slug);
-        if (!entry) return null;
+        const target = sectionById(id!);
+        if (!entry || !target) return null;
         return (
           <section key={key}>
-            <Link to={{ pathname: '/components/' + id, search, hash: 'example-' + id + '-' + entry.slug }}>
-              {sectionById(id!)?.title}<ArrowUpRight size={16} trigger="auto" />
+            <Link to={{ pathname: target.path, search, hash: 'example-' + id + '-' + entry.slug }}>
+              {target.title}<ArrowUpRight size={16} trigger="auto" />
             </Link>
             <ExamplePreview entry={entry} inheritSkin />
           </section>

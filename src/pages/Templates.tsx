@@ -1,10 +1,13 @@
 import { useState, useRef, useLayoutEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Button } from '@ui-sdk/react/button';
 import { ExternalLink, Code as Source, Monitor, Tablet, Smartphone } from 'kubai-icons-react/line';
-import { catalog, type AppId } from '../../templates/apps/catalog';
+import type { AppId } from '../../templates/apps/catalog';
 import { usePreviewSearch } from '../docs/theme';
 import { Code } from '../docs/Code';
+import { APPLICATIONS, pageNeighbors } from '../sections';
+import { PageFoot } from '../docs/PageFoot';
+import './component-page.css';
 import './templates.css';
 
 const sources = import.meta.glob<string>(['../../templates/apps/*.{tsx,ts,css}', '../../templates/blocks/kanban.tsx'], { query: '?raw', import: 'default' });
@@ -66,53 +69,64 @@ async function download(id: AppId, content: Record<string, string>) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-export default function Templates() {
+export default function TemplatePage() {
+  const { id } = useParams();
+  const app = APPLICATIONS.find(item => item.id === id);
+  if (!app) return <main className="page"><p className="docs-message">没有这个应用模板。<Link to="/templates">回到模板总览</Link></p></main>;
+  return <ApplicationDetails key={app.id} app={app} />;
+}
+
+function ApplicationDetails({ app }: { app: typeof APPLICATIONS[number] }) {
   const search = usePreviewSearch();
-  const [size, resize] = useState(0);
-  const [preview, setPreview] = useState<AppId>();
+  const [size, resize] = useState(() => matchMedia('(max-width: 48rem)').matches ? 390 : 1280);
   const [source, setSource] = useState<Record<string, string>>();
   const [path, setPath] = useState('main.tsx');
   const [error, setError] = useState(false);
-  const [query, setQuery] = useState('');
-  const request = useRef(0);
-  const results = catalog.filter(item => (item.title + item.note + item.id).toLowerCase().includes(query.trim().toLowerCase()));
-  return <main className="page template-gallery">
-    <header className="masthead stack"><h1>应用模板</h1>
-      <p>十个可交互的 Atlas 应用场景。数据保存在本机，从左下角账户菜单可以恢复初始数据。</p>
-      <input className="input" type="search" placeholder="搜索模板…" aria-label="搜索模板" value={query} onChange={event => setQuery(event.target.value)} />
+  const [loading, setLoading] = useState(false);
+  const [code, showCode] = useState(false);
+  const url = app.path + '/preview' + search;
+
+  async function load(action: 'source' | 'download') {
+    setError(false);
+    setLoading(true);
+    try {
+      const content = source ?? await files(app.id);
+      setSource(content);
+      if (action === 'download') await download(app.id, content);
+      else showCode(true);
+    } catch { setError(true); }
+    finally { setLoading(false); }
+  }
+
+  return <main className="page template-detail">
+    <header className="component-head">
+      <Link className="component-group" to={{ pathname: '/templates', search, hash: '应用模板' }}>应用模板</Link>
+      <h1>{app.title}</h1>
+      <p>{app.note}</p>
     </header>
-    {!results.length && <p role="status">没有匹配的模板，请换个关键词。</p>}
-    <div className="template-grid">{results.map(({ id, title, note }) => {
-      const url = '/templates/' + id + search;
-      return <article key={id} className="stack" data-expanded={preview === id}>
-        {preview === id ? <>
-          <div className="row">
-            {([['桌面', Monitor, 0], ['平板', Tablet, 768], ['手机', Smartphone, 390]] as const).map(([name, Icon, width]) => <Button key={name} aria-pressed={size === width} data-size="sm" onClick={() => resize(width)}><Icon trigger="auto" />{name}</Button>)}
-            <Button data-size="sm" onClick={() => setPreview(undefined)}>收起</Button>
-          </div>
-          <Preview title={title} url={url} width={size || 1280} />
-        </> : <button type="button" className="template-shot" aria-label={'预览' + title} onClick={() => { request.current++; setError(false); setPreview(id); setSource(undefined); resize(0); }}>
-          <img src={import.meta.env.BASE_URL + 'shots/templates/' + id + '.jpg'} alt="" loading="lazy" />
-        </button>}
-        <h2>{title}</h2><p>{note}</p>
+    <div className="demo-frame">
+      <div className="template-toolbar spread">
         <div className="row">
-          <Button render={<Link target="_blank" rel="noreferrer" to={url} />} data-size="sm" data-variant="primary"><ExternalLink trigger="auto" />独立打开</Button>
-          <Button data-size="sm" onClick={async () => {
-            setPreview(id); setSource(undefined); setError(false); setPath('main.tsx');
-            const current = ++request.current;
-            try {
-              const content = await files(id);
-              if (current === request.current) setSource(content);
-            } catch { if (current === request.current) setError(true); }
-          }}><Source trigger="auto" />源码</Button>
-          {preview === id && source && <Button data-size="sm" onClick={() => download(id, source).catch(() => setError(true))}>下载 ZIP</Button>}
+          {([[ '桌面', Monitor, 1280 ], [ '平板', Tablet, 768 ], [ '手机', Smartphone, 390 ]] as const).map(([name, Icon, width]) =>
+            <Button key={name} aria-pressed={!code && size === width} data-size="sm" data-variant={!code && size === width ? 'default' : 'ghost'}
+              onClick={() => { resize(width); showCode(false); }}><Icon trigger="auto" />{name}</Button>)}
+          <Button data-size="sm" aria-pressed={code} data-variant={code ? 'default' : 'ghost'} disabled={loading} onClick={() => load('source')}><Source trigger="auto" />源码</Button>
         </div>
-        {preview === id && error && <p role="alert">载入失败，请重试。</p>}
-        {preview === id && source && <div className="stack">
-          <select className="input" aria-label="源码文件" value={path} onChange={event => setPath(event.target.value)}>{Object.keys(source).sort().map(file => <option key={file}>{file}</option>)}</select>
-          <Code code={source[path]!} lang={path.split('.').at(-1)} />
-        </div>}
-      </article>;
-    })}</div>
+        <div className="row">
+          <Button data-size="sm" disabled={loading} onClick={() => load('download')}>下载 ZIP</Button>
+          <Button render={<Link target="_blank" rel="noreferrer" to={url} />} data-size="sm" data-variant="primary"><ExternalLink trigger="auto" />独立打开</Button>
+        </div>
+      </div>
+      {error && <p role="alert">载入失败，请重试。</p>}
+      <div hidden={code}><Preview title={app.title} url={url} width={size} /></div>
+      {code && source && <div className="stack">
+        <select className="input" aria-label="源码文件" value={path} onChange={event => setPath(event.target.value)}>
+          {Object.keys(source).sort().map(file => <option key={file}>{file}</option>)}
+        </select>
+        <Code code={source[path]!} lang={path.split('.').at(-1)} />
+      </div>}
+    </div>
+    <p className="component-source">演示数据保存在本机，可在账户菜单中恢复。下载包包含完整的 Atlas 示例工程。</p>
+    <PageFoot {...pageNeighbors(app)} />
   </main>;
 }

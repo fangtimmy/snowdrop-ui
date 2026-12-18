@@ -15,6 +15,8 @@ import { ComponentRoute } from './pages/ComponentRoute';
 
 const ShotPage = lazy(() => import('./pages/ShotPage'));
 const Application = lazy(() => import('./pages/Application'));
+const TemplatePage = lazy(() => import('./pages/Templates'));
+const Gallery = lazy(() => import('./App'));
 
 const views = {
   start: StartPage,
@@ -22,8 +24,8 @@ const views = {
   accessibility: AccessibilityPage,
   theming: ThemingPage,
   skins: lazy(() => import('./pages/Skins')),
-  components: lazy(() => import('./App')),
-  templates: lazy(() => import('./pages/Templates')),
+  components: Gallery,
+  templates: Gallery,
   reference: ReferencePage,
 };
 
@@ -62,7 +64,7 @@ createRoot(document.getElementById('root')!).render(
 function Handbook() {
   return (
     <Routes>
-      <Route path="templates/:id" element={<Suspense fallback={<p>载入应用…</p>}><Application /></Suspense>} />
+      <Route path="templates/apps/:id/preview" element={<Suspense fallback={<p>载入应用…</p>}><Application /></Suspense>} />
       <Route path="shot/:id" element={<Suspense fallback={null}><ShotPage /></Suspense>} />
       <Route path="skins" element={
         <LoadBoundary fallback={<a href="">重新加载皮肤工坊</a>}>
@@ -72,6 +74,8 @@ function Handbook() {
       <Route element={<DocsShell />}>
         {PAGES.filter(({ id }) => id !== 'skins').map(({ id, path }) => <Route key={path} path={path} Component={views[id]} />)}
         <Route path="components/:id" element={<ComponentRoute />} />
+        <Route path="templates/blocks/:id" element={<ComponentRoute block />} />
+        <Route path="templates/apps/:id" element={<TemplatePage />} />
         <Route path="*" element={<StartPage />} />
       </Route>
     </Routes>

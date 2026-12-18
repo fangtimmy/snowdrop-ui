@@ -80,6 +80,15 @@
   object-fit: contain;
 }
 
+.gallery-app .gallery-thumb { aspect-ratio: 8 / 5; }
+
+.gallery-templates { container-type: inline-size; }
+.gallery-templates .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@container (width < 36rem) {
+  .gallery-templates .gallery-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (hover: hover) {
   .gallery-card:hover { background: var(--color-hover); }
   .gallery-card:hover .gallery-copy svg { color: var(--color-text); }

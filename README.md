@@ -37,7 +37,7 @@ export default function App() {
 
 ## 文档
 
-- [快速开始](https://fangtimmy.github.io/snowdrop-ui/) · [组件总览](https://fangtimmy.github.io/snowdrop-ui/components) · [可访问性](https://fangtimmy.github.io/snowdrop-ui/accessibility)
+- [快速开始](https://fangtimmy.github.io/snowdrop-ui/) · [组件总览](https://fangtimmy.github.io/snowdrop-ui/components) · [模板总览](https://fangtimmy.github.io/snowdrop-ui/templates) · [可访问性](https://fangtimmy.github.io/snowdrop-ui/accessibility)
 - [主题与皮肤](https://fangtimmy.github.io/snowdrop-ui/theming) · [皮肤工坊](https://fangtimmy.github.io/snowdrop-ui/skins) · [样式参考](https://fangtimmy.github.io/snowdrop-ui/reference)
 - [docs/components.md](https://github.com/fangtimmy/snowdrop-ui/blob/main/docs/components.md)：组件标记写法、公开类名和 `data-*` 取值
 - [docs/design-rules.md](https://github.com/fangtimmy/snowdrop-ui/blob/main/docs/design-rules.md)：尺寸、圆角、字号和状态规则

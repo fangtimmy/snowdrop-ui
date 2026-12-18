@@ -5,6 +5,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { chromium, firefox, webkit, type Browser, type Locator, type Page } from 'playwright';
 import { outDir, serveHandbook } from './handbook';
 import { browserTest as heavy } from './browser-pool';
+import { inspectSection } from '../scripts/section-metadata';
+import { sectionPath } from '../src/docs/nav';
 
 const root = new URL('..', import.meta.url).pathname;
 
@@ -28,8 +30,14 @@ beforeAll(async () => {
   browser = await engine.launch(chromiumPath ? { executablePath: chromiumPath } : {});
 });
 
+function examplePath(id: string) {
+  const file = join(root, 'src/sections', id + '.tsx');
+  const { meta } = inspectSection(file, readFileSync(file, 'utf8'));
+  return sectionPath(id, !!meta?.block);
+}
+
 async function open(page: Page, id: string, example = 1) {
-  await page.goto(`${server.url.origin}/components/${id}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(server.url.origin + examplePath(id), { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(({ id, example }) => {
     const section = document.getElementById(id);
     return section?.querySelectorAll('.example-preview')[example - 1]?.firstElementChild != null
@@ -720,7 +728,7 @@ heavy('no serious automated accessibility violations in the pages that hold the 
     const failures: unknown[] = [];
     // Three pages, two schemes: controls, data, and a whole application frame.
     for (const section of ['buttons', 'table', 'app-shell']) {
-      await auditPage.goto(`${server.url.origin}/components/${section}`);
+      await auditPage.goto(server.url.origin + examplePath(section));
       await auditPage.locator(`#${section} .example-preview`).first().waitFor();
       for (const colorScheme of ['light', 'dark'] as const) {
         await auditPage.emulateMedia({ colorScheme });
@@ -1492,7 +1500,7 @@ pageTest('table selection spans filters and undo restores the deleted selection'
 });
 
 pageTest('Atlas moves a new task across views and keeps it after reload', async (page) => {
-  await page.goto(server.url.origin + '/templates/projects');
+  await page.goto(server.url.origin + '/templates/apps/projects/preview');
   await page.getByRole('button', { name: '新建任务' }).click();
   const task = '核对发布清单与回滚窗口';
   await page.getByLabel('任务名称').fill(task);
@@ -1509,7 +1517,7 @@ pageTest('Atlas moves a new task across views and keeps it after reload', async 
 
 pageTest('Atlas mobile project shortcut closes the drawer and filters the board', async (page) => {
   await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto(server.url.origin + '/templates/settings');
+  await page.goto(server.url.origin + '/templates/apps/settings/preview');
   await page.getByRole('button', { name: '切换导航' }).click();
   const drawer = page.getByRole('dialog');
   await drawer.getByRole('button', { name: /计费后台/ }).click();
@@ -1518,10 +1526,34 @@ pageTest('Atlas mobile project shortcut closes the drawer and filters the board'
   expect(await page.getByLabel('按项目筛选').inputValue()).toBe('计费后台');
 });
 
-pageTest('Atlas gallery previews an app and offers its sources', async (page) => {
+pageTest('the template gallery and sidebar list the same apps and blocks exactly once', async (page) => {
+  await page.goto(server.url.origin + '/templates');
+  await assertVisible(page.locator('.gallery-index'));
+  const cards = page.locator('.gallery-card');
+  const paths = await cards.evaluateAll(links => links.map(link => (link as HTMLAnchorElement).pathname));
+  const sidebar = await page.locator('.side-nav a[href^="/templates/"]').evaluateAll(links =>
+    links.map(link => (link as HTMLAnchorElement).pathname));
+  expect(paths).toEqual(sidebar);
+  expect(new Set(paths).size).toBe(paths.length);
+  expect(await page.locator('iframe').count()).toBe(0);
+  await page.getByLabel('搜索模板').fill('会话');
+  await cards.filter({ hasText: /^会话$/ }).click();
+  await page.waitForURL('**/templates/blocks/chat');
+  await assertVisible(page.locator('#chat-title'));
+  await page.goBack();
+  await assertVisible(page.getByLabel('搜索模板'));
+  expect(await page.getByLabel('搜索模板').inputValue()).toBe('会话');
+  await cards.filter({ hasText: 'AI 会话' }).click();
+  await page.waitForURL('**/templates/apps/chat');
+  await assertVisible(page.getByRole('heading', { level: 1, name: 'AI 会话' }));
+});
+
+pageTest('Atlas gallery opens an app detail with a preview and downloadable sources', async (page) => {
   await page.goto(server.url.origin + '/templates');
   await page.getByLabel('搜索模板').fill('收件箱');
-  await page.getByRole('button', { name: '预览收件箱' }).click();
+  await page.locator('.gallery-card').filter({ hasText: '收件箱' }).click();
+  await page.waitForURL('**/templates/apps/inbox');
+  expect(await page.getByRole('link', { name: '独立打开' }).getAttribute('href')).toBe('/templates/apps/inbox/preview');
   await page.getByRole('button', { name: '手机', exact: true }).click();
   await assertVisible(page.frameLocator('iframe[title="收件箱"]').getByRole('button', { name: '写邮件' }));
   await page.getByRole('button', { name: '源码', exact: true }).click();
@@ -1763,7 +1795,7 @@ heavy('the drawer keeps keyboard focus inside the panel', async () => {
 
 pageTest('gallery search keeps fast keystrokes and restores the filter on Back', async (page) => {
   await page.goto(`${server.url.origin}/components`);
-  const query = page.getByRole('textbox', { name: '筛选组件和模板' });
+  const query = page.getByRole('textbox', { name: '筛选组件' });
   const result = page.locator('.gallery-card').filter({ hasText: '组合框' });
   await query.pressSequentially('combobox');
   expect(await query.inputValue()).toBe('combobox');
@@ -1774,7 +1806,8 @@ pageTest('gallery search keeps fast keystrokes and restores the filter on Back',
   await assertVisible(result);
   expect(await query.inputValue()).toBe('combobox');
   await page.getByRole('button', { name: '清除筛选' }).click();
-  await assertVisible(page.locator('.gallery-card').filter({ hasText: '日程' }));
+  await assertVisible(page.locator('.gallery-card').filter({ hasText: '日历与日期选择' }));
+  expect(await page.locator('.gallery-card').filter({ hasText: '日程' }).count()).toBe(0);
 });
 
 heavy('gallery photos follow the selected scheme and the system setting', async () => {

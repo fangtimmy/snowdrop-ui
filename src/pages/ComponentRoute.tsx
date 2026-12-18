@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { usePreviewSearch } from '../docs/theme';
-import { SECTIONS, type SectionEntry } from '../sections';
+import { SECTIONS, sectionById, type SectionEntry } from '../sections';
 import type { Spec } from './PropsTables';
 
 const tables = import.meta.glob<Spec>('../generated/props/*.json', { import: 'default' });
@@ -23,19 +23,19 @@ const pages = new Map(SECTIONS.map((section) => [section.id, lazy(async () => {
   return { default: () => <Page section={section} specs={specs} /> };
 })]));
 
-export function ComponentRoute() {
+export function ComponentRoute({ block = false }: { block?: boolean }) {
   const { id = '' } = useParams();
   const search = usePreviewSearch();
   // A lookup in a lazy cache built once per section, not a component created
   // during this render: the map is created at module scope above.
   // oxlint-disable-next-line react/static-components
-  const Page = pages.get(id);
+  const Page = !!sectionById(id)?.block === block ? pages.get(id) : undefined;
   // oxlint-disable-next-line react/static-components
   if (Page) return <Page />;
   return (
     <main className="page">
       <p className="docs-message">
-        没有这个组件。<Link to={{ pathname: '/components', search }}>回到组件列表</Link>
+        没有这个{block ? '预制块' : '组件'}。<Link to={{ pathname: block ? '/templates' : '/components', search }}>回到总览</Link>
       </p>
     </main>
   );

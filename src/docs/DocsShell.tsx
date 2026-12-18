@@ -7,7 +7,7 @@ import { CircleCheck, Monitor, Moon, SidebarIcon, Sun } from 'kubai-icons-react/
 import { PageContents, type Heading } from './PageContents';
 import { PageFoot } from './PageFoot';
 import { PAGES, siblings } from './nav';
-import { sectionById } from '../sections';
+import { APPLICATIONS, SECTIONS } from '../sections';
 import { Sidebar } from './Sidebar';
 import { SearchTrigger, useSearchShortcut } from './Search';
 import { themes, usePreviewSearch, useTheme } from './theme';
@@ -232,9 +232,10 @@ function TopBar({
 }) {
   const { pathname } = useLocation();
   const query = usePreviewSearch();
-  const component = pathname.startsWith('/components/') ? sectionById(pathname.split('/')[2] ?? '') : undefined;
+  const detail = SECTIONS.find(item => item.path === pathname) ?? APPLICATIONS.find(item => item.path === pathname);
+  const template = pathname.startsWith('/templates/');
   const current = PAGES.find((item) => item.path === pathname);
-  const title = component?.title ?? current?.label ?? '手册';
+  const title = detail?.title ?? current?.label ?? '手册';
   useEffect(() => { document.title = title + ' · Snowdrop UI'; }, [title]);
 
   return (
@@ -255,20 +256,20 @@ function TopBar({
         <span className="docs-crumb-slash" aria-hidden="true">
           /
         </span>
-        {component ? (
+        {detail ? (
           <>
             <Button
               className="docs-crumb docs-crumb-group"
               data-size="sm"
               data-variant="ghost"
-              render={<Link to={{ pathname: '/components', search: query }} />}
+              render={<Link to={{ pathname: template ? '/templates' : '/components', search: query }} />}
             >
-              组件
+              {template ? '模板' : '组件'}
             </Button>
             <span className="docs-crumb-slash" aria-hidden="true">
               /
             </span>
-            <span className="docs-crumb-current">{component.title}</span>
+            <span className="docs-crumb-current">{detail.title}</span>
           </>
         ) : (
           <span className="docs-crumb-current">{current?.label ?? '手册'}</span>

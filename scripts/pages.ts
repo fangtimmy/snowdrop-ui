@@ -1,6 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PAGES } from '../src/docs/nav';
+import { appPath, PAGES, sectionPath } from '../src/docs/nav';
 import { catalog } from '../templates/apps/catalog';
 import { inspectSection } from './section-metadata';
 
@@ -20,12 +20,15 @@ function emit(path: string, label: string) {
 }
 
 for (const { path, label } of PAGES) emit(path, label);
-for (const app of catalog) emit('/templates/' + app.id, app.title);
+for (const app of catalog) {
+  emit(appPath(app.id), app.title);
+  emit(appPath(app.id) + '/preview', app.title);
+}
 for (const name of readdirSync('src/sections').sort()) {
   if (!name.endsWith('.tsx')) continue;
   const path = join('src/sections', name);
   const { meta } = inspectSection(path, readFileSync(path, 'utf8'));
-  if (meta) emit('/components/' + meta.id, String(meta.title));
+  if (meta) emit(sectionPath(String(meta.id), !!meta.block), String(meta.title));
 }
 writeFileSync('dist/404.html', entry);
 console.log('Static handbook entries:', paths.size);

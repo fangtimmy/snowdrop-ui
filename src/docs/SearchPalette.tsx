@@ -9,14 +9,17 @@ import {
 } from '@ui-sdk/react/command';
 import { Search as SearchIcon } from 'kubai-icons-react/line';
 import { PAGES } from './nav';
-import { matchesSection, SECTIONS, type SectionEntry } from '../sections';
+import { APPLICATIONS, BLOCKS, COMPONENTS, matchesSection, SECTIONS, type SectionEntry } from '../sections';
 import { previewSearch } from './theme';
 import { useModifier } from './Search';
 import tokenNames from '../../docs/reference.md?tokens';
 
 type Entry = { label: string; path: string; detail?: string; section?: SectionEntry };
 const pages = PAGES.map(({ label, path }) => ({ label, path }));
-const sections = SECTIONS.map((section) => ({ label: section.title, path: '/components/' + section.id, section }));
+const entryFor = (section: SectionEntry) => ({ label: section.title, path: section.path, section });
+const sections = COMPONENTS.map(entryFor);
+const blocks = BLOCKS.map(entryFor);
+const apps = APPLICATIONS.map(app => ({ label: app.title, path: app.path }));
 
 // A toolbar can use a Button, but a search for Button should go to its own page.
 // Prefer the demo with the matching module name, then the most focused example.
@@ -26,7 +29,7 @@ for (const section of SECTIONS) {
     const score = section.id === module || section.id === `${module}s` ? 0 : section.sdk.length;
     for (const name of names) {
       if ((parts.get(name)?.score ?? Infinity) <= score) continue;
-      parts.set(name, { label: name, path: `/components/${section.id}#${name}`, detail: section.title, score });
+      parts.set(name, { label: name, path: `${section.path}#${name}`, detail: section.title, score });
     }
   }
 }
@@ -35,7 +38,7 @@ const api = [...parts.values()];
 
 function results(text: string) {
   const query = text.trim().toLowerCase();
-  const groups: [string, Entry[]][] = [['页面', pages], ['组件', sections]];
+  const groups: [string, Entry[]][] = [['页面', pages], ['组件', sections], ['应用模板', apps], ['预制块', blocks]];
   if (!query) return groups;
   groups.push(['API', api], ['Token', variables]);
   // A full name should open its table even when a route also matches “button”.

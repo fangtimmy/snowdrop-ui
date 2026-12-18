@@ -4,6 +4,9 @@
  * component means adding that one file plus its examples — the sidebar, the
  * routes, the gallery and the prev/next footer all read this array.
  */
+import { catalog } from '../../templates/apps/catalog';
+import { appPath, sectionPath } from '../docs/nav';
+
 export type SectionMeta = {
   id: string;
   /** Sidebar grouping, e.g. 动作 / 输入 / 结构. */
@@ -29,21 +32,30 @@ const metadata = import.meta.glob<Metadata>('./*.tsx', {
 export const SECTIONS = Object.entries(metadata)
   .map(([path, meta]) => ({
     ...meta,
+    path: sectionPath(meta.id, !!meta.block),
     dir: `src/examples/${path.slice(2, -4)}`,
   }))
   .sort((a, b) => a.order - b.order);
 
 export type SectionEntry = (typeof SECTIONS)[number];
 
+export const APPLICATIONS = catalog.map(app => ({ ...app, path: appPath(app.id) }));
+export const BLOCKS = SECTIONS.filter(section => section.block);
+export const COMPONENTS = SECTIONS.filter(section => !section.block);
+export const TEMPLATE_GROUPS = [
+  { label: '应用模板', sections: APPLICATIONS },
+  { label: '预制块', sections: BLOCKS },
+];
+
 export const SECTION_GROUPS: Array<{ label: string; sections: typeof SECTIONS }> = [];
-for (const section of SECTIONS) {
+for (const section of COMPONENTS) {
   const group = SECTION_GROUPS.find((item) => item.label === section.group);
   if (group) group.sections.push(section);
   else SECTION_GROUPS.push({ label: section.group, sections: [section] });
 }
 
 export function matchesSection(section: SectionEntry, query: string) {
-  const terms = [section.title, section.group, section.id, section.keywords, section.badge,
+  const terms = [section.title, section.group, section.id, section.keywords, section.badge, section.note,
     ...section.labels, ...section.sdk.map(({ module }) => module)];
   return terms.join(' ').toLowerCase().includes(query.trim().toLowerCase());
 }
@@ -52,8 +64,9 @@ export function sectionById(id: string) {
   return SECTIONS.find((section) => section.id === id);
 }
 
-export function sectionSiblings(id: string) {
-  const index = SECTIONS.findIndex((section) => section.id === id);
-  if (index < 0) return {};
-  return { previous: SECTIONS[index - 1], next: SECTIONS[index + 1] };
+export function pageNeighbors(page: { path: string; title: string }) {
+  const pages = page.path.startsWith('/templates/') ? [...APPLICATIONS, ...BLOCKS] : COMPONENTS;
+  const index = pages.findIndex(item => item.path === page.path);
+  const link = (item: typeof page | undefined) => item && { path: item.path, label: item.title };
+  return { previous: link(pages[index - 1]), next: link(pages[index + 1]) };
 }

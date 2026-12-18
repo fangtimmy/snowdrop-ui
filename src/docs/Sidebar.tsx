@@ -3,7 +3,6 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { Button } from '@ui-sdk/react/button';
 import {
   Hash as HashIcon,
-  Layers as LayersIcon,
   LayoutGrid as LayoutIcon,
   Pipette,
   CircleChevronRight,
@@ -12,36 +11,53 @@ import {
 } from 'kubai-icons-react/duotone';
 import { version } from '../../package.json';
 import { PAGES } from './nav';
-import { SECTIONS, SECTION_GROUPS } from '../sections';
+import { COMPONENTS, SECTION_GROUPS, TEMPLATE_GROUPS } from '../sections';
 import { usePreviewSearch } from './theme';
 import { Brand } from './Brand';
 import './sidebar.css';
 
-// Foundations and templates sit beside the collapsible list of controls.
-const componentsPage = PAGES.find((item) => item.id === 'components')!;
-const components = SECTION_GROUPS.filter(({ label }) => label !== '基础' && label !== '模板');
+const components = SECTION_GROUPS.filter(group => group.label !== '基础');
 const links = [
   ...PAGES,
-  ...SECTIONS.filter(({ group }) => group === '基础' || group === '模板').map(({ group, id, title }) => ({
-    group,
-    path: componentsPage.path + '/' + id,
-    label: title,
-    icon: group === '模板' ? LayersIcon : id === 'typography' ? TypeIcon : Pipette,
+  ...COMPONENTS.filter(section => section.group === '基础').map(({ group, id, path, title }) => ({
+    group, path, label: title, icon: id === 'typography' ? TypeIcon : Pipette,
   })),
 ];
 
-/**
- * The sidebar.
- *
- * Groups read top to bottom as the order a reader needs them: 开始 → 主题 → 基础
- * → 视觉家族 → 模板 → 参考. The component list is the only one long enough to fold, and
- * it starts open — hiding twenty entries behind a disclosure makes the site look
- * like it ships four pages.
- */
+function Directory({ id, expanded }: { id: 'components' | 'templates'; expanded: boolean }) {
+  const search = usePreviewSearch();
+  const [open, setOpen] = useState(expanded);
+  const page = PAGES.find(item => item.id === id)!;
+  const groups = id === 'templates' ? TEMPLATE_GROUPS : components;
+  return <>
+    <div className="nav-group">{page.group}</div>
+    <div className="nav-disclosure">
+      <div className="nav-row">
+        <NavLink to={{ pathname: page.path, search }} end className="nav-item nav-item-group">
+          <page.icon size={16} trigger="auto" />
+          <span>{page.label}</span>
+        </NavLink>
+        <button type="button" className="nav-caret" data-open={open || undefined} aria-expanded={open}
+          aria-label={(open ? '收起' : '展开') + page.group + '列表'} onClick={() => setOpen(value => !value)}>
+          <CircleChevronRight className="nav-caret-mark" trigger="auto" />
+        </button>
+      </div>
+      {open && <div className="nav-views">
+        {groups.map(group => <div key={group.label} className="nav-view-group">
+          <span className="nav-view-label">{group.label}</span>
+          {group.sections.map(item => <NavLink key={item.path} to={{ pathname: item.path, search }} className="nav-view">
+            {item.title}
+          </NavLink>)}
+        </div>)}
+      </div>}
+    </div>
+  </>;
+}
+
 export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
   const { pathname } = useLocation();
   const search = usePreviewSearch();
-  const [componentsOpen, setComponentsOpen] = useState(true);
+  const templates = pathname.startsWith('/templates');
 
   // Arriving on `/components/table` from a link, the row is a screen below the
   // fold. `block: 'nearest'` scrolls only when it has to, so the list does not
@@ -56,7 +72,7 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
     if (!items.length) return null;
     return (
       <>
-        <div className="nav-group">{label === '模板' ? '预制块' : label}</div>
+        <div className="nav-group">{label}</div>
         {items.map((item) => (
           <NavLink key={item.path} to={{ pathname: item.path, search }} end className="nav-item">
             <item.icon size={16} trigger="auto" />
@@ -83,49 +99,8 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
         {renderGroup('主题')}
         {renderGroup('基础')}
 
-        {renderGroup('应用')}
-        <div className="nav-group">组件</div>
-        <div className="nav-disclosure">
-          {/* The label navigates to the gallery; the caret is its own control. A
-              caret that is a fake button inside the link is one element doing two
-              jobs, and the keyboard can only reach one of them. */}
-          <div className="nav-row">
-            <NavLink to={{ pathname: componentsPage.path, search }} end className="nav-item nav-item-group">
-              <componentsPage.icon size={16} trigger="auto" />
-              <span>{componentsPage.label}</span>
-            </NavLink>
-            <button
-              type="button"
-              className="nav-caret"
-              data-open={componentsOpen ? 'true' : undefined}
-              aria-expanded={componentsOpen}
-              aria-label={componentsOpen ? '收起组件列表' : '展开组件列表'}
-              onClick={() => setComponentsOpen((open) => !open)}
-            >
-              <CircleChevronRight className="nav-caret-mark" trigger="auto" />
-            </button>
-          </div>
-          {componentsOpen && (
-            <div className="nav-views">
-              {components.map((group) => (
-                <div key={group.label} className="nav-view-group">
-                  <span className="nav-view-label">{group.label}</span>
-                  {group.sections.map((section) => (
-                    <NavLink
-                      key={section.id}
-                      to={{ pathname: `${componentsPage.path}/${section.id}`, search }}
-                      className="nav-view"
-                    >
-                      {section.title}
-                    </NavLink>
-                  ))}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {renderGroup('模板')}
+        <Directory key={'templates-' + templates} id="templates" expanded={templates} />
+        <Directory key={'components-' + templates} id="components" expanded={!templates} />
         {renderGroup('参考')}
       </nav>
 

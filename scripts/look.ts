@@ -1,4 +1,6 @@
 import { mkdtempSync } from 'node:fs';
+import { sectionPath } from '../src/docs/nav';
+import { inspectSection } from './section-metadata';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -14,7 +16,9 @@ const server = serveHandbook();
 const folder = mkdtempSync(join(tmpdir(), 'snowdrop-look-'));
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: 'reduce' });
-  await page.goto(`${server.url.origin}/components/${id}`);
+  const file = 'src/sections/' + id + '.tsx';
+  const { meta } = inspectSection(file, await Bun.file(file).text());
+  await page.goto(server.url.origin + sectionPath(id, !!meta?.block));
   const examples = page.locator(slug ? `#example-${id}-${slug}` : `#${id} .example`);
   await examples.first().waitFor({ timeout: 5000 });
   await page.locator(`#${id} .example-pending`).first().waitFor({ state: 'detached' });

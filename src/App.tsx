@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import GalleryIndex from './pages/GalleryIndex';
 import './pages/gallery.css';
 
@@ -12,12 +13,13 @@ import './pages/gallery.css';
  * code.
  */
 export default function Gallery() {
+  const templates = useLocation().pathname === '/templates';
   return (
     <main className="page">
       <header className="masthead">
-        <h1>组件总览</h1>
+        <h1>{templates ? '模板总览' : '组件总览'}</h1>
       </header>
-      <GalleryIndex />
+      <GalleryIndex templates={templates} />
     </main>
   );
 }

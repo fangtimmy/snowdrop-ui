@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { PageFoot } from '../docs/PageFoot';
 import { usePageHeadings, type Heading } from '../docs/PageContents';
 import { Link } from 'react-router-dom';
-import { sectionSiblings, type SectionEntry } from '../sections';
+import { pageNeighbors, type SectionEntry } from '../sections';
 import Examples, { examplesOf } from '../docs/examples';
 import { usePreviewSearch } from '../docs/theme';
 import { useSkin } from '../docs/skin';
@@ -44,14 +44,15 @@ export default function ComponentPage({ section, specs }: {
     return list;
   }, [examples, section.id, manifest, specs]);
   usePageHeadings(headings);
-  const { previous, next } = sectionSiblings(section.id);
+  const group = section.block ? '预制块' : section.group;
+  const directory = section.block ? 'templates/blocks/' + section.block + '.tsx' : section.dir;
 
   return (
     <main className="page component-page">
       <section className="section" id={section.id} aria-labelledby={section.id + '-title'}>
         <header className="component-head">
           <div className="spread">
-            <Link className="component-group" to={{ pathname: '/components', search, hash: section.group }}>{section.group}</Link>
+            <Link className="component-group" to={{ pathname: section.block ? '/templates' : '/components', search, hash: group }}>{group}</Link>
             <div className="row">
               {preview && <Button data-size="sm" data-variant="ghost" onClick={resetSkin}>恢复默认皮肤</Button>}
               <Link className="compare-link" to={{ pathname: '/skins', search: comparison.search(search) }}>
@@ -74,15 +75,12 @@ export default function ComponentPage({ section, specs }: {
       <PropsTables specs={specs} />
 
       <p className="component-source">
-        <a href={`https://github.com/fangtimmy/snowdrop-ui/tree/main/${section.dir}`}>
-          示例源码 <code>{section.dir}/</code>
+        <a href={`https://github.com/fangtimmy/snowdrop-ui/${section.block ? 'blob' : 'tree'}/main/${directory}`}>
+          {section.block ? '预制块源码' : '示例源码'} <code>{directory}</code>
         </a>
       </p>
 
-      <PageFoot component
-        previous={previous && { path: '/components/' + previous.id, label: previous.title }}
-        next={next && { path: '/components/' + next.id, label: next.title }}
-      />
+      <PageFoot component={!section.block} {...pageNeighbors(section)} />
     </main>
   );
 }
