@@ -180,6 +180,20 @@
         "default": "\"F6\""
       },
       {
+        "name": "pauseOnHover",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the pointer resting on the region pauses its toasts' timers. Focus in the region always does.",
+        "default": "true"
+      },
+      {
+        "name": "pauseOnWindowBlur",
+        "type": "boolean",
+        "optional": true,
+        "summary": "Whether the window losing focus, like to another app, pauses the timers. A hidden page always does.",
+        "default": "true"
+      },
+      {
         "name": "pendingAnnouncement",
         "type": "string",
         "optional": true,

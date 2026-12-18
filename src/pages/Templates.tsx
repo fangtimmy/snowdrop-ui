@@ -2,6 +2,7 @@ import { useState, useRef, useLayoutEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '@ui-sdk/react/button';
 import { ExternalLink, Code as Source, Monitor, Tablet, Smartphone } from 'kubai-icons-react/line';
+import { devDependencies } from '../../package.json';
 import type { AppId } from '../../templates/apps/catalog';
 import { usePreviewSearch } from '../docs/theme';
 import { Code } from '../docs/Code';
@@ -34,26 +35,19 @@ async function files(id: AppId) {
   await Promise.all(Object.entries(sources).map(async ([path, read]) => {
     content[path.slice('../../templates/'.length)] = (await read()).replace('snowdrop-ui/resizable-sidebar', '../motion/resizable-sidebar.js');
   }));
-  const [styles, motion, declarations, license, patches] = await Promise.all([
+  const [styles, motion, declarations, license] = await Promise.all([
     import('../../styles/index.css?inline'), import('../../motion/resizable-sidebar.js?raw'),
     import('../../motion/resizable-sidebar.d.ts?raw'), import('../../LICENSE?raw'),
-    import.meta.glob<string>('../../patches/*.patch', { query: '?raw', import: 'default' }),
   ]);
   content['snowdrop.css'] = styles.default;
   content['motion/resizable-sidebar.js'] = motion.default;
   content['motion/resizable-sidebar.d.ts'] = declarations.default;
   content['LICENSE'] = license.default;
-  const patchedDependencies: Record<string, string> = {};
-  for (const [path, read] of Object.entries(patches)) {
-    const dest = path.slice('../../'.length);
-    content[dest] = await read();
-    patchedDependencies[decodeURIComponent(dest.slice('patches/'.length, -6))] = dest;
-  }
   content['README.md'] = '# Atlas · ' + id + '\n\n使用 Bun：bun install，然后 bun run dev。构建：bun run build。\n所有数据仅保存在当前浏览器。邮件、AI 和部署使用本地模拟。';
   content['main.tsx'] = "import { createRoot } from 'react-dom/client';\nimport './snowdrop.css';\nimport Atlas from './apps';\ntry { document.documentElement.dataset.theme = localStorage.getItem('snowdrop-ui:theme') || ''; } catch {}\ncreateRoot(document.getElementById('root')!).render(<Atlas id='" + id + "' />);\n";
   content['index.html'] = '<!doctype html><html lang="zh-CN" data-ui><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0}</style></head><body><div id="root"></div><script type="module" src="/main.tsx"></script></body></html>';
-  content['package.json'] = JSON.stringify({ name: 'atlas-' + id, private: true, type: 'module', patchedDependencies, scripts: { dev: 'bun --bun vite', build: 'bun --bun vite build' }, dependencies: {
-    '@ui-sdk/core': '0.1.0-beta.25', '@ui-sdk/react': '0.1.0-beta.25', 'kubai-icons-react': '^0.24.0', react: '^19', 'react-dom': '^19', vite: '^8',
+  content['package.json'] = JSON.stringify({ name: 'atlas-' + id, private: true, type: 'module', scripts: { dev: 'bun --bun vite', build: 'bun --bun vite build' }, dependencies: {
+    '@ui-sdk/core': devDependencies['@ui-sdk/core'], '@ui-sdk/react': devDependencies['@ui-sdk/react'], 'kubai-icons-react': '^0.24.0', react: '^19', 'react-dom': '^19', vite: '^8',
   } }, null, 2);
   content['tsconfig.json'] = JSON.stringify({ compilerOptions: { jsx: 'react-jsx' } });
   return content;

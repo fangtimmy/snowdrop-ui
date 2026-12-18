@@ -8,7 +8,7 @@ React 19 的 [UI SDK](https://ui-sdk.dev) 主题层。SDK 负责交互、状态�
 ## 安装
 
 ```sh
-bun add snowdrop-ui @ui-sdk/react @ui-sdk/core
+bun add snowdrop-ui @ui-sdk/react@0.1.0-beta.26 @ui-sdk/core@0.1.0-beta.26
 ```
 
 ## 使用
@@ -45,7 +45,7 @@ export default function App() {
 
 ## 要求
 
-React 19 和 React DOM 19。`@ui-sdk/react`、`@ui-sdk/core` 的验证版本均为 `0.1.0-beta.25`。浏览器最低版本为 Chrome 123、Safari 17.5、Firefox 146。
+React 19 和 React DOM 19。`@ui-sdk/react`、`@ui-sdk/core` 的验证版本均为 `0.1.0-beta.26`。浏览器最低版本为 Chrome 123、Safari 17.5、Firefox 146。
 
 ## 许可证
 

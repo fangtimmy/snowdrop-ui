@@ -2,7 +2,7 @@
 
 在手册的「模板总览」`/templates` 搜索应用模板和预制块。每个预制块的 `/templates/blocks/:id` 页面包含示例和可复制的单文件源码。
 
-应用详情页 `/templates/apps/:id` 支持桌面、平板、手机预览和源码浏览。「独立打开」进入 `/templates/apps/:id/preview`。「下载 ZIP」获取完整 Atlas 示例工程，含当前样式、动效和 SDK 补丁。解压后运行 `bun install`、`bun run dev`，构建用 `bun run build`。
+应用详情页 `/templates/apps/:id` 支持桌面、平板、手机预览和源码浏览。「独立打开」进入 `/templates/apps/:id/preview`。「下载 ZIP」获取完整 Atlas 示例工程，含当前样式、动效和手册使用的 SDK 版本。解压后运行 `bun install`、`bun run dev`，构建用 `bun run build`。
 
 | 应用 ID | 可以尝试 |
 | --- | --- |

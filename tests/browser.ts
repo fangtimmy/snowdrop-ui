@@ -1356,6 +1356,25 @@ pageTest('a vertical slider runs bottom-up and takes its column, not the page', 
   expect(thumb.height).toBeGreaterThan(thumb.width);
 });
 
+pageTest('slider reaches both ends when grabbed off center', async (page) => {
+  await open(page, 'slider');
+  const slider = page.locator('#example-slider-canary [data-slot="slider"]');
+  const track = slider.locator('[data-slot="slider-track"]');
+  const handle = slider.locator('[data-slot="slider-thumb"]');
+  const input = slider.locator('[data-slot="slider-thumb-input"]');
+  await track.scrollIntoViewIfNeeded();
+  const rail = (await track.boundingBox())!;
+  for (const [grab, end, value] of [[0.8, 1, '100'], [0.2, 0, '0']] as const) {
+    const thumb = (await handle.boundingBox())!;
+    const middle = thumb.y + thumb.height / 2;
+    await page.mouse.move(thumb.x + thumb.width * grab, middle);
+    await page.mouse.down();
+    await page.mouse.move(rail.x + rail.width * end + (end ? thumb.width : -thumb.width), middle, { steps: 4 });
+    await page.mouse.up();
+    expect(await input.inputValue()).toBe(value);
+  }
+});
+
 pageTest('slider variants keep every handle on its horizontal travel', async (page) => {
   await open(page, 'slider');
   const variants = page.locator('#example-slider-variants [data-slot="slider"]');

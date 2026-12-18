@@ -5,10 +5,10 @@
 ## 安装
 
 ```sh
-bun add snowdrop-ui @ui-sdk/react @ui-sdk/core
+bun add snowdrop-ui @ui-sdk/react@0.1.0-beta.26 @ui-sdk/core@0.1.0-beta.26
 ```
 
-`react`、`react-dom` 和两个 SDK 包都是 peer 依赖。两个 SDK 包的验证版本均为 `0.1.0-beta.25`。
+`react`、`react-dom` 和两个 SDK 包都是 peer 依赖。两个 SDK 包的验证版本均为 `0.1.0-beta.26`。
 
 ## 导入样式
 
